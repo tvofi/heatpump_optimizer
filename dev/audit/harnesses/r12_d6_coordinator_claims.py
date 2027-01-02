@@ -313,7 +313,7 @@ def inspect_or_call_services(service: str | None = None, service_data: dict[str,
     dt_util.freeze(NOW)
     try:
         hass, entry, coord = _seed_coordinator(preset, config_overrides)
-        svc.async_register_services(hass)
+        svc.async_setup_services(hass)
         if service is None:
             out = {
                 name: _schema_keys(schema)

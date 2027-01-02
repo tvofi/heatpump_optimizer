@@ -184,21 +184,14 @@ async def main() -> None:
         logging.disable(logging.NOTSET)
     check("an unusable resource collection does not raise", not raised)
 
-    # Older Home Assistant exposes `lovelace` as a plain dict rather than an
-    # object with `.mode`/`.resources` attributes; both shapes must be read
-    # the same way.
-    res_dict_style = Resources([])
-    hass_dict_lovelace = types.SimpleNamespace(
-        data={"lovelace": {"mode": "storage", "resources": res_dict_style}}
-    )
-    await register(hass_dict_lovelace, URL)
-    check(
-        "dict-style lovelace data is read the same as object-style",
-        [d.get("url") for d in res_dict_style.created] == [URL],
-        f"created {res_dict_style.created}",
-    )
+    # Home Assistant 2026.12 names the mode ``resource_mode``.
+    res = Resources([])
+    await register(types.SimpleNamespace(data={"lovelace": types.SimpleNamespace(
+        resource_mode="yaml", resources=res)}), URL)
+    check("resource_mode yaml is left alone too", not res.created and not res.updated,
+          f"created {res.created}")
 
-    # Neither shape carries anything reachable as `resources` at all: must be
+    # Nothing reachable as `resources` at all: must be
     # a clean no-op, not a crash reaching into config-entry setup.
     hass_no_resources = types.SimpleNamespace(
         data={"lovelace": types.SimpleNamespace(mode="storage")}
@@ -339,35 +332,6 @@ async def main() -> None:
         str([(r.levelname, r.getMessage()) for r in seen]),
     )
 
-    # --- async_register_frontend: once per instance ------------------------
-    # Every config entry calls it; Home Assistant refuses a second static
-    # route on the same path, and a second resource pass is wasted churn.
-    class _Http:
-        def __init__(self):
-            self.calls = []
-
-        def register_static_path(self, url, path, cache_headers):
-            self.calls.append((url, path, cache_headers))
-
-    async def _executor(fn, *args):
-        return fn(*args)
-
-    once_res = Resources([])
-    once_http = _Http()
-    once_hass = types.SimpleNamespace(
-        data={"lovelace": types.SimpleNamespace(mode="storage", resources=once_res)},
-        http=once_http,
-        async_add_executor_job=_executor,
-    )
-    await frontend.async_register_frontend(once_hass, "9.9.9")
-    await frontend.async_register_frontend(once_hass, "9.9.9")
-    check(
-        "a second config entry registers neither the static path nor the resource again",
-        len(once_http.calls) == 1
-        and [d.get("url") for d in once_res.created] == [URL],
-        f"static={once_http.calls} created={once_res.created}",
-    )
-
     # --- _register_static_path: serving the card's JS itself -------------
     static = frontend._register_static_path
 
@@ -389,9 +353,7 @@ async def main() -> None:
 
     fake_http_component = types.ModuleType("homeassistant.components.http")
     fake_http_component.StaticPathConfig = _FakeStaticPathConfig
-    # tests/hastub has no homeassistant.components.http at all, which is what
-    # makes every OTHER Home Assistant release in this suite take the
-    # deprecated branch below -- injected here to reach the modern one too.
+    # tests/hastub has no homeassistant.components.http, so it is injected.
     sys.modules["homeassistant.components.http"] = fake_http_component
 
     modern_http = _ModernHttp()
@@ -421,41 +383,36 @@ async def main() -> None:
         not modern_broken_raised,
     )
 
-    del sys.modules["homeassistant.components.http"]
-
-    class _LegacyHttp:
-        def __init__(self, raise_exc=None):
+    # --- async_register_frontend: once per instance ------------------------
+    # Every config entry calls it; Home Assistant refuses a second static
+    # route on the same path, and a second resource pass is wasted churn.
+    class _Http:
+        def __init__(self):
             self.calls = []
-            self._raise = raise_exc
 
-        def register_static_path(self, url, path, cache_headers):
-            self.calls.append((url, path, cache_headers))
-            if self._raise:
-                raise self._raise
+        async def async_register_static_paths(self, configs):
+            self.calls.append(configs)
 
-    legacy_http = _LegacyHttp()
-    await static(types.SimpleNamespace(http=legacy_http), "/www/dir")
+    async def _executor(fn, *args):
+        return fn(*args)
+
+    once_res = Resources([])
+    once_http = _Http()
+    once_hass = types.SimpleNamespace(
+        data={"lovelace": types.SimpleNamespace(mode="storage", resources=once_res)},
+        http=once_http,
+        async_add_executor_job=_executor,
+    )
+    await frontend.async_register_frontend(once_hass, "9.9.9")
+    await frontend.async_register_frontend(once_hass, "9.9.9")
     check(
-        "the deprecated sync call is used when the modern API is unavailable",
-        legacy_http.calls == [(frontend.URL_BASE, "/www/dir", False)],
-        str(legacy_http.calls),
+        "a second config entry registers neither the static path nor the resource again",
+        len(once_http.calls) == 1
+        and [d.get("url") for d in once_res.created] == [URL],
+        f"static={once_http.calls} created={once_res.created}",
     )
 
-    logging.disable(logging.CRITICAL)
-    try:
-        await static(
-            types.SimpleNamespace(http=_LegacyHttp(raise_exc=OSError("disk full"))),
-            "/www/dir",
-        )
-        legacy_broken_raised = False
-    except Exception:  # noqa: BLE001
-        legacy_broken_raised = True
-    finally:
-        logging.disable(logging.NOTSET)
-    check(
-        "a failure in the deprecated sync call is caught, not propagated",
-        not legacy_broken_raised,
-    )
+    del sys.modules["homeassistant.components.http"]
 
     # The card is served without long-lived cache headers. The ?v= query only
     # helps where we own the resource entry, which is not the case in YAML

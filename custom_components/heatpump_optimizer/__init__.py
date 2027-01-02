@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
@@ -267,7 +267,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     is registered per entry and nothing is removed at unload: the services
     belong to the domain for the life of the process.
     """
-    await _async_register_services(hass)
+    _async_register_services(hass, await _async_lazy(hass, "services"))
     return True
 
 
@@ -371,7 +371,8 @@ async def async_setup_entry(
     return True
 
 
-async def _async_register_services(hass: HomeAssistant) -> None:
+@callback
+def _async_register_services(hass: HomeAssistant, services: ModuleType) -> None:
     """Register the domain's services (the handlers live in ``services``).
 
     Thin seam since #222: schemas, the handlers and the
@@ -379,7 +380,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
     forwards, so ``async_setup`` keeps one registration path and nothing is
     captured per entry.
     """
-    (await _async_lazy(hass, "services")).async_setup_services(hass)
+    services.async_setup_services(hass)
 
 
 async def async_update_options(

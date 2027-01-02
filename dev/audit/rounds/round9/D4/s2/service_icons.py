@@ -1,7 +1,7 @@
 """D4-s2 harness: no registered service has an icon in icons.json.
 
 Metric (one line): of the services the production
-``services.async_register_services`` registers for the domain, the number with
+``services.async_setup_services`` registers for the domain, the number with
 no entry under ``icons.json["services"]`` (Home Assistant's service-icon
 translation key), against the entity icons of the same file as control.
 
@@ -55,7 +55,7 @@ COMP = pathlib.Path("custom_components/heatpump_optimizer")
 icons = json.loads((COMP / "icons.json").read_text())
 
 hass = FakeHass()
-services.async_register_services(hass)
+services.async_setup_services(hass)
 registered = sorted(hass.services._registry.get(const.DOMAIN, {}))
 if "--perturb" in sys.argv:
     icons["services"] = {name: {"service": "mdi:heat-pump"} for name in registered}
