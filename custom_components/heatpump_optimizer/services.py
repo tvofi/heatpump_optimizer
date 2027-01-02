@@ -115,9 +115,9 @@ from .thermal_model import (
     SINGLE_ZONE_HOUSE_FIELDS,
     TWO_ZONE_FIELDS,
     ThermalParameters,
-    dhw_enabled_from_config,
     two_zone_from_config,
 )
+from .entry_config import dhw_enabled_from_config
 
 _LOGGER = logging.getLogger(__name__)
 

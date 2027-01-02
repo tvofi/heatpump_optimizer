@@ -698,7 +698,7 @@ R.check(
 )
 _r9f41_under = flow_lift.FlowCurveBias()
 for _ in range(20):
-    _r9f41_under.observe(_r9f41_curve - 40.0, _r9f41_curve)
+    _r9f41_under.observe(_r9f41_curve - 20.0, _r9f41_curve)
 R.check(
     "D2-s2-02: the bias still stops FLOW_BIAS_CLAMP_K under the curve",
     _r9f41_under.bias_k == -flow_lift.FLOW_BIAS_CLAMP_K,
@@ -35764,7 +35764,7 @@ for _fl_zone in ("off", "on"):
 # The other end of the learner's range: a bias already on its clamp, learned
 # before the valve was configured, is held as it was, not moved.
 _fl_clamped = _fl_coord(two_zone_mode="off", mixing_valve_mode="manual")
-learners_of(_fl_clamped).flow_bias.observe(_fl_expected_curve - 50.0, _fl_expected_curve)
+learners_of(_fl_clamped).flow_bias.observe(_fl_expected_curve - 20.0, _fl_expected_curve)
 _fl_held = learners_of(_fl_clamped).flow_bias.as_dict()
 learners_of(_fl_clamped).fold_flow_lift(_fl_clamped._commanded_split())
 _fl_valve["clamped held"] = (
@@ -40420,18 +40420,14 @@ for _db_cond in ("stale", "unavailable", "missing_entity", "not_numeric"):
 # A probe that dies HALFWAY, which none of the four conditions above reach:
 # they present an unusable sensor from the first cycle, so `_dhw_temperature`
 # is never set and the "no value read yet" gate answers on its own. Here the
-# sensor reads normally for twelve hours and then stops updating, leaving
-# `_update_current_state`'s deliberate pin holding a stale 55.0 that looks
-# exactly like a healthy reading. Only the v5.1.3 freeze predicate separates
-# the two, so this is the case that actually exercises it.
+# sensor reads normally for twelve hours and then stops updating.
 _db_frozen = _db_drive(probe="goes_stale")
 _db_frozen_longer = _db_drive(probe="goes_stale", cycles=_DB_CYCLES + 40)
 R.check(
-    "a tank probe pinned at its last good value still reads back, and the "
-    "record refuses it anyway",
-    _db_frozen._dhw_temperature == _DB_TANK_C
+    "a tank probe that stops updating leaves no reading, and the record takes none",
+    _db_frozen._dhw_temperature is None
     and _db_frozen._dhw_probe_temperature() is None,
-    f"pinned {_db_frozen._dhw_temperature}, "
+    f"held {_db_frozen._dhw_temperature}, "
     f"probe answers {_db_frozen._dhw_probe_temperature()}",
 )
 R.check(
@@ -54348,7 +54344,7 @@ _t3_pv_live = HeatPumpOptimizerCoordinator(
     FakeHass({"sensor.export": FakeState("1.25")}),
     FakeEntry(
         data=dict(
-            _T3_DATA, pv_export_price_entity="sensor.export", pv_export_price=0.44
+            _T3_DATA, pv_enabled=True, pv_export_price_entity="sensor.export", pv_export_price=0.44
         )
     ),
 )

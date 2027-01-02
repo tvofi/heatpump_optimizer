@@ -37,7 +37,7 @@ import numpy as np
 
 from . import const
 from .drift import EvidenceNotes, utc_elapsed_seconds
-from .thermal_model import dhw_enabled_from_config
+from .entry_config import dhw_enabled_from_config
 
 _LOGGER = logging.getLogger(__name__)
 

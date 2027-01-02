@@ -125,7 +125,7 @@ MANIFEST = "tests/features_frozen_budgets.json"
 PKG = "heatpump_optimizer"
 SEAMS = {
     "inputs": "inputs pump_signals pump_mode running_signal cycle_draw flow_meter heat_energy open_meteo external_heat "
-              "setpoint_check rooms room_history room_record entry_config",
+              "setpoint_check rooms room_history room_record entry_config slot_use",
     "model": "thermal_model thermal_learning sysid accuracy comfort_learning curve_learning dhw_learning defrost learner_progress "
              "learning_freeze slab_seed drift flow_lift heat_curve presets batchmath cop_law emitters "
              "emitter_evidence emitter_learning",

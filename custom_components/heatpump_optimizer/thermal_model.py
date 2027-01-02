@@ -123,6 +123,7 @@ from .const import (
 )
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import SINGLE_ZONE_HOUSE_FIELDS as SINGLE_ZONE_HOUSE_FIELDS, TWO_ZONE_FIELDS as TWO_ZONE_FIELDS, EntryConfig, two_zone_from_config as two_zone_from_config
+from .entry_config import declared_modulation, dhw_enabled_from_config
 from .const import finite_float, typed_number
 from .room_source import configured as room_source_configured
 from .wood_fuel import wood_furnace_on
@@ -1241,20 +1242,6 @@ def store_as_two_tanks(config: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
-    """The explicit switch, else the presence of a hot water key.
-
-    A None value does NOT count as presence (v4.0.0 T3): clearing the DHW
-    temperature sensor on the entities page writes the key back as None, and
-    counting that as "configured" phantom-enabled hot water on entries that
-    never had it. An empty string still counts — an empty ``dhw_windows``
-    legitimately means "learned windows".
-    """
-    if const.CONF_DHW_ENABLED in config:
-        return bool(config[const.CONF_DHW_ENABLED])
-    return any(config.get(k) is not None for k in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS))
-
-
 def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any], *, explicit: bool = False) -> dict[str, Any]:
     """Enable DHW when an options save supplies non-empty ``dhw_windows`` (#4433)."""
     spec = saved.get(const.CONF_DHW_WINDOWS)
@@ -1548,29 +1535,6 @@ def probe_install(config: Any) -> InstallCapability:
         cop_estimated=cop_estimated,
         cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,
         heat_estimated=heat_estimated,
-    )
-
-
-def declared_modulation(config: Any) -> bool | None:
-    """Whether the user declared the compressor modulating, ``None`` undeclared.
-
-    The one reader of ``compressor_modulation`` and of the legacy
-    ``clamp_planned_levels`` (#3289): ``on_off`` -> ``False``,
-    ``modulating`` -> ``True``. ``auto``, absent, or any unrecognised value
-    falls through to the legacy key (``True`` clamping on/off, ``False``
-    modulating); otherwise returns ``None`` and the probe decides.
-    """
-    cfg = config or {}
-    mode = cfg.get(
-        const.CONF_COMPRESSOR_MODULATION, const.DEFAULT_COMPRESSOR_MODULATION
-    )
-    legacy = cfg.get(const.CONF_CLAMP_PLANNED_LEVELS)
-    return (
-        False if mode == const.COMPRESSOR_MODULATION_ON_OFF
-        else True if mode == const.COMPRESSOR_MODULATION_MODULATING
-        else False if legacy is True
-        else True if legacy is False
-        else None
     )
 
 

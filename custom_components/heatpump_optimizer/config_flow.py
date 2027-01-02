@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import AbortFlow, section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -390,11 +391,11 @@ from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_re
 from .thermal_model import (
     TWO_ZONE_FIELDS,
     ThermalParameters,
-    dhw_enabled_from_config,
     dhw_windows_save_updates,
     partload_derate_limit,
     two_zone_from_config,
 )
+from .entry_config import dhw_enabled_from_config
 from .currency import ADOPTED_KEY, adopted_currency, figure_currency, money_scale
 from .price_model import price_feed, series_error
 from .dhw_schedule import (
@@ -3848,7 +3849,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
     async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
-        errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
+        errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity, dt_util.utcnow)
         currency = figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None)))
         if (fee_problem := grid_fee.spec_problem(submit.get(CONF_GRID_FEE_RULES, ""), currency)) is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
@@ -4009,7 +4010,7 @@ def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: d
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
     from . import pv_forecast
     return live_price_errors(
-        flow.hass, submit, stored, CONF_PV_EXPORT_PRICE_ENTITY, lambda cfg: bool(cfg.get(CONF_PV_ENABLED, DEFAULT_PV_ENABLED)),
+        flow.hass, submit, stored, CONF_PV_EXPORT_PRICE_ENTITY, lambda cfg: bool(cfg.get(CONF_PV_ENABLED, DEFAULT_PV_ENABLED)), dt_util.utcnow,
     ) or await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
 
 #: Every option page's save sequence (``_Prepare``): the registry sequence

@@ -2413,7 +2413,7 @@
       "scenario_invalid_number": "Enter a valid number: {refused_fields}.",
       "too_many_pv_forecast_entities": "Choose at most 8 PV production forecast sensors.",
       "pv_forecast_unreadable": "That sensor has no readable forecast series in its attributes (forecast, detailedForecast, detailedHourly or watts). A state-only sensor cannot supply a horizon.",
-      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh). Set forecast_unit or unit_of_measurement on the sensor.",
+      "pv_forecast_no_unit": "That forecast series has no recognised power or energy unit (W, kW, MW, mW, Wh, kWh or MWh), or its values are too high for the unit it names: over 150 kW, often watts labelled kW. Set forecast_unit or unit_of_measurement on the sensor.",
       "assistant_bad_format": "That reply could not be read as an hpo-suggest/1 JSON object. Paste the assistant's JSON reply and try again.",
       "assistant_too_many": "The reply lists more than 12 items. Ask the assistant for at most 12 settings and paste again.",
       "assistant_brief_failed": "Could not build the tuning brief for this configuration. Stored value to check: {refused_fields}. Correct it and try again.",

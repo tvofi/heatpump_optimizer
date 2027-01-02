@@ -13,9 +13,12 @@ mean, so a cycle with a gap reads the mean of what was metered.
 
 **A cycle** runs from one read of the inputs to the next
 (:meth:`CycleDraw.close`), the window the interval learners replay. A cycle
-whose closing read fails has no mean. The closing reading stands for the cycle
-where nothing was metered before it, and where it is not the reading in force:
-a change went unheard, so when the draw moved is not known.
+whose closing read fails keeps the mean of what was metered, where that is at
+least half of it (:data:`METERED_SHARE`), and has none otherwise. A meter that
+fell silent, with no change to say when, is not metered since its last one.
+The closing reading stands for the cycle where nothing was metered before it,
+and where it is not the reading in force: a change went unheard, so when the
+draw moved is not known.
 
 **Its readers** (:func:`mean_kw`) are the slab estimate, the interval power the
 fabric learners replay and the settled interval's energy and cost. What asks
@@ -26,7 +29,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Callable
+from typing import Any, Callable, Final
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import callback
@@ -39,6 +42,11 @@ from .entry_config import EntryConfig
 from .inputs import entry_reader
 
 
+#: The least part of a cycle the meter must have read for its mean to stand for
+#: one whose closing read fails: the larger part, so the mean is mostly measured.
+METERED_SHARE: Final = 0.5
+
+
 @dataclass
 class CycleDraw:
     """One pump's open cycle: the reading in force, and the mean of those before it."""
@@ -48,6 +56,7 @@ class CycleDraw:
     _at: datetime | None = None
     _mean_kw: float = 0.0
     _metered_s: float = 0.0
+    _opened: datetime | None = None
     #: The last closed cycle's mean, kW.
     closed: float | None = None
     unsub: Callable[[], None] | None = None
@@ -66,9 +75,13 @@ class CycleDraw:
     def close(self, at: datetime, kw: float | None) -> None:
         """End the cycle at its closing read ``kw`` and open the next."""
         heard = kw is not None and kw == self._kw
+        if kw is None:
+            self._kw = None  # refused with no change heard: since when it was silent is not known
         self.note(at, kw)
+        if kw is None and self._opened is not None:
+            heard = self._metered_s >= METERED_SHARE * utc_elapsed_seconds(at, self._opened)
         self.closed = self._mean_kw if heard and self._metered_s > 0.0 else kw
-        self._mean_kw = self._metered_s = 0.0
+        self._mean_kw, self._metered_s, self._opened = 0.0, 0.0, at
 
 
 _DRAWS: WeakKeyDictionary[Any, CycleDraw] = WeakKeyDictionary()

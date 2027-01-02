@@ -476,7 +476,7 @@ class ThermalLearning:
         self._pump_running = running
         flow_meter.observe_water(self.flow_bias, reader, config, running, self._ports.signals(), self._meter, self._ports.measured_power(), cooling)
 
-    def observe_groups(self, state: ThermalState, temps: Sequence[float | None], readings: Sequence[RoomReading]) -> None:
+    def observe_groups(self, state: ThermalState, temps: Sequence[tuple[float | None, bool]], readings: Sequence[RoomReading]) -> None:
         """This cycle's zone-group thermometers and callings, onto ``state``."""
         params = self._ports.params()
         zone_learning.watch_of(self, params).observe(state, params, temps, readings)
@@ -632,7 +632,8 @@ class ThermalLearning:
             await self.async_save()
         await self._ports.interval_learned()
         slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
-        return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
+        params = self._ports.params()
+        return zone_learning.carry(params, self._last_house_sample, slabs_c, zone_learning.watch_of(self, params).seen)
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
         """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
@@ -655,7 +656,11 @@ class ThermalLearning:
         ) is not None
         watch = zone_learning.watch_of(self, params) if params.nzone_active else None
         now, ext, signals = dt_util.now(), self._ports.external_heat(), self._ports.signals()
-        meter = emitter_learning.CycleMeter(now.timestamp() / 3600.0, heat_kw, self.flow_bias.heat_output_kw is not None, pump_on, self._meter.attribution(split))
+        served, install = self._meter.attribution(split), probe_install(cfg)
+        # A point meter that does not see hot water reads nothing in such a run, and the run gives the store nothing.
+        known = self.flow_bias.heat_output_kw is not None or (
+            install.measured_heat and not install.heat_counter and heat_energy.hot_water_alone(served))
+        meter = emitter_learning.CycleMeter(now.timestamp() / 3600.0, heat_kw, known, pump_on, served)
         flags = emitter_learning.CycleFlags(
             self._ports.immersion_active() or immersion_over(measured, params, self._ports.commanded_power()),
             bool(self._ports.defrost_window().peek(now).any_defrost or signals.defrosting),

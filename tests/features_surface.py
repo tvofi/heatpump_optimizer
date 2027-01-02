@@ -1088,7 +1088,7 @@ _br_table("a group calls by the part of its thermostats that do; a silent or fau
 
 def _bd_observed(params, temps):
     watch, state = _br_zl.GroupWatch(), _br_replace(_bd_air)
-    watch.observe(state, params, temps, [_bd_reading("climate.c", True)])
+    watch.observe(state, params, [(t, t is not None) for t in temps], [_bd_reading("climate.c", True)])
     return state.zone_temperatures, watch.read, watch.calls
 
 
@@ -8808,7 +8808,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         entry_id="e_bf",
         data={"tibber_token": "t", "weather_entity": "weather.home"},
         options={
-            _c.CONF_PRICE_ENTITY: "sensor.raw_spot",
+            _c.CONF_PRICE_SOURCE: _c.PRICE_SOURCE_ENTITY, _c.CONF_PRICE_ENTITY: "sensor.raw_spot",
             _c.CONF_SCENARIO_SAVINGS_ENABLED: True,
             _c.CONF_SCENARIO_SOURCE: _c.SCENARIO_SOURCE_TEMPLATE,
             _c.CONF_SCENARIO_TEMPLATE: _c.SCENARIO_TEMPLATE_FLAT,

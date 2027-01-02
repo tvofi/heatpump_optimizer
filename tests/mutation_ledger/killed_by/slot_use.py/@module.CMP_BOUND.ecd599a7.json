@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slot_use.py:<module> CMP_BOUND ecd599a7",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        len(c.zone_groups) > 1 if c.zone_groups else two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`len(c.zone_groups) >= 1 if c.zone_groups else two_zone_from_config(c), c.get(CONF_MIXING_VALVE_MODE)),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

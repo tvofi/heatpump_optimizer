@@ -12925,10 +12925,11 @@ for _oy_label, _oy_kw in (("space heat the plan names is counted and agrees with
     R.check(f"{_oy_label} (#5067)", _oy_got[0] > 0 and (_oy_kw.get("pump") is False or abs(_oy_got[1] - 1.0) < 0.05), f"{_oy_got[:2]}")
 from heatpump_optimizer import heat_energy as _oy_he  # noqa: E402
 _oy_plan = _oy_he.Attribution(0.0, 1.0, False)
-R.check("the store takes a reading only where its duty is known, and a zero reading whatever the duty (#5067)",
-        [_oy_he.store_heat_kw(None, _oy_plan), _oy_he.store_heat_kw(0.0, _oy_plan)]
+R.check("the store takes a reading only where its duty is known, a zero reading whatever the duty, and nothing from hot water alone, read or not (#5067)",
+        [_oy_he.store_heat_kw(None, _oy_plan), _oy_he.store_heat_kw(0.0, _oy_plan), _oy_he.store_heat_kw(None, _oy_he.Attribution(0.0, 1.0, True)),
+         _oy_he.store_heat_kw(None, _oy_he.Attribution(1.0, 1.0, True))]
         + [_oy_he.store_heat_kw(3.0, _oy_he.Attribution(*a)) for a in ((0.0, 1.0, True), (0.0, 1.0, False), (1.0, 0.0, False), (1.0, 1.0, True), (0.0, 0.0, False))]
-        == [None, 0.0, 0.0, None, 3.0, None, None])
+        == [None, 0.0, 0.0, None, 0.0, None, 3.0, None, None])
 
 def _oy_groups_give(p, specs):
     """What the plan gives zone groups at the samples' water temperature, kW: a straight line for every kind."""
@@ -15005,10 +15006,12 @@ from heatpump_optimizer.zone_groups import ZoneGroupSpec as _fr_ZoneGroupSpec  #
 
 
 def _fr_judge(value, limit=_fr_seed.SLAB_SEED_MAX_ABOVE_ROOM_K, dhw=False, defrost=None, stopped=False):
-    """Whether ``value`` seeds the slab for one cycle at a 21 C room (notices belong to setup_check)."""
+    """Whether ``value`` seeds the slab for one cycle at a 21 C room, which it then moves (notices belong to setup_check)."""
     signals = _fr_NS(mode_observed=True, mode=_fr_NS(dhw=dhw, space_heat=not dhw), defrosting=defrost)
-    reading = _fr_NS(ok=value is not None, value=value, entity_id="sensor.ret")
-    return _fr_seed.judge(reading, 21.0, signals, stopped, limit)
+    moved = []
+    seeded = _fr_seed.seed(_fr_NS(update_slab_from_return_temp=lambda _state, c: moved.append(c)),
+                           _fr_NS(room_temperature=21.0), value, signals, stopped, limit)
+    return seeded if moved == ([value] if seeded else []) else None
 
 
 def _fr_form(derive, stored=None, **answers):

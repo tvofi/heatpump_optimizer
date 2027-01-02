@@ -1658,6 +1658,15 @@ def typed_number(value: Any) -> int | float | None:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def clamp[N: float](value: N, low: N, high: N) -> N:
+    """``value`` held inside ``low`` to ``high``; ``low`` where it is not a number.
+
+    The order of the arguments decides what NaN becomes, and the hand-written spellings answered it
+    with opposite ends (D7-s3-79): an unknown efficiency read as a perfect one. ``low`` also wins where the ends cross.
+    """
+    return max(low, min(value, high))
+
+
 def same_setting(stored: Any, posted: Any) -> bool:
     """Whether two values are one setting: a number equals its text and a rounded copy of itself, never a bool."""
     if isinstance(stored, bool) != isinstance(posted, bool):
@@ -2042,7 +2051,7 @@ CONF_ROOM_SOURCE_B_FACTOR: Final = "room_source_b_factor"
 CONF_ROOM_SOURCE_B_RATED_KW: Final = "room_source_b_rated_kw"
 INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY), 60.0))
 INPUT_MAX_AGE_MINUTES.update({  # #4563 ground inlet, #4488 freq, #4495/#4487 daily prices
-    CONF_DHW_INLET_ENTITY: 1440.0, CONF_COMPRESSOR_FREQ_ENTITY: 30.0,
+    CONF_DHW_INLET_ENTITY: 1440.0, CONF_COMPRESSOR_FREQ_ENTITY: 30.0, CONF_COMPRESSOR_FREQ_SENSOR: 30.0,
     CONF_PV_EXPORT_PRICE_ENTITY: 26 * 60.0, CONF_GRID_FEE_ENTITY: 26 * 60.0,
 })
 
@@ -2063,7 +2072,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
         CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
         CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY,
         CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
-        CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY,
+        CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR, CONF_PV_EXPORT_PRICE_ENTITY,
         CONF_GRID_FEE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY,
     ), math.inf),
     # Room humidity and room-source surfaces: the quiet-store bound.

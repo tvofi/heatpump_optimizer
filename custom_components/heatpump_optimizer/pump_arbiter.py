@@ -213,7 +213,7 @@ from .pump_slots import (
     service as _service, slot_entity as _slot_entity,
 )
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
+    InputReader, SetpointGrid, delivers_to, entry_reader, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -603,14 +603,9 @@ SETPOINT_LIMIT_KEYS = (
 )
 
 
-def _reader(hass: Any, config: Mapping[str, Any]) -> InputReader:
-    """The arbiter's live entity reads, under the install's staleness rules."""
-    cfg = EntryConfig.from_mapping(config)
-    return InputReader(
-        hass, config or {},
-        enabled=cfg.staleness_watchdog_enabled,
-        scale=cfg.staleness_max_age_scale,
-    )
+def _reader(inp: ArbiterInputs) -> InputReader:
+    """The pass's live entity reads."""
+    return entry_reader(inp.hass, inp.config, now=dt_util.utcnow)
 
 
 def live_power_kw(hass: Any, config: Mapping[str, Any]) -> float | None:
@@ -621,7 +616,7 @@ def live_power_kw(hass: Any, config: Mapping[str, Any]) -> float | None:
     step's verdict depend on where the cycle fell against the step grid
     (#2492).
     """
-    reading = _reader(hass, config).read_power_kw(CONF_POWER_ENTITY)
+    reading = entry_reader(hass, config, now=dt_util.utcnow).read_power_kw(CONF_POWER_ENTITY)
     return reading.value if reading.ok else None
 
 
@@ -633,7 +628,7 @@ def _flow_inlet_c(inp: ArbiterInputs, keys: tuple[str, ...] = flow_anchor.FLOW_I
     unconfigured slot is absent rather than guessed, and a slot left unset
     falls to the next rung.
     """
-    reader = _reader(inp.hass, inp.config)
+    reader = _reader(inp)
     skip = flow_anchor.RETURN_SKIPPED_RUNG if _return_unit(inp.config) else None
     readings = (reader.read(key) for key in keys if key != skip)
     return next((reading.value for reading in readings if reading.ok), None)
@@ -965,7 +960,7 @@ def _setpoint_limits_c(inp: ArbiterInputs) -> tuple[float | None, float | None]:
     (``const.INPUT_MAX_AGE_MINUTES``): a limit is a setting, so its sensor reports when it changes. A pair that
     is not lower below upper is two sensors in each other's slot, and neither is used.
     """
-    reader = _reader(inp.hass, inp.config)
+    reader = _reader(inp)
     low, high = (
         reading.value if reading.ok else None
         for reading in (reader.read(key) for key in SETPOINT_LIMIT_KEYS)
@@ -1260,7 +1255,7 @@ def _pass_record(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boost
 def _disinfecting(inp: ArbiterInputs, duty: str | None) -> str | None:
     """A space-only step under a held disinfection or the pump's own charge (``pump_signals.own_charge``) is Heating + DHW."""
     return "both" if duty == "space" and (inp.disinfecting or pump_signals.own_charge(
-        _reader(inp.hass, inp.config), getattr(inp.params, "dhw_enabled", True))) else duty
+        _reader(inp), getattr(inp.params, "dhw_enabled", True))) else duty
 
 
 def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
@@ -1536,7 +1531,7 @@ def _report_write(
 
 def _lit(inp: ArbiterInputs, *keys: str) -> bool:
     """Whether any of the configured flag entities ``keys`` reads on, fresh."""
-    reader = _reader(inp.hass, inp.config)
+    reader = _reader(inp)
     return any(reading.ok and bool(reading.flag) for reading in map(reader.read_bool, keys))
 
 
@@ -1554,7 +1549,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
-        **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
+        **duty_switch.approach_inputs(_reader(inp)),
     )
 
 
@@ -1667,7 +1662,7 @@ def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: date
     """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
     power, entities = inp.measured_power_kw, _entities(inp.config)
     echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
-    evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
+    evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp))[0],
                                         read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
                                         reads_back(inp.hass, entities["mode"]))
     return duty_ledger.observe(held, inp, duty, now, ran=None if power is None else float(power) >= ran_kw(inp),
@@ -1824,7 +1819,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
         inp.params.one_store, inp.config.get(CONF_DHW_TEMP_ENTITY), inp.config.get(CONF_BUFFER_TANK_TEMP_ENTITY),
         read_lower=inp.params.combi_read_lower_probe,
     )
-    duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), "buffer" in probes.dhw,
+    duty_switch.note_charge(rec, _reader(inp), _entities(inp.config), "buffer" in probes.dhw,
                             supply_on(inp) is False, _dhw_start_below_c(inp, top), top, step, hold_at=hold_at)
     if i is None or override or rec.run_open is not False:
         return inp
@@ -1869,7 +1864,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
-        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp)), getattr(inp.params, "dhw_enabled", False)))
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:

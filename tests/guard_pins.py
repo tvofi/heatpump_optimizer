@@ -11051,10 +11051,9 @@ def _r12_i2_over_batche_pins() -> dict[str, bool]:
     _, _, valved_2, _ = topo._zone_places(True, (), (("radiators",), ("floor", "radiators")))
     topo_ok = valved_1 == ["upper_zone"] and valved_2 == ["upper_zone", "lower_zone"]
 
-    # slab_seed.py:judge refuses implausible floor return cleanly
-    rd_hi = SimpleNamespace(ok=True, value=50.0, entity_id="sensor.floor_ret")
+    # slab_seed.py:seed refuses implausible floor return cleanly
     from heatpump_optimizer.pump_signals import PumpSignals
-    slab_ok = slab_seed.judge(rd_hi, 20.0, PumpSignals(), False) is False
+    slab_ok = slab_seed.seed(None, SimpleNamespace(room_temperature=20.0), 50.0, PumpSignals(), False) is False
 
     # valve_store.py:_step_series_lift L885 CLAMP_DROP (hold_c=45, z=42>flow_c=35) & CMP_BOUND (hold_c=None, z==flow_c)
     st_cl1, _ = vs._step_series_lift(
@@ -16489,8 +16488,7 @@ def _r12_sd_batche_final3_pins() -> dict[str, bool]:
     import numpy as np
     from heatpump_optimizer import slab_seed, valve_store
 
-    reading_bad = SimpleNamespace(ok=False, value=None, entity_id="sensor.ret")
-    ss_146_ok = slab_seed.judge(reading_bad, 20.0, None) is False
+    ss_146_ok = slab_seed.seed(None, SimpleNamespace(room_temperature=20.0), None, None) is False
 
     # valve_store.py:933: drawn == bounded (2.0 == 2.0) -> scale 1.0 (kills > vs >= when bound returns NaN/different)
     # and drawn == 0.0 with bound = -1.0 + st=[+1.0, -1.0] (kills drawn > 0.0 vs drawn >= 0.0: -1/1=-1 vs -1/0=-inf)

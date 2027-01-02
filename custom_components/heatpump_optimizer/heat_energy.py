@@ -314,10 +314,11 @@ def store_heat_kw(heat_kw: float | None, a: Attribution) -> float | None:
     Nothing from a pump that gave nothing, or that was seen on hot water alone;
     else :func:`space_heat_kw`'s whole-unit rule. Hot water the plan alone names
     was observed by nobody: its reading may have been space heat, so it is no zero.
+    A run seen on hot water alone needs no reading: its meter may not see that leg.
     """
-    if heat_kw is None or heat_kw <= 0.0:
-        return heat_kw
-    return 0.0 if ran_hot_water(a) and a.space <= 0.0 else space_heat_kw(heat_kw, a, integrated=False)
+    if hot_water_alone(a):
+        return 0.0
+    return heat_kw if heat_kw is None or heat_kw <= 0.0 else space_heat_kw(heat_kw, a, integrated=False)
 
 
 def ran_hot_water(a: Attribution) -> bool:
@@ -328,6 +329,11 @@ def ran_hot_water(a: Attribution) -> bool:
     here: the caller's own plan rule stands.
     """
     return a.observed and a.dhw > 0.0
+
+
+def hot_water_alone(a: Attribution) -> bool:
+    """Whether the dwell saw the pump on hot water and nothing else: none of its heat went to the rooms."""
+    return ran_hot_water(a) and a.space <= 0.0
 
 
 def cop_duty(a: Attribution, share_limit: float) -> str | None:

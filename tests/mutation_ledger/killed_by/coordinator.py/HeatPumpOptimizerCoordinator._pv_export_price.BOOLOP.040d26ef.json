@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_export_price BOOLOP 040d26ef",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        chosen = config.pv_export_price_entity and slot_in_use(config, CONF_PV_EXPORT_PRICE_ENTITY)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`chosen = config.pv_export_price_entity or slot_in_use(config, CONF_PV_EXPORT_PRICE_ENTITY)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

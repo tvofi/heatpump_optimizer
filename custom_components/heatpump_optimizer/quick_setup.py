@@ -75,7 +75,8 @@ from .const import (
     TWO_ZONE_MODE_ON,
     finite_float,
 )
-from .thermal_model import dhw_enabled_from_config, two_zone_from_config
+from .thermal_model import two_zone_from_config
+from .entry_config import dhw_enabled_from_config
 from .wood_fuel import wood_furnace_on
 
 #: The quick-setup form's transient fields. These are *questions*, not option
