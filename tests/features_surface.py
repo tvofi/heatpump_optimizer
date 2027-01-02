@@ -16103,13 +16103,13 @@ def _hp_house(tank="50.0", silent=()):
 
 
 def _hp_page_of(coord, symptom="D"):
-    return {row: [(p.result, p.code) for p in parts] for row, (_r, parts) in _hp_run(_hp_page.gather(coord, symptom)).items()}
+    return {row: [(p.result, p.code) for p in parts] for row, (_r, parts) in _hp_run(_hp_page.gather(_hp_page.source_of(coord), symptom)).items()}
 
 
 _hp_live, _hp_dead = _hp_house(), _hp_house(silent=("sensor.tank", "sensor.in"))
 R.check("a plan keeps what was read when it was made: both sensors for a live house, neither where they were silent",
-        tuple(_hp_live.plan_read)[:3] == (True, False, True) and tuple(_hp_dead.plan_read)[:3] == (False, False, False),
-        f"{_hp_live.plan_read} {_hp_dead.plan_read}")
+        tuple(_hp_live.plan_hub.start)[:3] == (True, False, True) and tuple(_hp_dead.plan_hub.start)[:3] == (False, False, False),
+        f"{_hp_live.plan_hub.start} {_hp_dead.plan_hub.start}")
 _hp_dead.hass.states.set("sensor.tank", FakeState("50.0"))
 _hp_asyncio.run(_hp_dead._update_current_state())
 _hp_dead.data = _hp_dead._build_data_dict()
@@ -16144,17 +16144,17 @@ R.check("each way to the device is listed as commanded or watched with its targe
                          "mixing_valve": "commanded", "circulation": "commanded", "disinfection": "watched"}
         and _HP_MODES[1]["pump_control"] == "select.m" and _hp_page.paths(_hp_page.EntryConfig.from_mapping({}), "none") == ({}, {}), f"{_HP_MODES}")
 R.check("an MQTT topic has no state to read; an entity answers only with a value",
-        [_hp_page._has_state(_hp_live, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
-        and _hp_page._has_state(_hp_dead, "sensor.in") is False, "")
+        [_hp_page._has_state(_hp_live.hass, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
+        and _hp_page._has_state(_hp_dead.hass, "sensor.in") is False, "")
 R.check("only an administrator is one; no user reads as a member",
         [_hp_page.is_admin(u) for u in (None, SimpleNamespace(is_admin=False), SimpleNamespace(is_admin=True))] == [False, False, True], "")
-_hp_admin = _hp_asyncio.run(_hp_page.troubleshoot(_hp_dead, "d", "en", True))
-_hp_member = _hp_asyncio.run(_hp_page.troubleshoot(_hp_dead, "d", "en", False))
+_hp_admin = _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_dead), "d", "en", True))
+_hp_member = _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_dead), "d", "en", False))
 R.check("the answer lists every row with a result and text; only the administrator gets where, and an unknown symptom reads as A",
         [row["id"] for row in _hp_admin["rows"]] == _HP_ROWIDS and all(row["text"] and row["result"] in _hp_checks.ORDER for row in _hp_member["rows"])
         and all("where" in row for row in _hp_admin["rows"]) and not any("where" in row for row in _hp_member["rows"])
         and "sensor." in _fl_json.dumps(_hp_admin) and "sensor." not in _fl_json.dumps(_hp_member)
-        and _hp_asyncio.run(_hp_page.troubleshoot(_hp_live, "zz", "en", False))["symptom"] == "a",
+        and _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_live), "zz", "en", False))["symptom"] == "a",
         f"{_fl_json.dumps(_hp_member)[:600]}")
 _hp_say = _hp_page._Words({"why_heat_heat": "{reason}", "sensors_problem": "{role}: {problem}", "unproved": "U", "holds_asked": "{what}",
                            "x_y": "{missing}"}, {"indoor_temp_entity": "Indoor"}, {"cheap_price": "Cheap"})

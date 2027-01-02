@@ -20,12 +20,15 @@ produced a plan byte-identical to one that could not store at all.
 """
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from .const import finite_float
+
 if TYPE_CHECKING:
     from .inputs import SetpointGrid
+    from .payload import MixingValveView
 
 # --- Modes -----------------------------------------------------------------
 #
@@ -210,6 +213,32 @@ def recommend_target(
             "so the optimizer's comfort limits are what hold the house down."
         ),
     )
+
+
+def published_view(params: Any, band: Any, prices: Sequence[Mapping[str, Any]]) -> MixingValveView:
+    """The valve mode in force, and what a dumb valve should be set to.
+
+    The price ratio is cheapest over dearest of the currently published
+    ``prices``, so the reason can say when storing is not worth much today.
+    """
+    mode = params.mixing_valve_mode
+    if not is_throttling(mode):
+        # No keys at all without a valve, so every existing capture of the
+        # coordinator's data stays byte-for-byte identical.
+        return {}
+    totals = [finite_float(entry.get("total"), 0.0) for entry in prices]
+    positives = [t for t in totals if t > 0.0]
+    ratio = min(positives) / max(positives) if len(positives) >= 2 else None
+    rec = recommend_target(comfort_min=band.min_temp, comfort_max=band.max_temp, price_ratio=ratio)
+    return {
+        "mixing_valve_mode": mode,
+        "valve_target_recommendation": {
+            "target": rec.target,
+            "reason": rec.reason,
+            "configured_target": params.mixing_valve_target or None,
+            "price_ratio": round(ratio, 3) if ratio is not None else None,
+        },
+    }
 
 
 @dataclass

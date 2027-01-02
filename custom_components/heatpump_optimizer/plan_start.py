@@ -79,6 +79,13 @@ def tank_key(config: EntryConfig, params: ThermalParameters) -> str | None:
     return key if entity else None
 
 
+def house_read(
+    health: InputHealth | None, params: ThermalParameters, readings: Sequence[rooms.RoomReading]
+) -> bool:
+    """Whether the house is measured: by its own sensor, or by the rooms that stand in for it."""
+    return reading_ok(health, CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(readings, params.two_floors) is not None
+
+
 def of(
     health: InputHealth | None,
     config: EntryConfig,
@@ -86,8 +93,7 @@ def of(
     readings: Sequence[rooms.RoomReading],
 ) -> PlanStart:
     return PlanStart(
-        reading_ok(health, CONF_INDOOR_TEMP_ENTITY)
-        or rooms.measured_c(readings, params.two_floors) is not None,
+        house_read(health, params, readings),
         reading_ok(health, CONF_LOWER_FLOOR_TEMP_ENTITY),
         reading_ok(health, tank_key(config, params)),
     )

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
@@ -34,7 +34,11 @@ from .schema_lib import vol
 from .thermal_model import dhw_start_below_c
 
 if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+
     from .coordinator import HeatPumpOptimizerCoordinator
+    from .inputs import InputHealth
+    from .pump_arbiter import ArbiterInputs, ArbiterState
 
 _WORDS = "help_check"
 #: Program codes that stand in a sentence, each with a ``word_`` text.
@@ -53,6 +57,51 @@ _QUIET = {"inside a quiet off window": "quiet_off", "inside a quiet silent windo
 #: How a way to the device is set up: whether the program commands it or only reads it.
 _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched", "smart_read": "watched"}
 _UNREAD = ("unavailable", "unknown")
+
+
+class PageSource(NamedTuple):
+    """One moment of one house: what was published, the plan and what was read for it.
+
+    :func:`source_of` is the one reader of the coordinator; the page and its
+    report are worked out from this alone.
+    """
+
+    hass: HomeAssistant
+    entry: Any
+    data: Mapping[str, Any]
+    settings: Mapping[str, Any]
+    health: InputHealth | None
+    inputs: ArbiterInputs
+    held: ArbiterState
+    readings: tuple[rooms.RoomReading, ...]
+    result: Any
+    start: plan_start.PlanStart | None
+    failures: int
+    update_failed: bool
+    stale_limit_min: float | None
+    pump_duty: Mapping[str, Any]
+    early_cutoff: Mapping[str, Any]
+
+
+def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
+    """Read ``coord`` once, writing nothing."""
+    return PageSource(
+        hass=coord.hass,
+        entry=coord.entry,
+        data=coord.data or {},
+        settings={**coord.entry.data, **coord.entry.options},
+        health=coord.input_health,
+        inputs=coord.arbiter_inputs(),
+        held=pump_arbiter.state_for(coord),
+        readings=rooms.readings_of(coord),
+        result=coord.plan_hub.result,
+        start=coord.plan_hub.start,
+        failures=coord.solve_failures,
+        update_failed=not getattr(coord, "last_update_success", True),
+        stale_limit_min=plan_stale_limit_minutes(coord.effective_config),
+        pump_duty=pump_arbiter.diagnostics_view(coord),
+        early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
+    )
 
 
 def paths(cfg: EntryConfig, mixing_valve_mode: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -81,11 +130,11 @@ def paths(cfg: EntryConfig, mixing_valve_mode: str) -> tuple[dict[str, str], dic
     return how, to
 
 
-def _has_state(coord: HeatPumpOptimizerCoordinator, target: str) -> bool | None:
+def _has_state(hass: HomeAssistant, target: str) -> bool | None:
     """Whether ``target`` has a state; None for an MQTT topic, which has none to read."""
     if "." not in target or "/" in target:
         return None
-    state = coord.hass.states.get(target)
+    state = hass.states.get(target)
     return state is not None and state.state not in _UNREAD
 
 
@@ -123,38 +172,35 @@ def _lowest_point(
             "low_lower": lower[0], "low_lower_floor": lower[1]}
 
 
-def _fault_text(coord: HeatPumpOptimizerCoordinator, entities: tuple[str, ...]) -> str | None:
-    states = [coord.hass.states.get(entity) for entity in entities]
+def _fault_text(hass: HomeAssistant, entities: tuple[str, ...]) -> str | None:
+    states = [hass.states.get(entity) for entity in entities]
     said = [s.state for s in states if s is not None and s.state not in (*_UNREAD, "")]
     return "; ".join(said) or None
 
 
 def _answers(
-    coord: HeatPumpOptimizerCoordinator, cfg: Mapping[str, Any], targets: Mapping[str, str]
+    hass: HomeAssistant, cfg: Mapping[str, Any], targets: Mapping[str, str]
 ) -> tuple[dict[str, bool | None], list[str]]:
     """Whether each way answers, and pump control's settings that do not: it writes up to four."""
-    answers = {name: _has_state(coord, target) for name, target in targets.items()}
+    answers = {name: _has_state(hass, target) for name, target in targets.items()}
     dead: list[str] = []
     if "pump_control" in targets:
         slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
-        dead = [entity for entity in slots if _has_state(coord, entity) is False]
+        dead = [entity for entity in slots if _has_state(hass, entity) is False]
         answers["pump_control"] = not dead
     return answers, dead
 
 
-def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
+def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
-    inputs = coord.arbiter_inputs()
-    cfg = {**coord.entry.data, **coord.entry.options}
-    params, config, now = coord.thermal_params, inputs.config, dt_util.now()
+    inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
+    params, config, now = inputs.params, inputs.config, dt_util.now()
     stored = EntryConfig.from_mapping(cfg)
-    result, health = coord.plan_result, coord.input_health
     ways, targets = paths(stored, params.mixing_valve_mode)
-    start = coord.plan_read
-    reads = plan_start.of(health, config, params, rooms.readings_of(coord))
+    reads = plan_start.of(health, config, params, src.readings)
     trajectory = getattr(result, "dhw_temp_trajectory", None)
-    signals = (coord.data or {}).get("heat_pump_signals") or {}
-    answers, dead = _answers(coord, cfg, targets)
+    signals = src.data.get("heat_pump_signals") or {}
+    answers, dead = _answers(src.hass, cfg, targets)
     quiet = quiet_windows.quiet_reason(cfg, now)
     return {
         "plan_start": start._asdict() if start else None,
@@ -163,18 +209,18 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "paths": ways,
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
-        "update_failed": not getattr(coord, "last_update_success", True),
-        "fault_text": _fault_text(coord, stored.heat_pump_fault_text_entities),
+        "update_failed": src.update_failed,
+        "fault_text": _fault_text(src.hass, stored.heat_pump_fault_text_entities),
         "power_sensor": bool(stored.heat_pump_power_entity),
-        "room_order": [r.entity_id for r in rooms.readings_of(coord)],
+        "room_order": [r.entity_id for r in src.readings],
         "switch": bool(stored.heat_pump_switch_entity),
         "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
         "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
-        "failures": coord.solve_failures,
+        "failures": src.failures,
         "health_read": bool(health and health.readings),
         # from the set-point the PUMP has; with none known the program's target may not be its
         "dhw_start": dhw_start_below_c(
-            pump_slots.observed(coord.hass, cfg, "dhw_setpoint"),
+            pump_slots.observed(src.hass, cfg, "dhw_setpoint"),
             getattr(inputs.state, "dhw_start_hysteresis_k", None)),
         "notice_above_k": plan_breach.NOTICE_ABOVE_K,
         "low_tank": round(float(min(trajectory[1:])), 2)
@@ -187,33 +233,31 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
         "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
-        **_lowest_point(inputs.opt_config, coord.data or {}, result, start.steps if start else (), now),
+        **_lowest_point(inputs.opt_config, src.data, result, start.steps if start else (), now),
     }
 
 
-def gather(coord: HeatPumpOptimizerCoordinator, symptom: str = "A") -> Evidence:
-    """One coordinator as the evidence tree of :mod:`help_checks`. Reads, and writes nothing."""
-    health = coord.input_health
+def gather(src: PageSource, symptom: str = "A") -> Evidence:
+    """One house as the evidence tree of :mod:`help_checks`. Reads, and writes nothing."""
     readings = {
         key: {"ok": r.ok, "problem": r.problem, "quiet": r.quiet, "entity": r.entity_id}
-        for key, r in (health.readings.items() if health else ())
+        for key, r in (src.health.readings.items() if src.health else ())
         if r.entity_id
     }
     views = {
-        "pump_duty": pump_arbiter.diagnostics_view(coord),
-        "early_cutoff": early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
-        "fault_hold": fault_hold.diagnostics_view(coord.entry),
-        "frost_hold": frost_hold.diagnostics_view(pump_arbiter.state_for(coord), coord.arbiter_inputs()),
+        "pump_duty": src.pump_duty,
+        "early_cutoff": src.early_cutoff,
+        "fault_hold": fault_hold.diagnostics_view(src.entry),
+        "frost_hold": frost_hold.diagnostics_view(src.held, src.inputs),
     }
-    data = dict(coord.data or {})
+    data = dict(src.data)
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
         data["plan_age_minutes"] = max(0.0, age / 60.0)
-        limit = plan_stale_limit_minutes(coord.effective_config)
-        if limit is not None:
-            data["plan_stale"] = data["plan_age_minutes"] > limit
-    facts = _facts(coord)
+        if src.stale_limit_min is not None:
+            data["plan_stale"] = data["plan_age_minutes"] > src.stale_limit_min
+    facts = _facts(src)
     if data.get("comfort_temp_day") is not None:
         data["comfort_temp_day"] = facts["room_wanted"]
     return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {}}, symptom)
@@ -286,12 +330,12 @@ async def _words(hass: Any, language: str) -> _Words:
 
 
 async def troubleshoot(
-    coord: HeatPumpOptimizerCoordinator, symptom: str, language: str, admin: bool
+    src: PageSource, symptom: str, language: str, admin: bool
 ) -> dict[str, Any]:
     """The page for one symptom, every row listed, as data and as text."""
     symptom = symptom.upper() if symptom.upper() in SYMPTOMS else "A"
-    say = await _words(coord.hass, language)
-    page = judge_page(gather(coord, symptom))
+    say = await _words(src.hass, language)
+    page = judge_page(gather(src, symptom))
     rows = []
     for row_id, symptoms, _judge in PAGE_ROWS:
         result, parts = page[row_id]
@@ -319,7 +363,7 @@ async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> A
     if (coord := getattr(flow._entry, "runtime_data", None)) is None:
         text = (await _words(flow.hass, flow.hass.config.language))("not_loaded")
     else:
-        text = (await troubleshoot(coord, "a", flow.hass.config.language, True))["text"]
+        text = (await troubleshoot(source_of(coord), "a", flow.hass.config.language, True))["text"]
     return flow.async_show_form(
         step_id="help_page", data_schema=vol.Schema({}), description_placeholders={"page": text}
     )

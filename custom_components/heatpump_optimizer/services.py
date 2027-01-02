@@ -1479,7 +1479,7 @@ async def handle_troubleshoot(hass: HomeAssistant, call: ServiceCall) -> dict[st
     language = call.data.get("language") or hass.config.language
     return {"help": {
         entry_id: await help_page.troubleshoot(
-            coord, call.data.get("symptom", "a"), language, help_page.is_admin(user)
+            help_page.source_of(coord), call.data.get("symptom", "a"), language, help_page.is_admin(user)
         )
         for entry_id, coord in _manual_targets(hass, call.data.get("entry_id"))
     }}

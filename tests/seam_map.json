@@ -147,7 +147,6 @@
   "_price_prior": "fetch",
   "_price_series": "fetch",
   "_pv_config": "core",
-  "_plan_start": "core",
   "_pv_export_price": "fetch",
   "_pv_forecast": "core",
   "_pv_measured_production": "core",

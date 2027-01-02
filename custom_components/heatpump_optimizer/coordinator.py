@@ -2713,8 +2713,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     optimization_running = property(lambda self: solve_gate.gate_for(self).solving)
     accuracy = _view("_accuracy")
     input_health = _view("_input_health")
-    plan_result = _view("_pipeline.hub.result")
-    plan_read = _view("_pipeline.hub.start")
+    plan_hub = _view("_pipeline.hub")
     measured_cop = _view("_learned.measured_cop")
     solve_failures = _view("_solve_failures")
     _optimization_result = _view("_pipeline.hub.result")
@@ -3223,11 +3222,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         self._pipeline.hub.run_action(action)
 
-    def _plan_start(self) -> plan_start.PlanStart:
-        """Which of house, lower floor and tank are read now; a plan keeps its own (:mod:`plan_start`)."""
-        ctx = _ctx_of(self)
-        return plan_start.of(self._input_health, ctx._config, ctx._thermal_params, rooms.readings_of(self))
-
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
         Built at each arbitration pass -- the cycle, the one-minute tick and
@@ -3246,7 +3240,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._plan_start().house)
+            house_measured=plan_start.house_read(self._input_health, ctx._thermal_params, rooms.readings_of(self)))
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -4121,7 +4115,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             provenance=lambda: self._forecast_meta(),
             pinned=lambda: self._manual_override,
             build_record=lambda start, horizon: solve_gate.paced(solve_gate.gate_for(self), self._solve_record(start, horizon), _interval_in_force(self)),
-            start=self._plan_start,
+            start=lambda: plan_start.of(self._input_health, _ctx_of(self)._config, _ctx_of(self)._thermal_params, rooms.readings_of(self)),
             optimizer=lambda record: HeatPumpOptimizer(ThermalModel(record.params), record.config),
             cutter=lambda: HeatPumpOptimizer(self._thermal_model, _ctx_of(self)._opt_config),
         ), SolveEffects(
@@ -5593,41 +5587,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
 
     def _mixing_valve_view(self) -> MixingValveView:
-        """The valve mode in force, and what a dumb valve should be set to.
-
-        ``recommend_target`` has existed since v3.7.0 and nothing called it —
-        the integration could recommend a setting and told nobody. The price
-        ratio feeding it is cheapest over dearest of the currently published
-        prices, so the reason can say when storing is not worth much today.
-        """
+        """:func:`mixing_valve.published_view` of this house and today's prices."""
         ctx = _ctx_of(self)
-        params = ctx._thermal_params
-        mode = params.mixing_valve_mode
-        if not mixing_valve.is_throttling(mode):
-            # No keys at all without a valve, so every existing capture of the
-            # coordinator's data stays byte-for-byte identical.
-            return {}
-        totals = [
-            finite_float(entry.get("total"), 0.0) for entry in self._prices
-        ]
-        positives = [t for t in totals if t > 0.0]
-        ratio = (
-            min(positives) / max(positives) if len(positives) >= 2 else None
-        )
-        rec = mixing_valve.recommend_target(
-            comfort_min=ctx._opt_config.min_temp,
-            comfort_max=ctx._opt_config.max_temp,
-            price_ratio=ratio,
-        )
-        return {
-            "mixing_valve_mode": mode,
-            "valve_target_recommendation": {
-                "target": rec.target,
-                "reason": rec.reason,
-                "configured_target": params.mixing_valve_target or None,
-                "price_ratio": round(ratio, 3) if ratio is not None else None,
-            },
-        }
+        return mixing_valve.published_view(ctx._thermal_params, ctx._opt_config, self._prices)
+
     def _build_data_dict(self) -> Payload:
         """Everything the entities read, assembled from the domain views."""
         result = self._optimization_result
