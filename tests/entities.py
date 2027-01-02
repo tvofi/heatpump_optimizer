@@ -3930,7 +3930,7 @@ _P2_CYCLE = {
 #: Steps pinned in `_P2_FENCED` (subset of the cycle's fenced calls; #1644, F1.3's carry, #4566): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
-    "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "_async_hand_back", "day_record.async_note_cycle", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
@@ -53886,6 +53886,7 @@ _R11_CL_REGISTRY = {
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('pump_slots.py', 'observed'): ('non_parameter', 'pump arbiter mode telemetry'),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('day_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),
     ('services.py', 'handle_factory_reset'): ('non_parameter', _R11_CL_WHY["orch"]),
