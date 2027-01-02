@@ -197,6 +197,12 @@ class CapacityTariff:
         }
 
 
+def _dated_by(peaks: list[float], days: list[str], when: datetime) -> tuple[list[float], list[str]]:
+    """The peaks of a month that comes back, dated up to ``when``: a later one was a wrong clock's."""
+    kept = [(kw, day) for kw, day in zip(peaks, days) if day <= f"{when:%Y-%m-%d}"]
+    return [kw for kw, _ in kept], [day for _, day in kept]
+
+
 @dataclass
 class PeakTracker:
     """The realised peaks so far this month.
@@ -283,7 +289,7 @@ class PeakTracker:
             # nothing in it.
             self._close_window(tariff)
             self._clear_window()
-            held = (self.closed_peaks, self.closed_days) if month == self.closed_month else ([], [])
+            held = _dated_by(self.closed_peaks, self.closed_days, when) if month == self.closed_month else ([], [])
             if self.month:
                 self.closed_month, self.closed_peaks, self.closed_days = self.month, self.peaks, self.peak_days
             self.month, (self.peaks, self.peak_days) = month, held
