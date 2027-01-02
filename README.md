@@ -58,7 +58,7 @@ carries a reason code you can read off the card.
 its defrost derate, the solar aperture, and internal gains are all estimated from
 your own house. So are how the loss splits between floors, your hot-water draw
 statistics, your revealed comfort preference, and a cool-only heat-curve correction. Every learner is snapshotted weekly (the last eight are
-kept), and a drift watchdog can roll them back to the last healthy snapshot.
+kept), and a drift watchdog can roll them back to the last one it had found accurate.
 
 **Knows what your electricity actually costs.** It prices spot prices from Tibber
 or a price sensor, time-of-use grid transfer fees, and the monthly capacity

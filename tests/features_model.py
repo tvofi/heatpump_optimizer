@@ -17643,6 +17643,54 @@ _ll_longest = _ll_learners(_ll_t2())._longest_h()
 _ll_gates = (_ll_gate(0.5), _ll_gate(0.5, heated=True), _ll_gate(_ll_longest)[1], _ll_gate(_ll_longest + 0.01)[1])
 R.check("D2-s4-02: both tanks learn from a quiet fall, neither from a heated one; the buffer's longest cycle counts, a longer gap does not",
         _ll_gates == ((1, 1), (0, 0), 1, 0), f"{_ll_gates}")
+
+
+def _ll_broken(how=None):
+    """``(interval, observed rate)`` a tank and a buffer read off a stepped fall of 1 C an hour, the
+    interval after the third fall refused, heated or 30 hours long (``how``)."""
+    c = _ll_t2(dhw_enabled=True, dhw_temp_entity="sensor.tank", buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buf")
+    tank, house, step, real, seen = c._dhw_learner, _ll_learners(c), [0], _ll_dhw.dt_util.now, []
+
+    async def quiet(*_a, **_k):
+        return None
+
+    def heard(decay):
+        fold, out = decay.fold, []
+
+        def read(*args):
+            got = fold(*args)
+            out.extend([] if got is None else [(step[0], round(got[0], 6))])
+            return got
+        decay.fold = read
+        seen.append(out)
+
+    heard(tank.standby.decay)
+    heard(house._buffer_decay)
+    tank.async_save_profile = tank.async_save_draws = house.async_save = quiet
+    tank._heating_active = lambda: how == "heated" and step[0] == 7
+    tank._frozen = c._learning_frozen = lambda *_a, **_k: "defrost" if how == "refused" and step[0] == 7 else None
+    try:
+        for step[0] in range(14):
+            c._current_action = {"power": 2.0 if tank._heating_active() else 0.0}
+            _ll_dhw.dt_util.now = lambda: _LL_D0 + _ll_td(hours=0.5 * step[0] + 30.0 * (how == "gap" and step[0] >= 7))
+            _ll_aio.run(tank.async_learn_dynamics(50.0 - step[0] // 2))
+            _ll_aio.run(house.async_learn_buffer(50.0 - step[0] // 2))
+    finally:
+        _ll_dhw.dt_util.now = real
+    return seen
+
+
+def _ll_hourly(*ends):
+    """The standby rate of falls of 1 C, an hour each and ending at ``ends``, in a room of 20 C."""
+    return round(25.0 * sum(float(_ll_np.log((end - 19.0) / (end - 20.0))) for end in ends) / len(ends), 6)
+
+
+_ll_breaks = {how: _ll_broken(how) for how in (None, "refused", "gap", "heated")}
+R.check("D2-s4-02: a refused, a missing or a heated interval between two falls of a stepped sensor ends the timing in both tanks: "
+        "the next fall only marks, so none is read over too few hours; null: unbroken, the third timed fall makes the observation",
+        _ll_breaks == {None: [[(8, _ll_hourly(48.0, 47.0, 46.0))]] * 2, "refused": [[(10, _ll_hourly(48.0, 47.0, 45.0))]] * 2,
+                       "gap": [[(10, _ll_hourly(48.0, 47.0, 45.0))]] * 2, "heated": [[(12, _ll_hourly(48.0, 47.0, 44.0))]] * 2},
+        f"{_ll_breaks}")
 _ll_zero = _ll_fab.StandbyDecay(0.25, 5.0)
 for _ll_pair in ((30.0, 30.0, 0.5), (30.0, 29.5, 0.5), (29.5, 29.5, 0.0)):
     _ll_zero.fold(0.3, 20.0 + _ll_pair[0], 20.0 + _ll_pair[1], _ll_pair[2], (0.05, 3.0), 20.0)
