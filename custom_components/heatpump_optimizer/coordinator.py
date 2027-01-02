@@ -5337,7 +5337,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_hold_hours": round(self._thermal_model.dhw_hold_hours(), 1) if params.dhw_enabled else 0.0,
             "dhw_windows": (planned_windows or format_windows(params.dhw_demand_windows)) if params.dhw_enabled else "",
             "dhw_schedule_enabled": params.dhw_schedule_enabled,
-            "dhw_in_demand_window": self._dhw_in_demand_window(),
+            "dhw_in_demand_window": params.dhw_enabled and self._dhw_in_demand_window(),
             "dhw_next_window_in_hours": self._dhw_next_window_in_hours() if params.dhw_enabled else None,
             "dhw_idle_min_temperature": params.dhw_idle_min_temp,
             "dhw_legionella_enabled": params.dhw_legionella_enabled,

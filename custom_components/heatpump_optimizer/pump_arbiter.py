@@ -221,7 +221,7 @@ from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
-from .drift import utc_elapsed_seconds, utc_shift
+from .drift import not_ahead, utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
 from .thermal_model import (
     configured_flow_heat_c,
@@ -1411,11 +1411,11 @@ def hold(coord: Any, now: datetime) -> None:
     The first differing reading is rewritten at once; one that still differs
     after that rewrite is warned about and retried every few minutes. Until the pump :func:`_settled` none is a miss.
     """
-    held = state_for(coord)
-    inp = coord.arbiter_inputs()
+    held, inp = state_for(coord), coord.arbiter_inputs()
     settled, taken = _settled(inp, now), set()
-    for slot, (value, at) in list(held.written.items()):
-        observed = _observed(inp, slot)
+    for slot, (value, sent) in list(held.written.items()):
+        observed, at = _observed(inp, slot), not_ahead(sent, now) or now
+        held.written[slot] = value, at
         if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):

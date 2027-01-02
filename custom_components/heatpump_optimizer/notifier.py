@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN
+from .const import DOMAIN, SOLVING_MODES
 from . import plan_rows
 from .payload import Payload
 from .wood_fuel import saving_includes_wood
@@ -165,9 +165,9 @@ def _plan(data: Payload) -> Detected:
 
 
 def _manual(data: Payload) -> Detected:
-    if "manual_plan" not in data:  # published only while an override is active
-        return None
-    plan = data["manual_plan"] or {}
+    plan = data.get("manual_plan")
+    if plan is None:  # in force it is published by every solving mode, and by no other
+        return {} if data.get("mode") in SOLVING_MODES else None
     found: dict[str, Occurrence] = {}
     for channel, rows in (
         ("space", plan.get("released_space")), ("dhw", plan.get("released_dhw")),

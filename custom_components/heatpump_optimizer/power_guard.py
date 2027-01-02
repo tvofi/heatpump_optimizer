@@ -127,7 +127,7 @@ class GuardState(EvidenceNotes):
         """Whether this event arrives too soon after the last processed one."""
         if self._last_event is None:
             return False
-        return utc_elapsed_seconds(now, self._last_event) < MIN_EVENT_SPACING_S
+        return 0.0 <= utc_elapsed_seconds(now, self._last_event) < MIN_EVENT_SPACING_S
 
     def update(
         self,
