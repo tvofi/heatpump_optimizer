@@ -2603,7 +2603,7 @@
         "run_pump_commands": "Ja, via {path}.",
         "plan_mode": "Det lages ingen plan i modusen {mode}.",
         "plan_failed": "Siste beregning mislyktes, {n} på rad. Årsaken finnes under \"Last ned diagnostikk\".",
-        "plan_none": "Det er ikke laget noen plan siden start. Den første kan ta noen minutter.",
+        "plan_none": "Det er ikke laget noen plan siden start.",
         "plan_stale": "Laget for {age} min siden, eldre enn den får være. Programmet sender ingenting ut fra den.",
         "plan_short": "Forkortet: enheten rakk ikke hele lengden i tide.",
         "plan_made": "Laget for {age} min siden, full lengde.",
@@ -2637,7 +2637,7 @@
         "pump_dhw_blocked": "Dens egen modus har varmtvannet av.",
         "pump_mode_ok": "Modusen tillater det.",
         "holds_frost": "Holdes på: det er kaldt ute, og en pumpe uten strøm kan ikke beskytte seg.",
-        "holds_frost_no_reading": "Holdes på for å beskytte den: utesensoren svarer ikke.",
+        "holds_frost_no_reading": "Holdes på for å beskytte den: utetemperaturen er ikke kjent.",
         "holds_frost_unread": "Frost kan ikke vurderes: ingen utetemperatur.",
         "holds_frost_off": "Holdes ikke på på grunn av frost.",
         "holds_fault": "Kommandoer venter til feilen er borte.",
@@ -2700,8 +2700,8 @@
         "symptom_j": "Det jeg endret hadde ingen virkning, eller ble avvist",
         "symptom_k": "Ingenting skjer etter en omstart",
         "not_loaded": "Integrasjonen kjører ikke, så det er ingenting å vise. Rett det som stoppet den, og prøv igjen.",
-        "run_pump_update_failed": "Siste oppdatering mislyktes, så det siden viser kan være gammelt. Ingenting er kjent sendt nå.",
-        "plan_update_failed": "Siste oppdatering mislyktes; planen som vises andre steder ble lest før det.",
+        "run_pump_update_failed": "Ingen oppdatering har lyktes siden {read}, så det siden viser kan være gammelt. Ingenting er kjent sendt nå.",
+        "plan_update_failed": "Ingen oppdatering har lyktes siden {read}; planen som vises andre steder er fra før det.",
         "run_pump_plans_only_bare": "Nei: pumpen følger sine egne innstillinger, og planen sparer ingenting før en måte å styre pumpen på er valgt.",
         "sensors_problem_now": "{role}: {problem}.",
         "sensors_room_dead": "Romtermometer {n}: {problem}.",
@@ -2712,7 +2712,7 @@
         "rooms_average_only": "{c} °C, gjennomsnittet av rommene.",
         "rooms_average_low": "{c} °C, gjennomsnittet av rommene, under laveste tillatte på dette tidspunktet, {lo} °C.",
         "obeyed_missed_nostart": "Ikke i {n} av {m} steg. Sist: {last}.",
-        "obeyed_unmeasured_wait": "Ingen steg er vurdert ennå.",
+        "obeyed_unmeasured_wait": "Ingen steg viser ennå om den gjør det.",
         "obeyed_delivered_part": "Sett i {n} av de siste {m} stegene; ikke alle de andre kunne vurderes.",
         "hot_water_now_plain": "{c} °C i tanken.",
         "plan_cold_breach_unknown": "Nei: inntil {gap} °C under den. Ingen enkelt grense er kjent som årsak.",
@@ -2761,6 +2761,7 @@
         "word_missing_entity": "enheten finnes ikke",
         "word_unavailable": "utilgjengelig",
         "word_stale": "for gammel",
+        "word_start": "start",
         "word_not_numeric": "ikke et tall",
         "word_implausible": "en usannsynlig verdi",
         "word_unknown_value": "en ukjent verdi",
@@ -2778,7 +2779,7 @@
         "word_step": "pågår",
         "word_relax": "avkjøles",
         "hot_water_unread": "Ikke lest siden start.",
-        "old": "Den siste oppdateringen mislyktes, så dette er ikke kjent nå.",
+        "old": "Ingen oppdatering har lyktes siden {read}, så dette er ikke kjent nå.",
         "rooms_room_below": "Rom {n}: {c} °C, under laveste tillatte på dette tidspunktet, {lo} °C.",
         "rooms_group_now": "Sonegruppe {n}: {c} °C; laveste tillatte på dette tidspunktet er {lo} °C.",
         "rooms_group_below": "Sonegruppe {n}: {c} °C, under laveste tillatte på dette tidspunktet, {lo} °C.",
@@ -4217,7 +4218,7 @@
         },
         "language": {
           "name": "Språk",
-          "description": "Språket i svaret. Tomt gir Home Assistants språk."
+          "description": "Språket i svaret: da, de, en, fi, nb eller sv. Tomt gir Home Assistants språk; annet besvares på engelsk."
         }
       }
     }

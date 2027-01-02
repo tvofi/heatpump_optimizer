@@ -67,7 +67,7 @@ def _hp_says(row, symptom="A", **edits):
     return [(p.result, p.code) for p in parts]
 
 
-_HP_ON = {"D__mode": "auto", "D__plan_age_minutes": 5.0, "C__paths": {"power_switch": "commanded"}, "C__answers__power_switch": True}
+_HP_ON = {"D__mode": "auto", "D__plan_age_minutes": 5.0, "C__paths": {"power_switch": "commanded"}, "C__answers__power_switch": True, "C__commanded": True}
 _HP_PLAN = {"D__mode": "auto", "D__optimization_status": "optimal", "D__plan_age_minutes": 5.0}
 _HP_KEEPS = {"D__mode": "auto", "C__plan_start": {"house": True, "lower_floor": True, "tank": True},
              "C__notice_above_k": 0.5, "D__dhw_enabled": True}
@@ -171,7 +171,7 @@ _HP_CASES = [
     ("obeyed", "A", _hp_steps("not-startable"), [("shown", "missed")]),
     ("obeyed", "A", _hp_steps("idle-instead"), [("shown", "missed")]),
     ("obeyed", "A", _hp_steps("unmeasured"), [("cannot_tell", "unmeasured")]),
-    ("obeyed", "A", _hp_steps("delivered", "idle"), [("fine", "delivered")]),
+    ("obeyed", "A", _hp_steps("delivered", "delivered"), [("fine", "delivered")]),
     ("pump", "A", {}, [("not_in_this_house", "no_sensor")]),
     ("pump", "A", {"H__heat_pump_online_entity__ok": True, "D__heat_pump_signals__online": True}, [("fine", "online_ok")]),
     ("pump", "A", {"H__heat_pump_online_entity__ok": True, "D__heat_pump_signals__online": False}, [("look_here", "online")]),
@@ -334,14 +334,14 @@ R.check("every part, row, result and symptom has a text in all six languages, no
 
 
 # --- a real coordinator: what the plan started from, who sees what, the action and the options page
-def _hp_house(tank="50.0", silent=()):
+def _hp_house(tank="50.0", silent=(), **extra):
     states = {"sensor.in": FakeState("21.0"), "sensor.out": FakeState("1.0"), "sensor.tank": FakeState(tank),
               "sensor.prices": FakeState("0.5")}
     for entity in silent:
         states[entity] = FakeState("unavailable")
     hass = FakeHass(states)
     coord = Coord(hass, FakeEntry(data={**_HP_HOUSE, "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out",
-                                        "dhw_enabled": True, "dhw_temp_entity": "sensor.tank"}))
+                                        "dhw_enabled": True, "dhw_temp_entity": "sensor.tank", **extra}))
     coord._snapshots_loaded = True
 
     async def _cycle():
@@ -454,7 +454,7 @@ def _hpr_codes(row, symptom="A", **tree):
 
 
 R.check("A2 a stale plan is an alarm only in a mode that solves: Comfort commands the pump without one",
-        _hpr_codes("run_pump", D={"mode": "comfort", "plan_stale": True}, C={"paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}}) == ["commands"]
+        _hpr_codes("run_pump", D={"mode": "comfort", "plan_stale": True}, C={"paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}, "commanded": True}) == ["commands"]
         and _hpr_codes("run_pump", D={"mode": "auto", "plan_stale": True}, C={"paths": {"power_switch": "commanded"}}) == ["stale"], "")
 R.check("B1 while the last update fails the rows that read the payload say so, and no row is Fine",
         _hpr_codes("run_pump", D={"mode": "auto", "plan_age_minutes": 45.0}, C={"update_failed": True, "paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}}) == ["update_failed"]
@@ -520,6 +520,8 @@ R.check("while updates fail no row shows an old value: one sentence says so once
         and not any(code == "old" for parts in _hpr_old[False].values() for _r, code in parts)
         and _hpr(("hot_water",), C={"update_failed": True})["hot_water"] == [("not_in_this_house", "no_tank")]
         and _hpr(("sensors",), D={"input_health": "ok", "input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}, C={"update_failed": True})["sensors"]
+        == [("cannot_tell", "old")]
+        and _hpr(("sensors",), H={"indoor_temp_entity": {"ok": False, "quiet": False, "problem": "unavailable", "entity": "s"}}, C={"update_failed": True, "health_live": True})["sensors"]
         == [("look_here", "problem_now"), ("cannot_tell", "old")], f"{_hpr_old[True]}")
 _HP_UNSAID = {("your_choice", "away"), ("your_choice", "no_away"), ("holds", "quiet"), ("holds", "quiet_not_now")}  # they say when the home is quiet or empty
 _HP_LISTED = {(row, code) for row, codes in _hp_report.REPORT.items() for code in codes}
@@ -555,9 +557,8 @@ _hpr_srcs = _hp_page.source_of(_hp_live)._replace(entry=_hpr_owner)
 R.check("a set-up check is kept with what it asked once per rule; a rule that reads entries alone is no comparison, and the page reads the record",
         _hpr_before is None and (_hpr_rec.findings, _hpr_rec.judged, _hpr_rec.unjudged) == (("power",), 3, 1)
         and _hp_page.gather(_hpr_srcs).tree["R"]["setup_check"]["findings"] == ("power",) and _hp_page.gather(_hp_page.source_of(_hp_live)).tree["R"]["setup_check"] is None, f"{_hpr_rec}")
-R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
-        [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
-        and sorted(_hp_page.SHIPPED_LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")
+R.check("the shipped languages are the six with a translation file",
+        sorted(_hp_page.SHIPPED_LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")
 R.check("C4 the page calls the pump's windows by the names their fields have, in every language",
         all((f := json.loads((_HP_PKG / f"translations/{lang}.json").read_text(encoding="utf-8"))["services"]["set_thermal_parameters"]["fields"])
             and t["word_quiet_off"] == f["quiet_off_windows"]["name"] and t["word_quiet_silent"] == f["quiet_silent_windows"]["name"]
@@ -655,5 +656,128 @@ R.check("step 2 edges: no planned starts before a plan or without a count; what 
         and _hpr_codes("obeyed", V={"pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "delivered"}]}}}, C={"paths": {"pump_control": "commanded"}, "update_failed": True}) == ["old"]
         and _hpr_codes("setup", R={"setup_check": _HP_CHECK}, C={"update_failed": True}) == ["no_finding"]
         and [_hp_report._shown("number", v, ()) for v in (True, None, 2, 2.50, "x")] == [None, None, "2", "2.5", None] and _hp_report._shown("code", True, {"True"}) is None, "")
+
+
+# --- the fix review of step 1: a row states as present only what this cycle read
+def _hp_fail(coord, **states):
+    """Updates fail as the product's do: the reads run, then UpdateFailed."""
+    for entity, value in states.items():
+        coord.hass.states.set(entity.replace("__", "."), FakeState(value))
+    _hp_asyncio.run(coord._update_current_state())
+    coord.last_update_success = False
+    return coord
+
+
+def _hp_row(coord, row, symptom="A"):
+    return [(p.result, p.code) for p in _hp_run(_hp_page.gather(_hp_page.source_of(coord), symptom))[row][1]]
+
+
+def _hp_since(coord, row):
+    return next((p.values.get("read") for p in _hp_run(_hp_page.gather(_hp_page.source_of(coord)))[row][1] if p.code == "old"), None)
+
+
+_hpf = _hp_house()
+_hp_early = _hp_page.early_cutoff.state_for(_hpf)
+_hp_early.cut_this_cycle = True
+_hp_cut, _hp_read = _hp_row(_hpf, "holds"), _hpf.data["input_ages_at"]
+_hp_fail(_hpf, sensor__in="17.5")
+R.check("F1a an early stop is not said while updates fail, and the row says since when it does not know",
+        ("look_here", "warm_enough") in _hp_cut and _hp_row(_hpf, "holds") == [("cannot_tell", "old")]
+        and _hp_since(_hpf, "holds") == _hp_read, f"{_hp_cut} {_hp_row(_hpf, 'holds')} {_hp_since(_hpf, 'holds')} {_hp_read}")
+_hpf = _hp_house(silent=("sensor.in",))
+_hp_before = _hp_row(_hpf, "sensors")
+_hp_fail(_hpf, sensor__in="21.0")
+R.check("F1b a sensor silent in the last good cycle and read in the failing one is not said to be unavailable",
+        ("look_here", "problem_now") in _hp_before or ("look_here", "problem") in _hp_before, f"{_hp_before}")
+R.check("F1b its row then is what cannot be known", _hp_row(_hpf, "sensors") == [("cannot_tell", "old")], f"{_hp_row(_hpf, 'sensors')}")
+_hpf = _hp_fail(_hp_house(), sensor__in="unavailable")
+R.check("F1b a sensor that stops answering while updates fail is named",
+        _hp_row(_hpf, "sensors") == [("look_here", "problem_now"), ("cannot_tell", "old")], f"{_hp_row(_hpf, 'sensors')}")
+_hp_room = Coord(FakeHass({"sensor.a": FakeState("unavailable"), "sensor.b": FakeState("20.0"), "sensor.out": FakeState("1.0")}),
+                 FakeEntry(data={**_HP_HOUSE, "outdoor_temp_entity": "sensor.out", "room_temperature_entities": ["sensor.a", "sensor.b"]}))
+_hp_room._snapshots_loaded = True
+_hp_asyncio.run(_hp_room._update_current_state())
+_hp_room.data = _hp_room._build_data_dict()
+_hp_before = _hp_row(_hp_room, "sensors")
+_hp_fail(_hp_room, sensor__a="20.5")
+R.check("F1b a room thermometer dead in the last good cycle and read in the failing one is not named dead",
+        ("look_here", "room_dead") in _hp_before and _hp_row(_hp_room, "sensors") == [("cannot_tell", "old")],
+        f"{_hp_before} {_hp_row(_hp_room, 'sensors')}")
+_hp_fail(_hp_room, sensor__b="unavailable")
+R.check("F1b one that dies while updates fail is named", ("look_here", "room_dead") in _hp_row(_hp_room, "sensors"), f"{_hp_row(_hp_room, 'sensors')}")
+_hpf = _hp_fail(_hp_house())
+_hpf._mode = "off"
+R.check("F1 the mode is the one in force, not the last good payload's", _hp_row(_hpf, "run_pump") == [("look_here", "off")], f"{_hp_row(_hpf, 'run_pump')}")
+_hp_frostc = _hp_house()
+_hp_frostc.entry.data.update(heat_pump_switch_entity="switch.pump", frost_hold=True)
+_hp_frostc.hass.states.set("switch.pump", FakeState("on"))
+_hp_page.pump_arbiter.state_for(_hp_frostc).frost_holding = True
+_hp_frost_live = _hp_row(_hp_frostc, "holds")
+_hp_fail(_hp_frostc)
+R.check("F1 a frost hold written before the failure is not said to be in force", any(c == "frost" or c == "frost_off" for _r, c in _hp_frost_live) and _hp_row(_hp_frostc, "holds") == [("cannot_tell", "old")], f"{_hp_frost_live} {_hp_row(_hp_frostc, 'holds')}")
+_hpf = _hp_house(pump_duty_mode="control", heat_pump_switch_entity="switch.pump")
+_hp_held = _hp_page.pump_arbiter.state_for(_hpf)
+_hp_held.log.extend({"verdict": "no-rise"} for _n in range(3))
+_hp_before = _hp_row(_hpf, "obeyed")
+_hp_fail(_hpf)
+R.check("F1 the ledger's steps are not said as the last ones while updates fail",
+        _hp_before == [("shown", "missed_nostart")] and _hp_row(_hpf, "obeyed") == [("cannot_tell", "old")],
+        f"{_hp_before} {_hp_row(_hpf, 'obeyed')}")
+
+_hp_blind = Coord(FakeHass({"sensor.prices": FakeState("0.5")}),
+                  FakeEntry(data={**_HP_HOUSE, "heat_pump_switch_entity": "switch.pump", "frost_hold": True}))
+_hp_blind._snapshots_loaded = True
+_hp_asyncio.run(_hp_blind._update_current_state())
+_hp_blind.data = _hp_blind._build_data_dict()
+_hp_page.pump_arbiter.state_for(_hp_blind).frost_holding = True
+_hp_sensor_word = {"source": "sensor", "en": "sensor", "sv": "givare", "da": "sensor", "nb": "sensor", "de": "sensor", "fi": "anturi"}
+_hp_named = [lang for lang, t in _HP_TEXTS.items() if _hp_sensor_word[lang] in t["holds_frost_no_reading"].lower()]
+R.check("F2 with no outdoor sensor set up a frost hold names no sensor that does not answer",
+        _hp_row(_hp_blind, "holds")[0][1] == "frost_no_reading" and not _hp_named, f"{_hp_row(_hp_blind, 'holds')} {_hp_named}")
+
+_hp_other = ("device-fault", "frost-hold", "incomplete", "baseline", "unmeasured")
+R.check("F3 two delivered steps among others of any kind are not Fine",
+        all(_hp_says("obeyed", **_hp_steps("delivered", "delivered", v))[0] == ("shown", "delivered_part") for v in _hp_other),
+        f"{[_hp_says('obeyed', **_hp_steps('delivered', 'delivered', v)) for v in _hp_other]}")
+R.check("F3 steps held for a fault or frost are not a pump that reports nothing",
+        [_hp_says("obeyed", **_hp_steps(v))[0] for v in ("device-fault", "frost-hold", "incomplete", "baseline", "unmeasured")]
+        == [("cannot_tell", "unmeasured_wait")] * 4 + [("cannot_tell", "unmeasured")], "")
+
+_hp_comf = _hp_house()
+_hp_comf.entry.data.update(heat_pump_switch_entity="switch.pump")
+_hp_comf.hass.states.set("switch.pump", FakeState("off"))
+_hp_comf._mode = "comfort"
+_hp_comf._skip_solve_once = True
+_hp_comf.data = _hp_asyncio.run(_hp_comf._async_update_data())
+_hp_first = _hp_run(_hp_page.gather(_hp_page.source_of(_hp_comf), "K"))["run_pump"]
+_hp_sent = [c for c in _hp_comf.hass.services.calls if c[0] != "weather"]
+R.check("F4 in Comfort after a restart, before any command, the pump's row is not Fine",
+        not _hp_sent and _hp_first[0] != "fine", f"{_hp_sent} {_hp_first}")
+_hp_comf.data = _hp_asyncio.run(_hp_comf._async_update_data())
+R.check("F4 null: after a cycle that commands, it is Fine", _hp_row(_hp_comf, "run_pump", "K")[-1] == ("fine", "commands"), f"{_hp_row(_hp_comf, 'run_pump', 'K')}")
+
+R.check("the action answers in one of the six shipped codes, and in English for anything else",
+        [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "en", "en", "en", "en"]
+        and _hp_page.language_of(None, "fr") == "en", "")
+
+_hpf = _hp_house(silent=("sensor.in",))
+_hpf.last_update_success = False
+R.check("a cycle that failed before its reads names no sensor: the last readings are the good cycle's own",
+        _hp_row(_hpf, "sensors") == [("cannot_tell", "old")], f"{_hp_row(_hpf, 'sensors')}")
+_hp_since_say = _hp_page._Words({"old": "since {read}", "word_start": "the start"}, {}, {})
+_hp_when = "2026-01-15T10:00:00+00:00"
+R.check("the sentence says since when in the home's own clock, and says the start where nothing was ever published",
+        [_hp_since_say.say("x", _hp_checks.part("cannot_tell", "old", read=v), False) for v in (None, _hp_when)]
+        == ["since the start", f"since {_hp_dt.as_local(_hp_dt.parse_datetime(_hp_when)).strftime('%Y-%m-%d %H:%M')}"], "")
+_hp_unplanned = _hp_page.source_of(_hp_fresh)._replace(data={"current_action": {"space_reason": "x"}}, mode="comfort")
+_hp_comf_ans = _hp_asyncio.run(_hp_page.troubleshoot(_hp_unplanned, "a", "en", True))
+_hp_yours = next(line for line in _hp_comf_ans["text"].split("\n\n") if "name_your_choice" in line)
+R.check("a sentence that several parts of one row share is written once in the page's text",
+        next(r for r in _hp_comf_ans["rows"] if r["id"] == "your_choice")["text"] == ["unproved"] * 4 and _hp_yours.count("unproved") == 1,
+        _hp_yours)
+
+R.check("while updates fail a sensor that reports only changes is said to be quiet, not faulty, and one with no reason stays unanswered",
+        _hpr(("sensors",), H={"a": {"ok": False, "quiet": True, "problem": "stale", "entity": "s"}, "b": {"ok": False, "quiet": False, "problem": None, "entity": "t"}},
+                C={"update_failed": True, "health_live": True})["sensors"] == [("shown", "quiet"), ("cannot_tell", "no_answer"), ("cannot_tell", "old")], "")
 
 sys.exit(R.close("HELP PAGE CHECKS"))

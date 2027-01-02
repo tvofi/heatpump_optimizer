@@ -2603,7 +2603,7 @@
         "run_pump_commands": "Ja, via {path}.",
         "plan_mode": "Ingen plan görs i läget {mode}.",
         "plan_failed": "Senaste beräkningen misslyckades, {n} i rad. Orsaken finns under \"Ladda ner diagnostik\".",
-        "plan_none": "Ingen plan har gjorts sedan starten. Den första kan ta några minuter.",
+        "plan_none": "Ingen plan har gjorts sedan starten.",
         "plan_stale": "Gjord för {age} min sedan, äldre än den får vara. Programmet skickar inget utifrån den.",
         "plan_short": "Förkortad: den här enheten hann inte med hela längden.",
         "plan_made": "Gjord för {age} min sedan, full längd.",
@@ -2637,7 +2637,7 @@
         "pump_dhw_blocked": "Dess eget läge har varmvattnet avstängt.",
         "pump_mode_ok": "Dess läge tillåter det.",
         "holds_frost": "Hålls på: det är kallt ute, och en pump utan ström kan inte skydda sig.",
-        "holds_frost_no_reading": "Hålls på för att skydda den: utegivaren svarar inte.",
+        "holds_frost_no_reading": "Hålls på för att skydda den: utetemperaturen är inte känd.",
         "holds_frost_unread": "Frost går inte att bedöma: ingen utetemperatur.",
         "holds_frost_off": "Hålls inte på för frostens skull.",
         "holds_fault": "Kommandon väntar tills felet är borta.",
@@ -2700,8 +2700,8 @@
         "symptom_j": "Det jag ändrade fick ingen effekt, eller nekades",
         "symptom_k": "Inget händer efter en omstart",
         "not_loaded": "Integrationen körs inte, så det finns inget att visa. Rätta det som stoppade den och försök igen.",
-        "run_pump_update_failed": "Senaste uppdateringen misslyckades, så det sidan visar kan vara gammalt. Inget är känt som skickat just nu.",
-        "plan_update_failed": "Senaste uppdateringen misslyckades; planen som visas på andra ställen lästes före det.",
+        "run_pump_update_failed": "Ingen uppdatering har lyckats sedan {read}, så det sidan visar kan vara gammalt. Inget är känt som skickat just nu.",
+        "plan_update_failed": "Ingen uppdatering har lyckats sedan {read}; planen som visas på andra ställen är från före det.",
         "run_pump_plans_only_bare": "Nej: pumpen följer sina egna reglage, och planen sparar inget förrän ett sätt att styra pumpen har valts.",
         "sensors_problem_now": "{role}: {problem}.",
         "sensors_room_dead": "Rumsgivare {n}: {problem}.",
@@ -2712,8 +2712,8 @@
         "rooms_average_only": "{c} °C, rummens medelvärde.",
         "rooms_average_low": "{c} °C, rummens medelvärde, under lägsta tillåtna vid den här timmen, {lo} °C.",
         "obeyed_missed_nostart": "Inte i {n} av {m} steg. Senast: {last}.",
-        "obeyed_unmeasured_wait": "Inget steg har bedömts än.",
-        "obeyed_delivered_part": "Sett i {n} av de senaste {m} stegen; alla de andra gick inte att bedöma.",
+        "obeyed_unmeasured_wait": "Inget steg visar ännu om den gör det.",
+        "obeyed_delivered_part": "Sett i {n} av de senaste {m} stegen; inte alla de andra gick att bedöma.",
         "hot_water_now_plain": "{c} °C i tanken.",
         "plan_cold_breach_unknown": "Nej: upp till {gap} °C under den. Ingen enskild gräns är känd som orsak.",
         "plan_cold_breach_calculated_unknown": "Den kan falla upp till {gap} °C under. Det är inte säkert: planen utgick från en beräknad temperatur.",
@@ -2761,6 +2761,7 @@
         "word_missing_entity": "entiteten hittas inte",
         "word_unavailable": "otillgänglig",
         "word_stale": "för gammalt",
+        "word_start": "starten",
         "word_not_numeric": "inget tal",
         "word_implausible": "ett orimligt värde",
         "word_unknown_value": "ett okänt värde",
@@ -2778,7 +2779,7 @@
         "word_step": "pågår",
         "word_relax": "avsvalnar",
         "hot_water_unread": "Inte avläst sedan starten.",
-        "old": "Den senaste uppdateringen misslyckades, så detta är inte känt just nu.",
+        "old": "Ingen uppdatering har lyckats sedan {read}, så detta är inte känt just nu.",
         "rooms_room_below": "Rum {n}: {c} °C, under lägsta tillåtna vid den här timmen, {lo} °C.",
         "rooms_group_now": "Zongrupp {n}: {c} °C; lägsta tillåtna vid den här timmen är {lo} °C.",
         "rooms_group_below": "Zongrupp {n}: {c} °C, under lägsta tillåtna vid den här timmen, {lo} °C.",
@@ -4217,7 +4218,7 @@
         },
         "language": {
           "name": "Språk",
-          "description": "Svarets språk. Tomt ger Home Assistants språk."
+          "description": "Svarets språk: da, de, en, fi, nb eller sv. Tomt ger Home Assistants språk; annat besvaras på engelska."
         }
       }
     }

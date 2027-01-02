@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:gather GUARD_OFF d2301a0b",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if src.mode is not None:  # the mode in force, which the last published payload may be behind",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the mode in force, which the last published payload may be behind`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
