@@ -25,7 +25,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R13-GATE-test-box (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-GATE-writer-reviewer (stage in-review): no branch pushed yet, so nothing to fetch
 - R13-ROSTER-derived-done (stage in-progress): no branch pushed yet, so nothing to fetch
-- R13-POLICY-standin (stage in-progress): no branch pushed yet, so nothing to fetch
+- R13-POLICY-standin (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-POLICY-full-universe (stage carries-open): no branch pushed yet, so nothing to fetch
 - R13-PLAN-one-date (stage in-progress): no branch pushed yet, so nothing to fetch
 - R13-LOOPS-end (stage carries-open): no branch pushed yet, so nothing to fetch

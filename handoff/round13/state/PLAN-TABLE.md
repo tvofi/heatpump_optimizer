@@ -199,7 +199,7 @@ gantt
 | R13-GATE-writer-reviewer | C | 2 | in-review | #5338 | opus/opus | - | F3: a reviewer is not a writer of the branch. |  |
 | R13-GATE-no-admin | C | 3 | not-started | #5337, #5462 | opus/opus | - | F4 and F5; needs the owner's own steps. |  |
 | R13-ROSTER-derived-done | C | 1 | in-progress | #5378, #5439 | opus/opus | - | F6: done is read from main, never typed. |  |
-| R13-POLICY-standin | C | 1 | in-progress | #3656, #4625, #4735, #4978, #4979, #4980, #5385, #5390, #5392, #5393, #5417, #5461, #5494, #5495, #5496, #5796 | opus/opus | - | Policy texts of the gate groups; owner approves before merge. |  |
+| R13-POLICY-standin | C | 1 | carries-open | #3656, #4625, #4735, #4978, #4979, #4980, #5385, #5390, #5392, #5393, #5417, #5461, #5494, #5495, #5496, #5796 | opus/opus | - | Policy texts of the gate groups; owner approves before merge. |  |
 | R13-POLICY-full-universe | C | 1 | carries-open | - | opus/opus | - | Every finder covers the whole dimension every round (owner, 2026-12-31). |  |
 | R13-PLAN-one-date | C | 2 | in-progress | - | opus/opus | - | F8: one mechanical closing date; before the fix phase's first date. |  |
 | R13-LOOPS-end | C | 1 | carries-open | #5358, #5422 | opus/opus | - | F9: a loop ends when its work ends. |  |
