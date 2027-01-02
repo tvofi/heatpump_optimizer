@@ -13,3 +13,12 @@ lane_skip 4, harness_headers 5, harness 1, ha_floor 1, nightly_status 6, ha_cont
 ## Traps
 - Measure with tests/comment_ratchet.py; `--text-only <ref>` shows that no code changed and no line moved. The finder's own harness for 149 counts frozen headers (36 before and after), and for 150 it reads 0 under a Python without numpy; neither says the sentence is right.
 - 154: main's tuple in option_resubmit names six pages and its docstring five. The assistant's removal takes one away; that branch must name setup_check in the docstring.
+- 143: the stub's as_utc is not upstream's. Home Assistant's own reads a stamp without a zone in DEFAULT_TIME_ZONE; the stub reads it as UTC. The patch makes the docstring say so. The better repair is code, in a group that may change the stub: `value.replace(tzinfo=DEFAULT_TIME_ZONE).astimezone(timezone.utc)`, docstring "Upstream ``as_utc``: a naive stamp is read in DEFAULT_TIME_ZONE, an aware one is converted." Failing test: under HASTUB_TZ=Europe/Stockholm, `dt.as_utc(datetime(2027, 7, 1, 12))` must be 10:00 UTC.
+- 161: a second false sentence in the same docstring: drift.py does import from the package (`from .const import finite_float, typed_number`).
+- 168: the check with the literal 255.2 needs a code change, `>= SOLVE_BUDGET_RATIO * 817.7 / 782.11`; failing test: SOLVE_RATIO_WOBBLE at 1.0 must turn it red. r13-stress-guard-wip still carries the literal.
+- No branch in flight changes the lines PATCH-later.diff edits (every old text found unchanged at the heads read at 01:40Z).
+
+## Not written
+- 152, first paragraph: "run only on `schedule` and `workflow_dispatch`" is not true of nightly-ha, which has a pull-request arm in tests.yml. Read each job's condition in nightly.yml before writing it.
+- 160: the row list at layout.py 296 to 299 reads as one sentence; end each row so that the next begins with a capital.
+- 151: the table of kinds in the module docstring, rows M to C, likewise, and the item on a guarded import.

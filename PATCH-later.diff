@@ -140,18 +140,23 @@ index 53d6fd3bc9..4de4a3a4cd 100644
      for line in completed.stdout.splitlines():
          if line[:6] in ("  ok  ", "  FAIL", "  ..  "):
 diff --git a/tests/open_meteo.py b/tests/open_meteo.py
-index 8d61e65a9d..2e53eb1da6 100644
+index 8d61e65a9d..c01bd958de 100644
 --- a/tests/open_meteo.py
 +++ b/tests/open_meteo.py
-@@ -75,7 +75,7 @@ def _install_ha_stubs() -> None:
+@@ -75,10 +75,10 @@ def _install_ha_stubs() -> None:
  
  
  def _load_module():
 -    """Load open_meteo.py with its relative imports of .const and .drift intact.
 +    """Load open_meteo.py with its relative imports of .const, .drift and .replay_doc intact.
  
-     ``drift`` holds the package's one reading of a naive instant (round 11),
-     and imports nothing from the package and no Home Assistant module."""
+-    ``drift`` holds the package's one reading of a naive instant (round 11),
+-    and imports nothing from the package and no Home Assistant module."""
++    ``drift`` holds the package's one reading of a naive instant (round 11). It
++    imports only ``.const`` from the package, and no Home Assistant module."""
+     _install_ha_stubs()
+ 
+     pkg = types.ModuleType("hpo")
 diff --git a/tests/plants.py b/tests/plants.py
 index d14c0c5a3e..dada8f8878 100644
 --- a/tests/plants.py
@@ -319,7 +324,7 @@ index 3f58179863..0040283d9d 100644
      # 817.7 itself was measured.
      R.check(
 diff --git a/tests/structure.py b/tests/structure.py
-index fc2fa12498..773e6e8a0d 100644
+index fc2fa12498..a791619426 100644
 --- a/tests/structure.py
 +++ b/tests/structure.py
 @@ -8,7 +8,7 @@ applied to counts instead of timings). The program this pins is the
@@ -331,6 +336,15 @@ index fc2fa12498..773e6e8a0d 100644
  over ``custom_components/heatpump_optimizer/**/*.py``, and every one comes
  with file:line evidence printed above its RESULT line. Counts do not care
  about box load, so there is no timing guard here; the thread pin below is
+@@ -87,7 +87,7 @@ Metrics (definitions, one line each; the code is the authority):
+   gaps of 44 and 57 today and shrinking as #224 lands. Pretending otherwise
+   would make this the same kind of half-blind gate it exists to fix.
+   coordinator_attrs /         distinct attributes stored on the coordinator,
+-  coordinator_multiassigned   and those stored by more than one function --
++  coordinator_multiassigned_attrs  and those stored by more than one function --
+                               wherever the store is: in its methods, in a
+                               helper, or in another module holding it, which
+                               the census used to drop (#1738). The
 @@ -243,7 +243,7 @@ from __future__ import annotations
  
  import os

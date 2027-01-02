@@ -64,7 +64,7 @@ index c59ae7d802..e32d65603a 100644
        different things about the same scenario and only one can be checked.
      """
 diff --git a/tests/ha_floor.py b/tests/ha_floor.py
-index b7508bac69..318d1d62c5 100644
+index b7508bac69..43faf149b4 100644
 --- a/tests/ha_floor.py
 +++ b/tests/ha_floor.py
 @@ -3,8 +3,8 @@
@@ -78,6 +78,51 @@ index b7508bac69..318d1d62c5 100644
      python3 tests/ha_floor.py verify-inside tests/ha_floor_names.json   # in HA
  
  `tests/entities.py` imports ``floor_reach`` and ``floor_check`` and runs them on
+@@ -33,11 +33,11 @@ THE UNIT, read off production's AST, never off a list. Production is every
+      in Home Assistant or ends in a builtin or enum base -> n is a member (the
+      v6.3.1 shape)
+ 
+-Guarded, and not checked: a node inside the body of a ``try`` whose handlers
+-catch ImportError, ModuleNotFoundError or AttributeError and do not raise again,
+-except inside a ``def`` or ``lambda`` there, whose body runs later, outside the
+-handler; and a node under ``if TYPE_CHECKING:`` where that name is typing's and
+-the module never rebinds it. ``except Exception`` is not a guard here, the
++Guarded, and not checked: a node inside the body of a ``try`` whose handlers catch
++ImportError, ModuleNotFoundError or AttributeError and do not raise again. Inside a
++``def`` or ``lambda`` there it is checked, for that body runs later, outside the
++handler. Not checked either: a node under ``if TYPE_CHECKING:`` where that name is
++typing's and the module never rebinds it. ``except Exception`` is not a guard here, the
+ fail-safe direction. Typing-only, and not checked: an annotation in a module
+ with ``from __future__ import annotations``, which is never evaluated.
+ 
+@@ -62,10 +62,10 @@ go green by being unknown. The snapshot is never edited by hand; the nightly
+ floor container answers every recorded question again with Home Assistant
+ itself (``verify``), so a wrong answer reddens within a night.
+ 
+-RE-RECORDING. A branch that adds a Home Assistant name re-records, in the same
+-branch: ``python3.13 tests/ha_floor.py record`` (any Python 3.12 or newer: the
+-upstream source has 3.12 syntax) with ``gh`` authenticated and the network up;
+-about 30 s from a cold cache. A seat without ``gh`` (a web seat) hands the
++RE-RECORDING. A branch that adds a Home Assistant name re-records, in the same branch,
++with ``python3.13 tests/ha_floor.py record``. Any Python from 3.12 does, since the
++upstream source has 3.12 syntax. It needs ``gh`` authenticated and the network up, and
++takes about 30 s from a cold cache. A seat without ``gh`` (a web seat) hands the
+ re-record to one that has it. Two branches that each re-recorded conflict in the
+ JSON: take either side, finish the merge, then re-record on the merged tree.
+ 
+@@ -263,9 +263,9 @@ def floor_reach(trees: dict[str, ast.Module],
+     imported name: arm A or C, decided by the snapshot's ``module:`` answer).
+     For ``X`` the target is ``"<module>|<imported name or ''>"``: an empty
+     imported name means the alias IS the module (``import a.b as z``). A chain
+-    one deeper (``z.C.n``, ``ir.IssueSeverity.WARNING``) is ``X`` again, with
+-    ``z``'s module path as the module and ``C`` as the imported name, so arm C
+-    reads a member reached through a module alias.
++    one deeper (``z.C.n``, ``ir.IssueSeverity.WARNING``) is kind
++    ``Y``: its target is the dotted path ``z`` names and its name is
++    ``C.n``, so arm C reads a member reached through a module alias.
+     ``walks`` is ``ast.walk`` of each tree, already listed (tests/entities.py
+     has it for P6); one pass over it collects everything the arms read.
+     """
 diff --git a/tests/hastub/homeassistant/components/binary_sensor.py b/tests/hastub/homeassistant/components/binary_sensor.py
 index 3ebdb95c53..4d331d1a90 100644
 --- a/tests/hastub/homeassistant/components/binary_sensor.py
@@ -109,12 +154,15 @@ index 87cdbd9775..c5ad208690 100644
          super().__init__(config)
          if self.config.get("mode") != NumberSelectorMode.BOX and not (
 diff --git a/tests/hastub/homeassistant/util/dt.py b/tests/hastub/homeassistant/util/dt.py
-index b080a7dee1..cfb25c81fb 100644
+index b080a7dee1..d2706165ae 100644
 --- a/tests/hastub/homeassistant/util/dt.py
 +++ b/tests/hastub/homeassistant/util/dt.py
-@@ -72,11 +72,11 @@ def utcnow():
+@@ -70,13 +70,13 @@ def utcnow():
+ 
+ 
  def as_utc(value: datetime) -> datetime:
-     """Upstream ``as_utc`` verbatim: naive is treated as UTC, aware is converted.
+-    """Upstream ``as_utc`` verbatim: naive is treated as UTC, aware is converted.
++    """Upstream's ``as_utc``, except that a naive stamp is read as UTC: upstream reads it in DEFAULT_TIME_ZONE.
  
 -    Under the default identity-timezone stub both clocks are naive. ``replace``
 -    preserves the wall difference between two naive stamps --
@@ -129,6 +177,211 @@ index b080a7dee1..cfb25c81fb 100644
      """
      if value.tzinfo == timezone.utc:
          return value
+diff --git a/tests/host_probe.py b/tests/host_probe.py
+index 9cdd38b467..392904f8b3 100644
+--- a/tests/host_probe.py
++++ b/tests/host_probe.py
+@@ -7,17 +7,17 @@ is priced in (R10-HOTFIX-CI-CRITPATH-4).
+ Hosted runners differ ~2x on the same work (`tests / fast (3.14)` read
+ 1008..2094 s over 60 push runs on one tree), so a job's wall reads which host
+ it drew. This script does the same pure-Python work on every host and checks
+-its own checksum, so its duration is the host's speed and nothing else. CI
+-runs it as a step named PROBE_STEP in each heavy `tests / *` job, after
+-actions/setup-python, so under the job's own matrix interpreter -- the
+-`(python X.Y)` the step's name carries, which selects PROBE_REFERENCE_S's
+-per-interpreter value -- and tests/ci_ratchet.py reads that step's duration
+-off the jobs API to price the job's work in reference-host seconds
+-(reference_work).
++its own checksum, so its duration is the host's speed and nothing
++else. CI runs it as a step named PROBE_STEP in each heavy `tests /
++*` job, after actions/setup-python and so under the job's own
++matrix interpreter. The `(python X.Y)` the step's name carries
++selects PROBE_REFERENCE_S's per-interpreter value.
++tests/ci_ratchet.py reads that step's duration off the jobs API to
++price the job's work in reference-host seconds (reference_work).
+ 
+ The work never changes: a change to ROUNDS or to work() changes the unit
+-every recorded critical_path_minutes is in, so CHECKSUM refuses it on
+-every CI run and tests/entities.py pins one round of it; a deliberate change
++every recorded critical_path_minutes is in. So CHECKSUM refuses it on every
++CI run and tests/entities.py pins one round of it. A deliberate change
+ re-derives PROBE_REFERENCE_S on the fleet (tools/audit/seat/probe_bridge.py,
+ a new fleet.json) and re-records the budget in the same pull request.
+ """
+diff --git a/tests/issue996_count.py b/tests/issue996_count.py
+index 53d9f8ff2d..6497040cc6 100644
+--- a/tests/issue996_count.py
++++ b/tests/issue996_count.py
+@@ -16,10 +16,10 @@ replaced the passive tripwire with an executable one, in three parts:
+     landed, which re-opens the declined grammar decision.
+ 
+ The thread is the ledger. The two instances the decision already priced
+-(v5.1.7's search-path chaos, #992's valve_storage_small_tank) were seeded
+-into the thread as marker lines when this mechanism landed, so the count
+-starts at two and this script holds no state of its own -- no baked-in
+-history, nothing to go stale if the decision is re-baselined.
++(v5.1.7's search-path chaos, #992's valve_storage_small_tank) were
++seeded into the thread as marker lines when this mechanism landed, so
++the count starts at two. This script holds no state of its own: no
++baked-in history, nothing to go stale if the decision is re-baselined.
+ 
+ Hand-run by the record seat; the gate never runs it (NOT_A_TEST in
+ `tests/closure.py` -- `tests/entities.py` imports it and pins its
+@@ -35,11 +35,11 @@ entities.py drives the exact CLI a seat runs. Exit 0 below the threshold,
+ cannot be read.
+ 
+ Why a hand-run script and not a CI post (the claims-autofix pattern):
+-`ci-autofix.md` capped that family at two jobs when this was written, a CI job
+-with write permissions is a larger standing surface than the repo needs,
+-and an automated post has nothing honest to add -- an instance is real
+-only once a seat has verified BOTH captures' numbers, which is the seat's
+-step 2, not the runner's.
++`ci-autofix.md` capped that family at two jobs when this was written,
++and a CI job with write permissions is a larger standing surface than
++the repo needs. An automated post has nothing honest to add either.
++An instance is real only once a seat has verified BOTH captures'
++numbers, which is the seat's step 2, not the runner's.
+ """
+ from __future__ import annotations
+ 
+diff --git a/tests/lane_skip.py b/tests/lane_skip.py
+index a8e2d13f51..0fc9b16a05 100644
+--- a/tests/lane_skip.py
++++ b/tests/lane_skip.py
+@@ -1,14 +1,14 @@
+ #!/usr/bin/env python3
+ """Decide whether a heavy Tests lane may SKIP a rerun it provably cannot change.
+ 
+-The merge train re-asks the whole CI gate every time it carries a pull request
+-over a main that moved, and a re-dispatch re-asks it after a flake: the same
+-branch, the same three-dot diff, hours apart, at a cost the runner pays again
+-for an answer it already printed. This module is the lever the owner
+-commissioned (2026-10-12) that lets a lane report ``skipped`` instead -- a
+-conclusion the merge rule already accepts, measured on an isolated probe,
+-both arms (dev/programme/HANDOVER.md's ruleset notes) -- but only when a
+-fresh run provably cannot change the answer.
++The merge train re-asks the whole CI gate every time it carries a pull
++request over a main that moved, and a re-dispatch re-asks it after a
++flake. It is the same branch and the same three-dot diff, hours apart, at
++a cost the runner pays again for an answer it already printed. This module
++is the lever the owner commissioned (2026-10-12) that lets a lane report
++``skipped`` instead, but only when a fresh run provably cannot change the
++answer. The merge rule already accepts that conclusion, measured on an
++isolated probe, both arms (dev/programme/HANDOVER.md's ruleset notes).
+ 
+ Two levels, because they have different safety arguments -- and a Level 0
+ (O17) that needs no recorded run at all, stated beside RECORD_INERT_LANES.
+@@ -17,8 +17,8 @@ LEVEL 1 -- the identical-base case, no closures involved. A lane's last green
+ run for this diff is recorded with the commit it was based on (the merge
+ base, the same ref ``fast`` resolves as ``GOLDEN_REF``). If that commit is
+ still this run's merge base, then base tree and diff are both unchanged, so
+-the tree under test is the SAME TREE byte for byte: applying an identical
+-patch to an identical base yields an identical tree, and a lane that already
++the tree under test is the SAME TREE byte for byte. An identical patch to
++an identical base yields an identical tree, and a lane that already
+ reported green on it cannot report anything else on a rerun. This holds for
+ every lane, including ones no closure has ever measured (``browser``); it is
+ the whole safety argument and it needs nothing but ``git``.
+@@ -26,10 +26,10 @@ the whole safety argument and it needs nothing but ``git``.
+ LEVEL 2 -- the closure-intersection case, for lanes whose scripts the
+ closures table measures (``fast``, ``coverage``). The base HAS moved: main
+ merged other pull requests while this one was open. The lane's run set is
+-still selected from THIS pull request's diff alone (``run.sh`` diffs against
+-the merge base, and the merge base's tip is what ``GOLDEN_REF`` resolves to),
+-so the same scripts would run -- but they would read them from a tree that
+-now carries main's delta. The rerun can only differ from the recorded green
++still selected from THIS pull request's diff alone: ``run.sh`` diffs
++against the merge base, whose tip is what ``GOLDEN_REF`` resolves to. So
++the same scripts would run -- but they would read them from a tree that now
++carries main's delta. The rerun can only differ from the recorded green
+ run through a file main's delta touched that a selected script reads. So:
+ resolve main's delta (prev_base..base) through tests/closures.json exactly as
+ ``select`` resolves a diff, and skip only when NOTHING main changed lies in
+@@ -47,14 +47,14 @@ The guard rails, each of which ``self-test`` pins by name:
+ * a gate file in the delta (tests.yml above all) runs every lane, because a
+   gate file invalidates every closure at once;
+ * a push to main never reaches this code: the lanes that consult it are
+-  eligible on ``pull_request`` and the train's re-check dispatch only, and
+-  on every other event the workflow leaves the decision unset, which the
++  eligible on ``pull_request`` and the train's re-check dispatch only.
++  On every other event the workflow leaves the decision unset, which the
+   lanes read as RUN. CLAUDE.md rule 1's forced ``full`` stays forced.
+ 
+ WHAT THE LEVER COSTS, said plainly. A main-side break that lands inside a
+-skipped lane's closure is no longer caught by this pull request's rerun: it
++skipped lane's closure is no longer caught by this pull request's rerun. It
+ is caught one burst later, by the push-to-main run of the FULL unscoped
+-suite on the merged tree -- the same backstop that already underwrites
++suite on the merged tree. That is the backstop which already underwrites
+ GATE_SCOPE=auto (CLAUDE.md rule 1: a wrong closure reddens main at the next
+ full push). The lever extends the closures table's existing trust from the
+ pull request's own diff to main's delta; the table is wrong in exactly the
+@@ -91,7 +91,7 @@ CLOSURE_LANES = ("fast", "coverage")
+ # LEVEL 0 -- the programme-record diff (O17, tvofi 2026-10-18). A pull
+ # request whose every file is a roster under dev/programme/rosters/ or a
+ # canonical delivery row dev/programme/delivery/<N>.md changes nothing these
+-# lanes read: tests/closures.json records no script reading either path, the
++# lanes read. tests/closures.json records no script reading either path, the
+ # browser rig reads the card and its tests, and typing checks .py files. So
+ # their verdict on the merge commit is main's, and they skip with no proof.
+ # `fast` is not among them: it keeps the scoped suite and the run_always
+@@ -137,11 +137,11 @@ def decide(lane: str, *, prev_base: str | None, base: str,
+     """One lane's skip decision. Pure: every input is data a test can forge.
+ 
+     ``prev_base`` is the commit the recorded green run was based on (None
+-    when no state was restored); ``base`` is this run's merge base;
+-    ``main_delta`` is what changed between the two (empty when they are the
+-    same commit); ``plan`` is the `closure.select` plan for this pull
+-    request's three-dot diff; ``payload`` is the committed closures table;
+-    ``diff_files`` is that diff's file list, which Level 0 reads.
++    when no state was restored) and ``base`` is this run's merge base.
++    ``main_delta`` is what changed between the two, empty when they are
++    the same commit. ``plan`` is the `closure.select` plan for this pull
++    request's three-dot diff, ``payload`` is the committed closures table
++    and ``diff_files`` is that diff's file list, which Level 0 reads.
+     """
+     if lane in RECORD_INERT_LANES and diff_files \
+             and all(is_record_file(f) for f in diff_files):
+@@ -185,11 +185,11 @@ def decide(lane: str, *, prev_base: str | None, base: str,
+                     + " -- an unmeasured file is not a safe skip",
+                     prev_base=prev_base, base=base)
+ 
+-    # The run set is the lane's own selection for THIS diff. A `full` plan
+-    # carries every selectable script in the same field, so the conservative
+-    # shape -- a plan that refuses to scope (this pull request edits a gate
+-    # file, say) is a plan whose lane runs everything -- falls out of the
+-    # same read; the fallback is for forged plans only.
++    # The run set is the lane's own selection for THIS diff. A
++    # `full` plan carries every selectable script in the same field.
++    # So the conservative shape, a plan that refuses to scope
++    # because this pull request edits a gate file, is a plan whose
++    # lane runs everything. The fallback is for forged plans only.
+     scripts = list(plan.get("run")) or closure.selectable_scripts()
+ 
+     units = {closure.unit_of(f) for f in m}
+diff --git a/tests/layout.py b/tests/layout.py
+index 37d65bbb3d..9385d15bf0 100644
+--- a/tests/layout.py
++++ b/tests/layout.py
+@@ -313,12 +313,12 @@ def exempt(old: str, new: str | None, line: str) -> bool:
+                 or re.search(r"\b(?:locate|canon)\(\s*['\"`]" + o + r"/?['\"`]", line)
+                 or re.search(r"layout:old=" + o + r"(?![\w./-])", line))
+ 
+-# Text the guard does not read, though the reference arm still counts it:
+-# the policy-lint config, whose keys are spelt old ON PURPOSE (`canon`'s
+-# spelling until R9-RO-9 retires `canon`, so a key spelt new matches nothing);
+-# root-cause records, whose subject is often the old path that broke; and the
+-# the generated rule/skill copies, whose text is their source's (guarded at the
+-# source, and `rules_sync.mjs --check` refuses a copy that drifts from it).
++# Text the guard does not read, though the reference arm still counts it. The
++# policy-lint config spells its keys old ON PURPOSE: that is `canon`'s
++# spelling until R9-RO-9 retires `canon`, so a key spelt new matches nothing.
++# Root-cause records often have the old path that broke as their subject. The
++# generated rule/skill copies carry their source's text, which is guarded at
++# the source, and `rules_sync.mjs --check` refuses a copy that drifts from it.
+ GUARD_EXEMPT = ("dev/governance/config/", "dev/audit/rca/", ".claude/rules/", ".cursor/rules/", ".agents/skills/")
+ 
+ 
 diff --git a/tests/md_tables.mjs b/tests/md_tables.mjs
 index 76ac9676a8..cbe971f7e6 100644
 --- a/tests/md_tables.mjs
@@ -145,10 +398,20 @@ index 76ac9676a8..cbe971f7e6 100644
  // render_md.mjs instead. It runs offline in the scoped gate and in CI with no
  // network step:
 diff --git a/tests/nightly_status.py b/tests/nightly_status.py
-index b883b567b3..d9b1e751ad 100644
+index b883b567b3..33593de0df 100644
 --- a/tests/nightly_status.py
 +++ b/tests/nightly_status.py
-@@ -21,12 +21,12 @@ the last scheduled run's conclusion, and blocks nothing.
+@@ -13,25 +13,25 @@ matrix arms failed on the 2026-09-09 and 2026-09-10 schedules and were found by
+ a seat sent looking, two nights later (#533).
+ 
+ The countermeasure the root-cause seat costed and REJECTED was a job that files
+-an issue: it needs `issues: write` against a `permissions: contents: read` floor
+-this workflow states as deliberate, plus dedupe-and-close logic, and its
++an issue. It needs `issues: write` against a `permissions: contents: read`
++floor this workflow states as deliberate, plus dedupe-and-close logic. Its
+ standing false-positive cost is an issue filed for a registry outage. This is
+ the cheaper shape: a distinct check on every pull request that goes RED, reads
+ the last scheduled run's conclusion, and blocks nothing.
  
  WHY A RED CHECK AND NOT A WARNING INSIDE A GREEN JOB
  ----------------------------------------------------
@@ -166,7 +429,15 @@ index b883b567b3..d9b1e751ad 100644
 +shows up in the checks list under its own name.
  
  It must not become one of the required contexts. The property that made
- `nightly-ha` unrequired is real -- it can go red for a registry outage or a
+-`nightly-ha` unrequired is real -- it can go red for a registry outage or a
+-Home Assistant release, neither of which is a reason to refuse a merge -- and
+-required-ness would transfer that to every pull request in the repository. The
++`nightly-ha` unrequired is real: it can go red for a registry outage or a Home
++Assistant release, neither of which is a reason to refuse a merge.
++Required-ness would transfer that to every pull request in the repository. The
+ report says so on every run so that a reader who sees red knows what it costs.
+ 
+ WHICH RUN "THE LAST NIGHTLY" MEANS
 @@ -49,13 +49,13 @@ FAILED   the run's OWN conclusion is outside {success, skipped, neutral}, or at
           least one job of it is. RED. Names every failing job, the age in
           nights, the run id and its URL: "the nightly failed" trains blindness,
@@ -188,3 +459,80 @@ index b883b567b3..d9b1e751ad 100644
  PASSED   that run exists, is recent enough, its own conclusion is a passing one
           and no job of it failed. GREEN.
  RUNNING  no scheduled run has concluded inside the window, and one is in
+@@ -65,15 +65,15 @@ RUNNING  no scheduled run has concluded inside the window, and one is in
+ ABSENT   no scheduled run at all, from a workflow GitHub reports disabled or
+          one registered longer ago than `NEW_WINDOW`; or the newest concluded
+          run is older than `--max-age-nights`; or it concluded without running
+-         one of `REQUIRED_LANES`. RED. "No scheduled run found" must never read
+-         as "passed", which is the whole failure mode of a check that treats
+-         missing evidence as good evidence; and neither must "the run
+-         concluded and the lane inside it was skipped", which is the same error
+-         one level down. The report names the cause it READ -- GitHub's own
+-         `state` for the workflow -- and never one it guessed: the arm used to
+-         say "GitHub disables schedules on repositories with no recent
+-         activity" of a workflow that was active and nine hours old, and every
+-         pull request had to answer that false diagnosis in its body.
++         one of `REQUIRED_LANES`. RED. "No scheduled run found" must never
++         read as "passed", which is the whole failure mode of a check that
++         treats missing evidence as good evidence. Neither must "the run
++         concluded and the lane inside it was skipped", the same error one
++         level down. The report names the cause it READ -- GitHub's own
++         `state` for the workflow -- and never one it guessed. The arm used
++         to say "GitHub disables schedules on repositories with no recent
++         activity" of a workflow that was active and nine hours old, and
++         every pull request had to answer that false diagnosis in its body.
+ NEW      no run at all, the workflow is `active`, and GitHub registered it less
+          than `NEW_WINDOW` ago -- one cron period plus an hour, so its first
+          slot has not yet been owed a run. GREEN, and it says why. Bounded, so
+@@ -82,7 +82,7 @@ NEW      no run at all, the workflow is `active`, and GitHub registered it less
+          than the first one it would have missed.
+ 
+ Staleness is decided on the newest concluded run whatever its conclusion, and
+-it wins over FAILED: a failure from nine nights ago is not "the last nightly
++it wins over FAILED. A failure from nine nights ago is not "the last nightly
+ failed", it is "the nightly has not run for nine nights", and the two have
+ different fixes. The report names the old run and its conclusion regardless.
+ 
+@@ -152,10 +152,10 @@ DEFAULT_WORKFLOW = "nightly.yml"
+ MAX_AGE_NIGHTS = 2
+ 
+ # How long a workflow with no run at all reads NEW rather than ABSENT, measured
+-# from GitHub's `created_at` for it. `nightly.yml`'s cron is daily -- the same
+-# fact `MAX_AGE_NIGHTS` counts in -- so its first slot falls within one period
+-# of whenever the file reached `main`, whatever the slot's clock time; the hour
+-# is slack for the delay GitHub documents for scheduled runs under load. The
++# from GitHub's `created_at` for it. `nightly.yml`'s cron is daily, the same
++# fact `MAX_AGE_NIGHTS` counts in, so its first slot falls within one period of
++# whenever the file reached `main`, whatever the slot's clock time. The hour is
++# slack for the delay GitHub documents for scheduled runs under load. The
+ # bound needs only the period, not the cron's clock fields, so it reads no YAML.
+ # `tests/entities.py` pins the period against the workflow's own `cron:`.
+ SCHEDULE_PERIOD = dt.timedelta(days=1)
+@@ -187,17 +187,17 @@ REQUIRED_LANES = ("mutation-ledger", "mutation-ledger-plan",
+                   "nightly-gate-record", "nightly-ha", "setup-outcomes", "slow")
+ 
+ # The events a run may carry and still be read as a nightly, and the branch it
+-# must be on. `schedule` is the nightly proper. `workflow_dispatch` is the
+-# VERIFICATION a red report now obliges: without it a seat who fixes the nightly
+-# has no way to prove it before the next cron, so the check stays red on every
+-# pull request for up to a day and teaches the blindness this file exists to
+-# remove -- the failure mode it already names for a warning inside a green job.
++# must be on. `schedule` is the nightly proper. `workflow_dispatch` is
++# the VERIFICATION a red report now obliges. Without it a seat who fixes
++# the nightly cannot prove it before the next cron, and the check stays
++# red on every pull request for up to a day. That teaches the blindness
++# this file exists to remove, as a warning inside a green job does.
+ #
+-# Widening the event set does NOT widen what counts, because the guard that
+-# actually stops a green pull-request run being read as a nightly is
+-# `REQUIRED_LANES`, not the event: a `pull_request` run SKIPS all four lanes,
+-# so it is MISSING and therefore red. The event filter is the second lock, and
+-# it stays shut on `push` and `pull_request`.
++# Widening the event set does NOT widen what counts. What
++# stops a run without the lanes being read as a nightly is
++# `REQUIRED_LANES`, not the event: a lane that was skipped is
++# missing, and therefore red. The event filter is the second
++# lock, and it stays shut on `push` and `pull_request`.
+ #
+ # A dispatch is only a verification of THIS repository's nightly when it ran on
+ # the default branch. Dispatches on a feature branch already exist in this
