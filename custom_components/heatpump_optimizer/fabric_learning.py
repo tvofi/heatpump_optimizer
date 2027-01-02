@@ -669,6 +669,7 @@ LEARNERS: dict[str, Learner] = {
         CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
         CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, HEAT)),
     "room_band": Learner(ROOM_BAND_KEYS, (CONF_INDOOR_TEMP_ENTITY,), "accuracy"),
+    "frequency": Learner(("freq_map",), (CONF_POWER_ENTITY,)),
     "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,), "accuracy"),
     "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,), "accuracy"),
 }

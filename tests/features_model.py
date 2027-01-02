@@ -17649,7 +17649,7 @@ def _le_at(minutes):
 
 def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0, heard=()):
     """A meter after reads every ``every`` minutes; the mode left its duty and came back at the minutes ``excursions`` and named
-    hot water over ``charge``; ``back``: the clock ran that many minutes ahead before the first of them; ``heard``: (minute, duty) words between two reads."""
+    hot water over ``charge``. ``back``: the clock ran that many minutes ahead before the first of them. ``heard``: (minute, duty) words between two reads."""
     m, changed, closed = _la_he.HeatEnergyMeter(), -600, []
     for t in range(0, until + 1, every):
         if back and t == 0:
@@ -18094,6 +18094,9 @@ _le_installs = {meters: _le_replaced(*meters) for meters in _LE_INSTALLS}
 R.check("D2-s4-74: a replaced meter voids what this install learns on it: a heat meter the heat loss and the COP together, whose errors on it cancel, the power meter the heat loss "
         "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it or a counter's; null controls, the electricity counter without a "
         "heat counter and the return sensor without a flow meter void nothing", _le_installs == _LE_INSTALLS, f"{_le_installs}")
+_le_own = {k: {"accuracy/draw", "defrost", "freq_map"} & set(_la_fab.swapped_learners({**_le_ids, k: "sensor.old"}, {**_le_ids, k: "sensor.new"})) for k in (_LE_P, _LE_Q)}
+R.check("... and a replaced power meter the draw record, the defrost derate and the compressor's kW per Hz, whatever reads the heat; null control, a heat meter none of them",
+        _le_own == {_LE_P: {"accuracy/draw", "defrost", "freq_map"}, _LE_Q: set()}, f"{_le_own}")
 
 
 def _le_asks():
