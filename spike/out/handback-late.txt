@@ -1,0 +1,8 @@
+set  ok    latch   kwh=0.04 sek=0.03 starts=0.50 short=0.01 low=44.91 fuel=12.37 held=1.00 solves=96.00 cpu=5.89
+set  ok    dip     kwh=0.04 sek=0.03 starts=0.50 short=0.01 low=44.91 fuel=12.37 held=1.00 solves=96.00 cpu=5.79
+set  weak  latch   kwh=1.45 sek=1.59 starts=3.00 short=1.14 low=40.26 fuel=9.11 held=0.64 solves=97.00 cpu=6.57
+set  weak  dip     kwh=0.30 sek=0.25 starts=0.50 short=0.89 low=40.72 fuel=11.99 held=0.93 solves=97.00 cpu=6.13
+set  near  latch   kwh=2.86 sek=2.71 starts=6.00 short=1.83 low=40.26 fuel=4.96 held=0.14 solves=96.00 cpu=7.77
+set  near  dip     kwh=1.93 sek=1.71 starts=5.00 short=2.29 low=40.26 fuel=7.23 held=0.43 solves=96.00 cpu=7.13
+set  near  always  kwh=2.95 sek=2.65 starts=7.00 short=1.54 low=40.26 fuel=4.96 held=0.00 solves=96.00 cpu=8.57
+set  weak  always  kwh=2.81 sek=2.80 starts=7.00 short=2.20 low=38.51 fuel=5.82 held=0.00 solves=96.00 cpu=8.35
