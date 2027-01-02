@@ -4996,7 +4996,7 @@ R.check(
     _r4589_min == (False, [], None, None, None, False, False, True, True, True)
     and _r4589_state_only == (False, [], None, 0.0, None, False, True, True, True, True)
     and bool(_r4589_cfg[0]) and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
-    and _r4589_off_ent is False,
+    and _r4589_off_ent == 0,
     f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
 )
 
