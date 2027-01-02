@@ -30,7 +30,7 @@ TEN = START.replace(hour=22)
 #: arm -> (degrees from the schedule's target in force at the start, until)
 ARMS = {
     "up_tonight": (1.5, TEN), "half_tonight": (0.5, TEN), "up_morning": (1.5, TEN + timedelta(hours=9)), "up_stays": (1.5, None),
-    "down_tonight": (-1.5, TEN), "down_stays": (-1.5, None), "same": (0.0, None),
+    "down_tonight": (-1.5, TEN), "down_stays": (-1.5, None), "half_down_stays": (-0.5, None), "same": (0.0, None),
 }
 
 

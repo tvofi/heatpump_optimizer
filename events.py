@@ -42,7 +42,7 @@ def line(r, what):
     e._handle_coordinator_update()
     a = r.c.asked_view() if NEW else {}
     hm = lambda s: "-" if not s else datetime.fromisoformat(s).strftime("%a %H:%M")
-    say = (f"{a['asked_temperature']:g} {a['asked_zone']} until {hm(a['asked_until'])}"
+    say = (f"{a['asked_temperature']:g} {a['asked_of']} until {hm(a['asked_until'])}"
            + (f", waits for {a['asked_waits_for']}" if a["asked_waits_for"] else "") + (", calculating" if a["asked_calculating"] else "")
            + f", there {hm(a['asked_reached_at'])}" + (f", costs {a['asked_cost']:.1f}" if a["asked_cost"] is not None else "")) if a else "-"
     kept = next((json.loads(d).get("room") for k, d in storage._DISK.items() if "boost" in k), None)
@@ -227,7 +227,66 @@ async def cut():
     line(r, "the next solve")
 
 
-ALL = [app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
+async def press():
+    """The buttons too cold and too warm: twice, then another person the other way; and late at night."""
+    r = await start()
+    for warmer, who in ((True, "too cold"), (True, "too cold again"), (False, "another person: too warm")):
+        await r.c.async_press(warmer)
+        line(r, f"{who}, at once")
+        r.now += timedelta(seconds=20); r.touch()
+    await r.settle()
+    line(r, "after the solve")
+    r = await start(T0.replace(hour=23, minute=37))
+    await r.c.async_press(True)
+    await r.settle()
+    line(r, "too cold at 23:37, after the solve")
+
+
+async def rule():
+    """What a lasting setting would do instead of a wish that stays."""
+    for name, extra in (("as it is", {}), ("day's comfort +1", {"comfort_temp_day": 22.0}), ("lowest temperature +1", {"min_temperature": 19.0})):
+        r = await start(**extra)
+        line(r, name)
+    r = await start()
+    await turn(r, 22.0, "always")
+
+
+async def action():
+    """The action set_room_temperature, by voice or an automation: ends by name and by time, back, and what is refused; then the button."""
+    r = await start()
+    for data in ({"temperature": 23.0, "until": "tonight"}, {"temperature": 22.0, "until": "tomorrow_morning"}, {"temperature": 22.0, "until": "2026-01-01 08:00"},
+                 {"temperature": 22.0, "until": "soon"}, {"temperature": 22.0, "zone": "attic"}, {"temperature": 30.0}, {}, {"active": False}):
+        try:
+            await r.call("set_room_temperature", data)
+        except Exception as err:  # noqa: BLE001
+            line(r, f"{data}: {type(err).__name__} {getattr(err, 'translation_key', '')} {err}")
+            continue
+        await r.settle()
+        line(r, f"{data}, after the solve")
+    await next(e for k, e in r.ents.items() if k.startswith("button") and "cold" in k).async_press()
+    await r.settle()
+    line(r, "the button too cold, after the solve")
+
+
+async def learners():
+    """What a turn up says to the learners: the floor the heat curve is judged by, and the evidence of the turn."""
+    r = await start()
+    from heatpump_optimizer import coordinator as cm
+    ports = cm._learning_ports(r.c)
+    seen = []
+    keep = type(r.c._comfort_learner).record_override
+    type(r.c._comfort_learner).record_override = lambda self, event: seen.append(event) or keep(self, event)
+    try:
+        print("    judged by", ports.comfort_floor_c(r.now), "planned at", cfg(r.c).get_temp_bounds(r.now.hour, r.now)[0])
+        await r.ents["climate.climate"].async_set_temperature(temperature=23.0)
+        print("    judged by", ports.comfort_floor_c(r.now), "planned at", cfg(r.c).get_temp_bounds(r.now.hour, r.now)[0])
+        await r.ents["climate.climate"].async_set_temperature(temperature=24.0)
+        print("    evidence", [repr(e)[:160] for e in seen])
+    finally:
+        type(r.c._comfort_learner).record_override = keep
+
+
+ALL = [press, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)
