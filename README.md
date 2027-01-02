@@ -681,7 +681,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
 | Heat Pump Optimizer | climate | A virtual thermostat for your comfort target |
-| Heating Plan | calendar | One event for each planned space-heating or hot-water slot, to set beside your own calendars (disabled by default) |
+| Heating Plan | calendar | One event for each planned space-heating or hot-water slot, to set beside your own calendars (disabled by default). Home Assistant adds its **Calendar** page to the sidebar once the integration provides a calendar, enabled or not |
 
 ### Conditional hybrid entities
 

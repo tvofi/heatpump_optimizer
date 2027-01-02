@@ -59,6 +59,8 @@ class FuseQuestion:
     baseline_kw: Callable[[], float]
     simulate: Callable[[float, Turn], Awaitable[Mapping[str, Any]]]
     steady_key: str
+    #: Whether Home Assistant is stopping: a what-if the stop cut short is no fault.
+    stopping: Callable[[], bool] = lambda: False
 
 
 @dataclass(eq=False)  # hashable: ``log_held`` keys its latch on the object
@@ -81,7 +83,7 @@ class FuseWatch:
             return
         cap_kw = turn.pin("cap_kw", lambda: max(0.0, ask.candidate_kw - ask.baseline_kw()))
         answer = await ask.simulate(cap_kw, turn)
-        if turn.owed:  # a solve of it waits for the next interval, and the last verdict stands meanwhile
+        if turn.owed or ask.stopping():  # a solve of it waits for the next interval, or the stop cut it short
             return
         month = month_key(ask.now)
         failed = "error" in answer or (answer.get("overrides") or {}).get("power_cap_kw") != cap_kw

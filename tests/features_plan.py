@@ -14041,7 +14041,7 @@ class _CsSeen(_cs_logging.Handler):
         self.seen.append((record.levelno, record.getMessage()))
 
 
-def _cs_review(answer):
+def _cs_review(answer, **how):
     async def _none():
         return None
 
@@ -14055,7 +14055,7 @@ def _cs_review(answer):
     try:
         _asyncio.run(_cs_fuse.FuseWatch().review(_cs_fuse.FuseQuestion(
             now=_CS_NOW, amps=25.0, smaller=20.0, candidate_kw=13.8, stored=_none, take_turn=lambda: _CsTurn("fuse"),
-            baseline_kw=lambda: 1.0, simulate=_sim, steady_key="monthly_steady_cost_delta"), blocked=None))
+            baseline_kw=lambda: 1.0, simulate=_sim, steady_key="monthly_steady_cost_delta", **how), blocked=None))
     finally:
         log.removeHandler(seen)
         log.setLevel(level)
@@ -14065,5 +14065,8 @@ def _cs_review(answer):
 _cs_failed = _cs_review({"error": "boom"})
 R.check("a fuse advisor what-if that fails is logged above debug with its cause", len(_cs_failed) == 1 and "boom" in _cs_failed[0], repr(_cs_failed))
 R.check("null: one that answers logs nothing above debug", _cs_review({}) == [], repr(_cs_review({})))
+
+_cs_stopped = _cs_review({"error": "the worker was reaped"}, stopping=lambda: True)
+R.check("and one cut short by Home Assistant's stop logs nothing above debug", _cs_stopped == [], repr(_cs_stopped))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

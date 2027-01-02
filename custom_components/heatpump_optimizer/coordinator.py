@@ -6339,7 +6339,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
-            steady_key=whatif.STEADY_KEY,
+            steady_key=whatif.STEADY_KEY, stopping=lambda: solve_gate.worker_stopping(self.hass),
         ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
