@@ -36,7 +36,7 @@ Closes #5246
 
 ## Head
 
-`a7838d05138e012526f7f80f4865cf921c6f77d2`
+`9e4fa3f13fad23d14dd8c097cd3dd1652a8795bb`
 
 ## Figures
 
@@ -91,7 +91,7 @@ The edits of `coordinator.py` are one last commit of their own. The commit befor
 - `dev/audit/harnesses/r13_hold_ledger.py` is new: the null control above.
 - `tools/audit/operation_runner.py` and `tools/audit/classes/n_unreleased_hold.py` read the new table. The runner's self-test has new planted arms for it.
 - The recorded reads `round11/product-reads/operation.tsv` and `round12/product-reads/operation-symbols.json` are keyed by the new names.
-- `tests/closures.json`: 34 scripts gained `hold_migration.py`. They are derived from the scripts that import `off_restore.py`, not recorded by a run.
+- `tests/closures.json`: 33 scripts gained `hold_migration.py`. They are derived from the scripts that import `off_restore.py`, not recorded by a run.
 
 ## Mutation proof
 
@@ -109,7 +109,29 @@ Six stay green: one null control, and five that hold what the base did right (a 
 - a command that raised leaves the value last written as it was: `a mode is given back from the one the pump holds` reads Heating in place of Heating + DHW.
 - `_slot_holds` keeps a mode read from a sensor: `the ledger's rules one at a time` names `sensor.pump_mode`.
 
-Each of the 140 mutation sites the change adds is killed by a named script, or judged equivalent with its reason: `python3 tests/mutation_table.py --scope changed --max 0`.
+Each mutation site the change adds over the write door is killed by a named script, or judged equivalent with its reason: `python3 tests/mutation_table.py --scope changed --max 0 --base 3e772162f00f`. Against main the same command names 17 more, all of them the write door's own.
+
+## Unpinned sites
+
+All are lines of the write door (`3e772162f00f`), none of this change. Each is pinned by `mutation-autofix` after the push, or by that group before.
+
+- `custom_components/heatpump_optimizer/arbiter_record.py:258 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/circulation.py:128 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/duty_switch.py:885 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/duty_switch.py:885 CLAMP_DROP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/duty_switch.py:886 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/early_cutoff.py:319 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/early_cutoff.py:319 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/mixing_valve.py:256 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/off_restore.py:816 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/off_restore.py:827 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_door.py:56 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_door.py:56 CMP_BOUND`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_door.py:56 RETURN_DEL`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_door.py:75 BOOLOP`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_door.py:75 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_record.py:96 GUARD_OFF`: pinned by `mutation-autofix`
+- `custom_components/heatpump_optimizer/write_record.py:153 GUARD_OFF`: pinned by `mutation-autofix`
 
 ## Architecture score
 
@@ -125,7 +147,7 @@ Process state (a): the process did not exist. Each exit got its own table as it 
 
 ## Red checks
 
-`none`
+- `tests / mutation` at 9e4fa3f13fad: red by construction on the 17 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push. No cheaper detector exists: `ci_predict.py` already names them before the push.
 
 ## Forward-carry
 
