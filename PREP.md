@@ -2,7 +2,7 @@
 
 Read at main 33fe6194ce, plan/r13 c789cdac7b, roster 9a6fa3a5d8, design/r13-per-room-r5 50a1936267, design/r13-nzone-bare-valves 5c1eea0a68,
 r13-settings-table-wip 76ab98b615, r13-nzone-publish-wip 92b07e15ad, r13-card-house-wip 76c4a1b833.
-Everything here is READ in the code or quoted. The patch and the tests are written but NOT RUN yet; a line says so when that changes.
+Everything here is READ in the code or quoted. The patch and the tests are written out but were NOT RUN: run them first, red without the patch and green with it.
 In the code below the spaces around a double equals sign are left out on purpose; put them back.
 
 ## 0. State
@@ -85,6 +85,7 @@ Left out because a branch in flight changes it: the assistant and its docs parag
 10. tests/entities.py collects the labels of zone_group from the strings of the OPTIONS flow only. In the setup flow it renders a new zone, which has none of the three fields, so their missing labels pass. Add ("config", "zone_group") to the tuple beside ("options", "zone_group").
 11. tests/features_surface.py checks "no editor schema carries the actuation slot" by the word actuation in a key. It stays green and says something false: replace it with the tests below.
 12. Every saved option reloads the entry. That is right for the choice, and it ends whatever a room was being held at; releasing is the job of R13-NZONE-ACTUATION.
+13. The card state person is only as good as its source. The room-control trial of this round (not finished) reads the rounding of a thermostat as a person for 16 h a day. Until R13-NZONE-ACTUATION settles that, the card would say Set in the room for most of the day.
 
 ## 5. Failing tests (tests/features_surface.py, after the block "Edit: a stored actuation slot survives")
 
@@ -155,7 +156,13 @@ Nothing can be built before round 2 of the bare-valve design. What is fixed alre
 5. rbv-test-moment, open: "the setup test shuts an unproven valve for up to 2 h. In mild weather and with the person at home: if Home Assistant dies meanwhile, the room is at 12.6 C after a day at 0 C outdoors, 2.5 C at -25 C." The design gives no outdoor limit and no rule for an empty house. Owner: the runner refuses to start, the form shows why; the limit is for round 2.
 6. Failing tests to write: no switch without a stored acceptance; another entity or registry id asks again; without a tank the share comes first; the warning is on the page and on the card after acceptance too; saving any other page does not start, stop or store a test.
 
+7. What the design fixes and the form shows, unless round 2 changes it: the question about the curve of the valve, with "I do not know" as default; lowest opening 25 % linear, 50 % ball, 65 % equal percentage, 70 % not known; a valve that is only open or shut stays at 100 %, or 0 % once proven; a device on battery is never proven; the test is repeated every 30 days. One record a valve in a new top-level options key (the design gives no name): entity, registry id, curve, version of the words, time.
+8. Points of the review that reach the form: (1) the test calls valves proven wrongly: shut the valve again right before the power is cut; any order from Home Assistant to the valve or its relay during the test voids it; the person confirms that the timer is set in the relay itself and that the pipe gets warm; the text for a proven valve says "after this integration fell silent". (2) 70 % for every valve until readings show otherwise, or measure what a wrong answer on the curve costs. (6) The words, item 4, and "about half the heat of the room, if the valve is of the kind you named". (7) No setup matrix: several valves in one slot, a position made by a helper, a slot without a thermometer, a house with a throttling valve. (8) The proof belongs in the store of room_actuation.py; only curve and acceptance go in the options.
+9. Three texts, the same in the form, on the card and in docs/configuration.md: takes a position, not proven; only open or shut, not proven; proven.
+
 ## 8. Open, each with one owner
 - The predicate for E2, E6 and E8 and its name: R13-NZONE-ACTUATION.
 - Whether the tank and the valve are known in the wizard before its zones page: read before drawing the share there.
 - The entity of the integration itself as a room thermostat: leave it out of the selector and refuse it on save.
+
+Left: run the patch of section 3 and the nine checks of section 5, write the five translations of section 6, read the open points of section 8.
