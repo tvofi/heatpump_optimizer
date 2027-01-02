@@ -18258,7 +18258,7 @@
    "git": []
   },
   "selftest-scope": {
-   "run_sha": "f5ec792ec3efe1110346aa55286c78476472afa3a83a128272f5e87587085203",
+   "run_sha": "9cf61f9ad28c903a7e69b4502985bb1f6dfe9bc51dd680a0749e8962f64e6317",
    "files": [
     ".github/workflows/governance.yml",
     "tests/layout.json",
@@ -18795,7 +18795,7 @@
    "git": []
   },
   "small-controls": {
-   "run_sha": "91a0b20e83a20e7b7d79e51d3d19681b9e4220b02ae5db077fe859a0726ab8d4",
+   "run_sha": "b7bdf8b129f0db6ba7f7d534933d4c2d11bedeed8c81a9b3e1ed31cfd91d3597",
    "files": [
     "tests/ci_ratchet.py",
     "tests/host_probe.py",

@@ -94,7 +94,7 @@ workflow_mutant "CI swallows a failed settle" 'python3 -I tools/ci/selftest_scop
 wrapper_mutant "only launch untraced (the incident's wrapper)" 'case "$UNTRACED" in *" ${GITHUB_ACTION:-} "*)' 'case " launch " in *" ${GITHUB_ACTION:-} "*)'
 wrapper_mutant "no strace exec'd anyway" 'if ! command -v strace > /dev/null 2>&1; then' 'if false; then'
 wrapper_mutant "exit lines suppressed (-qq)" 'exec strace -f -q -y' 'exec strace -f -qq -y'
-wrapper_mutant "drift traced again" 'UNTRACED=" scope strace launch drift absorb unread "' 'UNTRACED=" scope strace launch absorb unread "'
+wrapper_mutant "drift traced again" 'UNTRACED=" scope strace judge launch drift absorb unread "' 'UNTRACED=" scope strace judge launch absorb unread "'
 wrapper_mutant "untraced step runs on past a failure (no -e)" 'exec bash --noprofile --norc -eo pipefail' 'exec bash --noprofile --norc -o pipefail'
 wrapper_mutant "untraced step passes a failed pipe (no pipefail)" 'exec bash --noprofile --norc -eo pipefail' 'exec bash --noprofile --norc -e'
 scope_mutant "prune goes on over an unreadable table" '        if table is None:

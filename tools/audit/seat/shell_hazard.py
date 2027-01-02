@@ -73,6 +73,7 @@ SMALL = re.compile(r"#\s*pipe-small:\s*\S")
 DRAINED = re.compile(r"\|\|\s*true\b")
 HOME_OK = re.compile(r"#\s*home-ok:\s*\S")
 WC_ASSIGN = re.compile(r"(?:^|[\s;&|({])([A-Za-z_]\w*)=(\"?\$\([^()]*(?:\([^()]*\)[^()]*)*\)\"?)?")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2[ \t]*$", re.S | re.M)
 ASSIGN = re.compile(r"([A-Za-z_]\w*)\+?=")
 FUNC = re.compile(r"^(\s*)(?:function\s+)?([A-Za-z_]\w*)\s*\(\)\s*[{(](.*)$")
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)#.*""")
@@ -86,15 +87,38 @@ HOST_RULES = ("wc-compare", "wc-stub", "sed-inplace", "home-shim")
 
 
 def commands(text: str) -> list[list[str]]:
-    """The simple commands of one logical line, each a list of words: split at
-    `; & | ( )`, quoted text kept inside its word, `$( )` and backticks read as
-    commands of their own."""
+    """The simple commands of a script, each a list of words: split at
+    `; & | ( )` and a line's end, quoted text kept inside its word, `$( )` and
+    backticks read as commands of their own."""
+    return _parsed(text, False)[0]
+
+
+def piped(script: str, pipefail: bool = False) -> list[tuple[str, bool]]:
+    """(program, whether `pipefail` is on there) for each command of a script whose output goes down a pipe;
+    `pipefail` is how the shell starts, a `set` command moves it, and a subshell's own ends with it. The program is
+    the command word: no assignment, `env`, `timeout` or keyword before it, and '' for a group or a loop."""
+    return [(command_of(words)[1], on) for words, on in _parsed(HEREDOC.sub(r"\3", script), pipefail)[1]]
+
+
+def _parsed(text: str, pipefail: bool) -> tuple[list[list[str]], list[tuple[list[str], bool]]]:
+    """(the commands, those a `|` follows with the state of `pipefail` there)."""
     out: list[list[str]] = []
+    pipes: list[tuple[list[str], bool]] = []
 
     def scan(i: int, closer: str) -> int:
+        nonlocal pipefail
         words: list[str] = []
         out.append(words)
         word, target = None, False
+        chain: list[tuple[list[str], bool]] = []    # the pipeline being read
+        outside = pipefail
+
+        def option():
+            nonlocal pipefail
+            if words[:1] == ["set"]:
+                for flag, name in zip(words[1:], words[2:]):
+                    if name == "pipefail" and re.fullmatch(r"[-+][A-Za-z]*o", flag):
+                        pipefail = flag[0] == "-"
 
         def take():
             nonlocal word, target
@@ -107,14 +131,25 @@ def commands(text: str) -> list[list[str]]:
             c = text[i]
             if c == closer:
                 break
+            if c == "|" and i and text[i - 1] == ">":    # `>|`, a redirection
+                i += 1
+                continue
             if c in " \t\n;&|()<>" and not (c == "&" and i and text[i - 1] in "<>"):
                 redirect = c in "<>" or (c == "&" and text[i + 1:i + 2] == ">")
                 if redirect and word is not None and word.isdigit():
                     word = None
                 take()
                 target = target or redirect
-                if c in ";&|()" and not redirect:
+                if c in "\n;&|()" and not redirect:
                     target = False
+                    option()
+                    if c == "|" and "|" not in (text[i - 1:i], text[i + 1:i + 2]):
+                        chain.append((words, pipefail))
+                    elif c == ")":    # opened by nothing: the patterns of a case arm
+                        chain.clear()
+                    elif c != "(":
+                        pipes.extend(chain)
+                        chain.clear()
                     if c == "(":
                         i = scan(i + 1, ")")
                     words = []
@@ -122,7 +157,12 @@ def commands(text: str) -> list[list[str]]:
                 i += 1
                 continue
             if c == "#" and word is None:
-                break
+                end = text.find("\n", i)
+                i = len(text) if end < 0 else end
+                continue
+            if text.startswith("\\\n", i):
+                i += 2
+                continue
             start = i
             if c == "\\":
                 i += 2
@@ -150,10 +190,14 @@ def commands(text: str) -> list[list[str]]:
                 i += 1
             word = (word or "") + text[start:i]
         take()
+        option()
+        pipes.extend(chain)
+        if closer:
+            pipefail = outside
         return i
 
     scan(0, "")
-    return [c for c in out if c]
+    return [c for c in out if c], pipes
 
 
 def statements(text: str):
@@ -665,6 +709,22 @@ def self_test() -> int:
         st((res.returncode, res.stdout), (0, ""), "--check on a branch adding no hazard passes (null)")
         st(subprocess.run([sys.executable, "-I", __file__], cwd=d, env=env, capture_output=True).returncode, 2,
            "no arm prints the usage, rc 2")
+    # piped: what tests/entities.py reads a workflow step with.
+    lost = [("python3 a.py | tee b", "python3"), (".venv/bin/python a.py \\\n  --b | tee c", ".venv/bin/python"),
+            ("env X=1 npm test | tee y", "npm"), ("X=1 timeout 9 ./run.sh | tee y", "./run.sh"), ("if gh api x | tee y; then z; fi", "gh"),
+            ("gh api x | tee y  # set -o pipefail", "gh"), ("echo 'set -o pipefail'\ngh api x | tee y", "gh"),
+            ("D=$(git diff | git hash-object --stdin)", "git"), ('echo "$(git diff | tr a b)"', "git"), ("a b |& tee c", "a"),
+            ("python3 - <<'P' | tee y\nx = 1 | 2\nP", "python3"), ("{ a; b; } | tee y", ""), ("(a; b) | tee y", ""),
+            ("(set -o pipefail; a)\nb | tee y", "b"), ("set -euo pipefail\nset +o pipefail\nb | tee y", "b")]
+    for text, program in lost:
+        st(piped(text), [(program, False)], f"piped: {text!r} loses a status")
+    for text in ("set -o pipefail\na | tee b", "set -euo pipefail; a | tee b", "if c; then\n  set -eo pipefail\n  (a | tee b)\nfi"):
+        st([on for _, on in piped(text)], [True], f"piped: {text!r} keeps it (null)")
+    st(piped("a | tee b", True), [("a", True)], "piped: a shell that starts with pipefail keeps it (null)")
+    for text in ("a || b", "# a | b", "case $x in a|b) c ;; esac", "case $x in\n  a | b) c ;;\nesac", "a >| b", "a '|' \"|\" b",
+                 "cat <<E\na | b\nE"):
+        st(piped(text), [], f"piped: {text!r} holds no pipe (null)")
+    st([p for p, _ in piped("echo a | python3 b.py | tee c")], ["echo", "python3"], "piped: every program but the last is read")
     for f in fails:
         print("FAIL", f)
     print(f"shell_hazard self-test: {len(seen)} checks, {len(fails)} failed")

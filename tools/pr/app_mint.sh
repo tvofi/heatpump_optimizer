@@ -62,11 +62,11 @@ mint_token() { # owner/repo [permissions-json] -> PRIV with jwt.h and token.h
     || die "signing the App JWT with $MINT_KEY failed"
   printf 'Authorization: Bearer %s.%s.%s\n' "$h" "$p" "$s" > "$PRIV/jwt.h"
   inst=$(curl -fsS -H @"$PRIV/jwt.h" -H "$ACCEPT" "$API/repos/$repo/installation" \
-    | python3 -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') \
+    | python3 -I -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') \
     || die "the App has no installation on $repo, or its JWT was refused"
   curl -fsS -X POST -H @"$PRIV/jwt.h" -H "$ACCEPT" ${2:+-d "{\"permissions\":$2}"} \
     "$API/app/installations/$inst/access_tokens" \
-    | python3 -c 'import sys,json
+    | python3 -I -c 'import sys,json
 t = json.load(sys.stdin)["token"]
 open(sys.argv[1], "w").write("Authorization: Bearer %s\n" % t)' "$PRIV/token.h" && [ -s "$PRIV/token.h" ] \
     || die "minting the installation token failed"

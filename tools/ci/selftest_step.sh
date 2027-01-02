@@ -17,6 +17,9 @@
 #
 #   bash tools/ci/selftest_step.sh --self-test     # these refusals, over planted programs
 #
+# This file does not judge itself: governance.yml's `judge` step runs that
+# self-test, and selftest_scope.py's, in a plain shell, and reads their counts.
+#
 # With SELFTEST_TRACE empty nothing is traced.
 #
 # With SELFTEST_TRACE set (every push to main that is not light, prelude
@@ -44,7 +47,7 @@
 # step it left unmeasured, by name, instead of every step dying unexplained.
 set -u
 SYSCALLS=%file
-UNTRACED=" scope strace launch drift absorb unread "
+UNTRACED=" scope strace judge launch drift absorb unread "
 traced() { # <trace file> <command...>: run the command under strace into the file
   if ! command -v strace > /dev/null 2>&1; then
     echo "selftest_step: SELFTEST_TRACE is set and no strace is on PATH: $1 not written, running untraced" >&2

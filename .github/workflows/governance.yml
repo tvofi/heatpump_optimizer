@@ -384,6 +384,21 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q strace
           python3 -I tools/ci/selftest_scope.py settle
 
+      # The shell of every other step here is no judge of itself: with the line
+      # that carries its verdict emptied, the step that would say so was green.
+      # So its self-test, and that of selftest_scope.py, which drives it, run in
+      # a plain shell, whatever the diff. tests/entities.py refuses either one
+      # anywhere else.
+      - name: Show the step wrapper and the self-test scope refusing their fixtures, in a plain shell
+        id: judge
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          bash tools/ci/selftest_step.sh --self-test | tee "$RUNNER_TEMP/selftest-step-self-test.txt"
+          grep -Eq '^selftest_step self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/selftest-step-self-test.txt"
+          python3 -I tools/ci/selftest_scope.py --self-test | tee "$RUNNER_TEMP/selftest-scope-self-test.txt"
+          grep -Eq '^selftest_scope self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/selftest-scope-self-test.txt"
+
       # THE FIVE SLOWEST SELF-TESTS START HERE AND ARE READ AT THE END
       # (R10-HOTFIX-SELFTEST-TIMEOUT). Run in line they were most of this
       # job's wall time and two main runs hit the timeout; four of them wait
@@ -1707,13 +1722,11 @@ jobs:
           python3 -I tools/ci/refusal_sites.py --self-test
           python3 -I tools/ci/refusal_sites.py check --base "origin/${BASE:-main}"
 
-      # The wrapper every step here runs in, which refuses a self-test without
-      # its tally (#5793), and three controls no step started (#5336, #5441).
-      - name: Show the step wrapper, the host probe, the autofix census, the local nightly shim and the held-run approver refusing their fixtures
+      # Controls no step started (#5336, #5441), and the held-run approver's.
+      - name: Show the host probe, the autofix census, the local nightly shim and the held-run approver refusing their fixtures
         id: small-controls
         if: ${{ !cancelled() && steps.scope.outputs.small-controls == 'true' }}
         run: |
-          bash tools/ci/selftest_step.sh --self-test
           python3 tests/host_probe.py --self-test
           bash tools/audit/seat/autofix_statuses.sh --self-test
           bash tools/audit/seat/nightly_ha_local.sh --self-test
@@ -1915,21 +1928,17 @@ jobs:
           python3 -I tools/audit/seat/selftest_mutants.py --self-test | tee "$RUNNER_TEMP/selftest-mutants-self-test.txt"
           grep -Eq '^selftest_mutants self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/selftest-mutants-self-test.txt"
 
-      # The scope's own refusals, and on a pull request its static check: the
-      # job's gating agrees with itself and the table is not stale against
-      # this workflow (a step whose run text changed is re-recorded with
-      # `selftest_scope.py record --step ID`).
-      - name: Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures
+      # The scope's static check: the job's gating agrees with itself and the
+      # table is not stale against this workflow (a step whose run text changed
+      # is re-recorded with `selftest_scope.py record --step ID`). Its own
+      # refusals are the `judge` step's.
+      - name: Check the self-test scope (tools/ci/selftest_scope.py) against this job
         id: selftest-scope
         if: ${{ !cancelled() && steps.scope.outputs.selftest-scope == 'true' }}
-        run: |
-          set -o pipefail
-          python3 -I tools/ci/selftest_scope.py --self-test | tee "$RUNNER_TEMP/selftest-scope-self-test.txt"
-          grep -Eq '^selftest_scope self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/selftest-scope-self-test.txt"
-          python3 -I tools/ci/selftest_scope.py static
+        run: python3 -I tools/ci/selftest_scope.py static
 
       # Each trace-completeness and tracing rule of the scope and its wrapper,
-      # mutated, refused by the self-test above (R10-HOTFIX-SELFTEST-SCOPE-HANG).
+      # mutated, refused by that self-test (R10-HOTFIX-SELFTEST-SCOPE-HANG).
       - name: Show the self-test scope refusing each mutant of its trace rules
         id: selftest-scope-mutants
         if: ${{ !cancelled() && steps.scope.outputs.selftest-scope-mutants == 'true' }}
@@ -2462,7 +2471,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SINCE: ${{ steps.window.outputs.stats_since }}
           CACHE: ${{ steps.window.outputs.stats_cache }}
-        run: if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
+        run: set -o pipefail; if test -f .claude/workflows/policy_lint.mjs; then node .claude/workflows/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; else node tools/policy/policy_lint.mjs --stats --since "$SINCE" --window-cache "$RUNNER_TEMP/$CACHE" 2>&1; fi| tee "$RUNNER_TEMP/stats.txt" || true
 
       # THE LANES THAT CAN REDDEN THIS JOB (#959, D11-04). The step below is one
       # path in this job allowed to ACT, and it runs WITHOUT `|| true`: a filing
@@ -2567,6 +2576,7 @@ jobs:
           SUNSET_OUTCOME: ${{ steps.sunset.outcome }}
           REPORT: ${{ steps.window.outputs.report }}
         run: |
+          set -o pipefail
           RECORD_TXT="$RUNNER_TEMP/record.txt"
           if [ "$REFUSAL_OUTCOME" = "failure" ]; then
             VERDICT="REFUSED -- merged pull request(s) with no disposition"

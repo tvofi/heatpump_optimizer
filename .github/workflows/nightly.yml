@@ -511,6 +511,7 @@ jobs:
           LEDGER_APPID: ${{ secrets.HPO_LEDGER_APPID }}
         run: |
           { set +x; } 2>/dev/null  # the PEM, JWT and token are never traced
+          set -o pipefail
           if [ -z "$LEDGER_PEM" ] || [ -z "$LEDGER_APPID" ]; then
             echo "::error::HPO_LEDGER_PEM or HPO_LEDGER_APPID is not set in the ledger environment; the slice is not recorded (fail-closed: the report step reddens skip-no-writer)"
             exit 0
@@ -1058,6 +1059,7 @@ jobs:
           APPROVER_APPID: ${{ secrets.HPO_APPROVER_APPID }}
         run: |
           { set +x; } 2>/dev/null  # the PEMs, JWTs and tokens are never traced
+          set -o pipefail
           umask 077
           API=https://api.github.com
           ACCEPT='Accept: application/vnd.github+json'

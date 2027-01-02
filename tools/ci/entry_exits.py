@@ -14,11 +14,18 @@ command exits nonzero AND prints them: a nonzero exit for another reason (an
 unreadable file, a crash) is no refusal of this rule. A row with a green
 command also runs it before the edit, where it must exit 0.
 
-WHAT IT DOES NOT COVER. A program that needs GitHub, and every refusal without
-a row: tools/ci/refusal_sites.py counts those.
+THE ENTRY LINE of every Python program under tools/, row or none, is read: a
+call in its `__main__` block, as a statement of its own, to a function of the
+file that returns a value drops that value, and the program exits 0 whatever it
+found. tools/ci/gate.py, the one required check, has no row, as it needs GitHub.
+
+WHAT IT DOES NOT COVER. A status lost past the entry line in a program with no
+row, a shell or JavaScript entry, and every refusal without a row:
+tools/ci/refusal_sites.py counts those.
 """
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import json
@@ -241,6 +248,40 @@ def drive(row: Row, tree: Path) -> str:
     return f"exit {rc} without {gone}: {out.strip()[-900:]}" if gone else ""
 
 
+def dropped(src: str) -> list[int]:
+    """The lines of a program's entry block that call a function of the file for nothing but its effect, though it returns a value."""
+    top = ast.parse(src).body
+
+    def returns(fn: ast.AST) -> bool:
+        """Whether it returns a value itself, not through a function inside it."""
+        todo = list(ast.iter_child_nodes(fn))
+        while todo:
+            n = todo.pop()
+            if isinstance(n, ast.Return) and n.value is not None and not (isinstance(n.value, ast.Constant) and n.value.value is None):
+                return True
+            if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                todo += ast.iter_child_nodes(n)
+        return False
+    status = {n.name for n in top if isinstance(n, ast.FunctionDef) and returns(n)}
+    return [n.lineno for block in top if isinstance(block, ast.If) and "__name__" in ast.unparse(block.test) for n in ast.walk(block)
+            if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) and n.value.func.id in status]
+
+
+def entry_lines(root: Path) -> list[tuple[str, bool]]:
+    """The entry line of every Python program under tools/, and the reader's own controls."""
+    gate = (root / "tools/ci/gate.py").read_text()
+    lost = [f"{p.relative_to(root).as_posix()}:{n}" for p in sorted((root / "tools").rglob("*.py")) if "__pycache__" not in p.parts
+            for n in dropped(p.read_text())]
+    end = "if __name__ == '__main__':\n    "
+    return [(f"no program under tools/ drops the status of its entry call{': ' + ', '.join(lost) if lost else ''}", not lost),
+            ("the gate's is refused once its sys.exit is gone", bool(dropped(gate.replace("sys.exit(main(sys.argv[1:]))", "main(sys.argv[1:])")))),
+            ("and behind a condition, with an exit 0 after it", bool(dropped("def f():\n    return 1\n" + end + "if x: f()\n    exit(0)\n"))),
+            ("a call handed to sys.exit or raise passes (null control)",
+             not dropped("def f():\n    return 1\n" + end + "if x: raise SystemExit(f())\n    sys.exit(f())\n")),
+            ("and one of a function that returns nothing (null control)",
+             not dropped("def f():\n    def g(): return 1\n    return None\n" + end + "f()\n"))]
+
+
 def planted(tree: Path) -> list[tuple[str, bool]]:
     """The driver's own refusals, each beside the row that holds (null control)."""
     def py(code: str) -> list[str]:
@@ -268,7 +309,7 @@ def self_test(only: list[str]) -> int:
     bad = n = 0
     with tempfile.TemporaryDirectory() as d:
         tree = copied(Path(d) / "t")
-        found = planted(tree) if not only else []
+        found = planted(tree) + entry_lines(ROOT) if not only else []
         found += [(r.name, drive(r, tree)) for r in ROWS if not only or any(o in r.name for o in only)]
         for name, why in found:
             ok = why is True or why == ""

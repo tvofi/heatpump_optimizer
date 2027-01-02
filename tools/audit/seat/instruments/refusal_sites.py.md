@@ -7,4 +7,5 @@
   falling; `measure PATH` drives a whole tool and rewrites its entries; `list
   PATH` prints each site. Runs in `governance.yml`'s `instrument-self-tests`
   job. When: before pushing a change to a tool's refusal. Refusal: each
-  survivor by file and line, and each touched site it could not drive.
+  survivor by file and line, and each touched site it could not drive. A touched
+  site in a function or file named as a test is printed `BY NAME`, not refused.

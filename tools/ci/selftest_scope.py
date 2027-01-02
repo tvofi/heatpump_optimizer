@@ -129,7 +129,7 @@ SELF = "tools/ci/selftest_scope.py"
 GATE_FILES = frozenset({WORKFLOW, ".github/workflows/ci.yml", TABLE, WRAPPER, SELF,
                         "tools/ci/prelude.py"})
 NEW_FILE_PREFIX = "tools/"
-UNGATED = ("scope", "strace", "launch", "drift", "absorb", "unread")  # they choose, trace, start, audit, repair, report
+UNGATED = ("scope", "strace", "judge", "launch", "drift", "absorb", "unread")  # they choose, trace, judge the wrapper, start, audit, repair, report
 TRACE_DIR = "selftest-trace"
 SCOPE_FILE = "selftest-scope.txt"    # under RUNNER_TEMP: the launcher's `sel` reads it
 

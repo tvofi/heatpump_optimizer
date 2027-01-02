@@ -36,7 +36,8 @@ for r in json.load(sys.stdin).get("workflow_runs", []):
 }
 
 main() { # <approved-file>
-  local branch sha held id name waited approved=0 listed
+  local branch sha held id name waited approved=0 listed into=$1
+  case $into in /*) ;; *) into=$PWD/$into ;; esac
   [ -n "${RUNS_PEM:-}" ] && [ -n "${RUNS_APPID:-}" ] || {
     echo "::notice::HPO_RUNS_PEM or HPO_RUNS_APPID is not set; leaving action_required runs for a human (fail-soft)"; exit 0; }
   umask 077
@@ -45,6 +46,7 @@ main() { # <approved-file>
   MINT_TRAP=caller MINT_ID=hpo-runs
   trap 'mint_cleanup; rm -rf "$HPO_IDENTITY_DIR"' EXIT
   trap 'exit 130' INT TERM HUP
+  cd "${HPO_IDENTITY_DIR:?}" || die "no private directory"
   printf '%s\n' "$RUNS_PEM" > "${HPO_IDENTITY_DIR:?}/hpo-runs.pem"
   printf '%s\n' "$RUNS_APPID" > "${HPO_IDENTITY_DIR:?}/hpo-runs.appid.txt"
   mint_identity
@@ -62,7 +64,7 @@ main() { # <approved-file>
     while read -r id name; do
       if curl -fsS -X POST -H @"$PRIV/token.h" -H "$ACCEPT" "$API/repos/$REPO/actions/runs/$id/approve" > /dev/null; then
         approved=$((approved + 1)); echo "approved run $id ($name) on $branch"
-        [ "$name" != CI ] || echo "$branch $sha" >> "$1"
+        [ "$name" != CI ] || echo "$branch $sha" >> "$into"
       else
         echo "::warning::approving run $id ($name) on $branch was refused; it stays action_required (fail-soft)"
       fi
@@ -78,7 +80,7 @@ self_test() {
   openssl genrsa -out "$w/key.pem" 2048 2> /dev/null
   # GitHub, as far as this tool meets it: each call is logged, and an address, a method or a query it does not know is a 404
   cat > "$w/bin/curl" <<'STUB'
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -I
 import base64, json, os, sys, time
 w, a = os.environ["STUB"], sys.argv[1:]
 url = next(x for x in a if x.startswith("https://"))
@@ -86,6 +88,7 @@ method = a[a.index("-X") + 1] if "-X" in a else "GET"
 head = open(a[a.index("-H") + 1][1:]).read().split()
 q = sorted(a[i + 1] for i, x in enumerate(a) if x in ("-d", "--data-urlencode"))
 open(w + "/calls", "a").write(f"{method} {url} {' '.join(q)}\n")
+open(w + "/dirs", "a").write(os.getcwd() + "\n")
 api, token = "https://api.github.com", head[2]
 def jwt_ok():
     c = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
@@ -108,9 +111,9 @@ STUB
   printf '#!/bin/sh\n' > "$w/bin/sleep"; chmod +x "$w"/bin/*
   run() { # <arm> <pushed line>... -> out, rc; the files approved and calls
     local arm=$1; shift
-    : > "$w/approved"; : > "$w/calls"; rc=0
+    : > "$w/approved"; : > "$w/calls"; : > "$w/dirs"; rc=0
     out=$(printf '%s\n' "$@" | env STUB="$w" ARM="$arm" PATH="$w/bin:$PATH" TMPDIR="$w/${TMP-tmp}" REPO=o/r RUNS_APPID="${APPID-77}" \
-      RUNS_PEM="${PEM-$(cat "$w/key.pem")}" GITHUB_STEP_SUMMARY="$w/summary" APPROVE_WAIT_S=10 bash "$self" "$w/approved" 2>&1) || rc=$?
+      RUNS_PEM="${PEM-$(cat "$w/key.pem")}" GITHUB_STEP_SUMMARY="$w/summary" APPROVE_WAIT_S=10 bash "$self" "${INTO-$w/approved}" 2>&1) || rc=$?
   }
   posts() { grep -oE 'runs/[0-9]+/approve' "$w/calls" | tr -dc '0-9\n' | paste -sd, -; }
   run plain 'fix/a&b new 7 main'
@@ -120,6 +123,13 @@ STUB
   ck "no key, JWT or token file is left" "$(find "$w/tmp" -type f | wc -l | tr -d ' ')" 0
   ck "and none of them is printed" "$(grep -cE 'tok|PRIVATE|eyJ' <<< "$out")" 0
   ck "the count is on the summary" "$(tail -1 "$w/summary")" "2 held run(s) approved by the Actions-only App"
+  mkdir "$w/start"; printf 'raise SystemExit(3)\n' > "$w/start/json.py"
+  : > "$w/dirs"
+  out=$(cd "$w/start" && export PYTHONPATH="$w/start" && run plain 'fix/a&b new'; echo "$rc $(posts)")
+  ck "helper starts isolated" "$out $(grep -cF "$w/start" "$w/dirs") $(grep -c . "$w/dirs")" "0 1,2 0 6"
+  : > "$w/start/list"
+  (cd "$w/start" && INTO=list run plain 'fix/a&b new')
+  ck "a file named from the start directory is written there" "$(cat "$w/start/list")" "fix/a&b new"
   run late 'fix/a&b new'; ck "a run GitHub lists late is waited for" "$rc $(posts)" "0 1,2"
   run plain 'fix/a&b gone' 'fix/a&b new'
   ck "a head with no held run is noticed, and the next head still served" "$(grep -c 'no action_required run at gone' <<< "$out") $(posts)" "1 1,2"

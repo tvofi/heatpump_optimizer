@@ -27,6 +27,10 @@ tool's self-test is red unedited, hangs, or the budget ran out: unmeasured is
 not passed. (4) A tool with refusals and no control that the base does not list: a
 new one, or one whose self-test lost its workflow line. Untouched old sites are not driven: that is `measure`, by hand.
 
+LEFT OUT BY NAME. A function or a file whose name reads as a test (TEST_NAME: `self_test`, `assert_x`, `_fixture`,
+`_mutant`) is taken for a self-test's own half, and its sites are not driven. A name can be wrong: `check` prints each
+touched one as `BY NAME` and counts them, and refuses none.
+
 WHAT IT DOES NOT SEE. A tool no workflow line starts with a self-test word: it
 has no control to ask, so the touched sites of a listed one are printed `no control`, counted,
 and not refused (a test under tests/ may hold them). A self-test a diff weakens while the refusal's
@@ -90,7 +94,7 @@ def _status(n: ast.AST | None) -> bool:
     return num(n) and n.value > 0
 
 
-def python_sites(src: str) -> list[Site]:
+def python_sites(src: str, named: bool = False) -> list[Site]:
     starts = [0]
     for ln in src.splitlines(keepends=True):
         starts.append(starts[-1] + len(ln))
@@ -103,7 +107,7 @@ def python_sites(src: str) -> list[Site]:
     def walk(node: ast.AST, where: str) -> None:
         for n in ast.iter_child_nodes(node):
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                if not TEST_NAME.search(n.name):
+                if named or not TEST_NAME.search(n.name):
                     walk(n, n.name)
                 continue
             if isinstance(n, ast.If) and "__name__" in ast.unparse(n.test):
@@ -128,7 +132,7 @@ DIE = re.compile(r"(?:\|\||&&|;|\)|\{|\bthen|\belse|^)\s*(die)\s+(?=[\"'$])")
 JS = re.compile(r"\bprocess\.exit\((?!\s*0?\s*\))(?:[^()]|\([^()]*\))*\)|(?<![\w.$])return [1-9]\d*\b|(?<![\w.$])throw (?=[\w(])")
 
 
-def text_sites(src: str, js: bool) -> list[Site]:
+def text_sites(src: str, js: bool, named: bool = False) -> list[Site]:
     """Shell and JavaScript, line by line: comments and here-documents dropped, a self-test's function and the
     top-level `--self-test` branch skipped."""
     out: list[Site] = []
@@ -142,7 +146,7 @@ def text_sites(src: str, js: bool) -> list[Site]:
         m = re.match(r"(?:export )?(?:async )?function\*? (\w+)|(?:export )?const (\w+) = (?:async )?(?:function|\(|\w+ =>)" if js
                      else r"(?:function )?([A-Za-z_]\w*)\s*\(\)\s*[{(]()", line)
         if m:
-            where, test = m[1] or m[2], bool(TEST_NAME.search(m[1] or m[2]))
+            where, test = m[1] or m[2], not named and bool(TEST_NAME.search(m[1] or m[2]))
         elif re.match(r"if .*--self-test.*; then" if not js else r"if \(.*--self-test.*\{$", line):
             where, test = "<self-test>", True
         code = re.sub(r"(^|\s)//.*$" if js else r"(^|\s)#.*$", lambda c: " " * len(c[0]), line)
@@ -161,9 +165,10 @@ def text_sites(src: str, js: bool) -> list[Site]:
     return out
 
 
-def sites(path: str, src: str) -> dict[str, Site]:
-    """The file's sites by key: `function: line`, ` #n` from the second of one text in one function."""
-    found = python_sites(src) if path.endswith(".py") else text_sites(src, path.endswith(".mjs"))
+def sites(path: str, src: str, named: bool = False) -> dict[str, Site]:
+    """The file's sites by key: `function: line`, ` #n` from the second of one text in one function; `named` adds
+    those of the functions TEST_NAME leaves out."""
+    found = python_sites(src, named) if path.endswith(".py") else text_sites(src, path.endswith(".mjs"), named)
     lines, seen, out = src.splitlines(), Counter(), {}
     for s in sorted(found, key=lambda s: s.start):
         key = f"{s.where}: {lines[s.line - 1].strip()[:160]}"
@@ -183,9 +188,10 @@ def neutered(src: str, s: Site) -> str:
     return src[:s.start] + s.empty + src[s.end:]
 
 
-def tools(root: Path) -> list[str]:
+def tools(root: Path, named: bool = False) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in (root / "tools").rglob("*")
-                  if p.suffix in (".py", ".sh", ".mjs") and "__pycache__" not in p.parts and not TEST_NAME.search(p.stem.replace("-", "_")))
+                  if p.suffix in (".py", ".sh", ".mjs") and "__pycache__" not in p.parts
+                  and (named or not TEST_NAME.search(p.stem.replace("-", "_"))))
 
 
 def controls(root: Path) -> dict[str, list[str]]:
@@ -314,13 +320,18 @@ def check(root: Path, base: str, budget_s: float, jobs: int, clone: Callable[[Pa
         print(f"  NO CONTROL {p}: it holds refusals, no workflow line starts its self-test, and the base does not list it")
     subjects = set(tools(root))
     work = [(p, k, s) for p in sorted(set(lines) & subjects) for k, s in sites(p, (root / p).read_text()).items() if s.line in lines[p]]
+    driven = {(p, s.start) for p, _, s in work}
+    named = [(p, k, s) for p in sorted(set(lines) & set(tools(root, True))) for k, s in sites(p, (root / p).read_text(), True).items()
+             if s.line in lines[p] and (p, s.start) not in driven]
+    for p, k, s in named:
+        print(f"  BY NAME    {p}:{s.line} {k[:110]} (not driven: the name of its function or file reads as a test's)")
     got = drive(root, work, controls(root), jobs, budget_s, clone) if work else {}
     here = {p: set(map(entry, sites(p, (root / p).read_text()))) for p in own if (root / p).is_file()}
     left = sum(k in here.get(p, ()) for p, ks in own.items() for k in ks)
     free = sum(v == NO_CONTROL for v in got.values())
     bad = [v for v in got.values() if v not in ("killed", NO_CONTROL)]
     print(f"refusal_sites: {len(work)} touched refusal(s), {len(work) - len(bad) - free} held by the tool's self-test, {len(bad)} not, "
-          f"{free} in a tool with no control; "
+          f"{free} in a tool with no control; {len(named)} left out by name; "
           f"{left} old untested, {len(rise)} added to the list; {len(bare)} tools with no control, {len(loose)} new")
     return 1 if bad or rise or loose else 0
 
@@ -403,7 +414,7 @@ def self_test() -> int:
 
         def put(**files: str) -> None:
             for rel, body in {"tools/t.py": tool, ".github/workflows/w.yml": wf, "tools/audit/seat/selftest_wiring.py": wiring,
-                              "tools/u.py": bare, LIST: kept([two]), **files}.items():
+                              "tools/u.py": bare, "tools/x_fixture.py": bare, LIST: kept([two]), **files}.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body)
 
@@ -425,6 +436,12 @@ def self_test() -> int:
         cases = (
             ("a diff that touches no refusal drives nothing (null control)", {"tools/t.py": tool.replace("import sys", "import sys  # x")}, 60,
              0, "0 touched refusal(s)"),
+            ("a new refusal in a function named as a test is printed and counted",
+             {"tools/t.py": tool.replace("def main", "def assert_owner(x):\n    raise ValueError(x)\ndef main")}, 60, 0,
+             ("BY NAME    tools/t.py:3 assert_owner: raise ValueError(x)", "0 touched refusal(s)", "1 left out by name")),
+            ("and so is one in a file named as a test", {"tools/x_fixture.py": bare.replace("(x)\n", "(x)  # x\n")}, 60, 0, ("BY NAME    tools/x_fixture.py:3", "1 left out by name")),
+            ("a diff with no such refusal counts none (null control)", {"tools/t.py": tool.replace("import sys", "import sys  # x")}, 60,
+             0, "0 left out by name"),
             ("an edited refusal the self-test holds passes (null control)", {"tools/t.py": tool.replace("return 1\n", "return 1  # x\n")}, 60,
              0, "1 touched refusal(s), 1 held"),
             ("a new refusal no arm holds is refused", {"tools/t.py": tool.replace("    return 0\nif __name__", new)}, 60, 1, "SURVIVED"),
@@ -442,7 +459,7 @@ def self_test() -> int:
         )
         for name, files, budget, rc, say in cases:
             got = lane(budget, **files)
-            ck(name, got[0] == rc and say in got[1], got)
+            ck(name, got[0] == rc and all(x in got[1] for x in ([say] if isinstance(say, str) else say)), got)
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             gone = check(root, "no-such-ref", 1, 1, lambda *_: None)
             (root / LIST).unlink()

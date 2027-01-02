@@ -25639,14 +25639,19 @@ _REQ_RUNS = {
     "tests / typing": r"tests/typing_ruler\.py --mypy",
     "validate / validate-hacs": r"uses hacs/action@",
 }
-_PIPED = re.compile(r"(?:^|[;&(]\s*|\$\()\s*(?:\w+=\S*\s+)*(?:python3?|node|bash|git|timeout)\s[^|]*(?<!\|)\|(?!\|)")
+# The shell reader tools/audit/seat/shell_hazard.py holds, for what a step pipes away.
+sys.path.insert(0, str(Path("tools/audit/seat").resolve()))
+import shell_hazard as _shell_hazard  # noqa: E402
+sys.path.pop(0)
+# The programs whose status nobody needs at the left of a pipe: they print their own words.
+_PRINTS = {"echo", "printf"}
 
 
 def _job_lines(job: dict) -> "list[list[str]]":
     """Each step's lines as the shell reads them: continuations joined, comments and heredoc bodies dropped."""
     out = []
     for st in job.get("steps") or []:
-        text = re.sub(r"<<-?'?(\w+)'?[^\n]*\n.*?\n[ \t]*\1\b", "", str(st.get("run") or f"uses {st.get('uses', '')}"), flags=re.S)
+        text = _shell_hazard.HEREDOC.sub(r"\3", str(st.get("run") or f"uses {st.get('uses', '')}"))
         out.append([ln.strip() for ln in re.sub(r"\\\n\s*", "", text).splitlines() if not ln.lstrip().startswith("#")])
     return out
 
@@ -25665,13 +25670,23 @@ def _req_defects(docs: "dict[str, dict]", names: "list[str]") -> "list[str]":
     return out
 
 
+def _shell_of(doc: dict, job: dict, step: dict) -> str:
+    return str(step.get("shell") or next((str((x.get("defaults") or {}).get("run", {}).get("shell") or "") for x in (job, doc)
+                                          if (x.get("defaults") or {}).get("run", {}).get("shell")), ""))
+
+
 def _lost_status(docs: "dict[str, dict]") -> "list[str]":
-    """Steps that pipe a program into another without pipefail: GitHub's default shell is `bash -e` alone (#5339)."""
-    return [f"{f} {jid}: {st.get('name') or st.get('id')}"
-            for f, doc in docs.items() for jid, job in ((doc or {}).get("jobs") or {}).items()
-            for st, lines in zip(job.get("steps") or [], _job_lines(job))
-            if "selftest_step.sh" not in f"{job.get('defaults')} {st.get('shell')}"
-            and "pipefail" not in str(st.get("run")) and st.get("shell") != "bash" and any(_PIPED.search(ln) for ln in lines)]
+    """Steps that pipe any program but one that prints away without pipefail: GitHub's default shell is `bash -e`
+    alone, a named `bash` adds pipefail, and the self-tests' wrapper sets it (#5339)."""
+    out = []
+    for f, doc in docs.items():
+        for jid, job in ((doc or {}).get("jobs") or {}).items():
+            for st in job.get("steps") or []:
+                sh = _shell_of(doc, job, st)
+                lost = [p for p, kept in _shell_hazard.piped(str(st.get("run") or ""), sh == "bash" or "pipefail" in sh or "selftest_step.sh" in sh)
+                        if not kept and p not in _PRINTS]
+                out += [f"{f} {jid}: {st.get('name') or st.get('id')}: {lost}"] if lost else []
+    return out
 
 
 _REQ_DOCS = {p.name: _yaml.safe_load(p.read_text()) for p in sorted(Path(".github/workflows").glob("*.yml"))}
@@ -25695,34 +25710,70 @@ R.check(
     f"defects={_REQ_DEFECTS}; emptied and not refused (null control)={_REQ_MISSED}",
 )
 _LOST = _lost_status(_REQ_DOCS)
-_LOST_NULL = [bool(_lost_status({"x.yml": {"jobs": {"j": {"steps": [{"run": r}]}}}})) for r in (
-    "python3 a.py | tee b", "X=1 python3 a.py \\\n  --b | tee c", "D=$(git diff | git hash-object --stdin)",
-    "set -o pipefail\npython3 a.py | tee b", "python3 a.py || exit 1", "# python3 a.py | tee b", "echo a | tee b")]
+_LOST_NULL = [bool(_lost_status({"x.yml": {"jobs": {"j": {"steps": [{"run": r, "shell": s}]}}}})) for r, s in (
+    ("python3 a.py | tee b", None), ("X=1 python3 a.py \\\n  --b | tee c", None), ("D=$(git diff | git hash-object --stdin)", None),
+    (".venv-typing/bin/python a.py | tee b", None), ("npm test | tee y", None), ("python3 a.py | tee y  # pipefail", None),
+    ("if ./a.sh | tee y; then b; fi", None), ("set +o pipefail\na | tee b", "bash"),
+    ("set -o pipefail\npython3 a.py | tee b", None), ("python3 a.py || exit 1", None), ("# python3 a.py | tee b", None), ("echo a | tee b", None),
+    ("python3 a.py | tee b", "bash"))]
+
+
+def _typing_piped() -> "dict[str, dict]":
+    """tests.yml with the required typing job's ruler piped into tee, as a hand would write it."""
+    doc = _yaml.safe_load(Path(".github/workflows/tests.yml").read_text())
+    st = next(s for s in doc["jobs"]["typing"]["steps"] if "typing_ruler.py --mypy" in str(s.get("run")))
+    st["run"] = st["run"].rstrip() + ' | tee "$RUNNER_TEMP/typing.txt"\n'
+    return {"tests.yml": doc}
+
+
+_LOST_TYPING = _lost_status(_typing_piped())
 R.check(
     "no workflow step pipes a program's status away: each such step sets pipefail (#5339)",
-    not _LOST and _LOST_NULL == [True] * 3 + [False] * 4,
-    f"lost={_LOST}; plants (three lose it, four do not)={_LOST_NULL}",
+    not _LOST and _LOST_NULL == [True] * 8 + [False] * 5 and len(_LOST_TYPING) == 1,
+    f"lost={_LOST}; plants (eight lose it, five do not)={_LOST_NULL}; the typing job piped={_LOST_TYPING}",
 )
 
 
-def _untallied(docs: "dict[str, dict]") -> "list[str]":
-    """Steps that start a program's self-test outside the wrapper that refuses one without a tally (#5793)."""
-    return [f"{f} {jid}: {st.get('name')}"
-            for f, doc in docs.items() for jid, job in ((doc or {}).get("jobs") or {}).items()
-            for st, lines in zip(job.get("steps") or [], _job_lines(job))
-            if "selftest_step.sh" not in f"{job.get('defaults')} {st.get('shell')}"
-            and any(re.search(r"\b(?:python3|node|bash|sh) [^|;&]*--self-(?:test|check)\b", ln) for ln in lines)]
+# A shell that judges a step is no judge of itself. The wrappers are the repository's files that some `shell:`
+# names; the judges are their own self-tests and that of each program beside them that holds a wrapper's path as a value.
+_WRAPPERS = {m for doc in _REQ_DOCS.values() for job in doc["jobs"].values() for st in job.get("steps") or []
+             for m in re.findall(r"\btools/[\w./-]+", _shell_of(doc, job, st))}
+_JUDGES = _WRAPPERS | {p.as_posix() for w in _WRAPPERS for p in Path(w).parent.glob("*.py") if w in p.read_text()
+                       and any(isinstance(n, ast.Constant) and n.value == w for n in ast.walk(ast.parse(p.read_text())))}
+_SELF_START = re.compile(r"\b(?:python3|node|bash|sh) (?:-\w+ )*(\S+)[^|;&]*--self-(?:test|check)\b")
+
+
+def _untallied(docs: "dict[str, dict]", judges: "set[str]") -> "list[str]":
+    """Self-tests started outside the wrapper that refuses one without a tally (#5793), and each judge not started
+    in a plain `shell: bash` beside a line that reads its count."""
+    out, judged = [], set()
+    for f, doc in docs.items():
+        for jid, job in ((doc or {}).get("jobs") or {}).items():
+            for st, lines in zip(job.get("steps") or [], _job_lines(job)):
+                sh, run = _shell_of(doc, job, st), [p for ln in lines for p in _SELF_START.findall(ln)]
+                counts = sum(ln.startswith("grep -Eq '^") and "[1-9][0-9]* checks, 0 failed$'" in ln for ln in lines)
+                plain = {p for p in run if p in judges} if sh == "bash" and counts == len(run) else set()
+                judged |= plain
+                out += [f"{f} {jid}: {st.get('name')}: {p}" for p in run
+                        if (p not in plain if p in judges else "selftest_step.sh" not in sh)]
+    return out + [f"no step starts {j} --self-test in a plain shell" for j in sorted(judges - judged)]
 
 
 # arch-score's step starts the base commit's copy of its gate, which a wrapper rule of this tree cannot bind.
-_UNT = [s for s in _untallied(_REQ_DOCS) if not s.startswith("arch-score.yml ")]
-_UNT_NULL = [bool(_untallied({"x.yml": {"jobs": {"j": {"steps": [st]}}}})) for st in (
-    {"run": "python3 -I a.py --self-test"}, {"run": "if test -f b; then node b --self-test; fi"}, {"run": "python3 a.py --self-check || rc=1"},
-    {"run": "python3 a.py --self-test", "shell": "bash tools/ci/selftest_step.sh {0}"}, {"run": "python3 a.py check"}, {"run": "# python3 a.py --self-test"})]
+_UNT = [s for s in _untallied(_REQ_DOCS, _JUDGES) if not s.startswith("arch-score.yml ")]
+_W_SHELL = "bash tools/ci/selftest_step.sh {0}"
+_W_COUNT = "\ngrep -Eq '^w self-test: [1-9][0-9]* checks, 0 failed$' w.txt"
+_UNT_NULL = [bool(_untallied({"x.yml": {"jobs": {"j": {"steps": [st]}}}}, js)) for st, js in (
+    ({"run": "python3 -I a.py --self-test"}, set()), ({"run": "if test -f b; then node b --self-test; fi"}, set()),
+    ({"run": "python3 \"$A\" --self-check || rc=1"}, set()),
+    ({"run": "bash w --self-test" + _W_COUNT, "shell": _W_SHELL}, {"w"}), ({"run": "bash w --self-test" + _W_COUNT}, {"w"}),
+    ({"run": "bash w --self-test", "shell": "bash"}, {"w"}), ({"run": "true"}, {"w"}),
+    ({"run": "python3 a.py --self-test", "shell": _W_SHELL}, set()), ({"run": "python3 a.py check"}, set()),
+    ({"run": "# python3 a.py --self-test"}, set()), ({"run": "bash w --self-test | tee w.txt" + _W_COUNT, "shell": "bash"}, {"w"}))]
 R.check(
-    "every workflow step that starts a self-test runs in the wrapper that wants its tally (#5793)",
-    not _UNT and _UNT_NULL == [True] * 3 + [False] * 3,
-    f"outside it={_UNT}; plants (three refused, three not)={_UNT_NULL}",
+    "every workflow step that starts a self-test runs in the wrapper that wants its tally, and the wrapper's own in a plain shell (#5793)",
+    not _UNT and _UNT_NULL == [True] * 7 + [False] * 4 and _JUDGES == {"tools/ci/selftest_step.sh", "tools/ci/selftest_scope.py"},
+    f"outside it={_UNT}; plants (seven refused, four not)={_UNT_NULL}; judges={sorted(_JUDGES)}",
 )
 
 # Forgery (DESIGN-P2 2.1, rev1 item 12(b)): exactly one job in ci.yml, and
