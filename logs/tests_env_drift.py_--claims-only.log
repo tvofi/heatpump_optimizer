@@ -1,0 +1,7 @@
+6a407a5f0d3ff32e03dae940ebb25a958358d17a
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/env_drift.py --claims-only 4a56951fdb79024aee6ab0f2222a0be2eccc716f
+START: 2027-01-02T12:48:04Z
+claims hygiene: 4a56951fdb79024aee6ab0f2222a0be2eccc716f ok
+
+ELAPSED: 2s
+0
