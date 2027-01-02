@@ -367,7 +367,7 @@ const STRINGS = {
     "advisor.gain_some": "Helps",
     "advisor.gain_little": "Helps a little",
     "advisor.basis_note": "Measured on model homes, not in this one.",
-    "advisor.basis_note_needed": "Measured on model homes, not in this one. Needed rows are what that switch relies on.",
+    "advisor.basis_note_needed": "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.",
     "advisor.act_hint": "Choose a sensor to assign it on the Setup page.",
     // The advisor inbox (R9-UX-2, #1795): ranked by monthly value.
     "advisor.inbox_heading": "Worth doing",

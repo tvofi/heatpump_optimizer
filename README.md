@@ -95,9 +95,10 @@ percentile) target so the second shower is not the one that runs cold. A setpoin
 graded 0–100 across envelope, machine and operation. Energy and cost accumulate
 into the Energy dashboard split by hot water versus space heating. Prediction
 accuracy carries a signed bias, and a one-shot diagnosis attributes the last
-interval's temperature error input by input. An advisor ranks the temperature
-sensors you have not added by how much they would tighten the model — an
-estimate, labelled as one — and a click assigns the sensor. Compressor starts
+interval's temperature error input by input. An advisor lists the optional
+sensors you have not added, grouped by how much they help (measured on model
+homes, not in this one; **Needed** rows are what a switched-on feature relies
+on), and an **Assign sensor** button assigns a setup slot. Compressor starts
 are counted from the meter, and the wear they imply is priced rather than
 assumed.
 
@@ -905,7 +906,7 @@ card to enlarge it: the plan becomes two editable lanes you can drag, stretch,
 add to and remove from, with a running total and an **Apply this plan** button
 that pins your arrangement. Below that, a panel lets you move the heating day,
 the hot-water windows and silent or off windows, price the change with **Simulate these slots**, and commit
-it with **Save as my schedule**. A Setup tab draws your configured system with live sensor readings in place, where clicking a sensor assigns or clears it. Its Process switch (**BETA**) draws the plant as a process mimic with live flows and every tank scaled to its volume. A Savings tab settles the months so far in one table. An Advisor tab ranks unconfigured temperature sensors by how much they would tighten the model, and clicking a row opens the picker that assigns that sensor.
+it with **Save as my schedule**. A Setup tab draws your configured system with live sensor readings in place, where clicking a sensor assigns or clears it. Its Process switch (**BETA**) draws the plant as a process mimic with live flows and every tank scaled to its volume. A Savings tab settles the months so far in one table. An Advisor tab lists optional sensors you have not added, grouped by how much they help, with an **Assign sensor** button for admins on setup slots.
 
 The integration serves the card file and, with dashboards in the default
 storage mode, registers it as a dashboard resource automatically; in YAML mode

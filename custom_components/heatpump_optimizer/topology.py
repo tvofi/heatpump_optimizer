@@ -175,7 +175,7 @@ _SV: dict[str, str] = {
     "Helps a little": "Hjälper lite",
     "Measured on model homes, not in this one.":
         "Uppmätt på modellhus, inte i detta hem.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.":
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.":
         "Uppmätt på modellhus, inte i detta hem. Rader märkta Behövs är vad funktionen bygger på.",
     "Every helpful optional sensor is configured.":
         "Alla valfria givare som hjälper är konfigurerade.",
@@ -362,7 +362,7 @@ _DE: dict[str, str] = {
     "Helps a little": "Hilft ein wenig",
     "Measured on model homes, not in this one.":
         "An Modellhäusern gemessen, nicht in diesem Haus.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.":
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.":
         "An Modellhäusern gemessen, nicht in diesem Haus. Als Benötigt markierte Zeilen sind Voraussetzung der jeweiligen Funktion.",
     "Every helpful optional sensor is configured.":
         "Alle hilfreichen optionalen Sensoren sind eingerichtet.",
@@ -493,7 +493,7 @@ _FI: dict[str, str] = {
     "Helps a little": "Auttaa hieman",
     "Measured on model homes, not in this one.":
         "Mitattu mallitaloissa, ei tässä talossa.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.":
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.":
         "Mitattu mallitaloissa, ei tässä talossa. Tarvitaan-rivit ovat kytketyn toiminnon edellytys.",
     "Every helpful optional sensor is configured.":
         "Kaikki hyödylliset valinnaiset anturit on määritetty.",
@@ -627,7 +627,7 @@ _NB: dict[str, str] = {
     "Helps a little": "Hjelper litt",
     "Measured on model homes, not in this one.":
         "Målt på modellhus, ikke i dette hjemmet.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.":
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.":
         "Målt på modellhus, ikke i dette hjemmet. Rader merket Nødvendig er det funksjonen er avhengig av.",
     "Every helpful optional sensor is configured.":
         "Alle nyttige valgfrie sensorer er konfigurert.",
@@ -761,7 +761,7 @@ _DA: dict[str, str] = {
     "Helps a little": "Hjælper lidt",
     "Measured on model homes, not in this one.":
         "Målt på modelhuse, ikke i dette hjem.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.":
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.":
         "Målt på modelhuse, ikke i dette hjem. Rækker mærket Nødvendig er det, funktionen afhænger af.",
     "Every helpful optional sensor is configured.":
         "Alle nyttige valgfrie sensorer er konfigureret.",
@@ -1518,7 +1518,7 @@ def best_first(rows: Iterable[Mapping[str, str]], language: str = "en") -> str:
             lines += [f"- {row['label']}: {row['loses']}" for row in group]
             sections.append("\n".join(lines))
     note = (
-        "Measured on model homes, not in this one. Needed rows are what that switch relies on."
+        "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on."
         if any(row["basis"] == input_rank.ESTIMATED for row in items)
         else "Measured on model homes, not in this one."
     )

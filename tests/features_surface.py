@@ -5061,7 +5061,7 @@ R.check("input_rank: all_absent evaluates every ranked sensor as missing",
 _ir_texts = {r.loses for r in _ir.INPUTS} | {
     "Needed", "Helps most", "Helps", "Helps a little",
     "Measured on model homes, not in this one.",
-    "Measured on model homes, not in this one. Needed rows are what that switch relies on.",
+    "Measured on model homes, not in this one. Needed rows are what a switched-on feature relies on.",
     "Every helpful optional sensor is configured.",
 }
 _ir_untrans = {
@@ -5118,6 +5118,8 @@ R.check("topology.word_missing: setup_labels or params=None uses setup slot labe
 # Every STORED optional row in OPTION_ROWS starts with Optional. (localized), weather_entity starts Required.,
 # and the three typed "recommended" texts are gone in all six languages.
 _ir_pkg = _ir_Path(_ir_topo.__file__).parent
+import re as _ir_re  # noqa: E402
+_ir_rec_re = _ir_re.compile(r"recommend|rekommender|empf[eo]hl|suosit|anbefal")
 _ir_opt = {"en": "Optional.", "sv": "Valfritt.", "de": "Optional.", "fi": "Valinnainen.", "nb": "Valgfritt.", "da": "Valgfrit."}
 _ir_req = {"en": "Required.", "sv": "Obligatoriskt.", "de": "Pflicht.", "fi": "Pakollinen.", "nb": "Obligatorisk.", "da": "Obligatorisk."}
 _ir_text_bad = []
@@ -5131,13 +5133,17 @@ for _ir_lang, _ir_prefix in _ir_opt.items():
                 _ir_text_bad.append((_ir_lang, _ir_row.key, _ir_dd[_ir_row.key][:25]))
     if not _ir_cat["config"]["step"]["user"]["data_description"]["weather_entity"].startswith(_ir_req[_ir_lang]):
         _ir_text_bad.append((_ir_lang, "weather_entity"))
-    _ir_us = _ir_cat["config"]["step"]["user_sensors"]["data_description"]
-    for _ir_k in ("dhw_temp_entity", "heat_pump_online_entity"):
-        if any(w in _ir_us[_ir_k].lower() for w in ("recommend", "rekommender", "empfehl", "suosit", "anbefal")):
-            _ir_text_bad.append((_ir_lang, f"recommended:{_ir_k}"))
-    _ir_fl = _ir_cat["options"]["step"]["entities_metering"]["sections"]["compressor"]["data"]["compressor_freq_sensor"]
-    if any(w in _ir_fl.lower() for w in ("recommend", "rekommender", "empfehl", "suosit", "anbefal")):
-        _ir_text_bad.append((_ir_lang, "recommended:compressor_freq_sensor"))
+    for _ir_tag, _ir_tbl, _ir_keys_chk in (
+        ("user_sensors", _ir_cat["config"]["step"]["user_sensors"]["data_description"], ("dhw_temp_entity", "heat_pump_online_entity")),
+        ("user_sensors.plant", _ir_cat["config"]["step"]["user_sensors"]["sections"]["plant"]["data_description"], ("dhw_temp_entity", "heat_pump_online_entity")),
+        ("entities_pump", _ir_cat["options"]["step"]["entities_pump"]["data_description"], ("heat_pump_online_entity",)),
+        ("device_prefill", _ir_cat["config"]["step"]["device_prefill"]["data"], ("dhw_temp_entity", "compressor_freq_sensor")),
+        ("modbus_prefill", _ir_cat["options"]["step"]["modbus_prefill"]["data"], ("dhw_temp_entity", "compressor_freq_sensor")),
+        ("entities_metering.compressor", _ir_cat["options"]["step"]["entities_metering"]["sections"]["compressor"]["data"], ("compressor_freq_sensor",)),
+    ):
+        for _ir_k in _ir_keys_chk:
+            if _ir_rec_re.search(_ir_tbl[_ir_k].lower()):
+                _ir_text_bad.append((_ir_lang, f"recommended:{_ir_tag}:{_ir_k}"))
 R.check("forms: all 72 empty OPTION_ROWS start Optional., weather_entity starts Required., and typed recommended is gone in 6 languages",
         not _ir_text_bad, str(_ir_text_bad[:6]))
 

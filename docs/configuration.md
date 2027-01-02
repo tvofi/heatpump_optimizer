@@ -169,7 +169,7 @@ package, so they are on the page under *Changing settings later*, not here. Wher
 | Hot water tank temperature sensor | read from the device | Suggested only while the slot is empty. |
 | Supply (flow) water temperature | read from the device | Suggested only while the slot is empty. |
 | Return water temperature | read from the device | Suggested only while the slot is empty. |
-| Actual frequency sensor (recommended for control) | read from the device | Suggested only while the slot is empty. |
+| Actual frequency sensor | read from the device | Suggested only while the slot is empty. |
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
 | Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
@@ -714,7 +714,7 @@ What the second form can suggest, and where each value comes from:
 | Heat pump max power (kW) | Unit capacity (1006H) | the unit's thermal capacity divided by the nominal COP in force |
 | What that set-point entity expects | Control mode (100DH) | *flow* when the unit runs on water temperature control |
 | What the control entity expects | Control mode (100DH) | *flow* on water temperature control, and only where the two-zone model the **Heating system and heat storage** page requires for it is configured |
-| Outdoor temperature sensor, Hot water tank temperature sensor, Supply (flow) water temperature, Return water temperature, Actual frequency sensor (recommended for control), Capacity limited (night mode), Fault alarm (*HP Alarm*) | the package's own sensors | suggested only while that slot is empty |
+| Outdoor temperature sensor, Hot water tank temperature sensor, Supply (flow) water temperature, Return water temperature, Actual frequency sensor, Capacity limited (night mode), Fault alarm (*HP Alarm*) | the package's own sensors | suggested only while that slot is empty |
 
 A register that is missing or unreadable suggests nothing, a value equal to the
 one already in force is not suggested, and a value outside its field's own

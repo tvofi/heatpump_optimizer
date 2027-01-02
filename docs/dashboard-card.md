@@ -629,7 +629,7 @@ your plan cheaper, ranked by what each change is worth per month.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/advisor-dark.png">
-  <img alt="The Advisor tab: a Worth doing section with a price-of-a-degree row with a Try in what-if button, a hot-water setpoint row with an Apply button, a sensor-gap row with an Assign sensor button and a valve-target row with an Apply button; below it a More advice, once turned on section with wood-stove timing, fuse size and compressor frequency rows, each with an Open settings button; then the ranking of sensors that would tighten the model" src="img/card/advisor-light.png">
+  <img alt="The Advisor tab: a Worth doing section with a price-of-a-degree row with a Try in what-if button, a hot-water setpoint row with an Apply button and a valve-target row with an Apply button; below it a More advice, once turned on section with wood-stove timing, fuse size and compressor frequency rows, each with an Open settings button; then the list of optional sensors grouped by how much they help" src="img/card/advisor-light.png">
 </picture>
 
 *Every figure is an estimate (it reads "≈") and comes from the integration's
