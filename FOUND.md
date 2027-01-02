@@ -1,5 +1,7 @@
 # Findings on design/r13-look-back-wip, for the designer. Probes rerun at 4900f51b2f (01:37Z to 01:46Z): 2 is cured there; 1, 3, 6 and 7 are still met; 13 is new
 
+**Closed against the frozen note 260f032b89**, which answers this file as it stood at 01:27Z. Taken: 1 to 5, 7, 8, 10 and 11, and 6 for the hours. 13 is closed by rule 3: that quarter stands empty and says so. Owed: 9. Refused with a reason that holds: 12. Came after the designer's last reading, now carries in RESULT.md: the sentence after midnight in 6, and 14.
+
 Probes: `seam.mjs` and `mk.py` beside this file, on the prototype (card helpers 4fca91e5d5 + day record 3ee691acdd + `spike/prototype.patch`), run with the design's own rig.
 `spike/look.mjs` sets the clock to `through` + 7 min only, so none of 1 to 3 is met there.
 
