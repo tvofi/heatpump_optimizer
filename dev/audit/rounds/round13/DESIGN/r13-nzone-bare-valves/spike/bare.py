@@ -18,7 +18,7 @@ def weather(name):
     sp.OUT = BASE["OUT"] + d; sp.SUN = BASE["SUN"] * s; sp.PRICE = 1 + (BASE["PRICE"] - 1) * p
 
 
-PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least".split()
+PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least most shift order".split()
 class P(ctypes.Structure):
     _fields_ = [(n, ctypes.c_double) for n in PF]
 
@@ -32,7 +32,7 @@ def lib():
     return _L
 
 
-RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=.5)
+RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=.5, most=0., shift=0., order=1.)
 NEVER = 1e9
 
 
