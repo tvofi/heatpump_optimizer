@@ -29,3 +29,7 @@ tests/card.mjs (drawings, helpers), tests/card_browser.mjs, the card script, tes
 ## D: solve-inputs d5d752131fcc on B
 No hand conflict. closures.json merged as sets; structure_budgets.json by the ledger driver, which wrote
 seam_cut_total 270 where the joined tree counts 273 (the removed cuts overlap): recorded as 273 in 4a1669686e63.
+
+## D: test calls the merge did not show
+
+B's checks passed `banded` to `_solve_hubs`, which solve-inputs removes. Mended in db28914fa27c and 99d2bceb4add.

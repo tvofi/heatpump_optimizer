@@ -2,7 +2,7 @@ INCOMPLETE: join stands, gate running.
 
 A handoff-wip/r13-removal-main 7ed87f5640390f9d614ff794074958311dc8bd8e (assistant removal)
 B handoff-wip/r13-batch-0 f04a62f592d0c4e0d7746cb96e9c0cf3f27dd1b8 (on A: card-drawings, card-helpers, comfort-money, away-time)
-D handoff-wip/r13-batch-d 4a1669686e6341eda2cae0329582fa98944d1ddc (on B: solve-inputs)
+D handoff-wip/r13-batch-d 99d2bceb4addc42240006fd991aa4fa7b6c4fb99 (on B: solve-inputs, plus a mend of five test calls)
 
 ## B at d4e0bf7cf6e1 (same production code as f04a62f592d0), each rc 0
 entities 3527; doc_claims 493; features_actuation 767; features_surface 1406; features_inputs 414; features_cycle 116;
