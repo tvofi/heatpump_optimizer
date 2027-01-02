@@ -21,7 +21,7 @@ What held
 - Houses: one zone, two zones, zone groups, valve, separate and combi tank, no outdoor sensor, no prices, no room or tank sensor, each mode: no other false answer found.
 - Who sees what: 33 houses, 5 symptoms, 6 languages: a member gets no entity id, room name, fault text or past time. Null: the same run as administrator shows them. `troubleshoot` without a user answers as to a member; the options page is the administrator's.
 - Languages: 210 texts in each of six, same placeholders, no raw key, hole or cut text in those 33 houses. Null: one text removed is found 48 times.
-- Null control, against 0b422d248b: 10 houses, 2 cycles: payload equal but for solve_time_ms, service calls equal; loop calls +39 in the two cycle_lane rows compared (limit 63; RESULT.md names the 63, BODY.md does not).
+- Null control, against 0b422d248b: 10 houses, 2 cycles: payload equal but for solve_time_ms, service calls equal; loop calls +39 in all five cycle_lane scenarios (limit 63; RESULT.md names the 63, BODY.md does not).
 - Mutation: the body's three breaks turn 3, 3 and 3 checks red; `_after_failure` taken out, 1.
 - Whole at this head: help_checks 0, 52 passed. features_surface 0, 1429. config_flow_steps 0, 1448. doc_claims 0, 493. env_drift --all 0, 57 scenarios, none unclaimed. entities 1, 1 of 3529: main's D16.md cap, as the body says. structure 2, three rows better. VERSION and notes untouched.
 Docs: new page, action, 17 services, 31 pages | troubleshoot, not as expected, services | none false
