@@ -583,6 +583,60 @@ check("discovers renamed entities by plan_kind", !/No plan data available yet/.t
     wrong.plan.resolveEntity("space") === "sensor.cottage_heat_plan" && wrong.plan._mismatchText("space") !== "", wrong.plan.resolveEntity("space"));
 }
 
+// Two heat pumps in one home: Home Assistant's registry says which entity belongs to which, whatever it is called and
+// whether or not it answers. The card follows one pump for every figure.
+{
+  const entry = (id, device, key) => [id, { entity_id: id, platform: "heatpump_optimizer", device_id: device, translation_key: key }];
+  const entities = Object.fromEntries([
+    entry("sensor.a_villa_heat", "villa", "plan_space_heating"), entry("sensor.villa_water", "villa", "plan_dhw_heating"),
+    entry("sensor.villa_sun", "villa", "solar_irradiance"), entry("sensor.villa_saved", "villa", "plan_predicted_savings"),
+    entry(DEFAULT_DHW, "cottage", "plan_dhw_heating"), entry("sensor.cottage_heat", "cottage", "plan_space_heating"),
+    entry("sensor.cottage_plan_savings_percentage", "cottage", "plan_savings_percentage"),
+    entry("sensor.villa_indoors", "villa", "indoor_temperature_optimizer"), entry("sensor.cottage_indoor_temperature_optimizer", "cottage", "indoor_temperature_optimizer"),
+    entry("switch.villa_gone", "villa", "away"), entry("switch.heat_pump_optimizer_away", "cottage", "away"),
+    entry("binary_sensor.villa_wrong", "villa", "input_problem"), entry("binary_sensor.cottage_input_problem", "cottage", "input_problem")]);
+  const villa = mkStates("sensor.a_villa_heat", "sensor.villa_water", true), cottage = mkStates("sensor.cottage_heat", DEFAULT_DHW, true);
+  const number = (state, unit) => ({ state, attributes: { unit_of_measurement: unit, device_class: unit === "°C" ? "temperature" : undefined } });
+  const all = { ...cottage, ...villa, "sensor.villa_saved": number("7.5", "SEK"), "sensor.cottage_plan_savings_percentage": number("40", "%"),
+    "sensor.villa_indoors": number("21.5", "°C"), "sensor.cottage_indoor_temperature_optimizer": number("12", "°C"),
+    "switch.villa_gone": { state: "off", attributes: {} }, "switch.heat_pump_optimizer_away": { state: "on", attributes: {} },
+    "binary_sensor.villa_wrong": { state: "off", attributes: {} }, "binary_sensor.cottage_input_problem": { state: "on", attributes: {} } };
+  const mount = (states, config = {}) => {
+    const c = new Card();
+    c.setConfig({ type: "custom:heatpump-optimizer-card", ...config });
+    c.hass = { states, entities };
+    return c;
+  };
+  const ids = (c) => ["space", "dhw"].map((kind) => c.plan.resolveEntity(kind)).join(" ");
+  // Nothing typed, and both pumps' sensors renamed: no id of a first install is left to go by.
+  const renamedAll = (states) => { const { [DEFAULT_DHW]: water, ...rest } = states; return { ...rest, "sensor.cottage_water": water }; };
+  const silent = new Card(); silent.setConfig({ type: "custom:heatpump-optimizer-card" });
+  silent.hass = { states: renamedAll({ ...all, "sensor.a_villa_heat": { state: "unavailable", attributes: {} } }), entities: renamedAll(entities) };
+  check("a renamed plan sensor that is unavailable when the page loads is not replaced by another heat pump's",
+    ids(silent) === "sensor.a_villa_heat sensor.villa_water", ids(silent));
+  silent.hass = { states: renamedAll(all), entities: renamedAll(entities) };
+  check("and the card is still on its own heat pump when the sensor answers", ids(silent) === "sensor.a_villa_heat sensor.villa_water", ids(silent));
+  const other = mount(all, { space_entity: "sensor.cottage_heat" });
+  check("a card for the other heat pump reads all its plans, one of them under the id a first install has",
+    ids(other) === `sensor.cottage_heat ${DEFAULT_DHW}`, ids(other));
+  const first = mount(all, { space_entity: "sensor.a_villa_heat" });
+  check("a card whose sensor is typed takes its hot water from the same heat pump, not from the id a first install has",
+    ids(first) === "sensor.a_villa_heat sensor.villa_water", ids(first));
+  const figures = (c) => [c.plan.statNumber("_plan_predicted_savings"), c.plan.statNumber("_plan_savings_percentage"),
+    c.histSource.entityIds().indoor, c.plan._awayEntity("on"), (vm.runInContext("planBinaryTwin", ctx)(c.plan, "_input_problem") || {}).state].join(" ");
+  check("savings, indoor temperature, away and input alarm are the same heat pump's, and one it lacks is not taken from the other",
+    figures(first) === "7.5  sensor.villa_indoors switch.villa_gone off"
+      && figures(other) === " 40 sensor.cottage_indoor_temperature_optimizer switch.heat_pump_optimizer_away on", `${figures(first)} | ${figures(other)}`);
+  const sun = mount(all, { solar_entity: "sensor.villa_sun" });
+  check("one typed sensor of any kind says which heat pump, before the id a first install has", ids(sun) === "sensor.a_villa_heat sensor.villa_water", ids(sun));
+  const swapped = mount(all, { space_entity: "sensor.a_villa_heat", dhw_entity: DEFAULT_DHW.replace("plan_dhw", "gone") });
+  check("a typed id that no longer exists is looked for on the same heat pump", ids(swapped) === "sensor.a_villa_heat sensor.villa_water", ids(swapped));
+  const { [DEFAULT_DHW]: _dhw, ...noWater } = entities;
+  const dry = new Card(); dry.setConfig({ type: "custom:heatpump-optimizer-card", space_entity: "sensor.cottage_heat" });
+  dry.hass = { states: all, entities: { ...noWater, [DEFAULT_DHW]: { ...entities[DEFAULT_DHW], device_id: "villa" } } };
+  check("a heat pump without hot water shows none of the other's", !dry.plan.stateOf(dry.plan.resolveEntity("dhw")), dry.plan.resolveEntity("dhw"));
+}
+
 // --- Scenario 3: older integration without plan_kind; suffix fallback ------
 const legacy = build(mkStates("sensor.space_heating_plan", "sensor.dhw_heating_plan", false));
 const legacyDump = collect(legacy.shadowRoot).join("\n");
@@ -16371,7 +16425,7 @@ check("without an indoor reading the corner now label is absent",
     const states = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
     const mkSource = () => new HistorySource({
       hass: { states, callApi: api.callApi },
-      plan: { resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
+      plan: { ownId: () => undefined, resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
       renderForced() {},
     });
     const hs = mkSource();
@@ -16491,7 +16545,7 @@ check("without an indoor reading the corner now label is absent",
           if (fail(path, calls.length)) throw new Error("refused");
           return api.callApi(method, path);
         } },
-        plan: { resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
+        plan: { ownId: () => undefined, resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
         renderForced() { onRender(); },
       });
       return { hs, calls };
@@ -16606,9 +16660,9 @@ check("without an indoor reading the corner now label is absent",
     "switch.other_house_boost_space": { state: "off", attributes: {} } });
   const byDevice = build(renamed);
   byDevice.hass = { states: renamed, entities: {
-    [DEFAULT_SPACE]: { entity_id: DEFAULT_SPACE, device_id: "dev-1" },
-    "switch.tank_rush": { entity_id: "switch.tank_rush", device_id: "dev-1", translation_key: "dhw_boost" },
-    "switch.other_house_boost_space": { entity_id: "switch.other_house_boost_space", device_id: "dev-2", translation_key: "boost_space" } } };
+    [DEFAULT_SPACE]: { entity_id: DEFAULT_SPACE, platform: "heatpump_optimizer", device_id: "dev-1", translation_key: "plan_space_heating" },
+    "switch.tank_rush": { entity_id: "switch.tank_rush", platform: "heatpump_optimizer", device_id: "dev-1", translation_key: "dhw_boost" },
+    "switch.other_house_boost_space": { entity_id: "switch.other_house_boost_space", platform: "heatpump_optimizer", device_id: "dev-2", translation_key: "boost_space" } } };
   check("boost: a renamed switch is found on the plan sensor's device, another entry's is not",
     JSON.stringify(rowsOf(byDevice)) === JSON.stringify(["dhw:off"]), JSON.stringify(rowsOf(byDevice)));
 

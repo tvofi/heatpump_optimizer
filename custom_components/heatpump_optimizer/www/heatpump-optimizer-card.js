@@ -11202,6 +11202,9 @@ const PLAN_KIND_SUFFIXES = {
   solar: ["solar_irradiance"],
 };
 
+/** The registry's name for each kind's sensor: its translation key. */
+const PLAN_KIND_KEYS = { space: "plan_space_heating", dhw: "plan_dhw_heating", solar: "solar_irradiance" };
+
 const PLAN_KIND_LABELS = {
   space: "errors.diag_space",
   dhw: "errors.diag_dhw",
@@ -11292,10 +11295,39 @@ class PlanSource {
       .join(",");
   }
 
-  /** The entity of `AWAY_ENTITIES` called `name`: under its own id, else by its unique id; null when there is none. */
+  /** The id of this card's own heat pump's entity in `domain` with the translation key `key`; null where the pump has none,
+   * undefined where Home Assistant's registry names no heat pump of ours.
+   *
+   * One device is one heat pump. The card's is the one a typed plan sensor belongs to, then the one an id of a first
+   * install does, then the first by the plan sensors' names. Neither an entity's name nor whether it answers counts. */
+  ownId(domain, key) {
+    const ents = (this.hass && this.hass.entities) || {};
+    if (this.ownFor !== ents || this.ownConfig !== this.config) {
+      this.ownFor = ents;
+      this.ownConfig = this.config;
+      const ours = Object.keys(ents).sort().map((id) => [id, ents[id] || {}])
+        .filter(([, e]) => e.platform === "heatpump_optimizer" && e.device_id);
+      const plans = Object.values(PLAN_KIND_KEYS).flatMap((k) => ours.filter(([id, e]) => id.startsWith("sensor.") && e.translation_key === k));
+      const named = Object.keys(PLAN_KIND_KEYS).map((kind) => `${kind}_entity`)
+        .sort((a, b) => this._typed(b) - this._typed(a)).map((k) => plans.find(([id]) => id === this.config[k]));
+      const pump = (named.find(Boolean) || plans[0] || [])[1];
+      this.ownIds = pump ? new Map(ours.filter(([, e]) => e.device_id === pump.device_id).reverse()
+        .map(([id, e]) => [`${id.split(".")[0]}.${e.translation_key}`, id])) : null;
+    }
+    return this.ownIds ? this.ownIds.get(`${domain}.${key}`) || null : undefined;
+  }
+
+  /** Whether a config key names a sensor itself, and not the id a first install gives. */
+  _typed(key) {
+    return !!this.config[key] && this.config[key] !== DEFAULTS[key];
+  }
+
+  /** The entity of `AWAY_ENTITIES` called `name`: this pump's, else under its own id or by its unique id; null when there is none. */
   _awayEntity(name) {
     const [pinnedId, domainPrefix, uniqueSuffix] = AWAY_ENTITIES[name];
     const states = statesOf(this.hass);
+    const own = this.ownId(domainPrefix.slice(0, -1), uniqueSuffix.slice(1));
+    if (own !== undefined) return states[own] ? own : null;
     if (states[pinnedId]) return pinnedId;
     for (const [id, st] of Object.entries(states)) {
       if (!id.startsWith(domainPrefix)) continue;
@@ -11370,25 +11402,24 @@ class PlanSource {
   // Resolve which entity to read for a plan kind ("space" | "dhw").
   //
   // Entity ids are not a stable contract: they are derived from the device
-  // name and the user can rename them. So the configured id wins if it exists and passes `isPlanEntityForKind`,
+  // name and the user can rename them. So a typed id wins if it exists and passes `isPlanEntityForKind`, then the
+  // sensor the registry has on this card's heat pump (`ownId`). Where the registry names none, the configured id,
   // otherwise fall back to discovering the sensor that advertises the matching
   // `plan_kind` attribute, and finally to a naming-convention match for
   // integration versions predating that attribute.
   _resolve(kind) {
     const cfg = this.config;
-    const configured =
-      kind === "space"
-        ? cfg.space_entity
-        : kind === "dhw"
-        ? cfg.dhw_entity
-        : cfg.solar_entity;
+    const configured = cfg[`${kind}_entity`];
     if (!this.hass || !this.hass.states) return { id: configured, mismatch: null };
     const states = this.hass.states;
-    const cfgState = states[configured];
+    const own = this.ownId("sensor", PLAN_KIND_KEYS[kind]), typed = this._typed(`${kind}_entity`);
+    const cfgState = own === undefined || typed ? states[configured] : undefined;
     if (cfgState && isPlanEntityForKind(kind, configured, cfgState)) {
       return { id: configured, mismatch: null };
     }
     const mismatch = cfgState ? { kind, configured, found: null } : null;
+    // A pump without this sensor has none: the id of a first install may be the other pump's.
+    if (own !== undefined) return { id: own || (states[configured] ? "" : configured), mismatch: mismatch && { ...mismatch, found: own } };
 
     if (!this.resolvedCache) this.resolvedCache = {};
     const cached = this.resolvedCache[kind];
@@ -11666,6 +11697,8 @@ class PlanSource {
   statEntity(suffix) {
     const states = this.hass && this.hass.states;
     if (!states) return null;
+    const mine = this.ownId("sensor", suffix.slice(1));
+    if (mine !== undefined) return states[mine] || null;
     if (!this.statCache) this.statCache = {};
     if (!this.statMissAt) this.statMissAt = {};
     const cached = this.statCache[suffix];
@@ -11841,6 +11874,8 @@ class HistorySource {
         !!a && Array.isArray(a.options) && a.options.includes("pre_heat"),
     };
     const derive = (suffix) => {
+      const mine = plan.ownId("sensor", suffix.slice(1));
+      if (mine !== undefined) return states[mine] ? mine : null;
       const own = derivedStatId(plan, states, suffix, Boolean);
       if (own) return own;
       if (!shapes[suffix]) return null;
@@ -14294,11 +14329,13 @@ const EXTERNAL_HEAT_SUFFIX = "_external_heat_source";
 
 /** An entity of `domain` on the plan sensors' device: its state object, or null.
  *
- * Its id is the resolved plan sensor's with the plan suffix swapped for
+ * Its key in the registry is `suffix` (`ownId`). Where the registry names no heat pump its id is the resolved plan sensor's with the plan suffix swapped for
  * `suffix`, so the read stays scoped to this card's config entry, as
  * `statEntity` scopes the headline sensors; a scan by suffix alone could
  * read another entry's entity. */
 function planTwin(plan, domain, suffix) {
+  const own = plan.ownId(domain, suffix.slice(1));
+  if (own !== undefined) return plan.stateOf(own) || null;
   for (const [kind, planSuffixes] of Object.entries(PLAN_ID_DERIVE)) {
     const planId = plan.resolveEntity(kind) || "";
     const sfx = planSuffixes.find((s) => planId.endsWith(s));
@@ -14324,32 +14361,11 @@ function planBinaryTwin(plan, suffix) {
   return planTwin(plan, "binary_sensor", suffix);
 }
 
-/** An entity of `domain` with `translationKey` on the plan sensor's own
- * device, from `hass.entities` (the frontend's registry display entries carry
- * `device_id` and `translation_key`), for an entity renamed off the twin id.
- * Never a domain-wide scan: another entry's entity is on another device. */
-function deviceTwin(plan, domain, translationKey) {
-  const ents = (plan.hass && plan.hass.entities) || {};
-  for (const kind of Object.keys(PLAN_ID_DERIVE)) {
-    const own = ents[plan.resolveEntity(kind) || ""];
-    const device = own && own.device_id;
-    if (!device) continue;
-    for (const [id, e] of Object.entries(ents)) {
-      if (id.startsWith(`${domain}.`) && e && e.device_id === device &&
-          e.translation_key === translationKey) {
-        const st = plan.stateOf(id);
-        if (st) return st;
-      }
-    }
-  }
-  return null;
-}
-
 // The card's boost strip (R11-OWNER-BOOST-DURATION): one row per boost switch
 // this card's entry has, read off the switch, written through `set_boost`.
 const BOOST_ROWS = [
-  { channel: "dhw", suffix: "_dhw_boost", key: "dhw_boost", block: "_block_dhw", blockKey: "block_dhw" },
-  { channel: "space", suffix: "_boost_space", key: "boost_space", block: "_block_space", blockKey: "block_space" },
+  { channel: "dhw", suffix: "_dhw_boost", block: "_block_dhw" },
+  { channel: "space", suffix: "_boost_space", block: "_block_space" },
 ];
 // The pills, hours; the longest is the integration's BOOST_MAX_HOURS.
 // The block row (same panel, `set_boost` with `channel: "all", block: true`).
@@ -14361,12 +14377,6 @@ const BOOST_EXTEND_MIN = 60;
 const BOOST_START_TIMEOUT_MS = 15000;
 // The countdown's minute resolution needs no faster tick than this.
 const BOOST_TICK_MS = 30000;
-
-/** One of this entry's boost or block switches: the twin id first, else the
- * plan sensor's device (`deviceTwin`). */
-function boostSwitch(plan, suffix, key) {
-  return planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key);
-}
 
 /** A running boost's window from its switch's attributes, or null. */
 function boostWindow(st) {
@@ -14463,11 +14473,11 @@ class BoostStrip {
     const plan = this.plan;
     if (!this.host.config || this.host.config.show_boost === false) return [];
     const rows = [];
-    const find = (suffix, key) => boostSwitch(plan, suffix, key);
+    const find = (suffix) => planTwin(plan, "switch", suffix);
     for (const row of BOOST_ROWS) {
-      const sw = find(row.suffix, row.key);
+      const sw = find(row.suffix);
       if (!sw || sw.state === "unavailable") continue;
-      rows.push({ row, sw, block: find(row.block, row.blockKey) });
+      rows.push({ row, sw, block: find(row.block) });
     }
     // The block row: one panel over both block switches, drawn when the space
     // block switch exists. Its `sw` is the pair read as one window, the later end.
@@ -14716,7 +14726,7 @@ function statusPill(plan, now) {
     // whether or not this card draws the boost strip.
     const mode = optimizerMode(plan);
     const boosted = mode === "boost" || ((mode === "auto" || mode === "economy")
-      && BOOST_ROWS.some((row) => (boostSwitch(plan, row.suffix, row.key) || {}).state === "on"));
+      && BOOST_ROWS.some((row) => (planTwin(plan, "switch", row.suffix) || {}).state === "on"));
     if ((boosted || mode === "comfort") && inputAssigned(plan, "heat_pump_switch_entity")) {
       return { key: "unplanned", tone: "accent", title: "",
         text: L(boosted ? "status.boost_unplanned" : "status.comfort_unplanned") };

@@ -244,14 +244,14 @@ value until enough history exists, the savings sensors go blank between
 optimizer runs. A row with nothing
 to say draws no chrome at all rather than an empty strip.
 
-The card finds those sensors from the plan sensor it has already resolved: it
-takes that entity id's prefix and appends `_plan_predicted_savings`,
-`_plan_savings_percentage`, `_plan_optimization_score` and `_plan_narrative`. If you have
-renamed one individually, it falls back to scanning for any `sensor` whose id
-ends in the suffix it wants. A savings or score sensor registered with the
-suffix that has no `_plan` in it (`_predicted_savings`, `_savings_percentage`,
-`_optimization_score`) is covered too: the card tries that form after the
-`_plan_` one. The savings figure is labelled with the unit the
+One card follows one heat pump. Home Assistant's registry says which entity
+belongs to which: the card's heat pump is the one a plan sensor in the card
+config belongs to, else the one with the ids of a first install, else the first
+by name, and every sensor and switch the card reads is that heat pump's, under
+any name and also while it is unavailable. Where the registry has no answer, the
+card takes the plan sensor's id, swaps the end for `_plan_predicted_savings`,
+`_plan_savings_percentage`, `_plan_optimization_score` or `_plan_narrative`, or the
+older form without `_plan`, and then looks for any `sensor` whose id ends so. The savings figure is labelled with the unit the
 savings sensor itself declares — nothing here converts, so a `currency:` in the
 card config does not relabel it.
 
@@ -1117,11 +1117,18 @@ ids; the card resolves both.
 You normally do not need to configure either option. The card resolves entities
 in this order:
 
-1. The id you configured, if that entity exists.
-2. Any `sensor` whose `plan_kind` attribute is `space`, `dhw` or `solar`. This
+1. The id you typed, if that entity exists.
+2. The plan sensor Home Assistant's registry has on this card's heat pump,
+   under any name and also while it is unavailable. With two heat pumps in one
+   home, type one plan sensor of the heat pump the card is for.
+
+Where the registry names no heat pump of this integration:
+
+3. The id of a stock install, if that entity exists.
+4. Any `sensor` whose `plan_kind` attribute is `space`, `dhw` or `solar`. This
    is a stable marker published by the integration, so renaming an entity does
    not break the card.
-3. Any `sensor` whose id ends in `plan_space_heating` / `plan_dhw_heating` /
+5. Any `sensor` whose id ends in `plan_space_heating` / `plan_dhw_heating` /
    `solar_irradiance`, or in the other suffix order, `space_heating_plan` /
    `dhw_heating_plan`.
 
