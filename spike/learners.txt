@@ -28,3 +28,4 @@ BASE, stronger
 near 15.0 move None: scale by day 3/7/14/21: 1.308 1.526 1.687 1.785; folds 638; true room 19.39; verdict first day None, at the end None, jump None; frozen None
 near 20.0 move None: scale by day 3/7/14/21: 1.329 1.659 1.874 1.995; folds 630; true room 19.39; verdict first day None, at the end None, jump None; frozen None
 near 15.0 move 10: scale by day 3/7/14/21: 1.308 1.526 1.316 1.145; folds 787; true room 20.89; verdict first day None, at the end None, jump None; frozen None
+two zones, near 30.0: upper verdict day 3, jump 0.1528; house scale 1.000, folds 0; indoor asks: swings_with_heating:indoor_temp_entity; lower alone asks: None
