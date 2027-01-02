@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/calendar.py:HeatingPlanCalendar._events CMP_BOUND 7a0ab63c",
+  "killed_by": "tests/features_surface.py",
+  "old": "            for start, end, name in self._slots() if end > first and (last is None or start < last)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`for start, end, name in self._slots() if end >= first and (last is None or start < last)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

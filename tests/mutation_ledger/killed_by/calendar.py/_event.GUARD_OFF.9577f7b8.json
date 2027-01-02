@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/calendar.py:_event GUARD_OFF 9577f7b8",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if ends.timetuple()[:6] < begins.timetuple()[:6]:  # the wall clocks, which is what HA compares; not the instants",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the wall clocks, which is what HA compares; not the instants`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

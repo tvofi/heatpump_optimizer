@@ -15923,5 +15923,14 @@ if _cal is not None:
             isinstance(_cal_dst, list) and len(_cal_dst) == 3
             and _cal_dst[1].end.utctimetuple()[3:5] >= (1, 15) and _cal_dst[0].end.utctimetuple()[3:5] == (23, 30), repr(_cal_span))
 
+    # An end Home Assistant takes as it is stays as it is, one whose wall clock only equals the start's too.
+    _cal_zone_was, _cal_hadt.DEFAULT_TIME_ZONE = _cal_hadt.DEFAULT_TIME_ZONE, _cal_Zone("Europe/Stockholm")
+    try:
+        _cal_point = _cal._event(*[_cal_dt.fromisoformat("2027-10-31T02:10:00+02:00")] * 2, "x")
+    finally:
+        _cal_hadt.DEFAULT_TIME_ZONE = _cal_zone_was
+    R.check("a slot's own end is kept where Home Assistant accepts it", (_cal_point.end.fold, _cal_point.end.utcoffset()) == (0, _cal_point.start.utcoffset()), repr(_cal_point))
+    R.check("the calendar waits on no other entity", _cal.PARALLEL_UPDATES == 0)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

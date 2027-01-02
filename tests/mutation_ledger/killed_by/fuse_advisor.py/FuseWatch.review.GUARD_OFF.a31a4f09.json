@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fuse_advisor.py:FuseWatch.review GUARD_OFF a31a4f09",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if turn.owed or ask.stopping():  # a solve of it waits for the next interval, or the stop cut it short",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a solve of it waits for the next interval, or the stop cut it short`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

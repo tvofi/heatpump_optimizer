@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/calendar.py:HeatingPlanCalendar.async_get_events RETURN_DEL 1c2a59ba",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return self._events(start_date, end_date)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
