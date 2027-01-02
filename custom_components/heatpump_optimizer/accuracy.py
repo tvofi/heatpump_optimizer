@@ -319,7 +319,7 @@ class AccuracyTracker:
 
         ``frozen``: why the room learners refuse it, or ``None``; such an interval, or one
         without a room, scores nothing. The watch blames the learned loss, so it takes the house
-        learner's own gates: no sun (``dark``, ``open_meteo.is_dark``), and a room
+        learner's own gates: no sun (``dark``, ``fabric_learning.is_dark``), and a room
         ``HOUSE_LOSS_MIN_DELTA`` over outdoors (``state``). The plan decides the pump's heat
         where it writes to the pump and the draw has not shown that it ignores what is asked."""
         writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"

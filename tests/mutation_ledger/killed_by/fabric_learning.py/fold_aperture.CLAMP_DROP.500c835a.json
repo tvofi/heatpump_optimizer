@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_aperture CLAMP_DROP a2ba0f01",
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_aperture CLAMP_DROP 500c835a",
   "killed_by": "tests/features_model.py",
-  "old": "    a = max(SOLAR_APERTURE_ALPHA, 1.0 / m[\"k\"])",
+  "old": "    a = max(SOLAR_APERTURE_ALPHA, 1.0 / k)",
   "reason": "CLAMP_DROP (`a = (SOLAR_APERTURE_ALPHA)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
 }

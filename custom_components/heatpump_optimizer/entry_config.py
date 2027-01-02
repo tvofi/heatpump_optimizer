@@ -234,6 +234,7 @@ class EntryConfig(Mapping[str, Any]):
     pv_export_price_entity: str | None = _entity_slot()
     pv_production_entity: str | None = _entity_slot()
     scenario_entity: str | None = _entity_slot()
+    solar_radiation_entity: str | None = _entity_slot()
     space_circulation_pump_entity: str | None = _entity_slot()
     space_hysteresis_entity: str | None = _entity_slot()
     space_setpoint_entity: str | None = _entity_slot()

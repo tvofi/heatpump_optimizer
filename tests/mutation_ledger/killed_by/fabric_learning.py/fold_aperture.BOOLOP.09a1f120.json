@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_aperture BOOLOP 09a1f120",
-  "killed_by": "tests/features_model.py",
-  "old": "    if m[\"k\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:",
-  "reason": "BOOLOP (`if m[\"k\"] >= SOLAR_APERTURE_MIN_SAMPLES or m[\"var\"] > 1e-6:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
-}

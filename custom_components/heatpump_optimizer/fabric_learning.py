@@ -10,6 +10,7 @@ and saves what a fold returns.
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -44,12 +45,13 @@ from .const import (
     SOLAR_APERTURE_MIN,
     SOLAR_APERTURE_MIN_SAMPLES,
 )
-from .drift import utc_elapsed_seconds
+from .drift import utc_elapsed_seconds, utc_instant
 from .thermal_model import (
     ThermalModel,
     ThermalParameters,
     ThermalState,
     heat_loss_basis,
+    is_sunlit_interval,
     learner_newton_step,
 )
 from .zone_groups import Losses, reanchor_zone_losses, zone_anchor_pair, zone_temperatures
@@ -100,6 +102,26 @@ LEARNER_TRUST_REGION = 0.5
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
 # rather than a heat loss error.
 HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
+
+
+#: The sine of the sun's height at sunrise and sunset: 0.833 degrees under the horizon.
+SUNRISE_SINE = math.sin(math.radians(-0.833))
+
+
+def sun_sine(home: tuple[float, float], now: datetime) -> float:
+    """The sine of the sun's height at ``home`` (latitude, longitude); its rise and set are right to 20 minutes."""
+    when, lat = utc_instant(now), math.radians(home[0])
+    tilt = math.radians(-23.44) * math.cos(2.0 * math.pi * (when.timetuple().tm_yday + 10) / 365.24)
+    hour = math.radians(15.0 * (when.hour + when.minute / 60.0 - 12.0) + home[1])
+    return math.sin(lat) * math.sin(tilt) + math.cos(lat) * math.cos(tilt) * math.cos(hour)
+
+
+def is_dark(irradiance: float | None, home: tuple[float, float] | None, now: datetime) -> bool:
+    """Whether no sun warms the house now: by the measured ``irradiance``, and where there is
+    none (``None``: no source, or a lost one) by the sun being down at ``home``."""
+    if irradiance is not None:
+        return not is_sunlit_interval(irradiance)
+    return home is not None and sun_sine(home, now) < SUNRISE_SINE
 
 
 def loss_residual_rejected(residual: float, what: str) -> bool:
@@ -341,21 +363,22 @@ def fresh_solar_aperture() -> dict[str, float]:
     return {"n": 0.0, "k": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "vy": 0.0, "scale": 1.0}
 
 
-def fold_aperture(m: dict[str, float], gain_kw: float, surplus_kw: float) -> None:
-    """One sunny sample into the moments ``m``, and the scale they give (D2-s4-73).
+def fold_aperture(m: Mapping[str, float], gain_kw: float, surplus_kw: float) -> dict[str, float]:
+    """The moments ``m`` with one sunny sample more, and the scale they give (D2-s4-73).
 
     The moments are plain averages until they hold ``1 / SOLAR_APERTURE_ALPHA`` samples and
     decay after that: from a zero origin a constant surplus reads as a slope."""
-    m["n"], m["k"] = m["n"] + 1.0, m["k"] + 1.0
-    a = max(SOLAR_APERTURE_ALPHA, 1.0 / m["k"])
+    k = m["k"] + 1.0
+    a = max(SOLAR_APERTURE_ALPHA, 1.0 / k)
     dx, dy = gain_kw - m["mx"], surplus_kw - m["my"]
-    m["mx"] += a * dx
-    m["my"] += a * dy
-    m["cov"] += a * (dx * (surplus_kw - m["my"]) - m["cov"])
-    m["var"] += a * (dx * (gain_kw - m["mx"]) - m["var"])
-    m["vy"] += a * (dy * (surplus_kw - m["my"]) - m["vy"])
-    if m["k"] >= SOLAR_APERTURE_MIN_SAMPLES and m["var"] > 1e-6:
-        m["scale"] = float(np.clip(1.0 + _aperture_slope(m), SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))
+    mx, my = m["mx"] + a * dx, m["my"] + a * dy
+    out = {**m, "n": m["n"] + 1.0, "k": k, "mx": mx, "my": my,
+           "cov": m["cov"] + a * (dx * (surplus_kw - my) - m["cov"]),
+           "var": m["var"] + a * (dx * (gain_kw - mx) - m["var"]),
+           "vy": m["vy"] + a * (dy * (surplus_kw - my) - m["vy"])}
+    if k < SOLAR_APERTURE_MIN_SAMPLES or out["var"] <= 1e-6:
+        return out
+    return {**out, "scale": float(np.clip(1.0 + _aperture_slope(out), SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))}
 
 
 def _aperture_slope(m: Mapping[str, float]) -> float:
