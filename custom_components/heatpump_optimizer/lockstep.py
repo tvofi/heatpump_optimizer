@@ -230,7 +230,9 @@ def scored_outcomes(
     good_res = [o[0] for o in outcomes if not isinstance(o, Exception)]
     last_error = next((o for o in reversed(outcomes) if isinstance(o, Exception)), None)
     vals = batch_scores([r.x for r in good_res], score_of, batch_score, memo)
-    return [(s, r) for s, r in zip(vals, good_res) if np.isfinite(s)], last_error
+    ended = [(s, r) for s, r in zip(vals, good_res) if np.isfinite(s)]
+    work.current().lost += len(outcomes) - len(ended)
+    return ended, last_error
 
 
 def ranked_starts(
@@ -257,6 +259,7 @@ def ranked_starts(
                 scored.append((score, guess))
     if not scored:
         raise ValueError("no usable starting point")
+    work.current().lost += len(candidates) - len(scored)
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
 
 
