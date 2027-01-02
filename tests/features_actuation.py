@@ -12022,7 +12022,7 @@ async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
     """One output told its value at minute 0 and asked again each minute, as the tick does: the minutes it was called.
 
     ``how(minute)`` is what a call does: ``raise``, ``arrive`` and raise, ``late`` (raise, and arrive ahead of the next
-    minute), ``unread`` (raise, and the entity reads unknown), ``slow`` (no raise, shown ahead of the next minute) or None, it
+    minute), ``unread`` (raise, and the entity reads unknown), ``slow`` (no raise, shown two minutes later) or None, it
     lands. ``changes``: minute -> (the state shown ahead of that minute's pass, the user who set it); ``want``: what it is told."""
     entity = {"switch": "switch.hp", "pump": "switch.p", "valve": "number.v"}[what]
     old, told = ("21", "24.2") if what == "valve" else ("off", "on")  # a valve that shows a command on its own step
@@ -12046,7 +12046,7 @@ async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
         if does in (None, "arrive", "unread"):
             put("unknown" if does == "unread" else told if want(minute) else old)
         if does in ("late", "slow"):
-            late.append(told if want(minute) else old)
+            late.append((minute + (2 if does == "slow" else 1), told if want(minute) else old))
         if does not in (None, "slow"):
             raise RuntimeError("the device did not answer in time")
     c.hass.services.async_call = call
@@ -12061,8 +12061,8 @@ async def _wd_between(what, how, changes, want=lambda _minute: True, minutes=6):
     with _WdClock() as clock, _WdLog(), _BrSwap(_ca_pa, step_supply=lambda *_a: True):
         held.supply = (_WD_T0 - timedelta(minutes=15), False)
         for minute in range(minutes):
-            while late:
-                put(late.pop())
+            while late and late[0][0] == minute:
+                put(late.pop(0)[1])
             if minute in changes:
                 put(*changes[minute])
             if what == "switch":
@@ -12086,7 +12086,7 @@ def _wd_betweens(what):
         ("raised, reads unknown, a person at 3", lambda _m: "unread", {3: (by_hand, "u")}),
         ("refused to 2", lambda m: "raise" if m < 3 else None, {}),
         ("refused, then away and back", lambda m: "raise" if m < 1 else None, {1: ("unavailable", None), 2: (old, None)}),
-        ("landed, shown a minute later", lambda _m: "slow", {}), ("landed, a person at 2", lambda _m: None, {2: (by_hand, "u")}))}
+        ("landed, shown two minutes later", lambda _m: "slow", {}), ("landed, a person at 2", lambda _m: None, {2: (by_hand, "u")}))}
 
 
 _wd_bw = {what: _wd_betweens(what) for what in ("switch", "pump", "valve")}
