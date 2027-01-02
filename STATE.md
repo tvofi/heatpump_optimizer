@@ -2,7 +2,7 @@
 
 Order: step 2, 1, 3, 4, 7, 6. Step 5 is held out of this group.
 
-Steps 2 and 1 are frozen at 1cc8529dce7461eb6549a16c97721d2a968b4162 on refs/heads/handoff-wip/r13-card-house and its -wip twin. Next: step 3, figures. Not started.
+Steps 2 and 1 are frozen at c62ee09f560de9b8730be93338996a56d6ad3866 on refs/heads/handoff-wip/r13-card-house and its -wip twin. Step 3, figures, is being built on the -wip branch.
 
 ## Looked at, step 1
 
@@ -21,6 +21,6 @@ Steps 2 and 1 are frozen at 1cc8529dce7461eb6549a16c97721d2a968b4162 on refs/hea
 |---|---|
 | keyboard focus lost when a plan arrives | step 4 proposed |
 | combi store drawn as one tank | step 7 |
-| another pump's sensor taken when the own, renamed one is unavailable at load | not placed |
+| another pump's sensor taken when the own, renamed one is unavailable at load | step 3, its first commit |
 | a reason of its own for a disinfection release | not built, no room in the optimizer's size caps |
 | iPhone download | needs a phone |

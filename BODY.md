@@ -36,7 +36,7 @@ The card drew one thing in several colours. The price was blue on its tile and v
 - **The heat price for rooms**, off until it is chosen, is a dark copper.
 - **Outdoors** keeps its blue, so the process view's colours from cold to warm keep their cold end. Their warm end in the dark card is the new orange.
 
-`docs/dashboard-card.md` says what each colour stands for, and its pictures are drawn again.
+`docs/dashboard-card.md` says what each colour stands for. Its pictures and the README's first one are drawn again.
 
 These are the first two steps of the house card, on top of R13-CARD-HELPERS and R13-CARD-DRAWINGS.
 
@@ -46,7 +46,7 @@ At 320 px the editor shows the first column whole and part of the second. The th
 
 ## Head
 
-1cc8529dce7461eb6549a16c97721d2a968b4162
+c62ee09f560de9b8730be93338996a56d6ad3866
 
 ## Mutation proof
 
