@@ -2555,6 +2555,13 @@ async def _async_hand_back(coord: Any) -> bool:
     return stale
 
 
+async def _async_owed_back(coord: Any) -> None:
+    """The minute tick's hand-back while a cycle is in flight: one behind a call that never returns hands nothing back,
+    and Home Assistant starts no other before it ends."""
+    if coord._refresh_task is not None and not coord._entry_released:
+        await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
+
+
 def _space_let_go(coord: Any) -> bool:
     """Whether the space circuit's writers (its pump, the valve, the displace) stop: the plan
     let go, or the pump's mode reads cooling, the user's season (``supply_hold.cycle_pass``)."""
@@ -3486,10 +3493,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)
         if space_entity:
             await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now))
-
-    # ------------------------------------------------------------------
-    # Buffer tank and building fabric learning
-    # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
     # Measured power, COP learning and external heat detection
@@ -5278,7 +5281,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True)), on, asked)
+            self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_owed_back, self)), on, asked)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
@@ -5288,13 +5291,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value, reason)
-    # ------------------------------------------------------------------
-    # Published state
-    # ------------------------------------------------------------------
-    #
-    # ``_build_data_dict`` composes these. Each returns one domain, so a new
-    # field is added next to its siblings rather than appended to a
-    # two-hundred-line literal where nothing has a natural home.
+    # Published state: ``_build_data_dict`` composes these, one domain each; a new field goes next to its siblings.
 
     def _reading_ok(self, key: str) -> bool:
         """Whether ``key``'s configured entity produced a usable value.
