@@ -1710,7 +1710,7 @@
     "branch": null,
     "commit": "69f6d29224d9de05061521f98c405ae51a80af13",
     "last_step": null,
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "request-changes at 763eb053d8c3; repair running on handoff-wip/r13-text-dev-docs",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/closeout.py', '.github/workflows/tests.yml', 'dev/README.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'dev/audit/rounds/round12/D10/req_typed.py', 'tools/release/stamp.py'] -> ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/closeout.py', '.github/workflows/tests.yml', 'dev/README.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'dev/audit/rounds/round12/D10/req_typed.py', 'tools/release/stamp.py', '.claude/workflows/web-fragments.md'] | set-files files ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/closeout.py', '.github/workflows/tests.yml', 'dev/README.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'dev/audit/rounds/round12/D10/req_typed.py', 'tools/release/stamp.py', '.claude/workflows/web-fragments.md'] -> ['dev/', 'CLAUDE.md', 'ROADMAP.md']; hot_files ['dev/governance/dimensions/D17.md', 'dev/governance/dimensions/D7.md', 'tests/features.py', 'dev/governance/roles/fixer.md', 'dev/governance/decisions/0011-app-authored-identity.md', 'dev/governance/roles/orchestrator.md', '.github/workflows/ci.yml', 'dev/audit/README.md', 'dev/programme/HANDOVER.md', 'tools/policy/policy_lint.mjs', 'tools/audit/seat/merge_pr.sh', 'README.md', 'tools/policy/rules_sync.mjs', 'tools/audit/seat/cloud_relay.sh', '.github/workflows/governance.yml', 'tools/plan/replan.py', 'tools/release/stamp.py'] -> [] | set-field class text -> instrument"
    },
    "gates_finders": false
@@ -2314,7 +2314,7 @@
     "branch": null,
     "commit": "60032bc8ebd4111caea1bf870c59f3c9be7a737d",
     "last_step": null,
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"). Left: carries 3, 4, 5, 6, 7, 8, 15, 16 and the 10 newer ledgered sites; proof on probe/pre-t-m4-group-proof @ 7651dde83c.",
+    "next_step": "starts when the test-gap search (D3) is through; its proof runs on hpo-burst3",
     "note": "revision 4: catch-up finder pass | move-finding #4700 from R12-SEAM-money-settlement (issues) | set-files files [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019] -> [\u2019tests/mutation_survivors.json\u2019, \u2019tests/mutation_budgets.json\u2019, \u2019tests/mutation_table.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_savings.py\u2019, \u2019custom_components/heatpump_optimizer/scenario_offer.py\u2019, \u2019custom_components/heatpump_optimizer/room_source.py\u2019, \u2019tests/features_surface.py\u2019, \u2019tests/features_inputs.py\u2019] 2026-12-25: fix review merge at f4eb135aaa (part 1) (verdict e504777e0a); next tools batch, the selftest-seat group first. 2026-12-25: part 2 blocked at 24e881b964 (verdict cb53801f29, a test copies a production formula); repair claimed on sonnet. Part 3 after batches D2 and E. 2026-12-25: part 2 repaired at 8e5be10004; delta review queued. 2026-12-25: fix review merge of part 2 at 8e5be100 (verdict f28c23b9); joins the next tools batch after the one now closed (d731a13c). | move-finding #3800 from R12-SEAM-test-gates-F (issues) | set-files hot_files ['tests/mutation_survivors.json', 'tests/mutation_budgets.json'] -> []"
    }
   },
@@ -5330,7 +5330,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "approved at 0b422d248b0e; joined with the release on handoff-wip/r13-removal-main, its pull request goes first",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/ASSISTANT-STUDY.md | set-files files ['custom_components/heatpump_optimizer/assistant.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/zone_answers.py', 'custom_components/heatpump_optimizer/services.yaml', 'custom_components/heatpump_optimizer/strings.json', 'docs/configuration.md']; hot_files [] -> ['config_flow.py', 'strings.json'] | set-field class ui -> production",
     "pr": null
    }
@@ -5970,7 +5970,7 @@
     "last_step": "",
     "next_step": "",
     "note": "builder build-r13-docs-change-first queued 2027-01-01T11:57Z; study: probe/pre-t-judge-r13-doc-map",
-    "pr": null
+    "pr": 5798
    }
   },
   {
@@ -6067,7 +6067,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "frozen at f6e6776b980f, in final review",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
@@ -6140,7 +6140,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "approved at b8605d7d6be0; two rows are paid and three raised on handoff-wip/r13-measures-honest-2, then it merges",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6550,7 +6550,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "approved at 4fca91e5d502, small repair running; joined on handoff-wip/r13-batch-0",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6640,7 +6640,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "approved at 9dea0c7ff83a; joined on handoff-wip/r13-batch-0",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6707,7 +6707,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "frozen at fb3ac70633e6, in final review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6992,7 +6992,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "frozen at 9bcb92555c79, in final review; merges with the step kernel",
+    "next_step": "request-changes at 9bcb92555c79: one test depends on the processor; repair running; merges with the step kernel and the engine",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-SEAM-STEP-KERNEL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7240,7 +7240,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "approved at 6b675afc88c9; joined on handoff-wip/r13-batch-0 with the card groups",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7555,7 +7555,9 @@
    "adr": "ADR-R13-001",
    "design": "adr",
    "carry": [
-    "From the review of the hung-cycle repair (probe/pre-t-review-r13-hung-cycle-fix at c3b7998bee2, harnesses there), not closed by that repair: 1. the hand-back may pause the pump for 2 minutes where the minimum is 10. 2. A call to the power switch itself that never returns. 3. Comfort mode with both orders blocked. 4. A crash with the pump off, then a first cycle that hangs or solves that keep failing: the pump is off for 8 hours, on v12.0.0 and with the repair alike. The control is a house where nothing hangs: its commands are the same to the byte in all 22 cases. Say for each whether the one door for writes closes it."
+    "From the review of the hung-cycle repair (probe/pre-t-review-r13-hung-cycle-fix at c3b7998bee2, harnesses there), not closed by that repair: 1. the hand-back may pause the pump for 2 minutes where the minimum is 10. 2. A call to the power switch itself that never returns. 3. Comfort mode with both orders blocked. 4. A crash with the pump off, then a first cycle that hangs or solves that keep failing: the pump is off for 8 hours, on v12.0.0 and with the repair alike. The control is a house where nothing hangs: its commands are the same to the byte in all 22 cases. Say for each whether the one door for writes closes it.",
+    "The full text of the five points from the hung-cycle repair is carries.md on probe/pre-t-review-r13-hung-cycle at afb9a2ccf64f, with the times. It adds one to the four already here: the hand-back of the power switch ends the minute tick, so another output whose restore failed in that same minute waits for the end of the cycle (by reading, not measured: measure it first). Point 4, a crash with the pump off and then solves that all fail, needs no hang at all and is in v12.0.0: it goes first.",
+    "A power switch whose own call never returns (tvofi asked on 2 January whether it can be fixed): the wait for a write in flight gets a time limit, after which the write is told again and any other path to the pump (mode, climate, set-point) is used; a call that lands late is recognised by the read-back and put right, which is the reason ADR-R12-008 gave for waiting without a limit, so that record is changed with it. A device that never answers on any path cannot be cured here: that is the timed relay of R13-SAFE-STOP, and the message is R13-MESSAGE-PATH's."
    ],
    "architect_note": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it.",
    "brief": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it."
@@ -8184,7 +8186,7 @@
     "branch": "handoff-wip/r13-solve-inputs",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "frozen at d5d752131fcc, in final review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9987,7 +9989,8 @@
    "adr": "ADR-R13-005",
    "design": "owed",
    "carry": [
-    "Night findings of 2 January for this group (R13-CAPS-AND-FLOORS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The caps-and-floors review leaves three changes: ask the tank and rooms for ceiling relief only where hot water may be made and heating may run (ceilings.relieved does not read dhw_blocked); ask for a new plan on a limit change only when the step in force breaks the new limit or a binding limit is lifted; and put the sentence explaining the mold-guard factor in the note, with one example. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- Owner decision still open: a person's boost passes the outside power limit (which may protect a main fuse, and a boost takes the pump's maximum), and the note does not list it among the decisions taken in the owner's place. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- The power-loop design note names only R13-SEAM-SOLVE-RECORD for solve_record.py and _solve_hubs, which this group and R13-SOLVE-INPUTS also edit. Rule for this group to keep: a held level over a power limit must not turn the whole day off (off_under_floor marks every step whose cap is under it); the limit wins for the run in hand. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The note takes its span from plan_stale_limit_minutes but the prototype writes that rule out again in ceilings.fold; ceilings cannot import the coordinator, so hand the value over with the readings or move the rule. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- The power-limit notice is tied to one plan and so comes and goes with the pump's starts (14 in two days): tie it to \"a limit under the lowest level stands\"; R13-SEAM-NOTICES and R13-MESSAGE-PATH own its lifetime and text. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- No test arm runs the weekly hygiene cycle under a power limit that always stands. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- A stored time ahead of the clock stops the mold guard's mean until the clock has caught up (point 13 of FOUND.md on the same ref). Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md."
+    "Night findings of 2 January for this group (R13-CAPS-AND-FLOORS). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The caps-and-floors review leaves three changes: ask the tank and rooms for ceiling relief only where hot water may be made and heating may run (ceilings.relieved does not read dhw_blocked); ask for a new plan on a limit change only when the step in force breaks the new limit or a binding limit is lifted; and put the sentence explaining the mold-guard factor in the note, with one example. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- Owner decision still open: a person's boost passes the outside power limit (which may protect a main fuse, and a boost takes the pump's maximum), and the note does not list it among the decisions taken in the owner's place. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf8 RESULT.md.\n- The power-loop design note names only R13-SEAM-SOLVE-RECORD for solve_record.py and _solve_hubs, which this group and R13-SOLVE-INPUTS also edit. Rule for this group to keep: a held level over a power limit must not turn the whole day off (off_under_floor marks every step whose cap is under it); the limit wins for the run in hand. Source: probe/pre-t-review-design-r13-power-loop@beb7cb094c RESULT.md.\n- The note takes its span from plan_stale_limit_minutes but the prototype writes that rule out again in ceilings.fold; ceilings cannot import the coordinator, so hand the value over with the readings or move the rule. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- The power-limit notice is tied to one plan and so comes and goes with the pump's starts (14 in two days): tie it to \"a limit under the lowest level stands\"; R13-SEAM-NOTICES and R13-MESSAGE-PATH own its lifetime and text. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- No test arm runs the weekly hygiene cycle under a power limit that always stands. Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.\n- A stored time ahead of the clock stops the mold guard's mean until the clock has caught up (point 13 of FOUND.md on the same ref). Source: probe/pre-t-par-e-caps-and-floors@a49f7e6faf RESULT.md.",
+    "The design is approved at a2e3bc40d3fd (design-verdict/r13-caps-and-floors). The review's eight notes (probe/pre-t-review-design-r13-caps-and-floors-3: limit-refresh-loop, boost-waits-supply, fuse-other-paths, user-block, passing, slow-solve, long-memory, frsi-text) are part of the order, the first three with a failing test first: one write of 0 kW in Off, Comfort or Boost asks for a new cycle without end; with the fuse full an on/off pump is still switched on by a boost through the power switch; Comfort and a measuring experiment pass the fuse. Decided on 2 January: the fuse binds Comfort and experiments too; Comfort does not follow another automation's limit, and the help text says so."
    ],
    "architect_note": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it.",
    "brief": "One list of ceilings and floors, each with its reason: the power limit other automations can set, and the mold guard with each humidity beside its own temperature, a slow mean over days, and the setting explained. Steady humidity and one sensor give the same floor as today. The limit ends when its source goes stale. A limit under the pump's lowest level is reported, and the design decides what the rooms and the tank then get: today's solver would switch an on/off pump off for as long as it stands. The frost hold stands above it."
@@ -10133,7 +10136,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "frozen at 93e0b45e0f0d, in final review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-HONEST-SAVING, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-FIX-STORE-SAVE, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-ALL-WELL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
