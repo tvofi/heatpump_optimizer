@@ -38,3 +38,4 @@
 1798891707 HB alive
 1798891824 HB waits for done-backtest.heatpump_optimizer
 1798892046 HB waits for done-guard_pins.heatpump_optimizer
+1798892184 CKPT suites mostly green; matrix running snapshot 33c28e8e0464
