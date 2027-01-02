@@ -4,6 +4,8 @@ outputs: thermostat valve curve dhw space circ.  The event is at minute 50, and 
 cases: none | lost (the first write never arrives) | cut_old, cut_default (away from 50 to 53, back with the value before, or its default)
   | reboot_old, reboot_default (the same without ever reading unavailable) | drift (falls back a minute after each write)
   | blip_hand (away from 50 to 51, back with our value, by hand at 55)
+  | s:<minute>=<what>,... a script: away | unknown | ours | old | default | hand | person (by hand, signed in) | crash (Home Assistant comes
+    back without a stop: a fresh coordinator on the stored data) | reload (the same after the orderly stop)
   | drift_moves (the same while the target moves 0.1 K each step)
   | hand_soon, hand_soon_before (by hand a minute after the write) | clamp (the device keeps another value than it was sent, and states no limit) | hand | hand_before (set by hand to the value it had before)"""
 import asyncio, os, sys, logging, tempfile, collections
@@ -75,17 +77,17 @@ async def main():
 
     from types import SimpleNamespace
 
-    def put(value, e=E, lost=False):
+    def put(value, e=E, lost=False, user=None):
         """The entity reports ``value``; no user is named. Every listener hears it."""
         old = hass.states.get(e)
         attrs = dict(old.attributes)
         if e.startswith("climate") and not lost:
             text, attrs["temperature"] = "heat", value
         else:
-            text = "unavailable" if lost else str(value)
+            text = (lost if isinstance(lost, str) else "unavailable") if lost else str(value)
         f = FakeState(text, last_updated=dt_util.utcnow(), attributes=attrs, unit=attrs.get("unit_of_measurement"))
         f.last_changed = dt_util.utcnow() if text != old.state else old.last_changed
-        f.context = SimpleNamespace(user_id=None, id="x", parent_id=None)
+        f.context = SimpleNamespace(user_id=user, id="x", parent_id=None)
         hass.states.set(e, f)
         for ids, heard in list(getattr(hass, "state_listeners", None) or []):
             if e in ids:
@@ -98,7 +100,7 @@ async def main():
 
     def shows(e=E):
         st = hass.states.get(e)
-        return None if st.state == "unavailable" else st.attributes["temperature"] if e.startswith("climate") else st.state if e.startswith("switch") else float(st.state)
+        return None if st.state in ("unavailable", "unknown") else st.attributes["temperature"] if e.startswith("climate") else st.state if e.startswith("switch") else float(st.state)
 
     async def call(domain, service, data=None, blocking=False, **_k):
         e = data.get("entity_id")
@@ -155,6 +157,7 @@ async def main():
     r.duty_floor_kw = 1.0
     c._optimization_result = r
     held = arb.state_for(c)
+    SCRIPT = dict((int(a), b) for a, b in (x.split("=") for x in CASE[2:].split(","))) if CASE.startswith("s:") else {}
     for m in range(HOURS * 60):
         now[0], clock[0] = m, clock[0] + 60
         dt_util.freeze(t0 + m * minute)
@@ -171,6 +174,20 @@ async def main():
         ev = {"hand": HAND, "hand_before": BEFORE, "reboot_old": BEFORE, "reboot_default": DEFAULT}.get(CASE)
         if m == 50 and ev is not None:
             put(ev)
+        what = SCRIPT.get(m)
+        if what in ("crash", "reload"):
+            if what == "reload":
+                from heatpump_optimizer import off_restore
+                await off_restore.async_let_go(hass, entry, c.effective_config, "stop")
+            getattr(hass, "state_listeners", []).clear(); hass.data.clear()
+            entry = FakeEntry(data=dict(entry.data), entry_id="p")
+            c = HeatPumpOptimizerCoordinator(hass, entry)
+            entry.runtime_data, c._mode, c._optimization_result = c, "auto", r
+            held = arb.state_for(c)
+        elif what in ("away", "unknown"):
+            put(None, lost="unavailable" if what == "away" else "unknown")
+        elif what:
+            put({"ours": seen["sent"], "old": BEFORE, "default": DEFAULT, "hand": HAND, "person": HAND}[what], user="someone" if what == "person" else None)
         if CASE == "blip_hand" and m in (50, 51, 55):
             if m == 50:
                 blip = shows()
@@ -216,8 +233,8 @@ async def main():
             print("  cut", m, hass.states.get("switch.hp").state, "booked", k.cut_this_cycle, "count", k.count, "held", k.last_held, "departed", k.departed(), "frozen", c._learning_frozen())
     mine = [x[0:1] + x[2:] for x in sent if x[1] == E]
     first = mine[0] if mine else None
-    later = [x for x in mine if x[0] >= (1 if CASE in ("lost", "drift", "drift_moves", "clamp", "hand_soon", "hand_soon_before") else 50)]
-    print(f"{OUT:10} {CASE:14} calls {len(mine):3} first {str(first):22} after the event {len(later):3} {str([x[:2] for x in later[:4]]):44} ends at {shows()}")
+    later = [x for x in mine if x[0] >= (1 if CASE in ("lost", "drift", "drift_moves", "clamp", "hand_soon", "hand_soon_before") else min(SCRIPT, default=50))]
+    print(f"{OUT:10} {CASE:44} calls {len(mine):3} first {str(first):22} after the event {len(later):3} {str([x[:2] for x in later[:4]]):44} ends at {shows()}")
 
 
 asyncio.run(main())

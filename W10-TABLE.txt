@@ -1,0 +1,120 @@
+Outage and a change by hand, in every order: one table for the thermostat (climate.valve), the mixing valve (number.valve) and the pump (switch.circ).
+Head e36625c8885d, base 4989674191 (origin/main). Written at 0 (22 or on); before 21 or off; default 18 or off; by hand 26 or off. A full step each 30 minutes, the
+arbiter and the minute's retry each minute. Run: in the tree, python3 w10.py thermostat valve circ (w10.py, w10.sh, hand.py in one folder; PYTHONPATH=tests/hastub).
+stays: somebody's value is left alone. sent: the plan's value goes out again, once for each outage. Agreed with the second reviewer, whose seven orders are in it.
+open: the device's own value and a person's cannot be told apart. The head sends again where the first value after the outage is another, and leaves a value that was
+somebody's before it. To be named in the body, as origin/main leaves the first of them: a change made while the entity was away is written over.
+restart: crash = Home Assistant comes back without a stop, reload = after the orderly stop. The record is not stored, so the first step writes the plan's value over
+whatever is there, as origin/main does; the measure is origin/main, and the order hand change after the restart must stay. 'Same': same calls and end as the base.
+
+thermostat stays   50=away,51=ours,55=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=away,51=old,55=hand                         head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=away,51=default,55=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=hand,52=away,53=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   65=hand,67=away,68=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=hand,52=away,70=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=person,52=away,53=hand                      head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=away,70=ours,71=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=away,51=ours,52=away,53=ours,55=hand        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=unknown,51=ours,55=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=hand,52=unknown,53=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=away,51=unknown,52=ours,55=hand             head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   50=hand,70=away,71=hand,100=away,101=hand      head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat stays   1=away,2=ours,50=hand                          head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+thermostat sent    50=away,53=old                                 head right 1 [(60, 22)] ends 22                                 base WRONG 0 [] ends 21.0
+thermostat sent    50=away,53=default                             head right 1 [(60, 22)] ends 22                                 base WRONG 0 [] ends 18.0
+thermostat sent    50=away,65=old                                 head right 1 [(65, 22)] ends 22                                 base WRONG 0 [] ends 21.0
+thermostat sent    50=away,65=default                             head right 1 [(65, 22)] ends 22                                 base WRONG 0 [] ends 18.0
+thermostat sent    50=unknown,53=old                              head right 1 [(60, 22)] ends 22                                 base WRONG 0 [] ends 21.0
+thermostat sent    50=away,53=ours,54=away,56=old                 head right 1 [(60, 22)] ends 22                                 base WRONG 0 [] ends 21.0
+thermostat sent    50=hand,52=ours,54=away,56=old                 head right 1 [(60, 22)] ends 22                                 base WRONG 0 [] ends 21.0
+thermostat sent    50=away,53=old,80=away,83=old                  head right 2 [(60, 22), (90, 22)] ends 22                       base WRONG 0 [] ends 21.0
+thermostat open    50=away,53=hand                                head other 1 [(60, 22)] ends 22                                 base -     0 [] ends 26.0
+thermostat open    50=hand,52=away,53=old                         head same  0 [] ends 21.0                                       base -     0 [] ends 21.0
+thermostat open    50=hand,52=away,53=default                     head same  0 [] ends 18.0                                       base -     0 [] ends 18.0
+thermostat restart 50=crash                                       head same  1 [(60, 22)] ends 22                                 base -     1 [(60, 22)] ends 22
+thermostat restart 50=reload                                      head same  1 [(60, 22)] ends 22                                 base -     1 [(60, 22)] ends 22
+thermostat restart 40=hand,50=crash                               head same  1 [(60, 22)] ends 22                                 base -     1 [(60, 22)] ends 22
+thermostat restart 40=hand,50=reload                              head same  1 [(60, 22)] ends 22                                 base -     1 [(60, 22)] ends 22
+thermostat restart 50=crash,65=hand                               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+thermostat restart 50=reload,65=hand                              head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+thermostat restart 50=crash,65=away,66=old                        head other 2 [(60, 22), (75, 22)] ends 22                       base -     1 [(60, 22)] ends 21.0
+thermostat restart 48=away,49=ours,50=crash,65=hand               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+thermostat restart 48=away,50=crash,51=ours,65=hand               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+thermostat restart 48=away,50=crash,51=old,65=hand                head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+thermostat restart 40=hand,48=away,50=crash,51=hand               head same  1 [(60, 22)] ends 22                                 base -     1 [(60, 22)] ends 22
+thermostat restart 48=away,50=crash,70=old                        head other 1 [(70, 22)] ends 22                                 base -     1 [(75, 22)] ends 22
+valve      stays   50=away,51=ours,55=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=away,51=old,55=hand                         head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=away,51=default,55=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=hand,52=away,53=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   65=hand,67=away,68=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=hand,52=away,70=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=person,52=away,53=hand                      head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=away,70=ours,71=hand                        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=away,51=ours,52=away,53=ours,55=hand        head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=unknown,51=ours,55=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=hand,52=unknown,53=hand                     head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=away,51=unknown,52=ours,55=hand             head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   50=hand,70=away,71=hand,100=away,101=hand      head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      stays   1=away,2=ours,50=hand                          head right 0 [] ends 26.0                                       base right 0 [] ends 26.0
+valve      sent    50=away,53=old                                 head right 1 [(60, 22)] ends 22.0                               base WRONG 0 [] ends 21.0
+valve      sent    50=away,53=default                             head right 1 [(60, 22)] ends 22.0                               base WRONG 0 [] ends 18.0
+valve      sent    50=away,65=old                                 head right 1 [(65, 22)] ends 22.0                               base WRONG 0 [] ends 21.0
+valve      sent    50=away,65=default                             head right 1 [(65, 22)] ends 22.0                               base WRONG 0 [] ends 18.0
+valve      sent    50=unknown,53=old                              head right 1 [(60, 22)] ends 22.0                               base WRONG 0 [] ends 21.0
+valve      sent    50=away,53=ours,54=away,56=old                 head right 1 [(60, 22)] ends 22.0                               base WRONG 0 [] ends 21.0
+valve      sent    50=hand,52=ours,54=away,56=old                 head right 1 [(60, 22)] ends 22.0                               base WRONG 0 [] ends 21.0
+valve      sent    50=away,53=old,80=away,83=old                  head right 2 [(60, 22), (90, 22)] ends 22.0                     base WRONG 0 [] ends 21.0
+valve      open    50=away,53=hand                                head other 1 [(60, 22)] ends 22.0                               base -     0 [] ends 26.0
+valve      open    50=hand,52=away,53=old                         head same  0 [] ends 21.0                                       base -     0 [] ends 21.0
+valve      open    50=hand,52=away,53=default                     head same  0 [] ends 18.0                                       base -     0 [] ends 18.0
+valve      restart 50=crash                                       head same  1 [(60, 22)] ends 22.0                               base -     1 [(60, 22)] ends 22.0
+valve      restart 50=reload                                      head same  1 [(60, 22)] ends 22.0                               base -     1 [(60, 22)] ends 22.0
+valve      restart 40=hand,50=crash                               head same  1 [(60, 22)] ends 22.0                               base -     1 [(60, 22)] ends 22.0
+valve      restart 40=hand,50=reload                              head same  1 [(60, 22)] ends 22.0                               base -     1 [(60, 22)] ends 22.0
+valve      restart 50=crash,65=hand                               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+valve      restart 50=reload,65=hand                              head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+valve      restart 50=crash,65=away,66=old                        head other 2 [(60, 22), (75, 22)] ends 22.0                     base -     1 [(60, 22)] ends 21.0
+valve      restart 48=away,49=ours,50=crash,65=hand               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+valve      restart 48=away,50=crash,51=ours,65=hand               head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+valve      restart 48=away,50=crash,51=old,65=hand                head same  1 [(60, 22)] ends 26.0                               base -     1 [(60, 22)] ends 26.0
+valve      restart 40=hand,48=away,50=crash,51=hand               head same  1 [(60, 22)] ends 22.0                               base -     1 [(60, 22)] ends 22.0
+valve      restart 48=away,50=crash,70=old                        head other 1 [(70, 22)] ends 22.0                               base -     1 [(75, 22)] ends 22.0
+circ       stays   50=away,51=ours,55=hand                        head right 0 [] ends off                                        base right 0 [] ends off
+circ       sent    50=away,51=old,55=hand                         head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,51=default,55=hand                     head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       stays   50=hand,52=away,53=hand                        head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   65=hand,67=away,68=hand                        head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=hand,52=away,70=hand                        head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=person,52=away,53=hand                      head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=away,70=ours,71=hand                        head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=away,51=ours,52=away,53=ours,55=hand        head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=unknown,51=ours,55=hand                     head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=hand,52=unknown,53=hand                     head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=away,51=unknown,52=ours,55=hand             head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   50=hand,70=away,71=hand,100=away,101=hand      head right 0 [] ends off                                        base right 0 [] ends off
+circ       stays   1=away,2=ours,50=hand                          head right 0 [] ends off                                        base right 0 [] ends off
+circ       sent    50=away,53=old                                 head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,53=default                             head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,65=old                                 head right 1 [(65, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,65=default                             head right 1 [(65, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=unknown,53=old                              head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,53=ours,54=away,56=old                 head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=hand,52=ours,54=away,56=old                 head right 1 [(60, 'on')] ends on                               base WRONG 0 [] ends off
+circ       sent    50=away,53=old,80=away,83=old                  head right 2 [(60, 'on'), (90, 'on')] ends on                   base WRONG 0 [] ends off
+circ       open    50=away,53=hand                                head other 1 [(60, 'on')] ends on                               base -     0 [] ends off
+circ       open    50=hand,52=away,53=old                         head same  0 [] ends off                                        base -     0 [] ends off
+circ       open    50=hand,52=away,53=default                     head same  0 [] ends off                                        base -     0 [] ends off
+circ       restart 50=crash                                       head same  1 [(60, 'on')] ends on                               base -     1 [(60, 'on')] ends on
+circ       restart 50=reload                                      head same  1 [(60, 'on')] ends on                               base -     1 [(60, 'on')] ends on
+circ       restart 40=hand,50=crash                               head same  1 [(60, 'on')] ends on                               base -     1 [(60, 'on')] ends on
+circ       restart 40=hand,50=reload                              head same  1 [(60, 'on')] ends on                               base -     1 [(60, 'on')] ends on
+circ       restart 50=crash,65=hand                               head same  1 [(60, 'on')] ends off                              base -     1 [(60, 'on')] ends off
+circ       restart 50=reload,65=hand                              head same  1 [(60, 'on')] ends off                              base -     1 [(60, 'on')] ends off
+circ       restart 50=crash,65=away,66=old                        head other 2 [(60, 'on'), (75, 'on')] ends on                   base -     1 [(60, 'on')] ends off
+circ       restart 48=away,49=ours,50=crash,65=hand               head same  1 [(60, 'on')] ends off                              base -     1 [(60, 'on')] ends off
+circ       restart 48=away,50=crash,51=ours,65=hand               head same  1 [(60, 'on')] ends off                              base -     1 [(60, 'on')] ends off
+circ       restart 48=away,50=crash,51=old,65=hand                head same  1 [(60, 'on')] ends off                              base -     1 [(60, 'on')] ends off
+circ       restart 40=hand,48=away,50=crash,51=hand               head same  1 [(60, 'on')] ends on                               base -     1 [(60, 'on')] ends on
+circ       restart 48=away,50=crash,70=old                        head other 1 [(70, 'on')] ends on                               base -     1 [(75, 'on')] ends on
