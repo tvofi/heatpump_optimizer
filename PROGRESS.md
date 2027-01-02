@@ -1,1 +1,1 @@
-PROGRESS 2027-01-02T14:17:30Z started G21 R13-NZONE-PUBLISH join; base 29bf5b4a4d4c56dc4bc2a069ee1e55f96d343c14; joining handoff-wip/r13-write-door-joined af587d87d7a325a82ed59e7513e053f143ff5c0d
+PROGRESS 2027-01-02T14:35:00Z merged locally at 461d13af4a4a9a7a21047dd5ac9bde7f8b4f586f; structure rc=0, features_surface rc=0 (1475 passed); running plan_view, card, card_drift, mutation_table, doc_claims, guard_pins, entities, features
