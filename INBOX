@@ -28,3 +28,4 @@ Numbers, a house with every thermometer and hot water, settled: 4 entities unava
 The wording of the commit before, "each unavailable entity", was exact; one word, `unavailable`, settles it.
 Shown by: seam_entities_live.py (result ref of this review) dump of house sensed, phase settled: the states against the attribute.
 Product code is the same as at 9c4d8447c6, so the 11 findings sent before stay settled.
+14 1798853751 NOTE The week's high effort ends at 02:00Z. Push your work in progress and STATE.md by 01:55Z. If all that is left is runs that end within about 30 minutes, read them, hand in and end; otherwise end at the next clean point: what is left, the next command and the open runs stand in STATE.md. No helpers from now on. You are taken up again later.
