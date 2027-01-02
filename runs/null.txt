@@ -1,0 +1,40 @@
+groups3          20.6 no lead, level  level 3.2 f99c927b52207572
+groups3          20.6 180 s, no level level 0.0 9bfac55a84242518
+groups3          19.4 no lead, level  level 3.2 51b0157aa17c4376
+groups3          19.4 180 s, no level level 0.0 a879740493cff378
+groups2_valve    20.6 no lead, level  level 3.2 0839ad4f2145175f
+groups2_valve    20.6 180 s, no level level 0.0 337b24f7de43971e
+groups2_valve    19.4 no lead, level  level 3.2 9187de7970241080
+groups2_valve    19.4 180 s, no level level 0.0 48f51fbd9a4c86b2
+groups3_slab_dhw 20.6 no lead, level  level 3.2 94b58c64044c700d
+groups3_slab_dhw 20.6 180 s, no level level 0.0 63d542c34740852b
+groups3_slab_dhw 19.4 no lead, level  level 3.2 7ac6b25c5175b32b
+groups3_slab_dhw 19.4 180 s, no level level 0.0 dc0cd62d78690619
+rad_2zone        20.6 no lead, level  level 3.2 c26e6962ab3f23e7
+rad_2zone        20.6 180 s, no level level 0.0 b4f3f950db240667
+rad_2zone        19.4 no lead, level  level 3.2 57654929944645b9
+rad_2zone        19.4 180 s, no level level 0.0 9102725785975bee
+two_zone_dhw     20.6 no lead, level  level 3.2 6ad376b9294b2e8f
+two_zone_dhw     20.6 180 s, no level level 0.0 e36af6e401ca801a
+two_zone_dhw     19.4 no lead, level  level 3.2 3d4e2a788f77ccf0
+two_zone_dhw     19.4 180 s, no level level 0.0 3206b7500233a0a8
+source_dhw       20.6 no lead, level  level 3.2 a222ec1ed0f41330
+source_dhw       20.6 180 s, no level level 0.0 a222b17f121e948a
+source_dhw       19.4 no lead, level  level 3.2 acef9894f16c40a6
+source_dhw       19.4 180 s, no level level 0.0 4e53f46e46b3aefa
+source           20.6 no lead, level  level 3.2 9eacfeb97ded9a91
+source           20.6 180 s, no level level 0.0 f80eb88019627520
+source           19.4 no lead, level  level 3.2 007a260a188e6668
+source           19.4 180 s, no level level 0.0 e3e5557618af267c
+combi            20.6 no lead, level  level 3.2 d2cfd191c85be83d
+combi            20.6 180 s, no level level 0.0 30f3e4d3a9d6299f
+combi            19.4 no lead, level  level 3.2 6999bd6a0f1c60e4
+combi            19.4 180 s, no level level 0.0 e0222909c7a31473
+wood_4way        20.6 no lead, level  level 3.2 d84c35dea4377502
+wood_4way        20.6 180 s, no level level 0.0 8895ed4754a941ea
+wood_4way        19.4 no lead, level  level 3.2 663a0f5d6d1b0145
+wood_4way        19.4 180 s, no level level 0.0 0bd780d16af4afdb
+on_off           20.6 no lead, level  level 0.0 34a6bf061a60a365
+on_off           20.6 180 s, no level level 0.0 34a6bf061a60a365
+on_off           19.4 no lead, level  level 0.0 b64b10ad7f981233
+on_off           19.4 180 s, no level level 0.0 fef1f7876765cd8f

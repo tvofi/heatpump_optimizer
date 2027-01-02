@@ -5,6 +5,8 @@ A job line: house[:series] lead_s phase [METER_MIN=n|CAP=kw|MIN=kw|CYCLING=x|ENT
   rule  the note's three rules        asked    round 2's shape
   nocount / noreach / nomean  the note's without that one rule
   drop  no level at all where the solve takes a minute or more (the simplest rule there is)
+  price0.5  the note's, and on a level a compressor start costs at least that much in the solve (today 0.1 where none is set)
+ARMS=a+b on a job line takes the place of ARMS there.
 """
 import dataclasses
 import json
@@ -44,6 +46,14 @@ def landed(plan, limits, optimizer, asked):
     return LANDED(plan, limits, optimizer, asked or "nomean" in arm())
 
 
+def on_level(config, params, level_kw):
+    config, params = ON_LEVEL(config, params, level_kw)
+    if level_kw is not None and "price" in arm():
+        config = dataclasses.replace(config, cycling_cost=max(config.cycling_cost, float(arm().partition("price")[2])))
+    return config, params
+
+
+ON_LEVEL, h.solve_record.on_level = h.solve_record.on_level, on_level
 lead.held_kw, lead.held_record, h.landed = held_kw, held_record, landed
 
 h.SETUPS["rad_2zone"] = (dict(h._derived(emitter=h.EMITTER_RADIATORS), two_zone=True), False, "radiators", {"two_zone_enabled": True})
@@ -91,6 +101,7 @@ def job(args):
     OPT.clear()
     OPT.update(o.split("=") for o in opts)
     h.LEAD_S, h.UNIT[0], h.m4.UNIT[0] = float(lead_s), "flow", "flow"
+    arms = OPT["ARMS"].split("+") if "ARMS" in OPT else arms
     name, _, series = house.partition(":")
     key = f"{name}/{SHORT[series or 'winter']}"
     tags = {"main": "main", **{a: a if a.startswith("rule") or a == "main" else f"rule {a}" for a in arms}}
