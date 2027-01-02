@@ -1,4 +1,4 @@
 # State
-Done: point 1 (blocked channel) prototyped with its test, fails on 9938aaf5c6, passes after. Missing row two floors without a limit run.
-Next: point 2 (often-writing source) test running; point 3 text; the two rulings; note.
-Ruled out: a bare rule without a memory of the last interval is being measured.
+Done: points 1 and 3 prototyped and tested (fail on 9938aaf5c6, pass after); note written with both rulings and the fixer list.
+Next: table 4 (source that writes often), regression arms, structure, patch, publish.
+Ruled out: the re-plan rule without a memory of the last interval: 120 solves in 2 h, as with every change asking.
