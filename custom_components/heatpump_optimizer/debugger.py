@@ -667,7 +667,7 @@ class Recorded:
     history: dict[str, list[Any]]
     #: Entity -> ``(written, last reported)`` of each change (``setup_history.async_reported``).
     reported: Mapping[str, list[tuple[datetime, datetime]]] = dataclasses.field(default_factory=dict)
-    #: Entity -> its state now: the last report of the row in force, and a select's options.
+    #: Entity -> its state now: the last report of the row in force, and what it declares of itself.
     live: Mapping[str, Any] = dataclasses.field(default_factory=dict)
 
     def records(self, entity_id: str, start: datetime) -> list[tuple[str, Any, dict[str, Any], str | None]]:
@@ -697,28 +697,30 @@ def replay_document(
     conf: frozenset[str],
 ) -> dict[str, Any]:
     """The sealed ``hpo-replay/1`` document over ``window``, and under ``withheld`` the
-    name of each setting, state and option list it does not carry whole; ``replay_doc.Refused`` when it may
-    not leave the install."""
+    name of each setting, state and attribute it does not carry whole and each input with no
+    row; ``replay_doc.Refused`` when it may not leave the install."""
     start, end = window
-    offered = {eid: state.attributes.get("options") for eid, state in recorded.live.items()}
-    states = {eid: replay_doc.with_options(
-        replay_doc.state_rows(recorded.records(eid, start)), offered.get(eid)) for eid in recorded.history}
+    live = {eid: state.attributes for eid, state in recorded.live.items()}
+    states = {eid: replay_doc.with_declared(
+        eid, replay_doc.state_rows(recorded.records(eid, start)), live.get(eid)) for eid in recorded.history}
     inputs, price = set(wants["inputs"]), None
     if wants["candidates"] is not None:
         price = replay_doc.choose_price_entity(
             wants["config"], registry,
             lambda eid: any(replay_doc.numeric(row[1]) for row in states.get(eid, ())))
         inputs.add(price)
+    carried = sorted(inputs | set(wants["published"]))
     raw = replay_doc.document(
         time_zone=time_zone, window=(start.isoformat(), end.isoformat()),
         recorder_schema=schema, entry=wants["entry"], inputs=inputs,
         published=wants["published"], price_series_entity=price,
-        states={eid: states.get(eid, []) for eid in sorted(inputs | set(wants["published"]))},
+        states={eid: states.get(eid, []) for eid in carried},
         conf=conf,
     )
     sealed = replay_doc.seal(raw, conf)
     return {**sealed, "withheld": {
-        "settings": replay_doc.withheld(wants["stored"], sealed, conf), **replay_doc.unread(raw, sealed)}}
+        "settings": replay_doc.withheld(wants["stored"], sealed, conf),
+        **replay_doc.unread(raw, sealed, {mask: live[eid] for eid, mask in zip(carried, raw["states"]) if eid in live})}}
 
 
 async def _async_history(
