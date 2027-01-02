@@ -916,7 +916,12 @@ export const ROSTERS_DIR = path.join(ROOT, 'dev', 'programme', 'rosters')
 // code as it stood, so it is named as closed and not linted; one linted by name
 // still is (#5509). `{ live, closed }`, each a list of paths.
 export function roundRosters (dir = ROSTERS_DIR) {
-  const round = (f) => Number(/^wave-r(\d+)-groups\.json$/.exec(f)?.[1] ?? NaN)
+  // The number is read from the prefix and the whole name rebuilt from it: the
+  // name's grammar is round_metrics.py's, and is written there alone.
+  const round = (f) => {
+    const n = /^wave-r(\d+)-/.exec(f)?.[1]
+    return f === `wave-r${n}-groups.json` ? Number(n) : NaN
+  }
   const files = fs.readdirSync(dir).filter((f) => !Number.isNaN(round(f))).sort((a, b) => round(a) - round(b))
   const at = (f) => path.join(dir, f)
   return { live: files.slice(-1).map(at), closed: files.slice(0, -1).map(at) }
