@@ -41,3 +41,4 @@
 1798892184 CKPT suites mostly green; matrix running snapshot 33c28e8e0464
 1798892193 HB waits for done-features.t4
 1798892315 HB alive
+1798892469 HB waits for done-class_ratchet.heatpump_optimizer
