@@ -1,43 +1,46 @@
 INCOMPLETE
 # Second reader, from the side of the home: R13-SEAM-FEEDS at 12ca8d0271 (base c30f79a4c5)
 
-All of this is by reading the code and the checks. No probe of mine gave a result, so nothing here is proven by a run, and no mutant was tried. No proven blocking fault.
+RUN: seen in a probe of the real coordinator on both trees, weather and clock played in, no solve. PATH: read line by line. No mutant was tried. No proven blocking fault.
 
 ## Findings by weight
-1. D1-s3-02 is closed for half of what it names. Who: a house with a stored per-day hot-water window that cannot be read. dhw_schedule.py:818 (parse_day_overrides) is still a plain warning without a latch, and so is thermal_model.py:1183 (ThermalParameters.from_config). These are the two places the finding names for the solve worker, which parses the settings again each cycle; the change touches neither file. What happens: the same line every cycle (the finder counted 6 in 6, I did not count). Should: once while it holds. The new check asks only the pump command and the grid-fee rules, so it passes with this half open. By path.
-2. The new weather notice disappears for six hours at every restart and every saved option while the feed is still dead. issues.release takes a notice that is not persistent down with the entry. FeedOutage holds its start in memory only, so stale_hours begins at zero again, and WeatherFeed.async_refresh raises the notice only from NOTICE_AFTER_H (6 h) on. The published stale hours start over too. The sentence in issues.release, that a cause that stands raises it again, does not hold here. Should: the start of the outage survives a restart. ADR-R13-011 is where keeping it belongs; that group needs to know. By path. The notice is new, so the base does not have this.
-3. Sibling of D2-s3-71, in the same file: plan_step.py:112 (read_instants) still takes the width of the last row as its distance to the row before, which is zero where the last stamp is there twice. An ended forecast of one day then counts as 23 hours, and the plan holds its last temperature flat instead of repeating the day. Low: I know of no weather provider that sends a stamp twice. By path. On the base too.
-4. The week after which a stored outdoor temperature is no longer used renews itself. Without a thermometer and with a silent weather entity, each settled interval is stored with the held temperature and the time of now (coordinator.py:6495); accuracy.last_outdoor (accuracy.py:210) looks only at the age of the newest interval. After ten silent days a restart takes the ten days old value as fresh. Low: the alternative is the 5 degree default. By path, not run.
-5. A weather entity that has daily forecasts only: the feed asks for hourly ones only, so from six hours after the update such a house has a standing notice, The weather forecast has stopped, which says it clears itself when a forecast arrives. None will, and the text does not say that an entity with an hourly forecast is needed. Low. The request and the text are read; whether the setup form already refuses such an entity is not checked.
-6. The notice weather_feed_stale says the last day of an ended forecast is repeated. For a forecast shorter than 24 hours read_instants holds its last row instead. Low, text only. By path.
-7. circulation.command returns early when the pump already has the wanted state on record, before the latch is cleared. A pump that failed once, and whose command the plan then withdrew, is not named at its next outage if the error text is the same. Low. By path.
+1. RUN, on the base too. In the last day before a held forecast ends, the plan past its end is flat. Who: a house whose weather provider is down for more than a day. At hour 44 of an outage with a 48-hour forecast the plan reads three hours of it and then one temperature to its end: -8.46 to -6.04, where the day before went from -9 to -1. Only once the forecast has ended before the plan starts does read_instants repeat its last day (#4742). So the night ahead is planned at the temperature of the last row, whatever hour that was. Should: the steps past the end read the last day as well. weather_feed.py trajectories, plan_step.py:112.
+2. PATH, on the base too. D1-s3-02 is closed for half of what it names. Who: a house whose stored hot-water windows cannot be read. thermal_model.py:1183 (the schedule) and dhw_schedule.py:818 (one weekday) are still plain warnings without a latch. These are the two places the finding names for the solve worker, which parses the settings each cycle; the change touches neither file. The finder counted 6 lines in 6 cycles, I did not count. The new check asks only the pump command and the grid-fee rules, so it passes with this half open.
+3. RUN, new with this change. The weather notice disappears for six hours at every restart and every saved option while the feed is still dead. Up at hour 44 (43 h stale); after a restart at hour 45 gone, and the stale hours read 0.0; back at hour 52; gone again after a restart at hour 53. FeedOutage keeps its start in memory only, and issues.release takes the notice down with the entry, so its sentence that a standing cause raises it again does not hold here. Should: the start of the outage survives a restart. Keeping it belongs to ADR-R13-011; that group needs to know.
+4. RUN, on the base too. Once a forecast has ended, the wind and rain of now read 0.0 and 0.0, while the weather entity itself shows 10 miles an hour. The temperature has a live look at the entity since this change, the wind has not, and the plan itself goes on with the wind of the last day. Who reads the value of now is not followed.
+5. PATH. A weather entity with daily forecasts only: the feed asks for hourly ones alone, and no line of the setup form asks whether the entity has them. From six hours after the update such a house has a standing notice, The weather forecast has stopped, which says it clears itself when a forecast arrives. None will, and the text does not name the way out, another entity. Low.
+6. RUN, on the base too. Sibling of D2-s3-71 in the same file: plan_step.py:112 still gives the last row the distance to the row before as its width, zero where the last stamp is there twice. A day of 24 rows with the last one doubled then holds its last temperature instead of repeating the day. Low: no provider known to do so.
+7. RUN, intervals booked by hand as the cycle books them. The week after which a stored outdoor temperature is no longer used renews itself: each interval of a silent spell is stored with the held temperature and the time of now (coordinator.py:6495), and accuracy.last_outdoor looks at the age of the newest only. After ten silent days a restart stood on the ten days old -7.83. Low: the alternative is the 5 degree default.
+8. PATH. The notice says the last day of an ended forecast is repeated; for one shorter than 24 hours the last row is held. Low, text only.
+9. PATH. circulation.command returns early where the pump already has the wanted state on record, before the latch is cleared. A pump that failed once, and whose command the plan withdrew, is not named at its next outage if the error text is the same. Low.
+
+## The two findings of the first reviewer, asked again at this head: both closed, RUN
+- No thermometer, entity at -5 and then -7.83: the first state of a start is -5.0 and -7.83 (base 5.0 and 5.0).
+- A restart with the entity silent: state and plan -7.83 (base 5.0); log and notice say the last known outdoor temperature, no longer the last forecast.
 
 ## Each roster finding: closed by what, and does its check (tests/features_cycle.py, from line 2160) fail without it
-- D1-s2-01: closed by WeatherFeed.look, coordinator._outdoor_level and accuracy.last_outdoor. The checks want -15 where the default is 5: yes.
+- D1-s2-01: closed by WeatherFeed.look, coordinator._outdoor_level, accuracy.last_outdoor: yes, and RUN above.
 - D1-s3-01: closed by forecast_reply_problem and _with_temperatures: yes.
-- D1-s3-02: half, see 1.
-- D1-s3-71 and carry (b): closed by prices_from_tibber_payload; 54 odd shapes and a good reply as control: yes.
+- D1-s3-02: half, see 2.
+- D1-s3-71 and carry (b): closed by prices_from_tibber_payload; 54 odd shapes, a good reply as control: yes.
 - D1-s3-72 and carry (a): closed in the code, check_token wants a viewer. The carry names three answers; the check has the empty answer and the empty data, not the empty error list, so that one could come back unseen.
-- D1-s3-78: closed, asked again each cycle and named once: yes. That every cycle asks is checked by a text search of the source only.
-- D1-s3-79: closed, one latch per source, six arms with a healthy one: yes.
+- D1-s3-78: closed, asked each cycle, named once: yes. That every cycle asks is checked by a text search of the source only.
+- D1-s3-79: closed, one latch per source, six arms: yes.
 - D10-s1-02: closed by tibber.reply_failure; four refusals, five other failures as control: yes.
-- D10-s1-74: closed, the account is compared at reauthentication and several entries never fall back to the first: yes.
-- D14-s1-02: closed for the Tibber address, the scenario prefix and the two channels. Still written in two modules each, as on the base, and not named by the check: PRICE_SOURCE_ENTITY (const.py:39, replay_doc.py:231), KEEP_MONTHS (ledger.py:48, wear.py:33), MODE_NONE (grid_fee.py:98, mixing_valve.py:36), _SLACK (approach.py:47, runs.py:61), _TALLY_MAX (dhw_approach.py:43, duty_switch.py:104). Whether these were judged to be separate facts is not settled.
-- D2-s3-71: closed in covering_index: yes; sibling in 3.
+- D10-s1-74: closed, account compared at reauthentication, no fallback among several entries: yes.
+- D14-s1-02: closed for the Tibber address, the scenario prefix and the two channels. Still written in two modules each, as on the base, and not named by the check: PRICE_SOURCE_ENTITY (const.py:39, replay_doc.py:231), KEEP_MONTHS (ledger.py:48, wear.py:33), MODE_NONE (grid_fee.py:98, mixing_valve.py:36), _SLACK (approach.py:47, runs.py:61), _TALLY_MAX (dhw_approach.py:43, duty_switch.py:104). Whether they were judged to be separate facts is not settled.
+- D2-s3-71: closed in covering_index: yes, and RUN on days of 23, 24 and 25 hours in quarters, listed once and twice: every quarter right, nothing past the end; sibling in 6.
 - D2-s3-72: closed, sigma takes the size of the level: yes.
-- D2-s3-78: closed, the cent sign is a minor unit in the one rule that price_model, scenario_offer and the unit notice share: yes.
-- D9-s1-75: closed by bisection; 2400 random spans equal to the full scan, under 40 reads: yes.
+- D2-s3-78: closed: yes, and RUN: 15 in cents reads 0.15 (base 15.0), 15 in dollars 15.0 on both.
+- D9-s1-75: closed by bisection; 2400 random spans equal to the full scan: yes.
 
 ## Suspicions, not settled
-- Both Tibber price queries now also ask for userId. Were that field ever refused, every Tibber home would lose its prices, since there is no query without it. The builder notes that a known client library asks for the same field. One live query before the release settles it.
-- After Reconfigure to another Tibber account the old account stays noted until the first good price reply; a token refused in between would make the right new token read as the wrong account.
-- Intervals of a silent weather entity are stored with the held outdoor temperature as if it were measured, and learning_freeze.py has no line on the outdoor temperature. What the learner takes from them is not followed.
+- Both Tibber price queries now also ask for userId, and there is no query without it: were the field ever refused, every Tibber home would lose its prices. The builder notes that a known client library asks for it. One live query before the release settles it.
+- After Reconfigure to another Tibber account the old one stays noted until the first good price reply; a token refused in between would make the right new token read as the wrong account.
+- Intervals of a silent weather entity are stored with the held outdoor temperature as if measured, and learning_freeze.py has no line on it. What the learner takes from them is not followed.
 
-## Followed and found right, by reading
-- open_meteo.py: the bounds of both searches, equal stamps, one source silent, both silent, a house the satellites do not see.
-- An ended forecast with a thermometer: the whole horizon moves by the difference measured now, by the same rule as on the base.
-- First day after the update from v12.0.0: noting the account writes the entry once, before the update listener exists, and reloads nothing.
-- Two entries: the notice of one stays up when the other clears or unloads.
-- Wind, rain, humidity, snow, heater, power cut and known prices: the same as the base for a healthy feed.
+## Followed and found right
+- RUN: thermometer and healthy hourly weather over a day: state and plan identical on both trees, five of five. Fahrenheit and miles: identical until the forecast ends, then the last day at the level the entity shows. Warnings once per outage in every walk.
+- PATH: open_meteo.py (both searches, equal stamps, one or both sources silent); first day after v12.0.0 (the account is written once, before the update listener exists, no reload); two entries (the notice of one stays when the other unloads); wind, rain, humidity, snow, heater, power cut and known prices for a healthy feed.
 
-Left: the eight homes hour by hour (a probe for three of them is written, no result seen); the two findings of the first reviewer at the newest head; price rows on a day of 23 and of 25 hours; negative levels in extend_price_series; the ledger month in which the cent repair lands; the documentation page on a missing forecast; the suspicions above.
+Left: the homes with an ECL110 controller, pumps, power cut, snow and two Tibber entries hour by hour; negative levels in extend_price_series; the ledger month in which the cent repair lands; the documentation page on a missing forecast; the suspicions above.
