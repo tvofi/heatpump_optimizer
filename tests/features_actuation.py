@@ -6434,7 +6434,7 @@ async def _lc_failing():
         switch = disinfection.DisinfectionSwitch(coord.effective_config, service, lambda _e: reads.pop(0))
         return await switch.turn_on(dhw_blocked=False), switch.owned
     out["boost fails"] = await _boost(lambda *a, **k: _raise(None), ["off", "off"])
-    out["boost lands"] = await _boost(lambda *a, **k: _asyncio.sleep(0), ["off", "on"])
+    out["boost lands"] = await _boost(lambda *a, **k: _asyncio.sleep(0), ["off", "off", "on"])
     noted = []
     with _lc_mock.patch.object(_ca_pa.duty_ledger, "note_write", lambda *a, **k: noted.append(a[2:5])):
         await _lc_cut(hass, entry, coord)
@@ -6449,8 +6449,8 @@ R.check("a held heat-curve write that raises answers False and records nothing w
         and _lc_got["refused sent"] == 0, str(_lc_got))
 R.check("a row write that raises is still owed, and a supply write that lands is noted once",
         _lc_got["mode"] == (False, False) and _lc_got["noted"] == [("supply", "switch.hp", False)], str(_lc_got))
-R.check("a disinfection turn-on that raises withdraws its record; control: one that lands keeps it",
-        _lc_got["boost fails"] == (False, []) and _lc_got["boost lands"] == (True, ["switch.boost"]), str(_lc_got))
+R.check("a disinfection turn-on that raises answers False and keeps its record, as it may have arrived; control: one that lands keeps it too",
+        _lc_got["boost fails"] == (False, ["switch.boost"]) and _lc_got["boost lands"] == (True, ["switch.boost"]), str(_lc_got))
 
 
 async def _lc_rerun():
