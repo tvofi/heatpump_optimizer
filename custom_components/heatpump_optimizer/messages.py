@@ -100,6 +100,22 @@ EXPLAINS: Final[Mapping[str, tuple[str, ...]]] = {
     "plan_below_comfort_floor": ("comfort",),
 }
 
+#: How long the cause of a ``look`` message stands before it is told: a failed price read, a sensor away for a cycle and a
+#: plan that dips under a floor for one end by themselves. What must be acted on now is told at once.
+STEADY: Final = timedelta(hours=1)
+#: The ids with a wait of their own, by prefix. One reading raises the cooling notice, where the other urgent ones have
+#: their own clock. What is no cause that lasts but one instant waits for nothing: a step safety released from a manual
+#: plan, which the plan's end would overtake, and a month that closed.
+WAITS: Final[Mapping[str, timedelta]] = {
+    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0)}
+
+
+def stands_for(key: str) -> timedelta:
+    """How long the cause of ``key`` stands before it is told."""
+    otherwise = timedelta(0) if row_of(key).urgency == "act_now" else STEADY
+    return next((wait for prefix, wait in WAITS.items() if key.startswith(prefix)), otherwise)
+
+
 #: A message told again while its cause is measured to stand, by id: how long after each telling, the last one for all
 #: that follow. The first message can be lost, to a network that starts after the same power cut or to an automation
 #: that loads late: an hour later most are back. Twice a day after that: three messages in a cold house's first day,
@@ -113,14 +129,17 @@ def again_after(key: str, times: int) -> timedelta | None:
     return None if waits is None else waits[min(times, len(waits)) - 1]
 
 
-def due(standing: Mapping[str, str], sent: Mapping[str, str], late: Container[str] = ()) -> list[list[str]]:
+def due(
+    standing: Mapping[str, str], sent: Mapping[str, str], late: Container[str] = (), fresh: Container[str] = (),
+) -> list[list[str]]:
     """What to send now, trouble first: each ``act_now`` by itself, and what else is new as one message a group.
 
-    ``standing`` and ``sent`` map a message's id to the key of its occurrence; ``late`` are ids to tell again.
+    ``standing`` and ``sent`` map a message's id to the key of its occurrence; ``late`` are ids to tell again, ``fresh`` those
+    whose cause has not stood for its :func:`stands_for`.
     """
     explained = {below for above in standing for below in EXPLAINS.get(above, ())}
     new = [k for k, occurrence in standing.items()
-           if row_of(k).urgency != "log" and k not in explained and (sent.get(k) != occurrence or k in late)]
+           if row_of(k).urgency != "log" and k not in explained and (k in late or sent.get(k) != occurrence and k not in fresh)]
     urgent = [[k] for k in new if row_of(k).urgency == "act_now"]
     groups: dict[str, list[str]] = {}
     for k in new:

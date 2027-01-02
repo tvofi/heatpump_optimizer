@@ -3625,7 +3625,4 @@ def _tr_live():
 
 R.check("#4749: the live resolve hands on the signal it published", _tr_live() == [True, True], str(_tr_live()))
 
-
-
-
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

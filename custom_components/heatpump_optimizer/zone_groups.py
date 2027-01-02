@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache, reduce
 from itertools import combinations
@@ -334,6 +334,16 @@ def validate_zone_groups_payload(
         if unknown:
             raise ValueError(f"not a configured room thermometer: {', '.join(unknown)}")
     return groups
+
+
+def unheated_rooms(groups: Iterable[ZoneGroupSpec]) -> frozenset[str]:
+    """The thermometers of zones without an emitter: what they read says nothing of the heat pump."""
+    return frozenset(name for group in groups if group.emitter_share <= 0.0 for name in group.rooms)
+
+
+def sensor_tells(groups: Sequence[ZoneGroupSpec]) -> bool:
+    """Whether the indoor sensor, which stands in the first zone, reads a room the heat pump heats."""
+    return not groups or groups[0].emitter_share > 0.0
 
 
 def in_plant(

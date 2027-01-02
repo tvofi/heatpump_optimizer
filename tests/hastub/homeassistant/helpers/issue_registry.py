@@ -36,7 +36,7 @@ def _entry(domain, issue_id, kwargs, ignored) -> SimpleNamespace:
     """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given;
     up (``active``)."""
     return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None, "severity": None,
-                              "translation_placeholders": None, "translation_key": None, "active": True,
+                              "translation_placeholders": None, "translation_key": None, "active": True, "severity": None,
                               "dismissed_version": "stub" if ignored else None, **kwargs})
 
 

@@ -2846,39 +2846,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser (teknisk detalj: {error}). Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_token": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: ingen Tibber-token är konfigurerad. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_http_status": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibbers API svarade med HTTP-status {status}. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_prices": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibber returnerade inga användbara priser. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_homes": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibberkontot har inget hem. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_several_homes": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: hem {homes} i Tibberkontot har ett abonnemang men det första hemmet har inget, så inget hem valdes. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_network": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibber kunde inte nås över nätverket. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: prisentiteten är tom. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: prisentiteten publicerar ingen serie för i dag eller i morgon. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "cop_degradation": {
@@ -3270,7 +3270,7 @@
     },
     "cold_unwatched": {
       "title": "Du får inget meddelande om huset blir kallt",
-      "description": "{name} har ingen inomhusgivare, så det märks inte om huset kyls ut för att värmepumpen har stannat. Välj en \"Inomhusgivare\" under \"Givare och entiteter\". I ett hus med två våningar räcker det inte med en lista över rum. Meddelandet försvinner när du gör det; ignorera det om du inte vill ha något sådant meddelande."
+      "description": "Köldlarmet för {name} har ingen termometer att gå efter, så det märks inte om huset kyls ut för att värmepumpen har stannat. Välj en \"Inomhusgivare\" under \"Givare och entiteter\". En termometer i en zon utan värmeavgivare räknas inte, och i ett hus med två våningar räcker det inte med en lista över rum. Meddelandet försvinner när det finns en; ignorera det om du inte vill ha något sådant meddelande."
     },
     "cold_unwatched_windows": {
       "title": "Du får inget meddelande om huset blir kallt",

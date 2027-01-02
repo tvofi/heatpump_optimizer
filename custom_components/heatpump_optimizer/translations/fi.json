@@ -2846,39 +2846,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja (tekninen tieto: {error}). Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_token": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tunnusta ei ole määritetty. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_http_status": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-rajapinta vastasi HTTP-tilakoodilla {status}. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_prices": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber ei palauttanut käyttökelpoisia hintoja. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_homes": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilillä ei ole kotia. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_several_homes": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilin kodeilla {homes} on sopimus, mutta ensimmäisellä kodilla ei ole, joten kotia ei valittu. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_network": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibberiin ei saatu yhteyttä verkon kautta. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti on tyhjä. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "cop_degradation": {
@@ -3270,7 +3270,7 @@
     },
     "cold_unwatched": {
       "title": "Et saa viestiä, jos talo kylmenee",
-      "description": "Kohteella {name} ei ole sisälämpötila-anturia, joten jää huomaamatta, jos talo jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Sisälämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Kaksikerroksisessa talossa huoneluettelo ei riitä. Tämä ilmoitus poistuu, kun teet niin; jos et halua tällaista viestiä, ohita ilmoitus."
+      "description": "Kohteen {name} kylmyyshälytyksellä ei ole lämpömittaria, jota seurata, joten jää huomaamatta, jos talo jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Sisälämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Lämpömittaria vyöhykkeessä, jossa ei ole lämmönluovutinta, ei lasketa, ja kaksikerroksisessa talossa huoneluettelo ei riitä. Tämä ilmoitus poistuu, kun mittari on; jos et halua tällaista viestiä, ohita ilmoitus."
     },
     "cold_unwatched_windows": {
       "title": "Et saa viestiä, jos talo kylmenee",

@@ -188,9 +188,10 @@ The integration tells an automation what you may want to know, in two ways:
 | `message` | the text, a line for each thing it is about |
 | `url`, `button` | the page that says more, and a label for a button that opens it |
 
-What needs you now is a message of its own. Everything else that is new at the
-same moment comes as one message per group. Each thing is told once, when it
-begins, and again only after it has ended and come back. One message is
+What needs you now is told at once, in a message of its own. Everything else is
+told when it has lasted an hour, so a sensor that is away for a moment sends
+nothing, and what is new at the same moment comes as one message per group. Each
+thing is told once, and again only after it has ended and come back. One message is
 repeated: a house that is measured to be too cold is told again after an hour
 and then every 12 hours while it lasts, three messages in its first day. To end
 that, ignore the notice in Repairs. A notice you ignored is never sent.

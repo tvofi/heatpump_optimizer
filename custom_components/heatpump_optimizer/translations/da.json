@@ -2846,39 +2846,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser (teknisk detalje: {error}). Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_no_token": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: der er ikke konfigureret noget Tibber-token. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_http_status": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: Tibber-API'et svarede med HTTP-status {status}. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_no_prices": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: Tibber returnerede ingen brugbare priser. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_no_homes": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: Tibber-kontoen har intet hjem. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_several_homes": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: hjem {homes} på Tibber-kontoen har et abonnement, men det første hjem har intet, så der blev ikke valgt noget hjem. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_network": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: Tibber kunne ikke nås over netværket. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: prisentiteten er tom. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Elpriserne er forældede",
+      "title": "Nye elpriser kommer ikke ind",
       "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "cop_degradation": {
@@ -3270,7 +3270,7 @@
     },
     "cold_unwatched": {
       "title": "Du får ingen besked, hvis huset bliver koldt",
-      "description": "{name} har ingen sensor for indetemperatur, så det opdages ikke, hvis huset køles ned, fordi varmepumpen er stoppet. Vælg en \"Sensor for indetemperatur\" under \"Sensorer og entiteter\". I et hus med to etager er en liste over rum ikke nok. Denne meddelelse forsvinder, når du gør det; ignorer den, hvis du ikke vil have sådan en besked."
+      "description": "Kuldealarmen for {name} har intet termometer at gå efter, så det opdages ikke, hvis huset køles ned, fordi varmepumpen er stoppet. Vælg en \"Sensor for indetemperatur\" under \"Sensorer og entiteter\". Et termometer i en zone uden varmeafgiver tæller ikke, og i et hus med to etager er en liste over rum ikke nok. Denne meddelelse forsvinder, når der er et; ignorer den, hvis du ikke vil have sådan en besked."
     },
     "cold_unwatched_windows": {
       "title": "Du får ingen besked, hvis huset bliver koldt",

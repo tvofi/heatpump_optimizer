@@ -2846,39 +2846,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser (teknisk detalj: {error}). Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_token": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: ingen Tibber-token er konfigurert. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_http_status": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber-API-et svarte med HTTP-status {status}. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_prices": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber returnerte ingen brukbare priser. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_homes": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber-kontoen har ikke noe hjem. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_several_homes": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: hjem {homes} i Tibber-kontoen har et abonnement, men det første hjemmet har ingen, så ingen hjem ble valgt. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_network": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber kunne ikke nås over nettverket. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: prisentiteten er tom. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: prisentiteten publiserer ingen serie for i dag/i morgen. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "cop_degradation": {
@@ -3270,7 +3270,7 @@
     },
     "cold_unwatched": {
       "title": "Du får ingen melding hvis huset blir kaldt",
-      "description": "{name} har ingen innetemperatursensor, så det merkes ikke om huset kjøles ned fordi varmepumpen har stoppet. Velg en \"Innetemperatursensor\" under \"Sensorer og entiteter\". I et hus med to etasjer er en liste over rom ikke nok. Dette varselet fjernes når du gjør det; ignorer det hvis du ikke vil ha en slik melding."
+      "description": "Kuldealarmen for {name} har ikke noe termometer å gå etter, så det merkes ikke om huset kjøles ned fordi varmepumpen har stoppet. Velg en \"Innetemperatursensor\" under \"Sensorer og entiteter\". Et termometer i en sone uten varmeavgiver teller ikke, og i et hus med to etasjer er en liste over rom ikke nok. Dette varselet fjernes når det finnes et; ignorer det hvis du ikke vil ha en slik melding."
     },
     "cold_unwatched_windows": {
       "title": "Du får ingen melding hvis huset blir kaldt",

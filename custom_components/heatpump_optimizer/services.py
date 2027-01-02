@@ -1282,7 +1282,7 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
 
 async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
-    data, now = call.data, dt_util.utcnow()
+    data, now = call.data, dt_util.utcnow() + timedelta.resolution  # what was told this instant is past
     since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
     return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
                          for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}

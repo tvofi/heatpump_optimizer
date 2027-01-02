@@ -2846,39 +2846,39 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices (technical detail: {error}). The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_token": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: no Tibber token is configured. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_http_status": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the Tibber API answered with HTTP status {status}. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_prices": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: Tibber returned no usable prices. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_homes": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the Tibber account has no home. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_several_homes": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: homes {homes} of the Tibber account have a subscription and the first home has none, so no home was chosen. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_network": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: Tibber could not be reached over the network. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the price entity is empty. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the price entity publishes no today/tomorrow series. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "cop_degradation": {
@@ -3270,7 +3270,7 @@
     },
     "cold_unwatched": {
       "title": "You get no message if the house gets cold",
-      "description": "{name} has no indoor temperature sensor, so a house that cools down because the heat pump has stopped goes unnoticed. Choose an \"Indoor temperature sensor\" under \"Sensors and entities\". In a house with two floors, a list of rooms is not enough. This notice clears when you do; if you want no such message, ignore it."
+      "description": "The cold alarm of {name} has no thermometer to go by, so a house that cools down because the heat pump has stopped goes unnoticed. Choose an \"Indoor temperature sensor\" under \"Sensors and entities\". A thermometer in a zone without an emitter does not count, and in a house with two floors a list of rooms is not enough. This notice clears when there is one; if you want no such message, ignore it."
     },
     "cold_unwatched_windows": {
       "title": "You get no message if the house gets cold",

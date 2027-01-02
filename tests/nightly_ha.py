@@ -1917,14 +1917,16 @@ async def _async_check_a18(checks: Checks, hass, entry) -> None:
     from homeassistant.core import callback
     from homeassistant.util import dt as dt_util
 
-    issues, notifier = _prod_mod("issues"), _prod_mod("notifier")
+    issues, notifier, messages = _prod_mod("issues"), _prod_mod("notifier"), _prod_mod("messages")
+    steady, messages.STEADY = messages.STEADY, timedelta(0)
     told, since = [], dt_util.utcnow()
     stop = hass.bus.async_listen(notifier.EVENT_MESSAGE, callback(lambda event: told.append(dict(event.data))))
     issues.set_issue(hass, "freq_watchdog", True, entry_id=entry.entry_id)
-    await asyncio.sleep(notifier.GATHER_S + 2.0)
+    await asyncio.sleep(1.0)
     reply = await hass.services.async_call(
         PACKAGE_NAME, "get_messages", {"since": since.isoformat(), "groups": ["pump"]}, blocking=True, return_response=True)
     stop()
+    messages.STEADY = steady
     issues.clear_issue(hass, "freq_watchdog", entry.entry_id)
     said = [m for m in told if "freq_watchdog" in m["id"]]
     title = json.loads((Path(issues.__file__).parent / "strings.json").read_text())["issues"]["freq_watchdog"]["title"]
