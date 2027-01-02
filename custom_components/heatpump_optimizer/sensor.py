@@ -53,6 +53,7 @@ from .emitters import slabs
 from .entry_config import EntryConfig
 from .heat_curve import COMMAND_SLOTS
 from . import plan_rows
+from .price_tiles import MONTH_DAYS, MONTH_HOURS
 from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
@@ -2793,22 +2794,18 @@ def _gap_probe_terms(
         return terms
     # The COP miss: the pump's mean observed load, standing for a month of
     # the duty cycle the window shows.
-    duty = (
-        sum(1 for value in hp_vals if value > 0.0) / len(hp_vals)
-        if hp_vals
-        else 0.0
-    )
+    duty = sum(value > 0.0 for value in hp_vals) / max(len(hp_vals), 1)
     # The DHW-coast miss: one reheat of the tank's usable band a day, over a
     # month, at the same resolved rate.
     volume = EntryConfig.from_mapping(config).dhw_tank_volume
     band = float(DEFAULT_DHW_SETPOINT) - float(DEFAULT_DHW_MIN_TEMP)
     terms["outdoor_load_kw"] = sum(hp_vals) / len(hp_vals) if hp_vals else 0.0
-    terms["outdoor_hours"] = 24.0 * 30.0 * duty
+    terms["outdoor_hours"] = MONTH_HOURS * duty
     terms["outdoor_price"] = rate
     # An install with no hot water has no tank to coast (D8-s1-01): the
     # model's own answer, so the default volume is never priced for it.
     if dhw_enabled_from_config(config):
-        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * 30.0
+        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * MONTH_DAYS
     terms["dhw_price"] = rate
     return terms
 

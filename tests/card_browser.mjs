@@ -355,12 +355,14 @@ function gridStates(plan) {
       steps: [["cardClick"], ["page", "health"]] }),
     S("savings_page", { states: { ...planStates(plan), "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1",
       attributes: { unit_of_measurement: "SEK", savings_months: [
-        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, estimated: true },
+        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, estimated: true, stored_heat_sek: 2.3, comfort_sek: 4.2,
+          cheaper_hours_sek: 52.4, cooler_rooms_sek: 4.2, less_energy_sek: 21.1 },
         { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: -12, savings_pct: -1.7 }] } } },
       steps: [["cardClick"], ["page", "savings"]] }),
     S("savings_page_wood", { states: { ...wood({ cheaper: false, show_whatif: true, ready: true, slots: [] }),
       "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1", attributes: { unit_of_measurement: "SEK", savings_months: [
-        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, saving_wood_cost: "estimated" },
+        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, saving_wood_cost: "estimated", stored_heat_sek: -6.5,
+          comfort_sek: -3.1, cheaper_hours_sek: 131.4, cooler_rooms_sek: -3.1, less_energy_sek: -29.5, fuel_sek: { wood: 12.3 } },
         { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: null, savings_pct: null, old_basis: true, saving_wood_cost: "not_counted" }] } } },
       steps: [["cardClick"], ["page", "savings"]] }),
     S("savings_page_floor", { states: { ...planStates(plan), "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1",
@@ -439,7 +441,8 @@ function pageStates(plan) {
         "charging the tank while electricity is cheap: 4.0 kWh (3.88 SEK)",
         "idle for 19.5 h"], language: "en", items: NARRATIVE_ITEMS } },
     "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1", attributes: { unit_of_measurement: "SEK", savings_months: [
-      { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, estimated: true },
+      { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, estimated: true, stored_heat_sek: 2.3, comfort_sek: 4.2,
+          cheaper_hours_sek: 52.4, cooler_rooms_sek: 4.2, less_energy_sek: 21.1 },
       { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: -12, savings_pct: -1.7 }] } },
   });
   return st;

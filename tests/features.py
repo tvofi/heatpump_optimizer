@@ -49396,7 +49396,7 @@ R.check(
     _st_null.savings_months(_SavDT(2026, 2, 10))[0]
     == {"month": "2026-01", "baseline_sek": 4.0, "actual_sek": 3.0, "savings_sek": 1.0,
         "savings_pct": 25.0, "old_basis": False, "below_meter_floor": False, "estimated": False,
-        "meter_calibration": None, "calibration_basis": None, "stored_heat_sek": 0.0, "comfort_sek": 0.0},
+        "meter_calibration": None, "calibration_basis": None, "stored_heat_sek": 0.0, "comfort_sek": 0.0, "cheaper_hours_sek": 0.0, "cooler_rooms_sek": 0.0, "less_energy_sek": 1.0},
     repr(_st_null.savings_months(_SavDT(2026, 2, 10))),
 )
 def _st_cal_row(planned_kw):
@@ -85109,7 +85109,7 @@ _k11_water = {
     "const": _k11_const.WATER_SPECIFIC_HEAT,
     "tank model": _k11_tp.dhw_tank_thermal_mass / float(_k11_tp.dhw_tank_volume),
     "flow meter": _k11_fm.thermal_output_kw(_k11_const.WATER_KG_PER_L, 1.0, 0.0) / 3600.0,
-    "gap advisor": _k11_terms["dhw_extra_kwh"] / (_k11_vol * _k11_band * 30.0),
+    "gap advisor": _k11_terms["dhw_extra_kwh"] / (_k11_vol * _k11_band * 30.4),
 }
 R.check(
     "D7-s3-04 water: the tank model, the flow meter and the gap advisor read one "

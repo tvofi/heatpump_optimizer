@@ -441,6 +441,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "compressor frequency",
     "advisor.feedback_flow": "water mass flow",
     "advisor.act_dismiss": "Dismiss",
+
+    "savings.parts_title": "Where the saving of {month} comes from",
+    "savings.part_hours": "Cheaper hours",
+    "savings.part_energy": "Less electricity",
+    "savings.part_more": "More electricity",
+    "savings.part_cooler": "Cooler rooms",
+    "savings.part_warmer": "Warmer rooms",
+    "savings.part_left": "Heat left in the house",
+    "savings.part_taken": "Heat taken from the house",
+    "savings.part_wood": "Wood",
+    "savings.part_hybrid": "Second heat source",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Actual",
@@ -1598,6 +1609,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vattenmassflöde",
     "advisor.act_dismiss": "Avfärda",
+
+    "savings.parts_title": "Varifrån sparandet {month} kommer",
+    "savings.part_hours": "Billigare timmar",
+    "savings.part_energy": "Mindre el",
+    "savings.part_more": "Mer el",
+    "savings.part_cooler": "Svalare rum",
+    "savings.part_warmer": "Varmare rum",
+    "savings.part_left": "Värme kvar i huset",
+    "savings.part_taken": "Värme tagen ur huset",
+    "savings.part_wood": "Ved",
+    "savings.part_hybrid": "Extra värmekälla",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
     "savings.col_actual": "Faktisk",
@@ -2694,6 +2716,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "Verdichterfrequenz",
     "advisor.feedback_flow": "Wassermassenstrom",
     "advisor.act_dismiss": "Verwerfen",
+
+    "savings.parts_title": "Woher die Einsparung {month} kommt",
+    "savings.part_hours": "Günstigere Stunden",
+    "savings.part_energy": "Weniger Strom",
+    "savings.part_more": "Mehr Strom",
+    "savings.part_cooler": "Kühlere Räume",
+    "savings.part_warmer": "Wärmere Räume",
+    "savings.part_left": "Wärme im Haus verblieben",
+    "savings.part_taken": "Wärme dem Haus entnommen",
+    "savings.part_wood": "Brennholz",
+    "savings.part_hybrid": "Zweiter Wärmeerzeuger",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
     "savings.col_actual": "Tatsächlich",
@@ -3625,6 +3658,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorin taajuus",
     "advisor.feedback_flow": "veden massavirta",
     "advisor.act_dismiss": "Hylkää",
+
+    "savings.parts_title": "Mistä säästö {month} tulee",
+    "savings.part_hours": "Halvemmat tunnit",
+    "savings.part_energy": "Vähemmän sähköä",
+    "savings.part_more": "Enemmän sähköä",
+    "savings.part_cooler": "Viileämmät huoneet",
+    "savings.part_warmer": "Lämpimämmät huoneet",
+    "savings.part_left": "Taloon jäänyt lämpö",
+    "savings.part_taken": "Talosta otettu lämpö",
+    "savings.part_wood": "Polttopuu",
+    "savings.part_hybrid": "Toinen lämmönlähde",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
     "savings.col_actual": "Toteutunut",
@@ -4554,6 +4598,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vannmassestrøm",
     "advisor.act_dismiss": "Avvis",
+
+    "savings.parts_title": "Hvor besparelsen {month} kommer fra",
+    "savings.part_hours": "Billigere timer",
+    "savings.part_energy": "Mindre strøm",
+    "savings.part_more": "Mer strøm",
+    "savings.part_cooler": "Kjøligere rom",
+    "savings.part_warmer": "Varmere rom",
+    "savings.part_left": "Varme igjen i huset",
+    "savings.part_taken": "Varme tatt fra huset",
+    "savings.part_wood": "Ved",
+    "savings.part_hybrid": "Ekstra varmekilde",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
     "savings.col_actual": "Faktisk",
@@ -5483,6 +5538,17 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vandmassestrøm",
     "advisor.act_dismiss": "Afvis",
+
+    "savings.parts_title": "Hvor besparelsen {month} kommer fra",
+    "savings.part_hours": "Billigere timer",
+    "savings.part_energy": "Mindre strøm",
+    "savings.part_more": "Mere strøm",
+    "savings.part_cooler": "Køligere rum",
+    "savings.part_warmer": "Varmere rum",
+    "savings.part_left": "Varme tilbage i huset",
+    "savings.part_taken": "Varme taget fra huset",
+    "savings.part_wood": "Brænde",
+    "savings.part_hybrid": "Ekstra varmekilde",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Faktisk",
@@ -15011,7 +15077,6 @@ const ADVISOR_OPT_IN = {
     offered: (topo) => topo && topo.valve_mode && topo.valve_mode !== "none" },
 };
 const SETTINGS_PATH = "/config/integrations/integration/heatpump_optimizer";
-const DAYS_PER_MONTH = 30;
 
 function advisorSignature(plan) {
   return Object.values(ADVISOR_SUFFIXES).map((sfx) => stateSignature(plan.statEntity(sfx))).join("|");
@@ -15102,10 +15167,10 @@ function degreeRow(tiles, currency) {
       at && Number.isFinite(at.getTime()) ? L("advisor.degree_at", { when: fmtExpiry(at) }) : ""].filter(Boolean).join(" ") };
 }
 
-/** Linear cost per day at an off-grid setpoint, clamped to the swept range. */
-function dhwCostPerDay(candidates, setpoint) {
+/** Linear cost per month at an off-grid setpoint, clamped to the swept range. */
+function dhwCostPerMonth(candidates, setpoint) {
   const pts = (candidates || [])
-    .map((c) => [Number(c.setpoint), Number(c.cost_per_day)])
+    .map((c) => [Number(c.setpoint), Number(c.cost_per_month)])
     .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
     .sort((p, q) => p[0] - q[0]);
   if (!pts.length) return NaN;
@@ -15165,13 +15230,13 @@ function advisorRows(host) {
     advisorRow(plan, "dhw", (to, attrs) => {
       const from = readNumber(attrs.current_setpoint);
       if (!Number.isFinite(to) || from === null || to === from) return null;
-      const perDay = dhwCostPerDay(attrs.candidates, from) - dhwCostPerDay(attrs.candidates, to);
+      const perMonth = dhwCostPerMonth(attrs.candidates, from) - dhwCostPerMonth(attrs.candidates, to);
       // The money is interpolated off the sweep. The write is the recommended
       // setpoint the sensor publishes, never that interpolation.
       const recommended = readNumber(attrs.recommended_setpoint);
       const write = recommended !== null ? recommended : to;
       return {
-        value: perDay > 0 ? perDay * DAYS_PER_MONTH : null,
+        value: perMonth > 0 ? perMonth : null,
         act: "apply_dhw", target: write,
         title: L("advisor.dhw_title", { from: fmtTemp(from), to: fmtTemp(write) }),
         detail: L(attrs.covers_heaviest_window === false ? "advisor.dhw_detail_uncovered" : "advisor.dhw_detail"),
@@ -15951,6 +16016,21 @@ const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
 function sourceNoteKey(row, source) {
   const cost = row ? row[`saving_${source}_cost`] : undefined;
   return cost === "estimated" ? `savings.${source}_estimated` : cost === "not_counted" ? `savings.${source}_note` : "";
+}
+
+/** The newest month that states a saving, in the parts that sum to it. */
+function savingsPartsHtml(rows, cur) {
+  const row = rows.filter((r) => r && finiteNum(r.cheaper_hours_sek) && finiteNum(r.less_energy_sek)).pop();
+  if (!row) return "";
+  const line = (key, sek) => `<tr><td>${esc(L(`savings.part_${key}`))}</td><td class="num">${fmtNum(sek, 2)}</td></tr>`;
+  const signed = (up, down, sek) => line(sek < 0 ? down : up, sek);
+  const fuel = Object.entries(row.fuel_sek || {}).map(([source, sek]) => line(source, -sek)).join("");
+  return `<table class="savings-table savings-parts" style="margin-top: var(--hpo-space-3, 12px)">
+    <thead><tr><th>${esc(L("savings.parts_title", { month: row.month }))}</th><th class="num">${esc(cur)}</th></tr></thead>
+    <tbody>${line("hours", row.cheaper_hours_sek)}${signed("energy", "more", row.less_energy_sek)}${
+      signed("cooler", "warmer", row.cooler_rooms_sek)}${signed("left", "taken", row.stored_heat_sek)}${fuel}</tbody>
+    <tfoot><tr><th>${esc(L("savings.col_savings"))}</th><th class="num">${fmtNum(row.savings_sek, 2)}</th></tr></tfoot>
+  </table>`;
 }
 
 /** The latest receipt's lines, its total and where its spot money went. */
@@ -23205,7 +23285,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${fuelNotes}${floorNote}${scenNote}`;
+    </table>${fuelNotes}${floorNote}${savingsPartsHtml(rows, cur)}${scenNote}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level
