@@ -112,8 +112,8 @@ PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "
 #: The running sums the stored house keeps per room (``saving_house._told``).
 HOUSE_SUMS = 9
 
-#: The heat the house lost beyond what the model knows and the heat it was given, kWh an interval, and the share of the
-#: second above which a month states no saving: which of the two houses lost it is a guess, and the guess can be wrong by all of it.
+#: The heat the house lost beyond what the model knows and the heat it was given, kWh an interval. A month that lost more
+#: than this share unseen states no saving. Which of the two houses lost it is a guess, and it can be wrong by all of it.
 HEAT_UNSEEN_META, HEAT_GIVEN_META = "heat_unseen", "heat_given"
 MOST_UNSEEN = 0.15
 
