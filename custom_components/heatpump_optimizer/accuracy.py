@@ -63,6 +63,7 @@ from .draw_range import (
 from .drift import stored_instant, utc_shift
 from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
 from .payload import Accuracy
+from .plan_echo import PlanEcho
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1320,6 +1321,7 @@ class MeasuredCop:
     held: Deque[CopInterval] = field(default_factory=deque)
     #: The heat-ask probe: its verdict, and the scale it owes meanwhile.
     probe: ScaleProbe = field(default_factory=ScaleProbe)
+    echo: PlanEcho = field(default_factory=PlanEcho)  #: whether the draw only echoes the plan (#5133)
 
     @property
     def scale_response(self) -> str:
@@ -1381,10 +1383,13 @@ class MeasuredCop:
         return state == ASK_UNOBTAINABLE and draw is not None and not measured_heat
 
     def owed_scale(self, configured: Callable[[], float], now: datetime, read: bool = True) -> float | None:
-        """The COP scale ``probe`` owes this cycle, or None (``ScaleProbe.owed_scale``).
-        A frozen or unread cycle since the last one (``refusal``) read no interval,
-        nor does this one where not ``read`` (an experiment's: the step the last
-        row earned is not taken inside it)."""
+        """The COP scale ``probe`` owes this cycle, or None (``ScaleProbe.owed_scale``); the configured
+        one where ``echo`` owes it, and the probe starts over. A frozen or unread cycle since the last
+        one (``refusal``) read no interval, nor does this one where not ``read`` (an experiment's: the
+        step the last row earned is not taken inside it)."""
+        if self.echo.restore_due:
+            self.echo.restore_due, self.probe = False, ScaleProbe()
+            return float(np.clip(configured(), COP_SCALE_MIN, COP_SCALE_MAX))
         return self.probe.owed_scale(
             configured, now, read and self.refusal not in (COP_REFUSED_FROZEN, COP_REFUSED_NO_POWER))
 
@@ -1526,7 +1531,7 @@ class MeasuredCop:
     def as_dict(self) -> dict[str, Any]:
         """The measurement and what ``probe`` stores; a refusal describes one interval."""
         at = None if self.at is None else self.at.isoformat()
-        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict()}
+        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict(), **self.echo.as_dict()}
 
     @classmethod
     def from_dict(cls, raw: Any) -> MeasuredCop:
@@ -1535,6 +1540,7 @@ class MeasuredCop:
         pending and the measurement stands."""
         record = cls._stored_measurement(raw)
         record.probe = ScaleProbe.from_dict(raw)
+        record.echo = PlanEcho.from_dict(raw)
         return record
 
     @classmethod

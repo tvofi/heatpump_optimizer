@@ -1555,14 +1555,16 @@ three supply temperatures:
 
 Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
 80 °C, and every COP between 1.0 and 10.0 and no higher than physics allows
-between its supply and outdoor temperature (the Carnot limit). The page refuses
-a map that breaks any of these and names the problem. Between the points the COP is
-interpolated in both directions (bilinear).
+between its supply and outdoor temperature (the Carnot limit). A map whose hottest
+row has a higher COP than its coolest in every column is upside down. The page
+refuses a map that breaks any of these and names the problem. Between the points
+the COP is interpolated in both directions (bilinear), and no figure, the learned
+scale included, is ever above the Carnot limit.
 
 Outside the map:
 
 - **Colder or warmer than the outdoor range**, the COP at the nearest edge is
-  held. In deep cold that is optimistic, so include your design outdoor
+  held, up to the Carnot limit. In deep cold that is optimistic, so include your design outdoor
   temperature in the map.
 - **Above the highest supply temperature**, as a hot-water tank often is, the
   top row's COP is reduced by the Carnot ratio of the two supply temperatures,

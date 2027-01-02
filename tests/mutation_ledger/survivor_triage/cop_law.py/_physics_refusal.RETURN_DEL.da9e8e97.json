@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:_physics_refusal RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Equivalent: deleting this `return None` leaves the function to fall off its end, which returns `None`, on the only path that reaches the line. Carried from the triage of the same line in `_grid_refusal` (anchor da9e8e97), whose last two rules R13-COP-LEARNER moved into `_physics_refusal`.",
+  "verdict": "equivalent"
+}

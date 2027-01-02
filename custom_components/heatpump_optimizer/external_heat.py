@@ -352,29 +352,28 @@ class ExternalHeatDetector:
         self.state = ExternalHeatState()
         self._confirmations = 0
         self._releases = 0
-        self._prev_dhw: tuple[datetime, float] | None = None
-        self._prev_buffer: tuple[datetime, float] | None = None
+        #: Each tank's last sample, by the store it heats ("dhw", "buffer").
+        self._previous: dict[str, tuple[datetime, float]] = {}
         self._prev_wood: tuple[datetime, float] | None = None
 
     # -- helpers ------------------------------------------------------------
 
-    def _rate(
-        self,
-        previous: tuple[datetime, float] | None,
-        now: datetime,
-        value: float | None,
-    ) -> tuple[float | None, tuple[datetime, float] | None]:
-        """Rise rate in °C/h, and the sample to remember for next time."""
+    def _rate(self, tank: str, now: datetime, value: float | None) -> float | None:
+        """The tank's rise in °C/h since its last sample, which ``value`` replaces."""
         if value is None:
-            return None, previous
-        sample = (now, float(value))
+            return None
+        previous, self._previous[tank] = self._previous.get(tank), (now, float(value))
         if previous is None:
-            return None, sample
+            return None
         dt_h = utc_elapsed_seconds(now, previous[0]) / 3600.0
-        cfg = self.config
-        if dt_h < cfg.min_sample_hours or dt_h > cfg.max_sample_hours:
-            return None, sample
-        return (float(value) - previous[1]) / dt_h, sample
+        if dt_h < self.config.min_sample_hours or dt_h > self.config.max_sample_hours:
+            return None
+        return (float(value) - previous[1]) / dt_h
+
+    def rise_start_c(self, tank: str, now_c: float) -> float:
+        """The water the tank's next rate is measured from, ``now_c`` before a
+        first sample: the coolest of a rise, so where a pump is quickest."""
+        return self._previous[tank][1] if tank in self._previous else now_c
 
     # -- main entry point ---------------------------------------------------
 
@@ -391,12 +390,8 @@ class ExternalHeatDetector:
         cfg = self.config
         state = self.state
 
-        dhw_rate, self._prev_dhw = self._rate(
-            self._prev_dhw, obs.now, obs.dhw_temp
-        )
-        buffer_rate, self._prev_buffer = self._rate(
-            self._prev_buffer, obs.now, obs.buffer_temp
-        )
+        dhw_rate = self._rate("dhw", obs.now, obs.dhw_temp)
+        buffer_rate = self._rate("buffer", obs.now, obs.buffer_temp)
         state.dhw_rise_c_per_h = dhw_rate
         state.buffer_rise_c_per_h = buffer_rate
 
