@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_page.py:gather RETURN_DEL 5f3917e4",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return Evidence({\"D\": data, \"H\": readings, \"V\": views, \"C\": facts, \"R\": _kept(src)}, symptom)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
