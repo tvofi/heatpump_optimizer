@@ -165,8 +165,8 @@ def null_row(a):
     """A home without bare valves (thermostats, or nothing of ours): the same with and without the limits, to the last bit."""
     n, w = a; h, mod, cop, z = arms(n, "direct", "water", w, "as modelled"); line = f"{n:23s}{w:11s}"
     for kind in (bare.TH, NONE):
-        x, y = (house(h, "direct", "rule", kind, "water", mod, cop, z, snaps=True, **r) for r in ({}, dict(most=HALF, least=EQUAL)))
-        line += f"{'same' if x['J'] == y['J'] and (x['log'] == y['log']).all() else 'DIFFERENT':>12s}"
+        x, *ys = (house(h, "direct", "rule", kind, "water", mod, cop, z, snaps=True, **r) for r in ({}, dict(most=HALF, least=SHUT), dict(least=EQUAL), dict(least=.5)))   # every state of round 4's rule
+        line += f"{'same' if all(x['J'] == y['J'] and (x['log'] == y['log']).all() for y in ys) else 'DIFFERENT':>12s}"
     return line
 
 
