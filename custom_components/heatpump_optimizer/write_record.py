@@ -84,6 +84,8 @@ class Standing:
     theirs: bool = False
     #: A command under way or owed: its value, what the entity read ahead of it, and ``by_hand``.
     asked: tuple[float, float | None, bool] | None = None
+    #: The calls for :attr:`asked` that have not returned yet: none of them is owed.
+    under_way: int = 0
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)
 

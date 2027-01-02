@@ -12023,6 +12023,35 @@ R.check("a command that raised and arrived, at once or before the next minute, i
         "or a valve; an entity that reads unknown is told again until a person sets it; null: one refused, or away meanwhile, is told until it lands",
         all(list(rows.values()) == [[0], [0], [0], [0], [0, 1, 2], [0, 1, 2, 3], [0, 2], [0], [0]] for rows in _wd_bw.values()), f"{_wd_bw!r}")
 
+
+
+async def _wd_supply_again(shown, slow):
+    """The power switch told on while it shows ``shown``: whether the minute tick owes it with the call under way, and once the call raised."""
+    c = _rb_coord({"switch.hp": FakeState(shown)}, heat_pump_switch_entity="switch.hp")
+    c.entry.runtime_data = c
+    hc_storage._reset_store_disk()
+    held, ends = _ca_pa.state_for(c), _asyncio.Event()
+
+    async def call(*_args, **_kw):
+        if slow:
+            await ends.wait()
+        raise RuntimeError("the device did not answer in time")
+    c.hass.services.async_call = call
+    with _WdClock(), _WdLog():
+        asks = _asyncio.ensure_future(_ca_pa.write_supply(c, "switch.hp", True, "plan"))
+        await _asyncio.sleep(0.05)
+        meanwhile = held.supply_owed
+        ends.set()
+        await asks
+    return meanwhile, held.supply_owed
+
+
+_wd_sa = {name: _wd_run(_wd_supply_again(*house)) for name, house in (("off", ("off", False)), ("shown", ("on", False)), ("under way", ("off", True)))}
+R.check("the cycle's command to a power switch that shows it already is not owed where the call raises, so nobody's change after it is undone within the minute; "
+        "null: one that does not show it is", (_wd_sa["shown"][1], _wd_sa["off"][1]) == (False, True), f"{_wd_sa!r}")
+R.check("a call to the power switch that has not returned yet is not owed, so the minute tick sends no second one beside it; it is owed once it raised",
+        _wd_sa["under way"] == (False, True), f"{_wd_sa!r}")
+
 # Told its old value, then another that is lost, then the old one again: the lost command is over, whoever sets it next.
 _wd_un = [_wd_run(_wd_between(what, lambda m: "raise" if m == 1 else "slow", {3: (value, "u")}, lambda m: m == 1)) for what, value in (("pump", "on"), ("valve", "24"))]
 R.check("a lost command the plan took back is over: a person who sets that value later keeps it", _wd_un == [[0, 1]] * 2, f"{_wd_un!r}")
