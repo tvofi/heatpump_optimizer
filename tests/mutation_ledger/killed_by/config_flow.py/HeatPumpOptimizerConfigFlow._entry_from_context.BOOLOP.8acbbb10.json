@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._entry_from_context BOOLOP 8acbbb10",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if entry_id is None and len(entries) == 1:",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if entry_id is None or len(entries) == 1:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

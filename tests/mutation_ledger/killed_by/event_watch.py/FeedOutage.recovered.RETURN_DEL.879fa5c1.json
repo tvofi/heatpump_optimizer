@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:FeedOutage.recovered RETURN_DEL 879fa5c1",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return cycles",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
+}

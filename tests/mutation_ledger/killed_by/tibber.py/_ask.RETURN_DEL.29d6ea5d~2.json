@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:_ask RETURN_DEL 29d6ea5d#2",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            return resp.status, None",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
+}

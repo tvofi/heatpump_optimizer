@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed._stands_on RETURN_DEL 9ba8f6b9",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return \"the weather entity's current temperature\" if self.fabricated else \"the last forecast\"",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
+}

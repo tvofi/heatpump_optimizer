@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.trajectories GUARD_OFF c0b6780d",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            if (temp := finite_float(entry.get(\"temperature\"))) is None:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

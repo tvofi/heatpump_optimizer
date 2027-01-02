@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.note_level RETURN_DEL 1cc850ad",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return level_c",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
+}

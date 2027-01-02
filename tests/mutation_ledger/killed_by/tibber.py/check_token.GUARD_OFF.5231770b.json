@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:check_token GUARD_OFF 5231770b",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if failure is not None or not isinstance(_field(_field(body, \"data\"), \"viewer\"), Mapping):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

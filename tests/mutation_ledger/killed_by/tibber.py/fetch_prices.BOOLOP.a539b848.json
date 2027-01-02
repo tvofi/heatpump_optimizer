@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:fetch_prices BOOLOP a539b848",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            if note_account is not None and (account := account_of(body)) is not None:",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if note_account is not None or (account := account_of(body)) is not None:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

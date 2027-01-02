@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_note_tibber_account GUARD_OFF f6e4ea98",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if account is not None and coord.entry.data.get(CONF_TIBBER_ACCOUNT) != account:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/__init__.py:async_update_options GUARD_OFF 9c95df03",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if coordinator is not None and same_settings(coordinator.effective_config, new_config):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

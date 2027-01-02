@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:_forecast_in_model_units GUARD_OFF 547ec376",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if wind != 1.0:  # every reader takes a missing wind as 0.0 anyway",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:  # every reader takes a missing wind as 0.0 anyway`) took tests/features_cycle.py from rc=0 to rc=1."
+}

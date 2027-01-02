@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solve_hubs GUARD_OFF 0d9c1d54",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if self._power_cut.recovering(now) and not np.isfinite(threshold):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

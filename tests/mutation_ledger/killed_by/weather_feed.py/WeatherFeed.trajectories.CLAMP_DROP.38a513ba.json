@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.trajectories CLAMP_DROP 38a513ba",
+  "killed_by": "tests/features_cycle.py",
+  "old": "                max(0.0, finite_float(entry.get(\"solar_irradiance\") or entry.get(\"native_solar_irradiance\"), 0.0)),",
+  "reason": "Driven on this branch in a copy of the tree: CLAMP_DROP (`(0.0),`) took tests/features_cycle.py from rc=0 to rc=1."
+}

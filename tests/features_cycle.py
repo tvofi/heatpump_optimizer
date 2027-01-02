@@ -2408,6 +2408,22 @@ try:
     _sf_views += (_sf_hub.weather_stale_hours(),)
 finally:
     _fh_dt.freeze(None)
+_sf_meter = _FF_Coord(FakeHass(), FakeEntry(data={"heat_pump_power_entity": "sensor.pump"}))
+_sf_meter._commanded_split = lambda: (2.0, 0.0)
+_sf_space = []
+for _sf_kw, _sf_on in ((2.0, False), (2.0, True), (None, False)):
+    _sf_meter._measured_power, _sf_meter._immersion.active = _sf_kw, _sf_on
+    _sf_space.append(_sf_meter._interval_space_power())
+R.check("an interval whose meter is unread, or shows the heater, has no space figure; null: a plain reading has", _sf_space == [2.0, None, None], f"{_sf_space}")
+_sf_peaks = []
+for _sf_cut_now, _sf_known in ((False, None), (True, None), (True, 3.0)):
+    _sf_meter._power_cut = _sf_ew.PowerCut()
+    if _sf_cut_now:
+        _sf_meter._power_cut.begin(_fh_dt.now())
+    with _ek_mock.patch.object(type(_sf_meter._peak_tracker), "threshold_kw", lambda *_a, kw=_sf_known: float("inf") if kw is None else kw):
+        _sf_peaks.append(next(c.peak_threshold_kw for c in _sf_meter._solve_hubs(4, banded=False) if hasattr(c, "peak_threshold_kw")))
+R.check("after a power cut a month without a peak yet is priced from zero; a known peak, and a month without a cut, are left",
+        _sf_peaks == [float("inf"), 0.0, 3.0], f"{_sf_peaks}")
 R.check("the recovery, the rescues and the roof act only behind their options, and the cycle's views read the feeds",
         _sf_told == [(True, True, 2.0, False, _SF_T0), (False, False, 0.0, False, None)] and _sf_two == 0.0 and _sf_white is True
         and _sf_views == ((3.0, 0.0), 0.7, None, None, 0.0), f"{_sf_told} {_sf_two} {_sf_white} {_sf_views}")

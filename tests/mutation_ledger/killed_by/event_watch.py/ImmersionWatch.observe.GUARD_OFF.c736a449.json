@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:ImmersionWatch.observe GUARD_OFF c736a449",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if over and not self.active and self._over >= 2:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

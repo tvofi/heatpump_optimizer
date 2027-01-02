@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar._note_source GUARD_OFF 1ae6f710",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        elif not failed and source in self._silent:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`elif False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

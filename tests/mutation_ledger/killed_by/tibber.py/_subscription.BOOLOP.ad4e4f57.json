@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:_subscription BOOLOP ad4e4f57",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if 1 not in held and len(held) > 1:",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if 1 not in held or len(held) > 1:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

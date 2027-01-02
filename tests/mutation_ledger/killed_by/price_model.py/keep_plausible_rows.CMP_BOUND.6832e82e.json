@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:keep_plausible_rows CMP_BOUND 6832e82e",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        if (mag := abs(entry[\"total\"])) > bound:",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`if (mag := abs(entry[\"total\"])) >= bound:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

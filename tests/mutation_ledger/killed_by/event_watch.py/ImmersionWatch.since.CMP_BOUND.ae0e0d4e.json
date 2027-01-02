@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:ImmersionWatch.since CMP_BOUND ae0e0d4e",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return sum(1 for when in stamps if when is not None and utc_elapsed_seconds(when, cutoff) >= 0.0)",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`return sum(1 for when in stamps if when is not None and utc_elapsed_seconds(when, cutoff) > 0.0)`) took tests/features_cycle.py from rc=0 to rc=1."
+}

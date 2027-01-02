@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:entity_rows RETURN_DEL 1ab6348f",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    return [row for key in (\"raw_today\", \"raw_tomorrow\", \"today\", \"tomorrow\") for row in price_rows(attrs.get(key), scale)]",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
+}

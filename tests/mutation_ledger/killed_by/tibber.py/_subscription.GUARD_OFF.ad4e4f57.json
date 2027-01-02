@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:_subscription GUARD_OFF ad4e4f57",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if 1 not in held and len(held) > 1:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

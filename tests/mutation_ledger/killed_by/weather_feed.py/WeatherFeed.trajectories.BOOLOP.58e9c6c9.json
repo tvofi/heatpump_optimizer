@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.trajectories BOOLOP 58e9c6c9",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        level_c = self.live_c if ended and thermometer_c is None else thermometer_c",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`level_c = self.live_c if ended or thermometer_c is None else thermometer_c`) took tests/features_cycle.py from rc=0 to rc=1."
+}

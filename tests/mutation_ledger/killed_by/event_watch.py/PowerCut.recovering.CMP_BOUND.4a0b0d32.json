@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:PowerCut.recovering CMP_BOUND 4a0b0d32",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return self.recovery_until is not None and utc_elapsed_seconds(self.recovery_until, now) > 0",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`return self.recovery_until is not None and utc_elapsed_seconds(self.recovery_until, now) >= 0`) took tests/features_cycle.py from rc=0 to rc=1."
+}

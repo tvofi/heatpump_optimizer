@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._immersion_dhw_margin CMP_BOUND 3d786916",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return 2.0 if self._immersion.since(utc_shift(now, -timedelta(days=14))) >= 3 else 0.0",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`return 2.0 if self._immersion.since(utc_shift(now, -timedelta(days=14))) > 3 else 0.0`) took tests/features_cycle.py from rc=0 to rc=1."
+}

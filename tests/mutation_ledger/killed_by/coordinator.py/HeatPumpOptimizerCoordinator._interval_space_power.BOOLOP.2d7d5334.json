@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power BOOLOP 2d7d5334",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        if self._measured_power is None or (self._immersion_active and not element.resistive_heat):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._measured_power is None or (self._immersion_active or not element.resistive_heat):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}

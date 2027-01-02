@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.async_refresh BOOLOP b24690f4",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            hass, \"weather_feed_stale\", bool(entity_id) and (self.stale_hours() or 0.0) >= NOTICE_AFTER_H,",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`hass, \"weather_feed_stale\", bool(entity_id) or (self.stale_hours() or 0.0) >= NOTICE_AFTER_H,`) took tests/features_cycle.py from rc=0 to rc=1."
+}

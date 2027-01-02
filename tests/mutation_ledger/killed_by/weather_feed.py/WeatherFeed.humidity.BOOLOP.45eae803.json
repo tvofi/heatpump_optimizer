@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.humidity BOOLOP 45eae803",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return value if value is not None and 0.0 <= value <= 100.0 else None",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`return value if value is not None or 0.0 <= value <= 100.0 else None`) took tests/features_cycle.py from rc=0 to rc=1."
+}

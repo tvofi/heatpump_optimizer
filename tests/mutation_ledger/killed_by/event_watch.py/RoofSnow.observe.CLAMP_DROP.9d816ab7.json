@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:RoofSnow.observe CLAMP_DROP 9d816ab7",
+  "killed_by": "tests/features_cycle.py",
+  "old": "            self.accum_cm += rate_cm_h * min(gap_h, 6.0)",
+  "reason": "Driven on this branch in a copy of the tree: CLAMP_DROP (`self.accum_cm += rate_cm_h * (gap_h)`) took tests/features_cycle.py from rc=0 to rc=1."
+}
