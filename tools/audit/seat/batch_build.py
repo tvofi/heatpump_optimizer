@@ -626,7 +626,8 @@ def propose(repo, base: str, members: list[Member], needs: dict,
 # --- build -----------------------------------------------------------------------------------------------------------
 
 def message(m: Member, batch: str) -> str:
-    return (f"Merge {m.name} at {m.sha[:12]} into {batch}\n\nMember: {m.sha}\n{m.verdict}\n"
+    grp = f"Group: {m.group}\n" if m.group else ""
+    return (f"Merge {m.name} at {m.sha[:12]} into {batch}\n\nMember: {m.sha}\n{grp}{m.verdict}\n"
             f"Its verdict: {m.verdict_ref.removeprefix('refs/heads/')} at {m.verdict_commit[:12]}\n")
 
 
@@ -769,11 +770,11 @@ def budget_rows(repo, base: str, head: str, members: list[Member]) -> list[str]:
 
 
 def member_table(repo, members: list[Member], commits: list[dict]) -> str:
-    rows = ["| item | reviewed sha | merged by | its body | its verdict |", "|---|---|---|---|---|"]
+    rows = ["| item | group | reviewed sha | merged by | its body | its verdict |", "|---|---|---|---|---|---|"]
     for m in members:
         by = merged_by(repo, commits, m)
-        rows.append(f"| {m.name} | `{m.sha}` | {f'`{by[:12]}`' if by else 'the base'} | {m.body or 'not found'} | "
-                    f"`{m.verdict_ref.removeprefix('refs/heads/')}` at `{m.verdict_commit[:12]}` |")
+        rows.append(f"| {m.name} | {m.group or '-'} | `{m.sha}` | {f'`{by[:12]}`' if by else 'the base'} | "
+                    f"{m.body or 'not found'} | `{m.verdict_ref.removeprefix('refs/heads/')}` at `{m.verdict_commit[:12]}` |")
     return "\n".join(rows)
 
 
@@ -929,6 +930,8 @@ def check(repo, base: str, head: str, main: str, members: list[Member], verdicts
         refused += [f"the body does not name {m.name}'s {what}" for m in members
                     for what, text in (("head", m.sha), ("verdict", m.verdict_ref.removeprefix("refs/heads/")))
                     if text and text not in body]
+        refused += [f"the body omits roster group {m.group} for {m.name}" for m in members
+                    if m.group and not re.search(rf"(?<![A-Za-z0-9_-]){re.escape(m.group)}(?![A-Za-z0-9_-])", body)]
         body_closed = closing_issues(body)
         for m in members:
             for n in sorted(member_closing_issues(repo, m, roster, listing) - body_closed):

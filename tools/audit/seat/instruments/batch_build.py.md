@@ -13,7 +13,8 @@
   a closed pull request's: decide it, then name the heads. `--member SHA[=NAME]` names the heads instead;
   `--keep-colliding` leaves none of them out, for a build a seat resolves.
   `build --plan FILE`, on a branch at the plan's base, makes one merge per
-  member with its head and verdict in the message. At a conflict it exits 3
+  member with its head, roster group (`Group: <group>` when known) and verdict
+  in the message. At a conflict it exits 3
   with both sides' hunks and verdicts and resolves nothing: commit the
   resolution, run the same command again. `check` reads the joined head:
   every member in it with its verdict; each commit of the batch's own as
@@ -26,8 +27,9 @@
   already in main give `--main <base>`. It also prints the budget rows
   several members moved; the scripts by box; the box plan, one real start of
   Home Assistant in it (`--box-plan FILE`, held against the box script's own
-  required steps with `--whole FILE`); the body's member table, and with
-  `--body FILE` whether the body names every head and verdict.
+  required steps with `--whole FILE`); the body's member table (including each
+  member's roster group), and with
+  `--body FILE` whether the body names every head, roster group and verdict.
   Refusal: a member without a merge verdict on that very head, or with
   evidence that names another; a member missing from the head; committed
   conflict markers. A `check` that passes says nothing about a `NEEDS-REVIEW`

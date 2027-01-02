@@ -115,9 +115,26 @@ def git_cases(m, tests: Path, r: dict) -> None:
         rows = m.merge_rows(repo, T0, [], groups, e["entered"])
         r["merges: classes by machinery_ratchet, a split part maps to its group, resume.pr wins"] = \
             [(x["pr"], x["class"], x["group"], x["entered"]) for x in rows] == \
-            [(5, "production", "G-B", T0 + 2 * H), (7, "machinery", "G-PR", T0 + 2 * H)]
+            [(5, "production", "G-B", str(T0 + 2 * H)), (7, "machinery", "G-PR", str(T0 + 2 * H))]
         r["merges: a cached class is not re-derived"] = \
             m.merge_rows(repo, T0, [{"sha": rows[0]["sha"], "class": "record"}], groups, {})[0]["class"] == "record"
+        # Batch merge commit carrying Group: trailers in brought-in commits (and one unknown group ignored).
+        subprocess.run(["git", "checkout", "-q", "-b", "feat/batch-ab", "v1.0.0"], cwd=repo, env=env, check=True)
+        commit(T0 + 7 * H + 60, {"docs/ba.md": "a\n"}, "Merge a into batch\n\nGroup: G-A\nGroup: UNKNOWN\n")
+        commit(T0 + 7 * H + 120, {"docs/bb.md": "b\n"}, "Merge b into batch\n\nGroup: G-B\n")
+        subprocess.run(["git", "checkout", "-q", "main"], cwd=repo, env=env, check=True)
+        batch_sha = commit(T0 + 8 * H, {}, "Merge pull request #8 from o/feat/batch-ab", merge_of="feat/batch-ab")
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], cwd=repo, env=env, check=True)
+        b_rows = m.merge_rows(repo, T0, [], groups, e["entered"])
+        b_row = next((x for x in b_rows if x["sha"] == batch_sha), {})
+        shared_groups = [{"group": "G-A", "resume": {"pr": 7}}, {"group": "G-B", "resume": {"pr": 7}}]
+        shared_row = next((x for x in m.merge_rows(repo, T0, [], shared_groups, e["entered"]) if x["pr"] == 7), {})
+        r["merges: batch merge links every Group: trailer in <p1>..<p2> and ignores unknown groups"] = \
+            (b_row.get("group"), b_row.get("entered")) == ("G-A,G-B", f"{T0},{T0 + 2 * H}")
+        r["merges: shared resume.pr links every roster group naming that PR"] = \
+            (shared_row.get("group"), shared_row.get("entered")) == ("G-A,G-B", f"{T0},{T0 + 2 * H}")
+        subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], cwd=repo, env=env, check=True)
         import re
         tg = sys.modules["topic_grammar"]  # merge_rows reads the subject grammar from its one owner at call time
         own, tg.MERGE_SUBJECT = tg.MERGE_SUBJECT, re.compile(r"^Merge pull request #(\d+) from (\S+)")
@@ -421,9 +438,22 @@ def cases(m, tests: Path) -> dict[str, bool]:
         r["lead_time: the latest merge per group, p50 and p90 by nearest rank"] = \
             lt[0].startswith("lead_time production p50 20.0 h p90 30.0 h (n=3 groups;")
         r["lead_time: a merge naming no group and a group entered after its merge are beside"] = \
-            "1 production merges name no roster group; 1 groups entered after their merge" in lt[0]
+            "0 batches, - groups/batch; 1 production merges name no roster group; 1 groups entered after their merge" in lt[0]
         r["lead_time: each class its own line; a class with none merged is unread"] = \
             lt[1].startswith("lead_time machinery p50 10.0 h") and lt[2].startswith("lead_time record unread (")
+        b_rows = [
+            {"ct": T0 + 10 * H, "class": "production", "group": "A", "entered": str(T0)},
+            {"ct": T0 + 20 * H, "class": "production", "group": "B,C", "entered": f"{T0},{T0 + 10 * H}"},
+        ]
+        b_lt = m.lead_lines(b_rows, T0, T0 + 100 * H)[0]
+        b_lt3 = m.lead_lines(
+            [{"ct": T0 + 10 * H, "class": "production", "group": "A", "entered": str(T0)},
+             {"ct": T0 + 20 * H, "class": "production", "group": "B,C,E", "entered": f"{T0},{T0 + 10 * H},{T0}"}],
+            T0, T0 + 100 * H)[0]
+        r["lead_time: multi-group batch credits each group with batch merge time and prints batches and groups/batch"] = \
+            (b_lt == "lead_time production p50 10.0 h p90 20.0 h (n=3 groups; 1 batches, 2.0 groups/batch; "
+             "0 production merges name no roster group; 0 groups entered after their merge)"
+             and "n=4 groups; 1 batches, 3.0 groups/batch;" in b_lt3)
         r["merges: the window's merges by class"] = \
             m.window_lines(d, T0, T0 + 100 * H, "x")[0] == "merges 7: production 6, machinery 1, record 0"
         r["rank: nearest rank"] = m.rank([1, 2, 3, 4], 0.5) == 2 and m.rank([1, 2, 3, 4], 0.9) == 4 and m.rank([5], 0.9) == 5
@@ -800,7 +830,11 @@ MUTANTS = {
     "roster first add": ("and m[1] not in entered", "", "roster clock: a group's entry"),
     "roster incremental": ('span = f"{old}..{tip}" if old and', 'span = tip if old and', "roster clock: an incremental"),
     "group part suffix": ('re.sub(r"-P\\d+$", "", k)', "k", "group_of:"),
-    "group by pr": ("    if pr in by_pr:\n        return by_pr[pr]\n", "", "merges: classes"),
+    "group by pr": ("found = set(by_pr_multi.get(pr) or ()) if pr is not None else set()", "found = set()", "merges: shared resume.pr"),
+    "group trailer": ("for g in GROUP_TRAILER.findall(msg):", "for g in []:", "merges: batch merge links every Group:"),
+    "group trailer known": ("        if g in names:\n            found.add(g)", "        found.add(g)", "merges: batch merge links every Group:"),
+    "batch count": ("            if len(gs) > 1:\n", "            if len(gs) > 0:\n", "lead_time: a merge naming no group"),
+    "batch groups sum": ("batch_groups += len(gs)", "batch_groups += 1", "lead_time: multi-group batch credits each group"),
     "merge cached class": ("cached.get(sha) or ", "", "merges: a cached class"),
     "producer main filter": ('r["event"] == "push" and r["head_branch"] == "main"', "True", "producer: main push runs"),
     "producer narrow runs.json": ("for x, r in zip(narrow, listed) if r[", "for x, r in zip(ci, listed) if r[",

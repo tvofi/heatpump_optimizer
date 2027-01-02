@@ -2,7 +2,10 @@
 
 - `round_metrics.py` — decision 0018 section 2's flow reads per round and per
   week, and the producer of `scorecard.py`'s inputs (R11-PRE-ROUND-METRICS;
-  the process convergence audit d5d7ff81, section 6 row a3). Its rules and
+  the process convergence audit d5d7ff81, section 6 row a3). Multi-group batch
+  merges link every roster group named by `resume.pr` or `Group: <G>` trailers
+  in the merge commit or `<p1>..<p2>`, crediting each group with the batch's
+  merge time and printing batches and groups per batch beside `n`. Its rules and
   null control are the script's docstring; the commands are:
   - **A round, or its weeks:**
 

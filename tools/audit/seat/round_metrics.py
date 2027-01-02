@@ -24,12 +24,16 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   (`"group": "<G>"` first appearing in dev/programme/rosters/ or
                   .claude/workflows/ at the roster ref, never a field anyone fills)
                   to the group's latest merge of that class in the window; p50 and
-                  p90 by nearest rank over groups. A merge maps to a group by the
-                  roster's resume.pr, else by its branch (owner prefix and
+                  p90 by nearest rank over groups. A merge maps to every group it
+                  lands: all groups naming it via resume.pr, every `Group: <G>`
+                  trailer in the merge commit or its brought-in commits
+                  (`<p1>..<p2>`), else its branch (owner prefix and
                   fix/|handoff/|hotfix/ dropped, upper-cased, a split part's -pN
-                  suffix dropped) naming a group. A merge naming no group, and a
-                  group entered after its merge (unknowable, fixer.md step 16), are
-                  counted beside, never in the term.
+                  suffix dropped) naming a group. A multi-group merge credits each
+                  group with the batch's merge time, and prints batches and groups
+                  per batch beside n. A merge naming no group, and a group entered
+                  after its merge (unknowable, fixer.md step 16), are counted
+                  beside, never in the term.
   product_green   main's concluded (success or failure) `CI` push runs in the window
                   whose `gate` job (latest attempt) succeeded; cancelled beside; a
                   concluded run with no job listing makes it unread; beside it the
@@ -130,6 +134,7 @@ JOB_RETRY_PASSES = 1
 MERGES_MIN = 200  # merges.tsv keeps at least the newest 200, so scorecard's last-50 windows read
 ROSTER_PATHS = ("dev/programme/rosters/", ".claude/workflows/")
 ADDED = re.compile(r'^\+\s*"group":\s*"([^"]+)"')
+GROUP_TRAILER = re.compile(r"^Group:\s*(\S+)\s*$", re.M)
 TSV = ("sha", "pr", "ct", "class", "tokens", "group", "entered")
 DAY_S = 86400
 # closure_slip samples the plan history once a day (each day's last page, days counted from the
@@ -240,12 +245,25 @@ def lead_lines(rows: list[dict] | None, a: float, b: float) -> list[str]:
     out = []
     for cls in CLASSES:
         w = sorted((r for r in rows if r["class"] == cls and a <= r["ct"] < b), key=lambda r: r["ct"])
-        latest = {r["group"]: r for r in w}
-        nogroup = sum(not r["group"] for r in w)
-        hrs = [(r["ct"] - int(r["entered"])) / 3600 for r in latest.values() if r["entered"]]
+        latest: dict[str, tuple[int, str]] = {}
+        nogroup = batches = batch_groups = 0
+        for r in w:
+            gs = [g for g in (r.get("group") or "").split(",") if g]
+            es = (r.get("entered") or "").split(",") if r.get("group") else []
+            if not gs:
+                nogroup += 1
+                continue
+            if len(gs) > 1:
+                batches += 1
+                batch_groups += len(gs)
+            for i, g in enumerate(gs):
+                latest[g] = (r["ct"], es[i] if i < len(es) else "")
+        hrs = [(ct - int(ent)) / 3600 for ct, ent in latest.values() if ent]
         ahead = sum(1 for h in hrs if h < 0)
         hrs = [h for h in hrs if h >= 0]
-        side = f"{nogroup} {cls} merges name no roster group; {ahead} groups entered after their merge"
+        gpb = f"{batch_groups / batches:.1f}" if batches else "-"
+        side = (f"{batches} batches, {gpb} groups/batch; "
+                f"{nogroup} {cls} merges name no roster group; {ahead} groups entered after their merge")
         if not hrs:
             out.append(f"lead_time {cls} unread (no {cls} group with a roster entry merged in the window; {side})")
         else:
@@ -388,7 +406,12 @@ def unexamined_line(d: Path, rnd: dict | None, merges: list | None, a: float, b:
     else:
         tally: dict[str, int] = {}
         for r in un:
-            k = (groups.get(r["group"]) or {}).get("kind") or ("no roster group" if not r["group"] else "unkinded")
+            gs = [g for g in (r["group"] or "").split(",") if g]
+            if len(gs) > 1:
+                ks = sorted({(groups.get(g) or {}).get("kind") or "unkinded" for g in gs})
+                k = ks[0] if len(ks) == 1 else "mixed"
+            else:
+                k = (groups.get(r["group"]) or {}).get("kind") or ("no roster group" if not r["group"] else "unkinded")
             tally[k] = tally.get(k, 0) + 1
         kinds = "by kind " + (", ".join(f"{k} {c}" for k, c in sorted(tally.items())) or "none")
     return (f"unexamined {len(un)}/{len(prod)} = {100 * len(un) / len(prod):.0f}% (production merges in the window "
@@ -563,6 +586,23 @@ def group_of(pr: int | None, branch: str, by_pr: dict, names: set) -> str:
     return ""
 
 
+def groups_of(repo: Path, parents: list[str], sha: str, pr: int | None, branch: str,
+              by_pr_multi: dict, by_pr: dict, names: set) -> list[str]:
+    """Every roster group a merge commit lands: shared resume.pr, Group: trailers in the merge
+    or its brought-in commits (`<p1>..<p2>`), else group_of's branch match."""
+    found = set(by_pr_multi.get(pr) or ()) if pr is not None else set()
+    msg = git(repo, "log", "-1", "--format=%B", sha)
+    if len(parents) >= 2:
+        msg += "\n" + git(repo, "log", "--format=%B", f"{parents[0]}..{parents[1]}")
+    for g in GROUP_TRAILER.findall(msg):
+        if g in names:
+            found.add(g)
+    if found:
+        return sorted(found)
+    single = group_of(pr, branch, by_pr, names)
+    return [single] if single else []
+
+
 def round_groups(repo: Path, ref: str) -> list[tuple[int, dict]]:
     """(round, group) over every wave-r<N>-groups.json roster at <ref>, oldest round first."""
     import roster_lib
@@ -605,11 +645,13 @@ def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], en
     import machinery_ratchet as mr
     import topic_grammar  # the merge-subject grammar's one owner, shared with merge_train.blast_replay
     cached = {r["sha"]: r["class"] for r in old}
-    by_pr = {}
+    by_pr: dict[int, str] = {}
+    by_pr_multi: dict[int, list[str]] = {}
     for g in groups:
         p = (g.get("resume") or {}).get("pr")
-        if isinstance(p, int):
+        if isinstance(p, int) and "group" in g:
             by_pr[p] = g["group"]
+            by_pr_multi.setdefault(p, []).append(g["group"])
     names = {g["group"] for g in groups if "group" in g}
     rows = []
     for i, ln in enumerate(git(repo, "log", "--first-parent", "--merges", "--format=%H%x09%P%x09%ct%x09%s",
@@ -617,12 +659,15 @@ def merge_rows(repo: Path, since: float, old: list[dict], groups: list[dict], en
         sha, parents, ct, subj = ln.split("\t", 3)
         if int(ct) < since and i >= MERGES_MIN:
             break
+        plist = parents.split()
         m = topic_grammar.MERGE_SUBJECT.match(subj)
         pr, branch = (int(m[1]), m[2]) if m else (None, "")
-        cls = cached.get(sha) or mr.diff_stats(str(repo), parents.split()[0], sha)["kind"]
-        grp = group_of(pr, branch, by_pr, names)
+        cls = cached.get(sha) or mr.diff_stats(str(repo), plist[0], sha)["kind"]
+        grp_list = groups_of(repo, plist, sha, pr, branch, by_pr_multi, by_pr, names)
+        grp = ",".join(grp_list)
+        ent = ",".join(str(entered.get(g) or "") for g in grp_list) if grp_list else ""
         rows.append({"sha": sha, "pr": pr or "", "ct": int(ct), "class": cls, "tokens": branch, "group": grp,
-                     "entered": entered.get(grp) or ""})
+                     "entered": ent})
     return rows[::-1]
 
 

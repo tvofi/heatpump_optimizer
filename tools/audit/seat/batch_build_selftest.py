@@ -716,25 +716,34 @@ def track_and_gate_cases(lab: Lab, t) -> None:
         v1 = bb.ruling(vs, hb1)[0].ref.removeprefix("refs/heads/")
         v2 = bb.ruling(vs, hb2)[0].ref.removeprefix("refs/heads/")
         b_missing = Path(d) / "body_missing.md"
-        b_missing.write_text(f"{hb1} {v1}\n{hb2} {v2}\nFixes #701\n")
+        b_missing.write_text(f"{hb1} {v1}\n{hb2} {v2}\nFixes #701\nR1-B1-EXTRA\n")
         rc, text = said(bb.main, ["check", "--repo", str(repo), "--roster-ref", rtip,
                                   "--plan", pfile, "--body", str(b_missing)])
-        t("check: refuses missing constituent Fixes (#702 from handoff-body, #703 from roster) AND failing mutation gate",
+        b_groups = [m.get("group") for m in json.loads(Path(pfile).read_text())["members"] if m.get("group")]
+        t("check: refuses missing constituent Fixes (#702 from handoff-body, #703 from roster), missing roster group, AND failing mutation gate",
           rc == 1
+          and bool(b_groups)
+          and all(f"omits roster group {g} for " in text for g in b_groups)
           and "omits closing reference for prod-2's issue #702" in text
           and "omits closing reference for prod-2's issue #703" in text
           and "issue #700" not in text
           and "REFUSE mutation gate failed" in text)
+        t("message: emits Group trailer when set and omits it when empty",
+          "Group: R1-ONE\n" in bb.message(bb.Member("one", hb1, "refs/heads/v", "c" * 40, "Fix review: merge x", group="R1-ONE"), "batch")
+          and "Group:" not in bb.message(bb.Member("two", hb2, "refs/heads/v", "c" * 40, "Fix review: merge y"), "batch"))
+        t("member_table: includes group column with roster group or '-'",
+          "| item | group | reviewed sha |" in text
+          and all(f"| {g} | `" in text for g in b_groups))
 
-        # Fix mutation_table.py to exit 0 and complete body with all closing refs (null control)
+        # Fix mutation_table.py to exit 0 and complete body with all closing refs and roster groups (null control)
         lab.commit("pin mutants", {
             "tests/mutation_table.py": "import sys; assert '--max' in sys.argv and '0' in sys.argv; sys.exit(0)\n",
         })
         b_ok = Path(d) / "body_ok.md"
-        b_ok.write_text(f"{hb1} {v1}\n{hb2} {v2}\nFixes #701\nCloses #702\nFixes #703\n")
+        b_ok.write_text(f"{hb1} {v1}\n{hb2} {v2}\n" + "\n".join(b_groups) + "\nFixes #701\nCloses #702\nFixes #703\n")
         rc, text = said(bb.main, ["check", "--repo", str(repo), "--roster-ref", rtip,
                                   "--plan", pfile, "--body", str(b_ok)])
-        t("check: null control with all constituent closing refs and clean --max 0 mutation gate passes",
+        t("check: null control with all constituent closing refs, roster groups, and clean --max 0 mutation gate passes",
           rc == 0 and "MUTATION ok: 0 unpinned changed sites" in text and "CHECK ok:" in text)
         # Inconclusive mutation_table.py (exit 0 with MUTATION TABLE INCONCLUSIVE) must REFUSE
         lab.commit("inconclusive mutants", {
