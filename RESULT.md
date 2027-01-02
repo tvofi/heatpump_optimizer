@@ -1,10 +1,39 @@
-Fix done: 08c11494b81cf482f8b8258b740f578d51ec0f3c
+INCOMPLETE, runs going at 5b5285381c6c5bea2af9cba95b8b26cd2b486cb8
 
 # R13-REPLAY-HOME
 
-Code: `refs/heads/handoff-wip/r13-replay-home`, on `origin/main` `4989674191b5`. Body and title: `BODY.md`, `TITLE.txt` on this ref. Nothing is opened, commented or pushed elsewhere.
+Code: `refs/heads/handoff-wip/r13-replay-home`, merged with `origin/main` `307d9a2dff9`. Body and title: `BODY.md`, `TITLE.txt` on this ref. Nothing is opened, commented or pushed elsewhere.
 
 Every finding of the group is met. #3758 is the class issue: its three tool instances are closed, its product seams belong to other groups, so the body says "Part of" and does not close it.
+
+## The two blocking faults of the second review, at both ends
+
+| | `08c11494b8` | this head |
+|---|---|---|
+| a set-point's range and step | dropped. A 47.5 target is written as 47, nine times in 8 replayed hours, and nothing says so | carried, from the entity at a download and from the registry by the exporter. Written once, 47.5 |
+| an older file without them | silent | `debug_replay.py` prints `NOT STATED` and the set-point's masked id |
+| 3 h of `synthetic-dhw-only.json` with the power meter's rows taken out | `booked=0`, pass, exit 0 | `booked=2`, 0 of 5 spans, the meter named, fail, exit 1 |
+| the same with the rows | pass | pass, 5 of 5 spans |
+| a restart or a reload inside the window | the whole comparison was skipped | only the span it cut open is left out |
+
+A total is excused by the home's settings alone: no power meter mapped, or, for the cost, own solar. The output then says NOT JUDGED and why.
+
+The three notes of that review are repaired too: a mapped input without a row is named in `withheld`, `startsAt` price rows are kept, and `assumed_state` is carried.
+
+## After the approval at `632f6d5097`
+
+- The download states a tariff by kind and year: in the replay half, in the configuration section of `diagnostics.py`, and in a file `export.py` makes. One check in each place, red before.
+- The replay prices the same grid fee and the same peaks for every tariff of the catalog: it reads the numbers, not the name.
+- `origin/main` is merged in, without a conflict.
+
+## Left, by name
+
+- **For the release notes:** going back to an older release in the middle of a debug collection drops the rows the newer one stored, because they carry `cycle`.
+- **Unit:** the file does not say whether the home counts in Fahrenheit. A climate's or water heater's target is then read as Celsius in the replay. Main does the same.
+- **Size:** a climate's rows grow by up to three attributes each.
+- **Not run:** `tests/stress.py`, left to GitHub's run.
+- **On the server, not the change:** two checks of `tests/entities.py` need what the box lacks. One builds the release ZIP and there is no `zip`; the other is `roster_lib.py --self-test`, which fails the same on main there.
+- **Speed:** the cost budgets of the two replay fixtures read over on that box, as they do for main.
 
 ## Decision this job feeds
 
@@ -20,14 +49,14 @@ Run from a checkout of the head, the file as Home Assistant wrote it, not unwrap
    - `time_zone` is the home's;
    - `learners_restarted=none`. A key named there means the two copies of the configuration did not pair for it: note the key, never the id;
    - `starts_in_window` is the number of restarts and reloads you know of;
-   - `spawned=0` and `booked=0`. `booked` above 0 on a home whose meter has gaps, or whose price entity's state is not the price it publishes, is worth a look before it is believed;
+   - `spawned=0` and `booked=0`, with `booked_energy_spans` and `booked_cost_spans` well above 0. `booked` above 0 on a home whose meter has gaps, or whose price entity's state is not the price it publishes, is worth a look before it is believed;
    - a home on its own price fetch: `price_steps_issued` above 0 and no `PRICES END` line.
 3. The same with `--start` and `--end` around one evening, to see hot-water windows at the right local hour.
 4. `python3 -I tools/audit/regret_oracle.py installs --bundle install-1=FILE`: `metered` is a figure of the same size as `C_real`, or `NO-READ` (no meter, no price, or no price for over 1 % of the energy). This is the run that closes E13-BUNDLE.
 5. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_scores_envelope.py --bundle FILE`: `tree_grade` equals the grade the Health page shows.
 6. `python3 tools/replay/install_replay.py --install install-1 --bundle install-1=FILE` exits 0.
 7. N: a new download holds the home's hot-water windows, quiet hours and fee rules in the replay half, as times and numbers only, and `withheld` names what is missing. Read those lines once for private text before the file goes anywhere.
-8. N: the pump's mode select has `options` in its rows, and a sensor that keeps one value has a time in the fourth cell of its row.
+8. N: the pump's mode select has `options` in its rows, each set-point has its range and step, `withheld.attributes` and `withheld.unrecorded` name nothing you would expect to see, and a sensor that keeps one value has a time in the fourth cell of its row.
 9. N: with pump control on, `manifest.cycles` is about the number of planning cycles and `manifest.rows` is larger.
 10. N: how long the download takes. It asks the recorder once more per mapped entity, over ten days more than the collection's window. I could measure that only on a recorder with a few rows.
 
@@ -37,7 +66,7 @@ Run from a checkout of the head, the file as Home Assistant wrote it, not unwrap
 - The finders' D15 figures are private, so for those nine findings the before and after are from synthetic downloads, named in the body.
 - The twin harnesses of D1-s3-74, D1-s3-83, D14-s3-77 and D14-s3-78 are on no ref of origin. Their counts are re-taken by checks in the tree that state the same case.
 
-## Findings of the live review
+## Findings of the first live review
 
 The eight blocking ones are repaired at this head; of three notes two are repaired and one is named in the body. Each probe named below was run on the repaired code.
 
@@ -51,7 +80,7 @@ The eight blocking ones are repaired at this head; of three notes two are repair
 - Found beside F4: `home_download.metered` counted energy bought while the price was missing as free. Up to 1 % of the energy is now priced as the rest; past that the cost is not known, and the cost audit prints NO-READ.
 - F9, a note, the weather past the recording: not closed. `debug_replay.py` prints WEATHER ENDS and the body names it.
 - F10 and F11, notes: a row whose attributes alone changed keeps its time of change (probe 31: 0 fields differ), and a published price ahead of its sensor is not frozen (probe 29: 0 offenders).
-- From probes 10 and 14, not sent as findings: two grid companies' products were dropped for the year in their name, and `debug_replay.py` did not say that the home restarted inside the window. Both repaired.
+- From probes 10 and 14, not sent as findings: two tariffs were dropped for the year in them, and `debug_replay.py` did not say that the home restarted inside the window. Both repaired.
 
 ## Notes for the lead
 
