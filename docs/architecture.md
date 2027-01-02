@@ -30,7 +30,7 @@ flowchart TB
         states["Entity states<br/>temperatures, power, tank probes,<br/>presence, humidity"]
 
         subgraph glue["Integration glue — imports homeassistant"]
-            entities["Entity layer<br/>84 entities<br/>62 sensors, 6 binary sensors,<br/>7 buttons, 7 switches,<br/>1 climate, 1 datetime"]
+            entities["Entity layer<br/>86 entities<br/>62 sensors, 6 binary sensors,<br/>9 buttons, 7 switches,<br/>1 climate, 1 datetime"]
             ui["config_flow · services · frontend<br/>repairs · diagnostics · notifier"]
             reader["inputs.py — InputReader<br/>freshness and unit guards"]
             coord["coordinator.py<br/>HeatPumpOptimizerCoordinator<br/>the orchestration seam"]
@@ -113,7 +113,7 @@ Read the diagram as four regions.
 
 ```text
 custom_components/heatpump_optimizer/
-├── __init__.py           # Setup and unload, the 16 services, entry migrations
+├── __init__.py           # Setup and unload, the 17 services, entry migrations
 ├── const.py              # Every config key, default and tuning constant
 ├── entry_config.py       # The entry's configuration, parsed once: one default
 │                         #   and one coercion per key
@@ -325,6 +325,7 @@ custom_components/heatpump_optimizer/
 ├── away.py               # Away state, return time and deadline-driven recovery
 ├── boost.py              # Timed maximum-heat overlays, hot water or space
 ├── wishes.py             # What a person asked for until when: one record, a row per kind, one timer
+├── thermostat.py         # A turn of the thermostat: what was asked of a room, until when, and what the plan makes of it
 ├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
@@ -343,7 +344,7 @@ custom_components/heatpump_optimizer/
 ├── binary_sensor.py      # Away Mode, External Heat Source, Input Problem,
 │                         #   Mold Floor Breach, Open Window Detected,
 │                         #   Wood Cheaper Than Heat Pump
-├── button.py             # Optimize now, run identification, arm the
+├── button.py             # Optimize now, too cold, too warm, run identification, arm the
 │                         #   power-response sweep, reset comfort
 │                         #   weight, reset heat loss, diagnose last interval;
 │                         #   finalize the debug collection while that option
@@ -354,7 +355,7 @@ custom_components/heatpump_optimizer/
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
 ├── frontend.py           # Serves and registers the Lovelace card
-├── services.py           # The domain's 16 services: schemas, handlers and registration
+├── services.py           # The domain's 17 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
@@ -371,7 +372,7 @@ custom_components/heatpump_optimizer/
 ├── www/                  # The dashboard card, one self-contained file
 ├── brand/                # Icon and logo
 ├── icon.png              # Integration icon
-├── services.yaml         # The 16 service definitions
+├── services.yaml         # The 17 service definitions
 ├── strings.json          # UI strings
 ├── translations/
 │   ├── da.json           # Danish
@@ -390,7 +391,7 @@ These modules import `homeassistant` at module level: `__init__`,
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
-`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `wishes`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
+`store`, `supply_hold`, `tank_memory`, `thermal_learning`, `thermostat`, `wishes`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 
 Every other module is deliberately free of it, so each can be driven
