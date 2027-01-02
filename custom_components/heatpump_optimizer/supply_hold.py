@@ -159,7 +159,7 @@ def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
     """A write the gate never holds: a non-plan mode, an experiment, a boost."""
     return (inp.mode not in SOLVING_MODES
             or (inp.action or {}).get("mode") == "system_identification"
-            or boosts.active(CHANNEL_SPACE, now) or boosts.active(CHANNEL_DHW, now))
+            or boosts.running(CHANNEL_SPACE, now) or boosts.running(CHANNEL_DHW, now))
 
 
 def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
@@ -205,7 +205,7 @@ def supply_source(inp: ArbiterInputs, boosts: Any, now: datetime | None = None) 
     now = now or dt_util.now()
     if step_supply(inp, boosts, now) is None:
         return "action"
-    return "boost" if any(boosts.active(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
+    return "boost" if any(boosts.running(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else "plan"
 
 
 async def supply_write(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, inp: ArbiterInputs, on: bool, signals: Any) -> bool | None:
