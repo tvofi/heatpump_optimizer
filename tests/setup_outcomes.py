@@ -83,6 +83,7 @@ import generality_matrix as M  # noqa: E402
 import house_devices  # noqa: E402
 import house_plant  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState, _process_on_unload  # noqa: E402
+from homeassistant.helpers import storage  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
     away as away_mod,
@@ -91,6 +92,7 @@ from heatpump_optimizer import (  # noqa: E402
     dhw_planner,
     duty_switch,
     entry_config as ec_mod,
+    freq_control,
     grid_fee,
     hybrid_source,
     off_restore,
@@ -152,6 +154,12 @@ KNOWN = {v for k, v in vars(C).items() if k.startswith("CONF_") and isinstance(v
 ENTITY_KEYS = {
     v for k, v in vars(C).items()
     if k.startswith("CONF_") and isinstance(v, str) and v.endswith(("_entity", "_entities", "_sensor"))
+}
+#: The settings that say what a device's number means, and what each is unless it is stored.
+DEVICE_KINDS = {
+    C.CONF_SPACE_SETPOINT_UNIT: C.DEFAULT_SPACE_SETPOINT_UNIT,
+    C.CONF_HEAT_CURVE_TARGET_KIND: C.DEFAULT_HEAT_CURVE_TARGET_KIND,
+    C.CONF_MIXING_VALVE_WRITE_TARGET_KIND: C.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND,
 }
 #: The room sensors inside ``zone_groups``, as ``_extract_entities`` lists them beside the entity settings.
 GROUP_SENSORS = f"{C.CONF_ZONE_GROUPS}: {C.CONF_INDOOR_TEMP_ENTITY}"
@@ -589,7 +597,12 @@ def make_hass_and_coord(
     feed_solar: bool = False,
     seed_peaks: list[float] | None = None,
 ) -> tuple[FakeHass, cm.HeatPumpOptimizerCoordinator, _FakeHttpSession]:
-    """Create ``FakeHass`` + coordinator wired with outer-boundary feeds."""
+    """A house on its first day: ``FakeHass`` + coordinator wired with outer-boundary feeds, and nothing stored.
+
+    The double's disk outlives a house: without this the next one starts on what the last one learned and owes back.
+    """
+    for kept in (storage._DISK, storage._VERSIONS):
+        kept.clear()
     dt_util.freeze(now)
     hass = FakeHass()
     session, _ot, _px = _install_outer_feeds(
@@ -613,6 +626,13 @@ def _seed_peaks_for_house(day: str, house_size: str) -> list[float] | None:
     if house_size == "max":
         return [3.0, 3.0, 3.0]
     return None
+
+
+def _seed_frequencies(coord: cm.HeatPumpOptimizerCoordinator, kw_per_hz: float, low: float, high: float) -> None:
+    """The evidence a run-in pump has left: what it draws in each band of its frequencies. Without it no frequency is asked for."""
+    for hz in np.linspace(low, high, freq_control.FREQ_DECILES, endpoint=False) + (high - low) / (2 * freq_control.FREQ_DECILES):
+        for _ in range(freq_control.FREQ_MIN_SAMPLES):
+            coord._learned.freq_map.observe(float(hz), kw_per_hz * float(hz), low, high)
 
 
 def _group_band(zone: Any, low: float, high: float, away_c: float) -> dict[str, float]:
@@ -880,7 +900,7 @@ def _run_coordinator_cycles(
     states: Mapping[str, str] | None = None,
     *,
     n_cycles: int = 3,
-    do_letgo: bool = True,
+    do_letgo: bool | str = True,
     track_reads: bool = True,
     feed_solar: bool = False,
     seed_peaks: list[float] | None = None,
@@ -892,6 +912,7 @@ def _run_coordinator_cycles(
 
     Each entity it commands is a device that follows (``house_devices``), found as ``device_states`` has it. The
     integration's own ticks run every minute between the cycles, and each minute is judged against the plan.
+    ``do_letgo``: switched Off, then unloaded; ``"unload"``: unloaded while it runs.
     """
     unknown = sorted(set(cfg) - KNOWN)
     seen: list[tuple[str, float, Any, Any]] = []
@@ -1050,7 +1071,10 @@ def _run_coordinator_cycles(
             hass.states.set(ent, FakeState(
                 stands["state"], unit=stands.get("unit"), attributes=stands.get("attributes"), last_updated=NOW - timedelta(hours=1)))
         devices, clock = house_devices.Devices(hass), house_devices.Clock(hass)
-        judge = house_devices.Judge(cfg, devices)
+        judge = house_devices.Judge(cfg, devices, device_states)
+        for ent, stands in (device_states or {}).items():
+            if per_hz := stands.get("kw_per_hz"):
+                _seed_frequencies(coord, float(per_hz), *(float(stands["attributes"][end]) for end in ("min", "max")))
         orig_gs = hass.states.get
         hass.states.get = lambda e: (asked.add(e), orig_gs(e))[1]
         tracking["on"] = False
@@ -1093,8 +1117,9 @@ def _run_coordinator_cycles(
                 m_lg = len(devices.writes)
                 end = NOW + timedelta(minutes=30 * n_cycles)
                 dt_util.freeze(end)
-                await coord.async_set_mode(C.MODE_OFF, refresh=False)
-                await coord._async_update_data()
+                if do_letgo != "unload":
+                    await coord.async_set_mode(C.MODE_OFF, refresh=False)
+                    await coord._async_update_data()
                 await coord.async_shutdown(
                     lambda: off_restore.async_unload(hass, coord.entry, coord.effective_config, final=True)
                 )
@@ -1225,11 +1250,11 @@ def _run_coordinator_cycles(
         if track_reads
         else []
     )
-    refused = bool(
-        unknown or ec_diff or tp_diff or oc_diff or cap_diff or unread_ents or unread_stored
-    )
+    #: A setting that did not reach the solve as it was stored. One that nothing read in these cycles proves nothing either way.
+    lost = bool(unknown or ec_diff or tp_diff or oc_diff or cap_diff)
     out_d: dict[str, Any] = {
-        "refused": refused,
+        "refused": lost or bool(unread_ents or unread_stored),
+        "lost": lost,
         "unknown": unknown,
         "status": status,
         "cycles": marks,
@@ -1392,6 +1417,23 @@ def with_devices(house: Mapping[str, Any], table: Mapping[str, Any]) -> dict[str
         config |= table[name]["config"]
         states |= table[name]["states"]
     return {**house, "config": config, "device_states": states}
+
+
+def matrix_devices(cfg: Mapping[str, Any], table: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """The commanded entities of a generated house, each standing as the hand-made houses' device for that setting does."""
+    states: dict[str, dict[str, Any]] = {}
+    for device in table.values():
+        (entity, stands), = device["states"].items()
+        key = next(k for k, v in device["config"].items() if v == entity)
+        if not isinstance(own := cfg.get(key), str) or any(
+                k in DEVICE_KINDS and v != cfg.get(k, DEVICE_KINDS[k]) for k, v in device["config"].items()):
+            continue
+        attributes = dict(stands.get("attributes") or {})
+        if own.startswith("number.") and "temperature" in attributes:  # a room set-point that is a plain number
+            stands = {"state": str(attributes["temperature"]), "unit": "°C"}
+            attributes = {"min": attributes["min_temp"], "max": attributes["max_temp"], "step": attributes["target_temp_step"]}
+        states.setdefault(own, {**stands, "attributes": attributes})
+    return states
 
 
 def load_described_installs(repo: Path = ROOT) -> tuple[list[dict[str, Any]], str | None]:
@@ -1930,7 +1972,7 @@ def run_curated_house(
             price_shape,
             t_st,
             n_cycles=3,
-            do_letgo=False,
+            do_letgo="unload",
             track_reads=False,
             feed_solar=feed_solar,
             seed_peaks=seed_peaks,
@@ -1968,12 +2010,14 @@ def run_house(
     seed_peaks = _seed_peaks_for_house(day, row["house_size"])
     p = TM.ThermalParameters.from_config(cfg)
     ec_b = ec_mod.EntryConfig.from_mapping(cfg)
+    table = load_curated_fixtures()["devices"]
     states, settle_src, settle_s = house_plant.settled_states(cfg, p, clim)
     res = _run_coordinator_cycles(
         cfg,
         clim,
         row["price_shape"],
         states,
+        device_states=matrix_devices(cfg, table),
         n_cycles=3,
         do_letgo=True,
         track_reads=True,
@@ -2014,6 +2058,7 @@ def run_house(
             "winter_cold",
             row["price_shape"],
             st_c,
+            device_states=matrix_devices(cfg_c, table),
             n_cycles=3,
             do_letgo=True,
             track_reads=False,
@@ -2044,8 +2089,9 @@ def run_house(
             t_clim,
             row["price_shape"],
             t_st,
+            device_states=matrix_devices(t_cfg, table),
             n_cycles=3,
-            do_letgo=False,
+            do_letgo="unload",
             track_reads=False,
             feed_solar=feed_solar,
             seed_peaks=seed_peaks,
@@ -2840,10 +2886,12 @@ def _verify_known_red(checks: Mapping[str, bool]) -> list[str]:
     return errs
 
 
-def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "") -> list[str]:
+def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "", strict: bool = False) -> list[str]:
+    """What is wrong with a run. ``strict``: a setting nothing read is wrong too; without it the night prints it as not covered."""
     errs: list[str] = []
-    if res.get("refused"):
-        errs.append(f"{prefix}refused")
+    if res.get("lost", res.get("refused")) or (strict and res.get("refused")):
+        why = {name: res[name] for name in ("unknown", "ec_diff", "tp_diff", "oc_diff", "cap_diff", "unread_ents", "unread_stored") if res.get(name)}
+        errs.append(f"{prefix}refused {json.dumps(why)}" if why else f"{prefix}refused")
     if res.get("finite") is not True:
         errs.append(f"{prefix}finite={res.get('finite')!r}")
     over_max = res.get("over_max")
@@ -2858,7 +2906,7 @@ def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "") -> list[
 
 
 def _house_failure_reasons(out: Mapping[str, Any]) -> list[str]:
-    errs = _cycle_failure_reasons(out)
+    errs = _cycle_failure_reasons(out, strict=out.get("tier") in REALISTIC_TIERS)
     if out.get("form_errors"):
         errs.append("form_errors")
     if out.get("settle_src") != "plant":

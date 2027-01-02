@@ -284,6 +284,13 @@ def verify_coverage(
     return got_levels, got_pairs, want_levels - got_levels, want_pairs - got_pairs
 
 
+#: The other slots the optimizer commands, and the domain their form offers.
+COMMANDED_DOMAINS = {
+    "CONF_HEAT_PUMP_MODE_ENTITY": "select", "CONF_HEAT_CURVE_DISPLACE_ENTITY": "number",
+    "CONF_VVC_PUMP_ENTITY": "switch", "CONF_SPACE_PUMP_ENTITY": "switch", "CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY": "switch",
+}
+
+
 def _entity_id_for(const_name: str) -> str:
     """Return a domain-appropriate synthetic entity ID for a ``CONF_*`` slot."""
     if const_name == "CONF_HEAT_PUMP_SWITCH_ENTITY":
@@ -303,7 +310,7 @@ def _entity_id_for(const_name: str) -> str:
     if const_name == "CONF_DHW_SETPOINT_ENTITY":
         return "number.matrix_dhw_sp"
     slug = const_name.removeprefix("CONF_").removesuffix("_ENTITY").lower()
-    return f"sensor.matrix_{slug}"
+    return f"{COMMANDED_DOMAINS.get(const_name, 'sensor')}.matrix_{slug}"
 
 
 def _flow_range_levels(obj_spec: Mapping[str, Any]) -> dict[str, dict[str, Any]]:

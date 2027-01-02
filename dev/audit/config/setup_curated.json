@@ -149,6 +149,7 @@
         "number.curated_compressor": {
           "state": "45",
           "unit": "Hz",
+          "kw_per_hz": 0.11,
           "attributes": {
             "min": 20,
             "max": 90,
@@ -219,6 +220,16 @@
       },
       "states": {
         "switch.curated_cap_limited": {
+          "state": "off"
+        }
+      }
+    },
+    "disinfection_switch": {
+      "config": {
+        "dhw_disinfection_switch_entity": "switch.curated_disinfection"
+      },
+      "states": {
+        "switch.curated_disinfection": {
           "state": "off"
         }
       }

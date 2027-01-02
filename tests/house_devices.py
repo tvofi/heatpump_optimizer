@@ -40,6 +40,8 @@ BOTH = frozenset((SPACE, DHW))
 MIN_RUN = timedelta(minutes=10)
 #: The documented longest stretch of hot water only with the room under the plan, and below -10 °C outdoors.
 LEASE, COLD_LEASE, COLD_C = timedelta(minutes=90), timedelta(minutes=30), -10.0
+#: The documented shortest time between two frequencies, counted from the start too.
+FREQUENCY_PAUSE = timedelta(minutes=5)
 #: The documented shortest share of a step that is served as a leg of its own.
 SPLIT_MIN_MINUTES = 5.0
 #: A planned draw under this is none, kW.
@@ -236,9 +238,11 @@ def inside(now: datetime, windows: str) -> bool:
 class Judge:
     """Each minute's device states against the step the published plan shows."""
 
-    def __init__(self, config: Mapping[str, Any], devices: Devices) -> None:
-        self.config, self.devices = config, devices
+    def __init__(self, config: Mapping[str, Any], devices: Devices, stands: Mapping[str, Mapping[str, Any]] | None = None) -> None:
+        #: ``stands``: each device as the house has it, and for a compressor the kW it draws for each Hz.
+        self.config, self.devices, self.stands = config, devices, stands or {}
         self.control = config.get(C.CONF_PUMP_DUTY_MODE, C.DEFAULT_PUMP_DUTY_MODE) == C.PUMP_DUTY_MODES[2]
+        self._since = dt_util.now()
         #: Fault -> minutes it stood, and the first of them; documented exception -> minutes; rule -> minutes judged.
         self.faults: Counter[str] = Counter()
         self.first: dict[str, str] = {}
@@ -248,7 +252,8 @@ class Judge:
         self._stamps: list[datetime] = []
         self._legs: tuple[int, frozenset[str]] = (-1, frozenset())
         self._mode: str | None = None
-        self._guarded = False
+        self._guarded = self._begins = False
+        self._valve_plan: list[float] = []
 
     # -- what is read ---------------------------------------------------------
 
@@ -256,6 +261,7 @@ class Judge:
         """The plan a cycle published: what the minutes after it are judged by."""
         self._plan = dict((data or {}).get("horizon") or {})
         self._guarded = bool((data or {}).get("peak_guard_suppressing"))
+        self._valve_plan = list(((data or {}).get("space_plan") or {}).get("valve_target_schedule") or ())
         rows = self._plan.get("t", [])[: self._plan.get("schedule_steps", 0)]
         self._stamps = [dt_util.as_utc(datetime.fromisoformat(str(t))) for t in rows]
 
@@ -272,7 +278,7 @@ class Judge:
         return {
             "k": k, "begin": self._stamps[k], "left": self._stamps[k] + width - now, "begins": now - self._stamps[k] < MINUTE,
             "duties": frozenset(d for d, kw in ((SPACE, space), (DHW, dhw)) if kw > DRAWS_KW),
-            "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
+            "kw": space + dhw, "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
             "shorter_leg": minutes * min(space, dhw) / (space + dhw) if space + dhw > 0 else 0.0,
             "room": float(plan["setpoint"][k]), "displace": float(plan["displace"][k]),
             "cycle": plan["dhw_reason"][k] == "legionella",
@@ -294,6 +300,8 @@ class Judge:
 
     def _say(self, now: datetime, rule: str, fault: str | None = None, held: str | None = None) -> None:
         self.judged[rule] += 1
+        if fault and not held and self._begins:
+            held = "the first minute of a step"  # the integration looks at the clock once a minute
         if held:
             self.held[f"{rule}: {held}"] += 1
         elif fault:
@@ -306,12 +314,15 @@ class Judge:
         now = dt_util.now()
         if (step := self._step(now)) is None:
             return
+        self._begins = step["begins"]
         self._switch(now, step)
         if self.control:
             serving = self._select(now, step)
             self._both(now, step, self._tank(now, step, serving), self._rooms(now, step, serving))
             self._silent(now)
         self._curve(now, step)
+        self._valve(now, step)
+        self._frequency(now, step)
         self._pumps(now, step)
 
     def _switch(self, now: datetime, step: Mapping[str, Any]) -> None:
@@ -420,17 +431,73 @@ class Judge:
             self._say(now, "silent switch", None if (found[1].state == "on") is want else fault)
 
     def _curve(self, now: datetime, step: Mapping[str, Any]) -> None:
-        """A heat-curve offset stands at the step's planned displacement inside the entity's range, less the published peak guard's nudge."""
-        found = self._entity(C.CONF_HEAT_CURVE_DISPLACE_ENTITY)
-        kind = self.config.get(C.CONF_HEAT_CURVE_TARGET_KIND, C.DEFAULT_HEAT_CURVE_TARGET_KIND)
-        if found is None or kind != C.HEAT_CURVE_KIND_OFFSET:
+        """A heat-curve offset stands at the step's planned displacement, less the published peak guard's nudge, inside the
+        largest offset the user allows and the entity's own range."""
+        if (found := self._entity(C.CONF_HEAT_CURVE_DISPLACE_ENTITY)) is None:
+            return
+        if self.config.get(C.CONF_HEAT_CURVE_TARGET_KIND, C.DEFAULT_HEAT_CURVE_TARGET_KIND) != C.HEAT_CURVE_KIND_OFFSET:
+            self._stored_curve(now, step, *found)
             return
         asked, attrs = reading(found[1]), found[1].attributes
         want = step["displace"] - (C.PEAK_GUARD_DISPLACE_NUDGE_C if self._guarded else 0.0)
+        band = float(self.config.get(C.CONF_HEAT_CURVE_OFFSET_BAND_K, C.DEFAULT_HEAT_CURVE_OFFSET_BAND_K))
         low, high = _number(attrs.get("min")), _number(attrs.get("max"))
-        want = min(max(want, want if low is None else low), want if high is None else max(high, want if low is None else low))
+        want = min(max(want, -band if low is None else max(low, -band)), band if high is None else min(high, band))
         fine = isinstance(asked, float) and abs(asked - want) < max(_number(attrs.get("step")) or 1.0, 1.0)
         self._say(now, "curve offset", None if fine else f"{asked} where the plan has {want:g}")
+
+    def _stored_curve(self, now: datetime, step: Mapping[str, Any], entity: str, state: Any) -> None:
+        """A curve the controller stores stands at the user's own figure plus the step's displacement, never further from it
+        than the user allows, and moves no oftener than the shortest time between two writes."""
+        asked, attrs = reading(state), state.attributes
+        own = _number((self.stands.get(entity) or {}).get("state"))
+        band = float(self.config.get(C.CONF_HEAT_CURVE_PERSISTENT_BAND_K, C.DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K))
+        dwell = float(self.config.get(C.CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES, C.DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES))
+        fault = held = None
+        if own is None or not isinstance(asked, float):
+            fault = f"reads {asked!r}, found at {own!r}"
+        elif abs(asked - own) > band + 1e-9:
+            fault = f"{asked:g} is more than {band:g} from the user's {own:g}"
+        else:
+            want = own + min(max(step["displace"], -band), band)
+            if abs(asked - want) >= max(_number(attrs.get("step")) or 1.0, 1.0):
+                if (last := self._written(entity)) is not None and now - last < timedelta(minutes=dwell):
+                    held = "its shortest time between two writes"
+                else:
+                    fault = f"{asked:g} where the plan has {want:g}"
+        self._say(now, "stored curve", fault, held)
+
+    def _written(self, entity: str) -> datetime | None:
+        """When ``entity`` was last commanded."""
+        return max((at for at, target, _, _ in self.devices.writes if target == entity), default=None)
+
+    def _valve(self, now: datetime, step: Mapping[str, Any]) -> None:
+        """A valve written for the room stands at the plan's target for the step; a plan without one leaves it at the
+        configured target, or at the room's upper limit."""
+        kind = self.config.get(C.CONF_MIXING_VALVE_WRITE_TARGET_KIND, C.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND)
+        if (found := self._entity(C.CONF_MIXING_VALVE_WRITE_ENTITY)) is None or kind != "indoor" \
+                or self.config.get(C.CONF_MIXING_VALVE_MODE) != "smart_write":
+            return
+        rest = self.config.get(C.CONF_MIXING_VALVE_TARGET) or self.config.get(C.CONF_MAX_TEMP, C.DEFAULT_MAX_TEMP)
+        want = self._valve_plan[step["k"]] if step["k"] < len(self._valve_plan) else float(rest)
+        asked, grid = reading(found[1]), _number(found[1].attributes.get("step")) or 1.0
+        fine = isinstance(asked, float) and abs(asked - want) < grid
+        self._say(now, "valve", None if fine else f"{asked} where the plan has {want:g} °C")
+
+    def _frequency(self, now: datetime, step: Mapping[str, Any]) -> None:
+        """A compressor that draws in proportion to its frequency is asked for the step's power, inside its range; a step
+        that draws nothing asks for none."""
+        found = self._entity(C.CONF_COMPRESSOR_FREQ_ENTITY)
+        if found is None or self.config.get(C.CONF_FREQ_CONTROL_MODE) != "control" or not step["on"]:
+            return
+        asked, attrs = reading(found[1]), found[1].attributes
+        low, high, grid = float(attrs["min"]), float(attrs["max"]), float(attrs.get("step") or 1.0)
+        want = min(max(step["kw"] / self.stands[found[0]]["kw_per_hz"], low), high)
+        # A learned band of frequencies answers as its middle, so the lowest one asks for half a band more than the range's end.
+        fine = isinstance(asked, float) and (abs(asked - want) <= grid + 0.5 or asked <= low + (high - low) / 20 + grid >= want)
+        waits = now - (self._written(found[0]) or self._since) < FREQUENCY_PAUSE
+        self._say(now, "compressor", None if fine else f"{asked} Hz where the plan's {step['kw']:.1f} kW need {want:.0f}",
+                  "its shortest time between two writes" if waits and not fine else None)
 
     def _pumps(self, now: datetime, step: Mapping[str, Any]) -> None:
         """The hot-water loop runs in its windows and their lead only; the rooms' pump runs where the step heats them."""
@@ -447,6 +514,7 @@ class Judge:
 
     def released(self) -> None:
         """After Off and unload each commanded entity stands as it was found, or as the documents hand it back."""
+        self._begins = False
         handed = {
             self.config.get(C.CONF_HEAT_PUMP_SWITCH_ENTITY): "on",
             self.config.get(C.CONF_DHW_SETPOINT_ENTITY): float(self.config.get(C.CONF_DHW_SETPOINT, C.DEFAULT_DHW_SETPOINT)),
@@ -467,5 +535,6 @@ class Judge:
             "writes": dict(Counter(target for _, target, _, _ in self.devices.writes)),
             "faults": [f"{text} ({n} min from {self.first[text]})" for text, n in sorted(self.faults.items())],
             "refused": sorted(set(self.devices.refused)),
+            "idle": sorted(entity for entity in self.stands if entity not in self.devices.found),
             "held": dict(self.held), "judged": dict(self.judged),
         }
