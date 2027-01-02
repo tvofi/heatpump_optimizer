@@ -2985,7 +2985,7 @@ _cr_old = _cr_ctx._ctx
 _cr_old_cfg = (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight)
 _cr_aio.run(_cr_ctx.async_set_target_temperature(_cr_old_cfg[0] + 1.0))
 _cr_mid = _cr_ctx._ctx
-_cr_ctx._comfort_weight = lambda: _cr_old_cfg[1] + 2.0
+_cr_ctx._comfort_learner.configured_weight = _cr_old_cfg[1] + 2.0
 _cr_ctx._apply_comfort_weight()
 R.check(
     "D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of "

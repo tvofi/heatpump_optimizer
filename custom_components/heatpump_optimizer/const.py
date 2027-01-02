@@ -19,9 +19,10 @@ CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
 # 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
 # 4 migrates dhw_combi_tank_enabled to combi_store as two ordinary tanks (R12-OWNER-COMBI-LAYERED).
+# 5 marks a comfort weight set before comfort was priced per currency (#5184).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 4
+CONFIG_ENTRY_MINOR_VERSION: Final = 5
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -1483,6 +1484,7 @@ CONF_RAIN_HEAT_LOSS_MULTIPLIER: Final = "rain_heat_loss_multiplier"  # multiplie
 CONF_OPTIMIZATION_INTERVAL: Final = "optimization_interval"  # minutes
 CONF_PRICE_WEIGHT: Final = "price_weight"
 CONF_COMFORT_WEIGHT: Final = "comfort_weight"
+CONF_COMFORT_WEIGHT_OLD_SCALE: Final = "comfort_weight_old_scale"  # no field: set by the migration to 7.5, dropped by comfort_learning.restated_options
 
 # Defaults
 DEFAULT_TARGET_TEMP: Final = 21.0

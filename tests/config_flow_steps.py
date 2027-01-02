@@ -11889,6 +11889,7 @@ _ENTRY_WRITERS = {
     ("services.py", "handle_assign_entity"): "identity_update",
     ("__init__.py", "async_migrate_entry"): "the effective mapping keeps its entity slots",
     ("coordinator.py", "_async_rewrite_entry"): "a factory reset keeps the entity slots and the price source",
+    ("coordinator.py", "_async_restate_comfort"): "writes the comfort weight and drops its mark",
     ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
     ("debugger.py", "async_command"): "writes the debug-collection switch alone",

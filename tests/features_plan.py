@@ -13984,4 +13984,50 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
+R.section("#5184: what a krona is worth in each currency, and the what-if on the plan's own level")
+from heatpump_optimizer import currency as _cl_cur, whatif as _cl_whatif  # noqa: E402
+_cl_levels = {code: _cl_cur.price_level(code) for code in ("SEK", "eur", "NOK", "JPY", "TWD", "XXX", "", None)}
+R.check("#5184: the krona's level is exactly 1, so is an unknown code's; a rate gives the others and a code without one its round number",
+        _cl_levels["SEK"] == _cl_levels["XXX"] == _cl_levels[""] == _cl_levels[None] == 1.0
+        and [round(_cl_levels[c], 3) for c in ("eur", "NOK", "JPY", "TWD")] == [0.088, 0.956, 15.328, 5.0], repr(_cl_levels))
+_cl_both = {code: round(units / _cl_cur.price_level(code), 2) for code, units in _cl_cur._UNITS_PER_SEK.items()}
+R.check("#5184: the two tables of what a currency is worth agree: a round bound is 0.9 to 2.5 times the level, in every code with both",
+        len(_cl_both) == 20 and all(0.9 <= ratio <= 2.5 for ratio in _cl_both.values()), repr(_cl_both))
+try:
+    _cl_asked = _cl_whatif.scratch_copies(_FrCfg(money_level=15.3), _FrTP(), {"comfort_weight": 2.0})[0]
+    _cl_asked = _cl_asked.comfort_weight, _cl_asked.money_level
+except TypeError as _cl_err:
+    _cl_asked = repr(_cl_err)
+R.check("#5184: a what-if with a typed comfort weight is priced on the plan's level", _cl_asked == (2.0, 15.3), repr(_cl_asked))
+
+R.section("#5184: comfort and an unpriced start cost the same in every currency")
+# The same house and winter day with every money input times k, a power of two so that only the solver's own
+# tolerance is left: with the level k the plan costs what the krona's does. Without it, k = 1/16 pays for warmth.
+from heatpump_optimizer.currency import price_level as _cm_level  # noqa: E402
+from heatpump_optimizer.optimizer import CLAMPED_DEFAULT_START_PRICE as _CM_START  # noqa: E402
+
+
+def _cm_plan(k, level=1.0, **cfg):
+    opt = _FrOpt(_FrTM(_FrTP(max_electrical_power=3.0)), _FrCfg(
+        horizon_hours=24, time_step_minutes=30, cycling_cost=0.5 * k, peak_price_per_kw=2.0 * k, pv_export_price=0.1 * k,
+        **({"money_level": level} if level != 1.0 else {}), **cfg))
+    return opt.optimize(inputs=solve_inputs(
+        initial_state=_FrState(room_temperature=20.5, slab_temperature=23.0, outdoor_temperature=-3.0),
+        prices=np.where(np.arange(48) % 24 < 12, 0.6, 2.4) * k, outdoor_temps=np.full(48, -3.0), start_time=_FR_T0))
+
+
+_cm_sek = _cm_plan(1.0)
+_cm_cost = {(k, level): _cm_plan(k, level).predicted_cost / k / _cm_sek.predicted_cost
+            for k in (1 / 16, 16.0) for level in (1.0, k)}
+try:
+    _cm_starts = [_FrCfg(clamp_planned_levels=on, cycling_cost=cost, money_level=_cm_level("EUR")).start_price
+                  for on, cost in ((True, 0.0), (True, 0.3), (False, 0.0), (False, 0.3))]
+except TypeError as _cm_err:
+    _cm_starts = repr(_cm_err)
+R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's plan at the krona's cost; "
+        "without the level the cheap unit buys warmth (the control)",
+        all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
+R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
+        _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
