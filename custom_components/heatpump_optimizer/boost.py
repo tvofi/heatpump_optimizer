@@ -53,7 +53,7 @@ from .const import (
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
-from .manual_plan import CHANNEL_DHW, CHANNEL_SPACE
+from .manual_plan import CHANNEL_DHW as CHANNEL_DHW, CHANNEL_SPACE as CHANNEL_SPACE  # read through this module too
 from .zone_solver import widened_floor
 from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA

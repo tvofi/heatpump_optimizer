@@ -5775,6 +5775,8 @@ _EC_DISPOSITIONS = {
         ("_thermal_param_changes", "CONF_DHW_WINDOWS"),
     )
 }
+_EC_DISPOSITIONS[("coordinator.py", "_note_tibber_account", "CONF_TIBBER_ACCOUNT")] = (
+    "asks what the entry has stored, to write it once; no setting, and EntryConfig does not declare it")
 _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY")] = (
     "the cycle's InputHealth readings, keyed by the slot's name; the slot itself is "
     "read through EntryConfig")
@@ -22878,7 +22880,7 @@ def _nightly_a4_outage(endless: bool = False) -> dict:
     succeeded, as ``CoordinatorEntity.available`` reads it. ``endless`` leaves
     the bridge up whatever the clock says: the defect a4 exists to catch.
     """
-    from heatpump_optimizer import price_model as _pm
+    from heatpump_optimizer import price_model as _pm, tibber as _tib
 
     hass = FakeHass()
     hass.async_block_till_done = lambda wait_background_tasks=False: asyncio.sleep(0)
@@ -22891,7 +22893,7 @@ def _nightly_a4_outage(endless: bool = False) -> dict:
             return "fail", _pm.PriceFailure("Tibber API error: 500", "http_status", 500)
         age = _nightly._ENDED_CURVE_AGE if _nightly._PRICE_CURVE_ENDED else _nightly.timedelta(0)
         body = _nightly._tibber_body(_nightly.datetime.now().astimezone() - age)
-        return "ok", _pm.prices_from_tibber_payload(json.loads(body), "SEK")
+        return "ok", _tib.prices_from_tibber_payload(json.loads(body), "SEK")
 
     async def _refresh():
         try:
@@ -50900,7 +50902,8 @@ def _r10_covering_lookups(sources):
 #: none of them bisects on its own.
 _R10_COVERING_ALLOWED = {
     ("plan_step.py", "covering_index"): (1, "the helper: its end bound is `now < starts[i] + span`"),
-    ("coordinator.py", "_weather_series"): (1, "builds the future horizon; padding past the last "
+    ("open_meteo.py", "latest_before"): (1, "its end bound is ``max_age``, which the caller names"),
+    ("weather_feed.py", "trajectories"): (1, "builds the future horizon; padding past the last "
                                                "entry is documented extrapolation, never published as current"),
     ("sysid.py", "experiment_interval"): (1, "the longest of three step lengths that fits the interval; no instants"),
     ("zone_learning.py", "_rows"): (1, "every interval asked about starts at one of the record's own cycles "
@@ -50974,8 +50977,8 @@ _r10_cov_planted = _r10_covering_lookups({
                   "from numpy import bisect as _np\nfrom .bisect import bisect as _rel\n"
                   + "".join(f"def {k}(s, now):\n    return {v}\n"
                             for k, v in {**_R10_COV_SPELLINGS, **_R10_COV_NEAR_MISSES}.items()),
-    "coordinator.py": _r10_sources["coordinator.py"]
-    + "\ndef _weather_series(s, now):\n    return bisect_right(s, now) - 1, bisect_right(s, now) - 1\n",
+    "weather_feed.py": _r10_sources["weather_feed.py"]
+    + "\ndef trajectories(s, now):\n    return bisect_right(s, now) - 1, bisect_right(s, now) - 1\n",
 })
 _r10_cov_planted_v = _r10_covering_verdict(_r10_cov_planted)
 R.check(
@@ -50984,12 +50987,12 @@ R.check(
     not _r10_covering_verdict(_r10_cov_found)
     # The reach floor is the two lookups left once round 11 (ADR-001 part 2)
     # moved the plan's four readers onto plan_step.plan_step_index: the owner's
-    # own and _weather_series's padding; six before.
+    # own and the weather trajectories' padding; six before.
     and sum(_r10_cov_found.values()) >= 2 and len(_r10_sources) >= 70
     # null controls and perturbations: every lookup spelling, and a second
     # lookup inside an allow-listed function, are refused; every near miss passes
     and {f for m, f in _r10_cov_planted_v if m == "planted.py"} == set(_R10_COV_SPELLINGS)
-    and ("coordinator.py", "_weather_series") in _r10_cov_planted_v,
+    and ("weather_feed.py", "trajectories") in _r10_cov_planted_v,
     f"mismatch {_r10_covering_verdict(_r10_cov_found)}; read {sum(_r10_cov_found.values())} "
     f"lookups in {len(_r10_sources)} modules; planted={sorted(_r10_cov_planted_v)}",
 )
@@ -51304,7 +51307,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
-        ("open_meteo.py", "async_refresh"): 1, ("legionella.py", "check_mode_block"): 1,
+        ("open_meteo.py", "async_refresh"): 1, ("open_meteo.py", "_note_source"): 1, ("legionella.py", "check_mode_block"): 1,
         ("legionella.py", "_judged"): 1,
         ("legionella.py", "_carry_out"): 1, ("disinfection.py", "observe"): 1, ("pump_arbiter.py", "_not_held"): 1,
         ("curve_learning.py", "record_miss"): 1,
@@ -51394,7 +51397,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("circulation.py", "command"): 1,
+        
         ("disinfection.py", "release"): 1,
     },
 }
