@@ -20202,6 +20202,12 @@ def _r13_quick_solve_pins() -> dict:
         made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
         return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source)
 
+    def said(**how):
+        """What a solve of one hour from a plan in hand says of its answer."""
+        return opt.optimize(inputs=om.SolveInputs(
+            state=om.ThermalState(room_temperature=20.0, slab_temperature=22.0), start_time=t0, plan=in_hand([1.0] * 4, t0, room=20.0),
+            forecast=om.ForecastSeries(prices=np.array([1.0, 2.0, 1.5, 0.8]), outdoor_temps=np.zeros(4)), **how)).sure
+
     booked, gate = [], solve_gate.SolveGate()
     for sure_of in (True, None):
         solve_gate.solve_finished(gate, SimpleNamespace(sure=sure_of, work_budget=None, work_spent=900.0, work_dropped={}, solve_time_ms=1000.0))
@@ -20270,6 +20276,8 @@ def _r13_quick_solve_pins() -> dict:
             and sure(searches=[[(1.0, 1.0)], [(1.0, 2.0)]])),
         "a quick solve gets two fifths of a whole one's budget, and none where there is none": (
             [work.begin(1000.0, True).budget, work.begin(1000.0).budget, work.begin(None, True).budget] == [400.0, 1000.0, None]),
+        "only a quick solve says whether it is sure, and of nothing asked it is": (
+            (said(), said(quick=True, asked=False)) == (None, True) and said(quick=True) in (True, False)),
         "a quick solve's work is not the pace of the next whole one": booked == [(0.0, None), (900.0, None)],
         "the first solve without a plan in hand is solved as it is": first(None, False) == (({"branch": True}, None), [(None, {"branch": True})]),
         "the first solve starts at the plan in hand under the pump's top and keeps its arms; no valve targets but in a quick one": (
