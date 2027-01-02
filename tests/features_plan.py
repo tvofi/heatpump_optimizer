@@ -40,7 +40,7 @@ from homeassistant.util import dt as _sa_dt
 
 from harness import SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
-from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
+from profiles import comfort_row, comfort_rows, end_cost, house as _un_house, one_row, plan_record, prices as _un_prices, solve_inputs, weather as _un_weather
 
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import duty_legs as _ds_legs
@@ -290,7 +290,7 @@ def _bt_bill(price, threshold):
 
 def _bt_read(bill):
     """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
-    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+    return ([one_row(_bt_tar.peak_cost_batch)(row, _bt_base, bill) for row in _bt_plans],
             _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
             _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
 
@@ -744,7 +744,7 @@ class _UnOpt(_DspOpt):
     def _solve_space(self, dhw_plan, *args, **kwargs):
         out = super()._solve_space(dhw_plan, *args, **kwargs)
         if (args[7] if len(args) > 7 else kwargs.get("arm", _dsp_om._BOTH)) != _dsp_om._OFF:
-            _un_stage.append(_un_kwh(self, out[0], dhw_plan))
+            _un_stage.append(_un_kwh(self, out.space, dhw_plan))
         return out
 
 
@@ -794,7 +794,7 @@ R.check(
 # The published pair holds the rule for a hot-water plan rebuilt beside a kept space plan.
 _un_opt = _dsp_opt()
 _un_opt.config.serves_duty_legs = True
-_un_pair = _dsp_om._walk_inputs(_un_opt, np.array([1.0, 2.0, 2.0]), np.array([4.0, 2.0, 0.0]), 5.5)
+_un_pair = _dsp_om._walk_inputs(_un_opt, plan_record(np.array([1.0, 2.0, 2.0]), np.array([4.0, 2.0, 0.0])), 5.5)
 R.check(
     "#4655: the published pair drops a 3-min heating share and its received heat; null control, the split step "
     "and the heating step keep theirs",
@@ -1483,7 +1483,7 @@ def _ml_around(engaged, resolved):
         setattr(_dsp_om, n, fake)
     _ds_legs.serve_solved = lambda space, bounds, dhw, floor, rule, around: (around(np.array([1.0]), bounds), bounds)
     try:
-        space = _dsp_om._served_space(None, np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
+        space = _dsp_om._served_space(SimpleNamespace(config=_DspCfg()), np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
     finally:
         _ds_legs.serve_solved = serve
         for n, real in zip(names, kept):
@@ -2077,7 +2077,7 @@ def _hdr_capture(name, committed):
     real, solve, seen = _hdr_om._charge_runs, _hdr_om.HeatPumpOptimizer.optimize, []
     if not committed:
         _hdr_om._charge_runs = lambda _opt, _running: None
-    _hdr_om.HeatPumpOptimizer.optimize = lambda self, **kw: (seen.append(self), solve(self, **kw))[1]
+    _hdr_om.HeatPumpOptimizer.optimize = lambda self, **kw: seen.append(solve(self, **kw)) or seen[-1]
     try:
         got = _hdr_golden.capture(name, _hdr_golden.SCENARIOS[name])
     finally:
@@ -3375,8 +3375,9 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     opt = _sa_om.HeatPumpOptimizer(
         _sa_om.ThermalModel(params), cfg or _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
     n, seen, arms, booked, pairs = opt.config.n_steps, [], [], [], []
+    shipped = []
     real, real_dhw, real_owd, real_lo, real_cand, real_msm = (
-        opt.model.simulate_trajectory, opt.model.simulate_trajectory_with_dhw, opt._optimize_with_dhw,
+        opt.model.simulate_trajectory_batch, opt.model.simulate_trajectory_with_dhw, opt._optimize_with_dhw,
         _sa_om._lowest_arm, _sa_runs.candidates, _sa_om._multi_start_minimize)
 
     def msm(objective, candidates, bounds, args=(), *a, **k):
@@ -3392,14 +3393,19 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
 
     # A combi store's walk is the joint one, and its room, fed from the store through the valve, can
     # read the same on another space draw: the store's trajectory identifies the walk too.
-    opt.model.simulate_trajectory = spy(real, "power_schedule")
+    def walked(state, power, *a, **k):
+        out = real(state, power, *a, **k)
+        if k.get("full_tracks", True):
+            seen.append((np.array(power[0]), [out["room"][0], out["buffer"][0]]))
+        return out
+    opt.model.simulate_trajectory_batch = walked
     opt.model.simulate_trajectory_with_dhw = spy(real_dhw, "space_power_schedule")
     if branch:  # every descent arm through every stage call, forced as the R11-SEAM-solver-coopt checks force it
         opt._optimize_with_dhw = lambda h, planner: real_owd(_hdr_with(h, branch_descents=True), planner)
     state = _sa_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
     inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
                           outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
-    with _sa_mk.patch.object(_sa_om, "_lowest_arm", lambda o, through, b: arms.append(b) or real_lo(o, through, b)), \
+    with _sa_mk.patch.object(_sa_om, "_lowest_arm", lambda through, b: arms.append(b) or shipped.append(real_lo(through, b)) or shipped[-1]), \
             _sa_mk.patch.object(_sa_runs, "candidates", lambda *a, **k: booked.append(k.get("entry_kwh")) or real_cand(*a, **k)), \
             _sa_mk.patch.object(_sa_om, "_multi_start_minimize", msm):
         result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
@@ -3411,7 +3417,7 @@ def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
     hot = result.dhw_power_schedule is not None and len(result.dhw_power_schedule) > 0
     return _sa_NS(space=np.asarray(result.power_schedule), hot=hot,
                   dhw=np.asarray(result.dhw_power_schedule, dtype=float) if hot else np.zeros(n),
-                  published=published[-1] if published else None, avail=opt._space_avail,
+                  published=published[-1] if published else None, avail=shipped[-1].avail if shipped else None,
                   floor=_sa_om._duty_floor(opt), arms=arms, booked=booked, pairs=pairs, opt=opt)
 
 
@@ -3981,10 +3987,10 @@ from heatpump_optimizer.tariff import (  # noqa: E402
     PeakBilling as _HzBill,
     peak_cost as _hz_exact,
     peak_cost_batch as _hz_batch,
-    peak_cost_smooth as _hz_smooth,
     threshold_excess as _hz_excess,
 )
 from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E402
+_hz_smooth = one_row(_hz_batch)
 from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
 
 R.check(
@@ -4027,7 +4033,7 @@ for _hz_off in (0, 1, 3):
                 f"off={_hz_off} win={_hz_win} row={b}" for b in range(_hz_rows.shape[0])
                 if _hz_got[b] != _hz_smooth(_hz_rows[b], _hz_base, _hz_bill, _hz_w)]
 R.check(
-    "peak_cost_batch is peak_cost_smooth on every row under the descent's "
+    "peak_cost_batch gives each row its own one-row answer under the descent's "
     "softplus threshold, bit for bit",
     not _hz_bad,
     f"first divergences: {_hz_bad[:3]}",
@@ -4037,7 +4043,8 @@ _hz_opt = _DspOpt(
     _DspTM(_DspTP.from_config(_hz_house(two_zone=False))),
     _DspCfg(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
 )
-_hz_cap, _hz_capb = _hz_opt._grid_terms(96, 0.25)
+_hz_capb = _hz_opt._grid_terms(96, 0.25)
+_hz_cap = one_row(_hz_capb)
 _hz_load = _hz_opt.config.baseline_load_array(96)
 _hz_on = np.full(96, 3.0) - _hz_load  # every hourly window exactly on the threshold
 _hz_pb = _hz_opt._peak_billing(96, 0.25, None)
@@ -4181,9 +4188,12 @@ def _sco_arm(arm, caps=None):
     _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
     _sco_om._multi_start_minimize, _sco_om._scoped_minimize = multi, lambda *a, **k: ran.append(1) or minimize(*a, **k)
     _sco_om.HeatPumpOptimizer._build_space_power_caps = caps or _sco_real_caps
+    real_lowest, shipped = _sco_om._lowest_arm, []
+    _sco_om._lowest_arm = lambda *a: shipped.append(real_lowest(*a)) or shipped[-1]
     try:
-        return _sco_solve(), calls, scored, descents
+        return (shipped, _sco_solve()[1]), calls, scored, descents
     finally:
+        _sco_om._lowest_arm = real_lowest
         _sco_om._multi_start_minimize, _sco_om._scoped_minimize = real_multi, minimize
         _sco_om._relaxed_plans, _sco_om._better_objective = _sco_real_plans, _sco_real_better
         _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
@@ -4202,7 +4212,7 @@ R.check(
     _sco_of["both"] <= min(_sco_of["operand"], _sco_of["unpriced"]) + 1e-9,
     f"{_sco_of}",
 )
-_sco_both_opt, _sco_calls, _sco_scored, _sco_descents = _sco["both"][0][0], *_sco["both"][1:]
+_sco_both_shipped, _sco_calls, _sco_scored, _sco_descents = _sco["both"][0][0], *_sco["both"][1:]
 R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
     "descends once from the first call's starts, one descent and its result per single-arm stage call, "
@@ -4211,59 +4221,39 @@ R.check(
     and sum(n > 2 for n in _sco_descents) == 2  # the relaxed and the unpriced descent, once each: a single arm's repeat runs none
     and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
     and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
-    and _sco_same(_sco_both_opt._space_avail, _sco[_sco_win][0][0]._space_avail)
-    and _sco_same(_sco_both_opt._dhw_requirement, _sco[_sco_win][0][0]._dhw_requirement),
+    and _sco_same(_sco_both_shipped[-1].avail, _sco[_sco_win][0][0][-1].avail)
+    and _sco_same(_sco_both_shipped[-1].requirement, _sco[_sco_win][0][0][-1].requirement),
     f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} descents {_sco_descents} winner {_sco_win}",
 )
 
-# ``_lowest_arm`` alone, with a ``through`` that records the state each arm
-# starts from and leaves its own, and keeps what the production arm keeps (``_arm_state``).
-_sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entry requirement")
+# ``_lowest_arm`` alone, with a ``through`` that records the arms it is asked for.
 _sco_lo_seen = []
 
 
 def _sco_lo_through(arm):
-    _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement))
-    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
-    kept = _sco_om._arm_state(_sco_lo_opt)
-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, status="optimal", arm=arm, kept=kept)
+    _sco_lo_seen.append(arm)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, status="optimal", arm=arm)
 
 
 _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
-
-
-_sco_lo = getattr(_sco_om, "_lowest_arm", None)
-_sco_lo_branched = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, True)
-_sco_lo_state = (_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement)
-_sco_lo_entries = list(_sco_lo_seen)
-_sco_lo_seen.clear()
-_sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
-_sco_lo_plain = _sco_lo and _sco_lo(_sco_lo_opt, _sco_lo_through, False)
+_sco_lo = _sco_om._lowest_arm
+_sco_lo_arms = [(_sco_lo(_sco_lo_through, branch).arm, _sco_lo_seen[:], _sco_lo_seen.clear())[:2] for branch in (True, False)]
 R.check(
-    "each descent arm starts from the solve's entry availability and requirement, the lowest ships with "
-    "its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
-    _sco_lo is not None
-    and [a for a, *_ in _sco_lo_entries] == ["off", "both", "operand", "unpriced"]
-    and all(entry[1:] == ("entry avail", "entry requirement") for entry in _sco_lo_entries)
-    and _sco_lo_branched.arm == "operand"
-    and _sco_lo_state == ("avail operand", "requirement operand")
-    and [a for a, *_ in _sco_lo_seen] == ["off", "both"] and _sco_lo_plain.arm == "both",
-    f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+    "the lowest arm ships, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt)",
+    _sco_lo_arms == [("operand", ["off", "both", "operand", "unpriced"]), ("both", ["off", "both"])],
+    f"{_sco_lo_arms}",
 )
 # The all-off arm (D0-s3-02) runs first and
 # ships only where it scores lower than every descended arm by the 1e-9 tie
-# margin: on a tie the descended plan ships, with its own state restored.
+# margin: on a tie the descended plan ships.
 _sco_lo_off = []
 for _sco_lo_scores["off"] in (0.5, 1.0, 1.0 - 2e-9):
-    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
-    _sco_lo_seen.clear()
-    _sco_lo_off.append((_sco_lo(_sco_lo_opt, _sco_lo_through, True).arm, _sco_lo_opt._space_avail,
-                        _sco_lo(_sco_lo_opt, _sco_lo_through, False).arm))
+    _sco_lo_off.append((_sco_lo(_sco_lo_through, True).arm, _sco_lo(_sco_lo_through, False).arm))
 _sco_lo_scores["off"] = 4.0
 R.check(
-    "the all-off arm ships, with its own state, only where it scores lower than every descended arm by more "
+    "the all-off arm ships only where it scores lower than every descended arm by more "
     "than the 1e-9 tie margin; a tie ships the descended plan (D0-s3-02)",
-    _sco_lo_off == [("off", "avail off", "off"), ("operand", "avail operand", "off"), ("off", "avail off", "off")],
+    _sco_lo_off == [("off", "off"), ("operand", "off"), ("off", "off")],
     f"{_sco_lo_off}",
 )
 _sco_flags = []
@@ -4708,7 +4698,7 @@ R.check(
 # it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
-_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.res._dhw_requirement)
                             - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
     "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
@@ -5959,9 +5949,9 @@ R.check(
 # The terminal cap: a deficit is bought back at most at the source's price.
 _hs_tc_opt = _hs_opt()
 _hs_tc_args = (_hs_prices, _hs_out)
-_hs_tc_plain = _hs_tc_opt._terminal_cost(*_hs_tc_args)[0]
-_hs_tc_cheap = _hs_tc_opt._terminal_cost(*_hs_tc_args, source_price=0.01)[0]
-_hs_tc_dear = _hs_tc_opt._terminal_cost(*_hs_tc_args, source_price=1e6)[0]
+_hs_tc_plain = end_cost(_hs_tc_opt, *_hs_tc_args)
+_hs_tc_cheap = end_cost(_hs_tc_opt, *_hs_tc_args, source_price=0.01)
+_hs_tc_dear = end_cost(_hs_tc_opt, *_hs_tc_args, source_price=1e6)
 _hs_cold = [np.full(3, 15.0)] * 5
 R.check(
     "part 2: the terminal refill is capped at the source's price where it is cheaper, "
@@ -5976,14 +5966,14 @@ R.check(
 # The replay and the reference.
 _hs_zero = np.zeros(_HS_N)
 _hs_rp = [
-    _hs_tc_opt._replay_end_state(_hs_state(), _hs_zero, _hs_WS.from_horizon(hz), 0.25)
+    _dsp_om.end_state(_hs_state(), _hs_tc_opt._solve_objectives(hz)[0](_hs_zero), _hs_WS.from_horizon(hz))
     for hz in (_hs_hz_off, _hs_hz)]
 _hs_ws_on = _hs_WS.from_horizon(_hs_hz)
 _hs_ws_off = _hs_WS.from_horizon(_hs_hz_off)
 _hs_bl_on = _hs_tc_opt._compute_baseline_power(_hs_ws_on, _hs_state(), 0.25)
 _hs_bl_off = _hs_tc_opt._compute_baseline_power(_hs_ws_off, _hs_state(), 0.25)
 R.check(
-    "part 2: the plan's end state is replayed with the source's heat, and the savings reference "
+    "part 2: the plan's end state is its walk's, with the source's heat, and the savings reference "
     "is the pump alone: no reference path reads the source (#4001)",
     _hs_rp[1].room_temperature > _hs_rp[0].room_temperature
     and _hs_ws_on.second_source is _hs_hz.second_source
@@ -6134,8 +6124,8 @@ for _hs_k, _hs_txt in _hs_maps.items():
     _hs_mo = _hs_opt()
     _hs_mo.model.params.cop_map = _dsp_om.ThermalParameters.from_config(
         {"heat_pump_cop_map": _hs_txt, "heat_pump_cop_map_includes_defrost": True}).cop_map
-    _hs_tcm[_hs_k] = (_hs_mo._terminal_cost(*_hs_tc_args)[0](*_hs_cold),
-                      _hs_mo._terminal_cost(*_hs_tc_args, source_price=0.1)[0](*_hs_cold),
+    _hs_tcm[_hs_k] = (end_cost(_hs_mo, *_hs_tc_args)(*_hs_cold),
+                      end_cost(_hs_mo, *_hs_tc_args, source_price=0.1)(*_hs_cold),
                       _hs_mo.model.params.cop_map is not None)
 R.check(
     "part 3b map-on fixture (carry 2b6ab7c0): the terminal refill follows the COP map, and one source "
@@ -7170,12 +7160,12 @@ _bp_owes = [_bp_dp.hot_water_breach_cost(need, tank, _bp_p) for need, tank in (
     (_bp_due, _bp_late), (_bp_due, _bp_never), (np.asarray(_bp_due), _bp_late))]
 R.check("a plan pays for the disinfection cycle it misses, not for the way up to it", _bp_owes == [0.0, 14000.0, 14000.0], repr(_bp_owes))
 _bp_cy = _DspOpt(_DspTM(_DspTP(dhw_enabled=True, max_electrical_power=6.0)), _DspCfg())
-_bp_cy.optimize(inputs=solve_inputs(
+_bp_cy_need = _bp_cy.optimize(inputs=solve_inputs(
     initial_state=_UnState(room_temperature=21.0, dhw_temperature=45.0, dhw_hours_since_legionella=330.0), prices=1.0 + 0.5 * np.sin(np.arange(96) / 8),
-    outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))
-_bp_way = np.flatnonzero(np.asarray(_bp_cy._dhw_requirement) > _bp_cy._dhw_requirement.owed + 1e-9)
+    outdoor_temps=np.zeros(96), wind_speeds=np.zeros(96), precipitation=np.zeros(96), solar_radiation=np.zeros(96), start_time=datetime(2026, 1, 15)))._dhw_requirement
+_bp_way = np.flatnonzero(np.asarray(_bp_cy_need) > _bp_cy_need.owed + 1e-9)
 R.check("a build marks the way up to its cycle: the steps just before it, and no other",
-        _bp_way.size > 0 and _bp_way[-1] == int(np.argmax(_bp_cy._dhw_requirement.owed)) - 1 and bool(np.all(np.diff(_bp_way) == 1)), repr(_bp_way))
+        _bp_way.size > 0 and _bp_way[-1] == int(np.argmax(_bp_cy_need.owed)) - 1 and bool(np.all(np.diff(_bp_way) == 1)), repr(_bp_way))
 
 # The cost LP prices its own slack through the same function. With free slack (the price patched to 0) it
 # buys no hot water for a tank 15 K under a requirement it can reach. At the LP's price it heats the tank.
@@ -7206,8 +7196,7 @@ def _bp_report(requirement, trajectory):
     """``dhw_floor_breach_c`` as ``_publish_breach_reports`` writes it for a blocked hot-water channel."""
     o = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters()),
                                   _dsp_om.OptimizationConfig(horizon_hours=6, time_step_minutes=60))
-    o._dhw_requirement = np.array(requirement, dtype=float)
-    res = SimpleNamespace(predictive_info={}, sensor_trajectory=lambda _two: [21.0, 21.0, 21.0],
+    res = SimpleNamespace(_dhw_requirement=np.array(requirement, dtype=float), predictive_info={}, sensor_trajectory=lambda _two: [21.0, 21.0, 21.0],
                           dhw_temp_trajectory=trajectory)
     o._publish_breach_reports(res, None, True, True, 2, np.array([19.0, 19.0]), None, None)
     return res.predictive_info.get("dhw_floor_breach_c")
@@ -7251,11 +7240,18 @@ R.check(
 )
 
 # On a part-load derate solve, result.dhw_breach_cost books the published walk while _better_objective keeps dhw_alone (M09).
-_bp_rk_lo = SimpleNamespace(objective_value=284.0, dhw_breach_cost=7024.3115, _ranked_dhw_breach_cost=0.0, status="optimal")
-_bp_rk_hi = SimpleNamespace(objective_value=285.0, dhw_breach_cost=0.0, _ranked_dhw_breach_cost=0.0, status="optimal")
+def _bp_rk(**figures):
+    """A published result of nothing but ``figures``."""
+    out = object.__new__(_dsp_om.OptimizationResult)
+    out.__dict__.update(status="optimal", **figures)
+    return out
+
+
+_bp_rk_lo = _bp_rk(objective_value=284.0, dhw_breach_cost=7024.3115, _ranked_dhw_breach_cost=0.0)
+_bp_rk_hi = _bp_rk(objective_value=285.0, dhw_breach_cost=0.0, _ranked_dhw_breach_cost=0.0)
 _bp_rk_null_lo = SimpleNamespace(objective_value=284.0, dhw_breach_cost=7024.3115, status="optimal")
 R.check(
-    "_better_objective reads _ranked_dhw_breach_cost when present (null: absent falls back to dhw_breach_cost)",
+    "_better_objective ranks a published plan by _ranked_dhw_breach_cost and an arm by its own dhw_breach_cost",
     _dsp_om._better_objective(_bp_rk_lo, _bp_rk_hi) is _bp_rk_lo
     and _dsp_om._better_objective(_bp_rk_null_lo, _bp_rk_hi) is _bp_rk_hi,
 )
@@ -7270,12 +7266,12 @@ def _bp_derate_booked():
     seen_arms, seen_res, kept_opt = [], [], {}
     real_lo, real_bo, real_opt = _dsp_om._lowest_arm, _dsp_om._better_objective, _dsp_om.HeatPumpOptimizer.optimize
 
-    def spy_lo(opt, through, branch):
+    def spy_lo(through, branch):
         def keep_arm(arm):
             got = through(arm)
             seen_arms.append(got)
             return got
-        return real_lo(opt, keep_arm, branch)
+        return real_lo(keep_arm, branch)
 
     def spy_bo(left, right):
         if isinstance(left, _dsp_om.OptimizationResult) and isinstance(right, _dsp_om.OptimizationResult):
@@ -7295,7 +7291,7 @@ def _bp_derate_booked():
         except SystemExit:
             pass
     o, res = kept_opt["opt"], kept_opt["res"]
-    walk_cost = _bp_dp.hot_water_breach_cost(o._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
+    walk_cost = _bp_dp.hot_water_breach_cost(res._dhw_requirement, res.dhw_temp_trajectory, res.prices) * o.config.price_weight
     ranked = [(p._ranked_dhw_breach_cost, p.dhw_breach_cost) for pair in seen_res for p in pair]
     return res.dhw_breach_cost, walk_cost, seen_arms[1].dhw_breach_cost, ranked
 
@@ -7327,7 +7323,7 @@ def _bp_solve(plant, priced=True):
 
     def served(*a):
         got = real_lo(*a)
-        req = np.asarray(got.kept[1], dtype=float)
+        req = np.asarray(got.requirement, dtype=float)
         calls.append((np.asarray(got.walk[4], dtype=float), cost_of(req, got.walk[4], prices)))
         return got
     opt._optimize_with_dhw = lambda h, planner: real_owd(_sa_dc.replace(h, branch_descents=True), planner)
@@ -7499,13 +7495,13 @@ def _bp_rank(plant, out_c, clamp, priced=True, fixed_gap_k=0.0):
     real_co, real_derive, real_better, seen = opt._co_optimize, opt._derive_hold_schedule, _dsp_om._better_objective, {}
     coopt, holds = [], []
 
-    def co(h, **kw):
+    def co(h, incumbent, **kw):
         if kw["solve_space"].keywords.get("arm") == _dsp_om._OFF:  # the all-off arm, run first (#4183), is not ranked here
-            return real_co(h, **kw)
-        scored, entry = [], opt._dhw_requirement
-        got = real_co(h, **{**kw, "solve_space": lambda *a, **k: scored.append(1) or kw["solve_space"](*a, **k)})
-        adopted = got[1] is not kw["dhw_power"]
-        coopt.append((bool(scored), adopted, None if adopted else opt._dhw_requirement is entry))
+            return real_co(h, incumbent, **kw)
+        scored = []
+        got = real_co(h, incumbent, **{**kw, "solve_space": lambda *a, **k: scored.append(1) or kw["solve_space"](*a, **k)})
+        adopted = got.dhw is not incumbent.dhw
+        coopt.append((bool(scored), adopted, None if adopted else got is incumbent))
         return got
 
     def derive(*a, **k):
@@ -7563,7 +7559,8 @@ def _bp_better(weight):
             _sa_mk.patch.object(_DspTM, "simulate_trajectory_with_dhw",
                                 lambda self, **k: walked.append(k["dhw_power_schedule"]) or (None,) * 8), \
             _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", lambda requirement, tank, prices: requirement):
-        verdict = _dsp_om._hot_water_better(o, h, None, (0.0, space, dhw, 0.0), (-1.5, space, dhw, 1.0))
+        verdict = _dsp_om._hot_water_better(
+            o, h, None, plan_record(space, dhw, requirement=0.0), plan_record(space, dhw, score=-1.5, requirement=1.0))
     real = _dsp_om._realize_joint(True, space, dhw, 0.53, o.model.params.max_electrical_power)[1]
     return verdict, len(walked) == 2 and not np.array_equal(real, dhw) and all(np.array_equal(w, real) for w in walked)
 
@@ -7587,7 +7584,7 @@ def _bp_switch_fixture():
     opt = _DspOpt(_DspTM(params), _DspCfg(clamp_planned_levels=False, cycling_cost=0.3))
     opt.config.duty_switch_stop_probability, opt.config.duty_switch_off_seconds = (1.0, 0.0), (501.0, 0.0)
     real, seen, n = _dsp_om._avoid_priced_switches, [], opt.config.n_steps
-    with _sa_mk.patch.object(_dsp_om, "_avoid_priced_switches", lambda *a: seen.append(a[1:3] + a[5:6]) or real(*a)):
+    with _sa_mk.patch.object(_dsp_om, "_avoid_priced_switches", lambda *a: seen.append(a[1:3] + a[4:5]) or real(*a)):
         opt.optimize(inputs=solve_inputs(
             initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
             prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n), outdoor_temps=np.full(n, 0.0),
@@ -7596,27 +7593,27 @@ def _bp_switch_fixture():
     plan, requirement = _dsp_om._dhw_build(planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
     space, dhw = np.zeros(n), np.asarray(plan.schedule, float)
     space[68:70] = 3.0
-    return opt, h, planner, p_max, (space, dhw, "optimal"), requirement
+    return opt, h, planner, p_max, plan_record(space, dhw, avail=np.ones(n), requirement=requirement), requirement
 
 
 _bp_sw_opt, _bp_sw_h, _bp_sw_planner, _bp_sw_pmax, _bp_sw_incumbent, _bp_sw_req = _bp_switch_fixture()
-_bp_sw_avail = np.ones(_bp_sw_opt.config.n_steps)
+_bp_sw_avail = _bp_sw_incumbent.avail
 _bp_sw_stops, _bp_sw_floor = _dsp_om._priced_stops(_bp_sw_opt), _dsp_om._duty_floor(_bp_sw_opt)
-_bp_sw_shipped = _dsp_om._realize_joint(False, *_bp_sw_incumbent[:2], 1.5, _bp_sw_pmax)
+_bp_sw_shipped = _dsp_om._realize_joint(False, _bp_sw_incumbent.space, _bp_sw_incumbent.dhw, 1.5, _bp_sw_pmax)
 _bp_sw_ban = _ds_legs.switch_ban(_bp_sw_shipped[0], _bp_sw_stops, _bp_sw_floor, _dsp_om._leg_rule(_bp_sw_opt))
 
 
 def _bp_switch_run(cost):
     """One switch pass at a candidate scoring 1.0 lower; what it returned, left behind, and each walk's cost."""
-    _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail, walks = _bp_sw_req, _bp_sw_avail, []
+    walks = []
     planner = SimpleNamespace(_build_dhw_requirements=_bp_sw_planner._build_dhw_requirements,
                               _dhw_coil_wood_forecast=_bp_sw_planner._dhw_coil_wood_forecast,
                               _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None))
     with _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", lambda *a: walks.append(cost(*a)) or walks[-1]):
         out = _dsp_om._avoid_priced_switches(
-            _bp_sw_opt, _bp_sw_h, planner, lambda dhw, warm: (np.asarray(warm, float) * 0.5, "candidate", -1.0),
-            lambda *a: 0.0, _bp_sw_pmax, _bp_sw_incumbent)
-    return out, _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail, walks
+            _bp_sw_opt, _bp_sw_h, planner, lambda dhw, owed, warm: plan_record(np.asarray(warm, float) * 0.5, dhw, "candidate", -1.0, requirement=owed),
+            _bp_sw_pmax, _bp_sw_incumbent)
+    return out, out.requirement, out.avail, walks
 
 
 _bp_sw_priced, _bp_sw_free = _bp_switch_run(_dsp_om.hot_water_breach_cost), _bp_switch_run(lambda *a: 0.0)
@@ -7625,7 +7622,7 @@ R.check(
     "a candidate scoring lower whose tank walk breaches further than the incumbent's is refused on its priced "
     "shortfall, the incumbent's requirement and availability put back (null: unpriced, it is adopted)",
     _ds_legs.switch_weight(*_bp_sw_shipped, _bp_sw_stops, _bp_sw_pmax, _bp_sw_floor, _dsp_om._leg_rule(_bp_sw_opt)) > 0
-    and _bp_sw_incumbent[1][67] > 0 and _bp_sw_ban[67]
+    and _bp_sw_incumbent.dhw[67] > 0 and _bp_sw_ban[67]
     and len(_bp_sw_walks) == 2 and _bp_sw_walks[0] > _bp_sw_walks[1] + 1.0
     and _bp_sw_priced[0] is _bp_sw_incumbent and _bp_sw_priced[1] is _bp_sw_req
     and _bp_sw_priced[2] is _bp_sw_avail and _bp_sw_free[0] is not _bp_sw_incumbent,
@@ -7786,7 +7783,7 @@ def _cr_loop_builds(row):
 _cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
-        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
+        and _cr1.shipped.requirement is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
         and _cr1.store,
         f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
 _cr_ib = {"w": [], "a": [], "base": []}
@@ -7888,7 +7885,7 @@ _cr5_in = [(sp, d, out) for (d, out), (sp, _) in zip(_cr5.joints, _cr5.joint_spa
 _cr5_moved = max((float(np.max(np.abs(np.r_[_cr5.shipped.heat - sp, out[1] - d]))) for sp, d, out in _cr5_in), default=0.0)
 R.check("T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads",
         _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_published_walk"
-        and _cr5.shipped.kept[1] is _cr5.p.requirement,
+        and _cr5.shipped.requirement is _cr5.p.requirement,
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
 # T6: the coil configured, its top wood probe stale or missing. external_heat.wood_mean_temperature returns None
@@ -7955,8 +7952,9 @@ R.check("off-arm byte-identity on a coil: _co_optimize and the all-off loop run 
         and _wf_mod._coopt_due("both", None) and _cr_off_co == ["off"] and "both" in _cr_t6_co
         and bool(_cr_off_demands) and all(not np.any(d > 0) for d in _cr_off_demands)
         and len(_cr_off_id.loops) == 1 and _cr_off_id.loops[0] is not None
-        and all(np.array_equal(a, b) for a, b in zip(_cr_off_id.loops[0][:3], _cr1.loops[0][:3]))
-        and _cr_off_id.loops[0][3] == _cr1.loops[0][3]
+        and all(np.array_equal(a, b) for (p, heat), (q, other) in ((_cr_off_id.loops[0], _cr1.loops[0]),)
+                for a, b in ((p.space, q.space), (p.dhw, q.dhw), (heat, other)))
+        and _cr_off_id.loops[0][0].status == _cr1.loops[0][0].status
         and _cr_off_id.res.power_schedule == _cr1.res.power_schedule,
         f"co_arms {_cr_off_co}; t6_co {_cr_t6_co}; off demands {len(_cr_off_demands)}")
 
@@ -7972,7 +7970,7 @@ _cr_real_rounds, _cr_real_desc, _cr_real_hwb = (_wf_mod._self_priced_rounds, _wf
 
 def _cr_rounds_spy(*a, **k):
     out = _cr_real_rounds(*a, **k)
-    _cr_rec.setdefault("rounds", []).append((a[6], out))
+    _cr_rec.setdefault("rounds", []).append((a[7], out))
     return out
 
 
@@ -7998,8 +7996,8 @@ def _cr_ships_round(row, k):
     """Whether the shipped plan is the k-th rounds call's last round: P1's pair is its build, its requirement."""
     rounds = getattr(row, "rounds", [])
     last = rounds[k][1] if -len(rounds) <= k < len(rounds) else None
-    return (last is not None and row.p is not None and row.p.schedule is last.plan[1]
-            and row.shipped.kept[1] is last.requirement)
+    return (last is not None and row.p is not None and row.p.schedule is last.plan.dhw
+            and row.shipped.requirement is last.plan.requirement)
 
 
 for _crd_name, _crd_kw in (("natural", {}), ("no buffer volume", {"config": {"buffer_tank_volume": 0.0}}),
@@ -8012,7 +8010,7 @@ for _crd_name, _crd_kw in (("natural", {}), ("no buffer volume", {"config": {"bu
             f"{_crd.ok[2]}; descended arms {_crd.desc}; rounds {len(getattr(_crd, 'rounds', []))}")
 
 _crd_loopa = _cr_solve(force=False, opt={"clamp_planned_levels": True, **_CR_STOPS},
-                       extra=[*_CR_DESC, (_wf_mod, "_avoid_priced_switches", lambda *a, **k: a[6])])
+                       extra=[*_CR_DESC, (_wf_mod, "_avoid_priced_switches", lambda *a, **k: a[5])])
 R.check("clamped, priced stops on a coil still converges within both P1 caps without switch adoption (loop A alone)",
         _crd_loopa.ok[:2] == (True, True) and _cr_ships_round(_crd_loopa, 0)
         and len(getattr(_crd_loopa, "rounds", [])) == 1 and _cr_site(_crd_loopa) == "_self_priced_rounds",
@@ -8025,11 +8023,10 @@ _cr_real_ss = _wf_mod.HeatPumpOptimizer._solve_space
 
 
 def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="both"):
-    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm)
+    out = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm)
     if arm != _wf_mod._OFF and warm_start is None:
-        power = power * 0.25
-        sc = float(obj(power, dhw_plan))
-    return power, st, sc
+        out = dataclasses.replace(out, space=out.space * 0.25, objective_value=float(obj(out.space * 0.25, dhw_plan)))
+    return out
 
 
 _crd_drift = _cr_solve(force=False, extra=[*_CR_DESC, (_wf_mod.HeatPumpOptimizer, "_solve_space", _cr_drift_ss)])
@@ -8053,8 +8050,8 @@ def _cr_dflip(planner, h, p_max, **k):
 _crd5 = _cr_solve(force=False, extra=[*_CR_DESC, (_wf_mod, "_dhw_build", _cr_dflip)])
 R.check("a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn",
         _crd5.desc == ["both"] and getattr(_crd5, "dflips", 0) == 9 and len(getattr(_crd5, "rounds", [])) == 1
-        and _crd5.rounds[0][1].plan[1] is getattr(_crd5, "dlast", None)
-        and _crd5.shipped.kept[1] is _crd5.rounds[0][1].requirement
+        and _crd5.rounds[0][1].plan.dhw is getattr(_crd5, "dlast", None)
+        and _crd5.shipped.requirement is _crd5.rounds[0][1].plan.requirement
         and not np.any(np.asarray(_crd5.shipped.dhw) > 0),
         f"flips {getattr(_crd5, 'dflips', 0)}; descended arms {_crd5.desc}; {_crd5.ok[2]}")
 
@@ -8063,11 +8060,9 @@ R.check("a descended arm whose self-pricing rounds do not converge ships its las
 # its ban held, and ships only where it still ranks lower than the incumbent's last round (_hot_water_better
 # forced either way at that one call). The candidate pass is handed the incumbent's own requirement and the coil
 # read of its walk.
-def _cr_adopt(opt, h, planner, solve_space, objective, p_max, incumbent, wood_temps=None):
-    _cr_rec.setdefault("adopt", []).append((wood_temps, opt._dhw_requirement))
-    moved = np.roll(incumbent[1], 4)
-    space, status, _ = solve_space(moved, incumbent[0])
-    return space, moved, status
+def _cr_adopt(opt, h, planner, solve_space, p_max, incumbent, wood_temps=None):
+    _cr_rec.setdefault("adopt", []).append((wood_temps, incumbent.requirement))
+    return solve_space(np.roll(incumbent.dhw, 4), incumbent.requirement, incumbent.space)
 
 
 def _cr_hwb_at(won):
@@ -8090,7 +8085,7 @@ def _cr_adopt_ok(row):
         return False
     planner, h = row.hp
     kept, ban = rounds[0][1], np.asarray(rounds[1][0], dtype=bool)
-    return (adopt[0][1] is kept.requirement and adopt[0][0] is not None and bool(np.any(ban))
+    return (adopt[0][1] is kept.plan.requirement and adopt[0][0] is not None and bool(np.any(ban))
             and np.allclose(adopt[0][0], _cr_real_fc(planner, h, kept.walked[2], kept.walked[1]), atol=0.0))
 
 
@@ -8102,13 +8097,12 @@ R.check("an adopted priced-switch candidate re-prices with its ban held and ship
         f"{_crd6[True].ok[2]}; rounds {len(getattr(_crd6[True], 'rounds', []))}")
 R.check("and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored",
         _cr_adopt_ok(_crd6[False]) and _cr_ships_round(_crd6[False], 0)
-        and _crd6[False].shipped.kept[0] is getattr(_crd6[False], "rounds", [(None, None)])[0][1].avail,
+        and _crd6[False].shipped.avail is getattr(_crd6[False], "rounds", [(None, None)])[0][1].plan.avail,
         f"{_crd6[False].ok[2]}; rounds {len(getattr(_crd6[False], 'rounds', []))}")
 
 
-# When _self_priced_rounds breaks on round 0 (np.array_equal), score is None and space_of is skipped;
-# _self_priced_descent evaluates objective(*plan[:2], None, avail) with that round's saved avail, matching
-# _solve_space's score even after loop B shifts opt._space_avail.
+# When _self_priced_rounds breaks on round 0 (np.array_equal) no space solve runs: the incumbent goes to the ranking at the
+# score and availability of its own record, whatever the switch candidate carries, and is what comes back where it ranks lower.
 _cr_fb_args: list = []
 
 
@@ -8121,127 +8115,104 @@ def _cr_fb_cap(*a):
 _cr_solve(force=False, opt={"clamp_planned_levels": True, **_CR_STOPS},
           extra=[(_wf_mod, "_self_priced_descent", _cr_fb_cap)])
 _cr_fb_opt, _cr_fb_h, _cr_fb_planner, _cr_fb_spof, _cr_fb_obj, _cr_fb_pmax, _cr_fb_plan = _cr_fb_args
-for _cr_fb_i in np.flatnonzero(_cr_fb_plan[0] > 0.5)[::-1]:  # the last space step whose hot-water block charges a stop
+for _cr_fb_i in np.flatnonzero(_cr_fb_plan.space > 0.5)[::-1]:  # the last space step whose hot-water block charges a stop
     _cr_fb_dhw0 = np.zeros(_cr_fb_h.n_steps, dtype=float)
     _cr_fb_dhw0[max(0, int(_cr_fb_i) - 2):int(_cr_fb_i)] = _cr_fb_pmax
-    _cr_fb_sp0, _cr_fb_st0, _cr_fb_sc0 = _cr_fb_spof(_cr_fb_dhw0, None)
-    if _cr_fb_opt._space_avail is not None:
+    _cr_fb_first = _cr_fb_spof(_cr_fb_dhw0, "req0", None)
+    if _cr_fb_first.avail is not None:
         break
-_cr_fb_dhw1 = np.roll(_cr_fb_dhw0, 4)
-_cr_fb_avail0, _cr_fb_req0 = _cr_fb_opt._space_avail, _cr_fb_opt._dhw_requirement
-_cr_fb_avail1 = np.zeros(_cr_fb_h.n_steps)
-_cr_fb_wrong_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_avail1))
-_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_sp0, _cr_fb_dhw0, None))
+_cr_fb_moved = plan_record(
+    _cr_fb_first.space * 0.5, np.roll(_cr_fb_dhw0, 4), "candidate", -1.0, np.zeros(_cr_fb_h.n_steps), "req1")
+_cr_fb_none_sc = float(_cr_fb_obj(_cr_fb_first.space, _cr_fb_dhw0, None))
 _cr_fb_dr = _cr_fb_opt.model.dhw_draw_rates(np.asarray(_cr_fb_h.step_hours, dtype=float) % 24.0)
-_cr_fb_solves, _cr_fb_scores, _cr_fb_obj_calls = [], [], []
+_cr_fb_solves, _cr_fb_ranked = [], []
 
 
 def _cr_fb_build(planner, h, p_max, **k):
-    sch = _cr_fb_dhw0 if k.get("placement_ban") is None else _cr_fb_dhw1
-    return SimpleNamespace(schedule=np.array(sch, dtype=float), draw_rates=_cr_fb_dr), (
-        _cr_fb_req0 if k.get("placement_ban") is None else "req1")
-
-
-def _cr_fb_avoid(opt, h, planner, space_of, objective, p_max, incumbent, wood_temps=None):
-    opt._space_avail, opt._dhw_requirement = _cr_fb_avail1, "req1"
-    return _cr_fb_sp0 * 0.5, _cr_fb_dhw1, "candidate"
-
-
-def _cr_fb_obj_spy(*a, **k):
-    _cr_fb_obj_calls.append(a)
-    return _cr_fb_obj(*a, **k)
-
-
-def _cr_fb_hwb(opt, h, dr, inc, cand):
-    _cr_fb_scores.append((inc[0], cand[0]))
-    return False
+    own = _cr_fb_first if k.get("placement_ban") is None else _cr_fb_moved
+    return SimpleNamespace(schedule=np.array(own.dhw, dtype=float), draw_rates=_cr_fb_dr), own.requirement
 
 
 with _sa_mk.patch.object(_wf_mod, "_dhw_build", _cr_fb_build), \
-        _sa_mk.patch.object(_wf_mod, "_avoid_priced_switches", _cr_fb_avoid), \
-        _sa_mk.patch.object(_wf_mod, "_hot_water_better", _cr_fb_hwb):
+        _sa_mk.patch.object(_wf_mod, "_avoid_priced_switches", lambda *a, **k: _cr_fb_moved), \
+        _sa_mk.patch.object(_wf_mod, "_hot_water_better", lambda opt, h, dr, inc, cand: _cr_fb_ranked.append((inc, cand)) or False):
     _cr_fb_out = _wf_mod._self_priced_descent(
-        _cr_fb_opt, _cr_fb_h, _cr_fb_planner,
-        lambda d, w: _cr_fb_solves.append(d) or (_cr_fb_sp0, "optimal", 0.0),
-        _cr_fb_obj_spy, _cr_fb_pmax, (_cr_fb_sp0, _cr_fb_dhw0, _cr_fb_st0))
-R.check("when _self_priced_rounds breaks on round 0 (score is None), _self_priced_descent evaluates "
-        "objective(*plan[:2], avail) using each round's saved avail",
-        _cr_fb_avail0 is not None and len(_cr_fb_solves) == 0 and len(_cr_fb_scores) == 1
-        and len(_cr_fb_obj_calls) == 2 and abs(_cr_fb_scores[0][0] - _cr_fb_sc0) < 1e-12
-        and abs(_cr_fb_scores[0][0] - _cr_fb_wrong_sc) > 1e-3
-        and abs(_cr_fb_scores[0][0] - _cr_fb_none_sc) > 1e-3
-        and abs(_cr_fb_scores[0][1] - float(_cr_fb_obj(_cr_fb_sp0 * 0.5, _cr_fb_dhw1, _cr_fb_avail1))) < 1e-12
-        and _cr_fb_out[1] is not None and _cr_fb_opt._space_avail is _cr_fb_avail0
-        and _cr_fb_opt._dhw_requirement is _cr_fb_req0,
-        f"avail0 {_cr_fb_avail0 is not None}; solves {len(_cr_fb_solves)}; scores {_cr_fb_scores}; "
-        f"sc0 {_cr_fb_sc0} wrong {_cr_fb_wrong_sc}")
+        _cr_fb_opt, _cr_fb_h, _cr_fb_planner, lambda *a: _cr_fb_solves.append(a), _cr_fb_obj, _cr_fb_pmax, _cr_fb_first)
+_cr_fb_inc, _cr_fb_cand = _cr_fb_ranked[0]
+R.check("when _self_priced_rounds breaks on round 0, each side is ranked at its own record's score and availability, and "
+        "the incumbent's record comes back whole",
+        _cr_fb_first.avail is not None and not _cr_fb_solves and len(_cr_fb_ranked) == 1
+        and _cr_fb_inc.objective_value == _cr_fb_first.objective_value != _cr_fb_none_sc
+        and abs(float(_cr_fb_obj(_cr_fb_inc.space, _cr_fb_inc.dhw, _cr_fb_inc.avail)) - _cr_fb_inc.objective_value) < 1e-12
+        and (_cr_fb_cand.objective_value, _cr_fb_cand.avail is _cr_fb_moved.avail, _cr_fb_cand.requirement) == (-1.0, True, "req1")
+        and _cr_fb_out.plan is _cr_fb_inc and _cr_fb_inc.avail is _cr_fb_first.avail and _cr_fb_inc.requirement == "req0",
+        f"solves {len(_cr_fb_solves)}; {[(a.objective_value, b.objective_value) for a, b in _cr_fb_ranked]}; "
+        f"first {_cr_fb_first.objective_value} none {_cr_fb_none_sc}")
 
 # _self_priced_rounds pins space_demand to p_max only where dhw > 1e-6 and space >= headroom - 1e-3,
 # and breaks on the round-end W convergence check when W settles within atol without exact schedule equality.
-_cr_sr_opt = SimpleNamespace(_space_avail=None, _dhw_requirement=None,
-                             config=SimpleNamespace(clamp_planned_levels=False, duty_switch_off_seconds=(0.0, 0.0)),
+_cr_sr_opt = SimpleNamespace(config=SimpleNamespace(clamp_planned_levels=False, duty_switch_off_seconds=(0.0, 0.0)),
                              model=SimpleNamespace(params=SimpleNamespace(min_electrical_power=1.0)))
 _cr_sr_h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None)
 _cr_sr_dhw = np.array([1.0, 1e-6, 1.0, 0.0])
 _cr_sr_sp = np.array([5.0 - 1e-3, 5.0, 1.0, 5.0])
 _cr_sr_seen: list[list[float]] = []
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 5.0)), \
-        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, p, pm: (p.space, np.asarray(p.dhw, float), p.space)), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_seen.append(np.asarray(k["space_demand"], float).tolist())
             or SimpleNamespace(schedule=_cr_sr_dhw, draw_rates=None), "r_pin")):
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
-                                lambda d, s: (s, "ok", 0.0), 6.0, (_cr_sr_sp, _cr_sr_dhw, "ok"), None)
+                                lambda d, r, s: plan_record(s, d), None, 6.0, plan_record(_cr_sr_sp, _cr_sr_dhw), None)
 _cr_sr_calls: list[int] = []
 _cr_sr_wt_calls: list[int] = []
 _cr_sr_fb_builds: list[int] = []
 _cr_sr_fb_spaces: list[int] = []
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
-        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, p, pm: (p.space, np.asarray(p.dhw, float), p.space)), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_calls.append(len(_cr_sr_calls))
             or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_calls)), draw_rates=None), "r_conv")):
     _wf_mod._self_priced_rounds(_cr_sr_opt, _cr_sr_h, SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.zeros(4)),
-                                lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+                                lambda d, r, s: plan_record(s, d), None, 6.0, plan_record(np.zeros(4), np.zeros(4)), None)
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
-        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, p, pm: (p.space, np.asarray(p.dhw, float), p.space)), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_wt_calls.append(len(_cr_sr_wt_calls))
             or SimpleNamespace(schedule=np.full(4, 1.0 + 1e-5 * len(_cr_sr_wt_calls)), draw_rates=None), "r_wt")):
     _wf_mod._self_priced_rounds(
         _cr_sr_opt, _cr_sr_h,
         SimpleNamespace(_dhw_coil_wood_forecast=lambda h, s, d: np.full(4, 0.5 if float(d[0]) >= 1.0 + 2e-5 - 1e-9 else 0.0)),
-        lambda d, s: (s, "ok", 0.0), 6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+        lambda d, r, s: plan_record(s, d), None, 6.0, plan_record(np.zeros(4), np.zeros(4)), None)
 with _sa_mk.patch.object(_wf_mod.duty_legs, "space_headroom", lambda *a: np.full(4, 6.0)), \
-        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, s, d, pm: (s, np.asarray(d, float), s)), \
+        _sa_mk.patch.object(_wf_mod, "_walk_inputs", lambda o, p, pm: (p.space, np.asarray(p.dhw, float), p.space)), \
         _sa_mk.patch.object(_wf_mod, "_dhw_build", lambda p, h, pm, **k: (
             _cr_sr_fb_builds.append(len(_cr_sr_fb_builds))
             or SimpleNamespace(schedule=np.full(4, 1.0 if len(_cr_sr_fb_builds) % 2 else 2.0), draw_rates=None), "r_fb")):
     _cr_sr_fb_out = _wf_mod._self_priced_rounds(
         _cr_sr_opt, _cr_sr_h,
         SimpleNamespace(_dhw_coil_wood_forecast=lambda *a: np.full(4, float(min(len(_cr_sr_fb_builds), 6)))),
-        lambda d, s: _cr_sr_fb_spaces.append(len(_cr_sr_fb_spaces)) or (s, "ok", 9.9),
-        6.0, (np.zeros(4), np.zeros(4), "ok"), None)
+        lambda d, r, s: _cr_sr_fb_spaces.append(len(_cr_sr_fb_spaces)) or plan_record(s, d, score=9.9),
+        lambda s, d, avail: float(d[0]), 6.0, plan_record(np.zeros(4), np.zeros(4)), None)
 R.check("_self_priced_rounds pins space_demand at dhw > 1e-6 and space >= headroom - 1e-3, and breaks on W convergence",
         _cr_sr_seen == [[6.0, 5.0, 1.0, 5.0]] and len(_cr_sr_calls) == 2 and len(_cr_sr_wt_calls) == 3
-        and len(_cr_sr_fb_builds) == 7 and len(_cr_sr_fb_spaces) == 6 and _cr_sr_fb_out.score is None,
+        and len(_cr_sr_fb_builds) == 7 and len(_cr_sr_fb_spaces) == 6 and _cr_sr_fb_out.plan.objective_value == 1.0 and _cr_sr_fb_out.plan.requirement == "r_fb",
         f"demands {_cr_sr_seen}; conv calls {len(_cr_sr_calls)}; wt {len(_cr_sr_wt_calls)}; "
-        f"fb {len(_cr_sr_fb_builds)}/{len(_cr_sr_fb_spaces)} score={_cr_sr_fb_out.score}")
+        f"fb {len(_cr_sr_fb_builds)}/{len(_cr_sr_fb_spaces)} score={_cr_sr_fb_out.plan.objective_value}")
 
 # The candidate pass builds at the coil read it is handed, else at the zero-power forecast (the no-coil and
 # all-off paths), on the switch fixture above.
 _cr_wt_seen: list = []
 _cr_wt = np.full(_bp_sw_opt.config.n_steps, 61.5)
 for _cr_wt_arg in ({"wood_temps": _cr_wt}, {}):
-    _bp_sw_opt._dhw_requirement, _bp_sw_opt._space_avail = _bp_sw_req, _bp_sw_avail
     _wf_mod._avoid_priced_switches(
         _bp_sw_opt, _bp_sw_h,
         SimpleNamespace(_build_dhw_requirements=lambda h, **k: _cr_wt_seen.append(k.get("wood_temps"))
                         or _bp_sw_planner._build_dhw_requirements(h, **k),
                         _dhw_coil_wood_forecast=lambda h, *a: None,
                         _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None)),
-        lambda dhw, warm: (np.asarray(warm, float), "candidate", 0.0), lambda *a: 0.0, _bp_sw_pmax,
-        _bp_sw_incumbent, **_cr_wt_arg)
+        lambda dhw, requirement, warm: plan_record(np.asarray(warm, float), dhw, status="candidate", requirement=requirement),
+        _bp_sw_pmax, _bp_sw_incumbent, **_cr_wt_arg)
 R.check("the priced-switch candidate is built at the coil read it is handed, else at the zero-power forecast",
         len(_cr_wt_seen) == 2 and _cr_wt_seen[0] is _cr_wt and _cr_wt_seen[1] is None,
         f"wood temps seen {[None if w is None else float(np.max(w)) for w in _cr_wt_seen]}")
@@ -8275,20 +8246,19 @@ R.check("the all-off arm's coil-present predicate is stable over the plans one s
 # ships that round's build, never the incoming plan's requirement.
 def _cr_stub_loop(moves):
     calls = []
-    opt = SimpleNamespace(_dhw_requirement="incoming")
     planner = SimpleNamespace(
         _dhw_coil_wood_forecast=lambda h, heat, dhw: dhw + 1.0,
         _build_dhw_requirements=lambda h, **k: (
             calls.append(k) or SimpleNamespace(schedule=k["wood_temps"] if moves else np.ones(4)), f"r{len(calls)}"))
     h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None, held_kw=None, dhw_pins=None, space_pins=None)
     real_walk = _wf_mod._walk_inputs
-    _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
+    _wf_mod._walk_inputs = lambda o, p, p_max: (p.space, np.asarray(p.dhw, float), p.space)
     try:
-        out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), None, 6.0,
-                            (np.zeros(4), np.zeros(4), "optimal"), "off", np.zeros(4))
+        out = _cr_real_loop(None, h, planner, lambda d, r, w: plan_record(np.zeros(4), d, requirement=r), None, 6.0,
+                            plan_record(np.zeros(4), np.zeros(4), requirement="incoming"), "off", np.zeros(4))
     finally:
         _wf_mod._walk_inputs = real_walk
-    return out, len(calls), opt._dhw_requirement
+    return out, len(calls), None if out is None else out[0].requirement
 
 
 _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
@@ -8754,7 +8724,7 @@ _rmt_cost_2d = _rmt_tf.peak_cost(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
 _rmt_batch = _rmt_tf.peak_cost_batch(
     np.vstack([_rmt_pw_2d, np.zeros(96)]), np.full(96, 1.0), _rmt_bill_2d
 )
-_rmt_smooth = _rmt_tf.peak_cost_smooth(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
+_rmt_smooth = one_row(_rmt_tf.peak_cost_batch)(_rmt_pw_2d, np.full(96, 1.0), _rmt_bill_2d)
 R.check(
     "today's already-billed peak shields today only, leaving tomorrow at k-th peak (#4663)",
     abs(_rmt_thr - 4.5) < 1e-9
@@ -8779,14 +8749,14 @@ _rmt_ts = np.linspace(-2e-3, 2e-3, 4001)
 _rmt_rows = np.tile(_rmt_xs, (_rmt_ts.size, 1))
 _rmt_rows[:, 3] += _rmt_ts
 _rmt_bv = _rmt_tf._plateau_aware_topk_sum_batch(_rmt_rows, 3)
-_rmt_sv = np.array([_rmt_tf._plateau_aware_topk_sum(r, 3) for r in _rmt_rows])
+_rmt_sv = np.array([one_row(_rmt_tf._plateau_aware_topk_sum_batch)(r, 3) for r in _rmt_rows])
 _rmt_max_jump = float(np.max(np.abs(np.diff(_rmt_bv))))
 _rmt_nan_row = np.array([5.0, float("nan"), 4.0, 3.0])
 R.check(
-    "plateau top-k blends continuously across _PEAK_TIE_BAND with scalar/batch parity (#4659)",
+    "plateau top-k blends continuously across _PEAK_TIE_BAND each row as it is alone (#4659)",
     _rmt_max_jump < 1e-3
     and np.array_equal(_rmt_bv, _rmt_sv)
-    and np.isnan(_rmt_tf._plateau_aware_topk_sum(_rmt_nan_row, 2))
+    and np.isnan(one_row(_rmt_tf._plateau_aware_topk_sum_batch)(_rmt_nan_row, 2))
     and np.isnan(_rmt_tf._plateau_aware_topk_sum_batch(_rmt_nan_row[None, :], 2)[0]),
     f"max_jump={_rmt_max_jump:.6f} eq={np.array_equal(_rmt_bv, _rmt_sv)}",
 )
@@ -8797,7 +8767,7 @@ R.check(
     "shared _logistic_weights and _rows_with_positive match expected values (#4692)",
     abs(float(_rmt_lw[1]) - 0.5) < 1e-12
     and list(_rmt_rp) == [1]
-    and _rmt_tf._smooth_topk_sum_batch(_rmt_xs[None, :], 3, 0.05)[0] == _rmt_tf._smooth_topk_sum(_rmt_xs, 3, 0.05),
+    and _rmt_tf._smooth_topk_sum_batch(_rmt_xs[None, :], 3, 0.05)[0] == one_row(_rmt_tf._smooth_topk_sum_batch)(_rmt_xs, 3, 0.05),
     f"lw={_rmt_lw} rp={_rmt_rp}",
 )
 
@@ -9305,8 +9275,8 @@ def _r12_terms(two, upper, lower, batch=False):
     room, up, low = np.full(5, upper), np.full(5, upper), np.full(5, lower)
     band = (np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 2.0))
     if not batch:
-        return opt._comfort_terms(room, up, low, *band)
-    return tuple(float(t[1]) for t in opt._comfort_terms_batch(*[np.stack([x, x]) for x in (room, up, low)], *band))
+        return comfort_row(opt, room, up, low, *band)
+    return tuple(float(t[1]) for t in comfort_rows(opt, *[np.stack([x, x]) for x in (room, up, low)], *band))
 
 
 _r12_pairs = {
@@ -11252,10 +11222,10 @@ def _cbs_cycle_need(combi):
     """A cycle due on a combi store or a tank of its own: the steps after it asked for its temperature, and how many of them a plan pays for."""
     opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant("pump outlet 55 C, combi" if combi else "pump outlet 55 C", dhw_enabled=True, buffer_tank_volume=300.0, buffer_max_temp=70.0,
                                                pump_max_outlet_c=65.0)), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7))
-    opt.optimize(inputs=_pf_inputs(
+    res = opt.optimize(inputs=_pf_inputs(
         initial_state=replace(_pf_state(50.0), dhw_hours_since_legionella=330.0), prices=np.where(np.arange(48) < 16, 0.5, 1.5), outdoor_temps=np.zeros(48),
         wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
-    need, top = opt._dhw_requirement, float(opt.model.params.dhw_legionella_temp)
+    need, top = res._dhw_requirement, float(opt.model.params.dhw_legionella_temp)
     hit = bool(np.any(need.owed >= top - 1e-9))
     after = np.arange(need.size) > int(np.argmax(need.owed >= top - 1e-9))
     return hit, int(np.sum(np.asarray(need)[after] >= top - 1e-9)), int(np.sum(need.owed[after] >= top - 1e-9))
@@ -11267,12 +11237,9 @@ R.check("a due cycle on a two-tank combi store asks for no post-peak hold steps,
         _cbs_need[True] == (True, 0, 0) and _cbs_need[False] == (True, 0, 0), repr(_cbs_need))
 
 
-from heatpump_optimizer import dhw_charges as _cbs_dc  # noqa: E402
-
-
 def _cbs_miss_and_tap(res, opt):
     """Peak tank shortfall under requirement (K) and tap temperature at peak need (°C)."""
-    p, need, traj = opt.model.params, np.asarray(opt._dhw_requirement), np.asarray(res.dhw_temp_trajectory)[1:]
+    p, need, traj = opt.model.params, np.asarray(res._dhw_requirement), np.asarray(res.dhw_temp_trajectory)[1:]
     k_peak = int(np.argmax(need))
     inlet = p.dhw_inlet_reference
     tap = inlet + p.dhw_effectiveness * (traj[k_peak] - inlet) if p.one_store else traj[k_peak]
@@ -11289,7 +11256,7 @@ def _cbs_full_breach(res, opt):
         draw_rates=opt.model.dhw_draw_rates((np.arange(n) * 0.25) % 24.0),
         dt_hours=0.25,
     )
-    return float(_bp_dp.hot_water_breach_cost(opt._dhw_requirement, full, res.prices))
+    return float(_bp_dp.hot_water_breach_cost(res._dhw_requirement, full, res.prices))
 
 
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
@@ -11347,7 +11314,7 @@ R.check("the unpriced descent's starts are clipped to the bound no stop cuts",
 
 def _cbs_worked(house, plain=False):
     """``house`` solved: the result, the whole solves, hot-water builds, tank steps, searches and objective evaluations it took, and what
-    each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing."""
+    each greedy pass bought for what it was asked. ``plain`` reuses nothing."""
     volume, loss, out, prices, ceiling = house
     n, count, bought, om, Model = len(prices), {"solves": 0, "builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
     build, step, run, greedy = DhwPlanner._build_dhw_requirements, Model.simulate_dhw_step, om._lbfgsb_run, DhwPlanner._plan_dhw_cheapest_first
@@ -11372,7 +11339,6 @@ def _cbs_worked(house, plain=False):
                                _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
             _sa_mk.patch.multiple(DhwPlanner, _build_dhw_requirements=tally("builds", build), _plan_dhw_cheapest_first=buys), \
             _sa_mk.patch.object(_PfOpt, "_optimize_with_dhw", tally("solves", _PfOpt._optimize_with_dhw)), \
-            _sa_mk.patch.object(_cbs_dc, "WALK_STEPS", 10**9 if plain else _cbs_dc.WALK_STEPS), \
             _sa_mk.patch.object(Model, "simulate_dhw_step", tally("steps", step)):
         opt = _PfOpt(Model(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=55.0, heat_loss_coefficient=loss)),
                      _PfCfg(horizon_hours=n // 4, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
@@ -11384,43 +11350,40 @@ def _cbs_worked(house, plain=False):
 
 _cbs_half = np.arange(48) / 4 % 12
 _cbs_dips = (250.0, 0.2, 0.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.5)
-_cbs_slow, _cbs_paid = _cbs_worked(_cbs_dips), _cbs_worked(_cbs_dips, plain=True)
-# R12-F5 joined with hotwater-f1: measured 2 builds, 3 434 steps vs 8 840 without early walk stop.
-R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps; null: "
-        "with every walk to the horizon's end it takes more steps",
-        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and _cbs_slow[1]["steps"] < 10_000 and _cbs_slow[1]["steps"] < _cbs_paid[1]["steps"], repr((_cbs_slow[1], _cbs_paid[1])))
+_cbs_slow = _cbs_worked(_cbs_dips)
+R.check("the work is bounded in counts, no clock: 250 L filled to its limit over two price dips is solved once, in under 12 hot-water builds and 10 000 tank steps",
+        _cbs_slow[1]["solves"] == 1 and 0 < _cbs_slow[1]["builds"] < 12 and 0 < _cbs_slow[1]["steps"] < 10_000, repr(_cbs_slow[1]))
 R.check("and that house's hot water stays served",
         _cbs_slow[0].dhw_breach_cost <= _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]) + 1e-6,
         repr((_cbs_slow[0].dhw_breach_cost, _cbs_full_breach(_cbs_slow[0], _cbs_slow[3]), _cbs_slow[0].objective_value)))
 _cbs_both = [_cbs_worked((250.0, 0.22, 9.0, _cbs_dips[3], 21.3), plain) for plain in (False, True)]
-R.check("reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
+R.check("reuse changes the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
         {k: v for k, v in _cbs_both[1][2].items()} == _cbs_both[0][2] and all(len(v) == 1 for v in _cbs_both[0][2].values()) and len(_cbs_both[0][2]) >= 1
         and all(np.array_equal(getattr(_cbs_both[0][0], n), getattr(_cbs_both[1][0], n)) for n in ("power_schedule", "dhw_power_schedule", "objective_value", "dhw_breach_cost"))
-        and _cbs_both[0][1]["evals"] <= _cbs_both[1][1]["evals"] and _cbs_both[0][1]["steps"] < _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
+        and _cbs_both[0][1]["evals"] <= _cbs_both[1][1]["evals"], repr([w[1] for w in _cbs_both]))
 
 
 def _cbs_loop(told, plans, first="optimal", first_refused=0.0):
     """The cap repair on stubs, from a plan scoring 5: ``told`` says round by round whether a ceiling was lowered, ``plans`` how each solve
-    ends, ``(status, score)`` or ``(status, score, refused_kw)``. The rounds run, what ships, and whose hot-water requirement is left on the optimizer."""
+    ends, ``(status, score)`` or ``(status, score, refused_kw)``. The rounds run, what ships, and its hot-water requirement."""
     def plan(status, score, refused=0.0):
-        return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0,
+        return SimpleNamespace(status=status, objective_value=score, dhw_breach_cost=0.0, _dhw_requirement=score,
                                power_schedule=(_cbs_sp + refused).tolist(), dhw_power_schedule=_cbs_hot.tolist())
     ran, lowered = [], iter(told)
     ref_map = {float((_cbs_sp + first_refused)[0]): np.full(_cbs_sp.size, first_refused)}
     for entry in plans:
         ref = entry[2] if len(entry) > 2 else 0.0
         ref_map[float((_cbs_sp + ref)[0])] = np.full(_cbs_sp.size, ref)
-    me = SimpleNamespace(_space_avail=None, _dhw_requirement=5.0, _limits=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
+    me = SimpleNamespace(_limits=None, _tighten_buffer_caps=lambda *a, **k: next(lowered),
                          model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0, dhw_charge_below=0),
                                                simulate_trajectory=lambda power_schedule, **k: (None,) * 5 + (ref_map[float(power_schedule[0])], None, None)))
 
     def solve(starts):
         ran.append(len(starts))
-        me._dhw_requirement = plans[len(ran) - 1][1]
         return plan(*plans[len(ran) - 1])
     got = _PfOpt._repair_throttled_buffer_caps(
         me, _dsp_om.WeatherSeries(outdoor_temps=np.zeros(4)), None, plan(first, 5.0, first_refused), np.full(4, 5.0), 0.25, np.ones(4), None, None, solve)
-    return len(ran), got.objective_value, me._dhw_requirement
+    return len(ran), got.objective_value, got._dhw_requirement
 
 
 _cbs_ran = [_cbs_loop(told, [("optimal", s) for s in scores]) for told, scores in (
@@ -11452,56 +11415,35 @@ R.check("a day whose every price is 0, or below it, is solved as any other: a pl
 
 # --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
 R.section("The work limit counts what one start after the other runs")
-from functools import partial as _wl_partial  # noqa: E402
 from heatpump_optimizer.lockstep import run_together as _wl_together  # noqa: E402
 
 
-def _wl_house(run_in_order, outlet, outdoor, slab, phase):
-    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how each start ran."""
-    ran, spent, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
+def _wl_house(together, outlet, outdoor, slab, phase):
+    """A two-floor house under a low supply ceiling: its plan, its work against the limit, and how many starts ran at a time."""
+    spent, side, h, descend = [], [], np.arange(48) / 4, _dsp_om._multi_start_minimize
 
     def descended(*args, **kwargs):
         res = descend(*args, **kwargs)
         spent.append(res.evaluations)
         return res
 
-    def noted(work, count):
-        def start(index, law, shared):
-            out = work(index, law, shared)
-            ran.append((index, law, out[1]))
-            return out
-        return run_in_order(start, count)
-
     opt = _DspOpt(
         _DspTM(_DspTP(two_zone_enabled=True, dhw_enabled=True, pump_max_outlet_c=outlet, heat_loss_coefficient=0.25)),
         _DspCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.0, max_temp=23.0))
-    with _sa_mk.patch.object(_dsp_om, "run_in_order", noted), _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
+    with _sa_mk.patch.object(_dsp_om, "run_together", lambda works: side.append(len(works)) or together(works)), \
+            _sa_mk.patch.object(_dsp_om, "_multi_start_minimize", descended):
         res = opt.optimize(inputs=solve_inputs(
             initial_state=_UnState(room_temperature=20.5, slab_temperature=slab, upper_floor_temperature=20.5,
                                        lower_floor_temperature=20.5, buffer_tank_temperature=30.0, dhw_temperature=45.0),
             prices=1.2 + 0.8 * np.sin(2 * np.pi * (h - phase) / 12), outdoor_temps=np.full(48, outdoor), wind_speeds=np.zeros(48),
             precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
-    return np.asarray(res.power_schedule).tobytes(), sum(spent), ran
+    return np.asarray(res.power_schedule).tobytes(), sum(spent), max(side)
 
 
-def _wl_alone(work, count):
-    """``run_in_order`` as it was before the starts ran side by side."""
-    ran = []
-    for i in range(count):
-        ran += _wl_together([_wl_partial(work, i, any(not isinstance(o, Exception) and o[1] for o in ran))])
-    return ran
-
-
-_wl_pairs = [(_wl_house(_dsp_om.run_in_order, *house), _wl_house(_wl_alone, *house))
+_wl_pairs = [(_wl_house(_wl_together, *house), _wl_house(lambda works: [_wl_together([work])[0] for work in works], *house))
              for house in ((31.0, 0.0, 23.0, 3), (30.5, 2.0, 22.0, 3), (31.5, 2.0, 22.0, 0), (31.5, 2.0, 23.0, 3))]
-_wl_twice = [{i for i, law, _ in side[2] if law and (i, False, False) in side[2]} for side, _ in _wl_pairs]
-_wl_turned = [[i for i, law, turned in side[2] if turned and not law] for side, _ in _wl_pairs]
-R.check(
-    "starts side by side ship the plan of one after the other and spend the same of the work limit, where starts ran twice and where one turned behind another",
-    all(side[:2] == one[:2] and side[1] > 0 for side, one in _wl_pairs) and any(_wl_twice) and any(len(t) > 1 for t in _wl_turned)
-    and all(len(one[2]) < len(side[2]) for (side, one), twice in zip(_wl_pairs, _wl_twice) if twice),
-    f"evaluations {[(side[1], one[1]) for side, one in _wl_pairs]}, twice {_wl_twice}, turned {_wl_turned}",
-)
+R.check("starts side by side ship the plan of one after the other and spend the same of the work limit",
+        all(side == one and side[1] > 0 and side[2] > 1 for side, one in _wl_pairs), f"{[(side[1:], one[1:]) for side, one in _wl_pairs]}")
 
 R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
 import itertools as _nz_it  # noqa: E402
@@ -12061,11 +12003,11 @@ _nz_kstate = _NzState(room_temperature=20.4, upper_floor_temperature=20.4, lower
                       slab_temperature=24.3, buffer_tank_temperature=31.0, outdoor_temperature=-4.0)
 _nz_air = np.array([[20.0, 18.2, 23.4, 21.1]]), np.array([[20.0, 19.4, 17.1, 21.9]])
 _nz_frozen = [
-    *_nz_two._comfort_terms(_nz_air[0][0], *(a[0] for a in _nz_air), np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0)),
+    *comfort_row(_nz_two, _nz_air[0][0], *(a[0] for a in _nz_air), np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0)),
     _nz_zs.thermostat_demand_kw(_nz_two.model, _nz_kstate, 21.0, (-4.0, 5.0, 0.7, 120.0), 0.25),
     _nz_two._stored_thermal_energy(_nz_kstate, caps={"room": 20.0, "slab": 23.0}),
     _nz_slab_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
-    _nz_two._terminal_cost(np.linspace(0.5, 1.5, 3), np.full(3, -4.0))[0](*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
+    end_cost(_nz_two, np.linspace(0.5, 1.5, 3), np.full(3, -4.0))(*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
 ]
 R.check(
     "two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them",
@@ -12229,10 +12171,9 @@ _nz_score_runs = {
     for tz, dhw in ((True, False), (True, True), (False, True))
 }
 _nz_zs_2d = _nz_sd.zone_scores(
-    lambda a, b, lo, hi: (float(np.sum(np.maximum(lo[0] - a[1:], 0) + np.maximum(lo[1] - b[1:], 0)
-                                       + np.maximum(a[1:] - hi[0], 0) + np.maximum(b[1:] - hi[1], 0))), 0.25),
+    lambda air, lo, hi: (float(np.sum(np.maximum(lo - air[:, 1:], 0) + np.maximum(air[:, 1:] - hi, 0))), 0.25),
     {"house": np.array([0.0, 17.0, 24.0]), "attic": np.array([0.0, 19.0, 18.0])},
-    True, np.array([[18.0, 18.0], [20.0, 20.0]]), np.array([[23.0, 23.0], [22.0, 22.0]]),
+    np.array([[18.0, 18.0], [20.0, 20.0]]), np.array([[23.0, 23.0], [22.0, 22.0]]),
     {"energy": 4.0}, 9.25,
 )
 R.check(
@@ -12372,15 +12313,14 @@ _nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0
 _nz_o3 = _nz_opt(_nz_three)
 
 
-def _nz_priced(rows, *args, held=True):
+def _nz_priced(rows, *args):
     """A batch whose lowest point moves with the linear floor price, as a zone group's does."""
     return np.sum((np.atleast_2d(rows) - 2.0 * _nz_o3._floor_l1_scale) ** 2, axis=1)
 
 
 _nz_kept = _dsp_om._multi_start_minimize(
     lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
-    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
-    free_batch=_dsp_om.partial(_nz_priced, held=False))
+    move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3))
 R.check(
     "a zone group's plain start descends again at the full floor price: its descent at the lower price is not taken for it (D9-s1-01)",
     np.all(np.abs(_nz_kept.ends - 2.0) < 1e-2) and _nz_o3._floor_l1_scale > 0.999, repr(_nz_kept.ends),
@@ -13489,6 +13429,122 @@ R.check(
     _fr_stamped["hot water"] == (False, 32) and _fr_stamped["hot water blocked on a cold tank"] == (True, 32)
     and _fr_stamped["space"] == (False, 0), repr(_fr_stamped))
 
+R.section("R13-SEAM-SOLVE-RECORD: one objective row, one record of a plan")
+# #5348: every pair of emitters, one plan through both forms of the objective. Null: the pairs without a slab upstairs.
+_sr_gap, _sr_slab = {}, {}
+for _sr_up, _sr_low in ((u, w) for u in ("radiators", "floor") for w in ("radiators", "floor")):
+    _sr_opt = _DspOpt(_DspTM(_DspTP.from_config(_un_house(two_zone=True, dhw=False, upper_floor_emitter=_sr_up, lower_floor_emitter=_sr_low))),
+                      _DspCfg(horizon_hours=4, time_step_minutes=15))
+    _sr_seen, _sr_real = [], _sr_opt._solve_objectives
+    _sr_opt._solve_objectives = lambda h, _real=_sr_real, _seen=_sr_seen: _seen.append(_real(h)) or _seen[-1]
+    _sr_opt.optimize(inputs=solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, slab_temperature=22.0), prices=np.linspace(1.0, 2.0, 16), outdoor_temps=np.full(16, -5.0),
+        start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+    _sr_plan, (_, _sr_one, _sr_rows, _) = np.full(16, 2.0), _sr_seen[-1]
+    _sr_gap[_sr_up, _sr_low] = _sr_one(_sr_plan) - _sr_rows(np.stack([_sr_plan * 0.5, _sr_plan]))[1]
+    _sr_price = _sr_opt._terminal_cost(np.ones(16), np.full(16, -5.0))
+    _sr_slab[_sr_up, _sr_low] = [float(_sr_price({name: np.full((1, 2), deg if name == "upper_slab" else 15.0)
+                                                  for name in ("room", "slab", "upper", "lower", "buffer", "upper_slab")})[0]) for deg in (15.0, 20.0)]
+R.check("a plan costs the same alone and as a row of a batch, whatever heats either floor (#5348)",
+        set(_sr_gap.values()) == {0.0}, repr(_sr_gap))
+R.check("heat left in an upper slab beside a lower one lowers the objective; without one upstairs its track is not read",
+        _sr_slab["floor", "floor"][1] < _sr_slab["floor", "floor"][0] - 1.0
+        and all(_sr_slab["radiators", low][0] == _sr_slab["radiators", low][1] for low in ("radiators", "floor")), repr(_sr_slab))
+
+
+# #5259: peaks billed on several days, one day above three of a tie. A descent has a slope at the tie, whatever stands above it; plans are
+# ranked by the bill itself. Null: one peak, and days the horizon has no more of than the bill counts, keep the pair they had.
+def _sr_slope(days, k, hinge=_bt_tar.DESCENT_HINGE_KW):
+    bill = _bt_tar.PeakBilling(threshold_kw=2.0, price_per_kw=20.0, window_minutes=60, dt_hours=1.0, peaks_averaged=k, window_days=np.arange(len(days)))
+    plans = np.stack([days, np.array(days) - 1e-4 * (np.arange(len(days)) == 0)])
+    cost = _bt_tar.peak_cost_batch(plans, np.zeros(len(days)), bill, hinge)
+    return float(cost[0] - cost[1]) / 1e-4, [float(_bt_tar.peak_cost(plan, np.zeros(len(days)), bill)) for plan in plans] == cost.tolist()
+
+
+_sr_tied = ([7.0, 7.0, 7.0, 7.0, 12.0], [7.0] * 5, [7.0, 9.0, 10.0, 11.0, 12.0])
+R.check("a day tied with the last one billed has a slope on a descent whatever stands above the tie, and plans are ranked by the bill itself (#5259)",
+        _sr_slope(_sr_tied[0], 3)[0] > 5.0 and _sr_slope(_sr_tied[1], 3)[0] > 5.0
+        and all(_sr_slope(days, 3, None)[1] for days in _sr_tied), repr([(_sr_slope(d, 3), _sr_slope(d, 3, None)) for d in _sr_tied]))
+
+
+def _sr_pair_moves(**bill):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(**{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, "horizon_hours": 24, **bill}))
+    return _dsp_om._descent_pair(opt, sum, max) != (sum, max)
+
+
+_sr_pairs = [_sr_pair_moves(), _sr_pair_moves(peak_distinct_days=True, peak_count=2, horizon_hours=48), _sr_pair_moves(peak_count=1),
+             _sr_pair_moves(peak_distinct_days=True), _sr_pair_moves(peak_price_per_kw=0.0)]
+R.check("only where the bill averages fewer peaks than the horizon offers does a solve without a start price leave the objective to descend (#5259)",
+        _sr_pairs == [True, True, False, False, False], repr(_sr_pairs))
+def _sr_descent_heat(start_price):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(cycling_cost=start_price))
+    opt._approach = _hdr_runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5)
+    plan = np.array([[0.0, 0.0, 2.0, 2.0, 2.0]])
+    return [np.array_equal(_dsp_om._shipped_and_received(opt, plan, None, None, descent)[2], plan) for descent in (None, _dsp_om._RELAXED)]
+
+
+R.check("a descent of a solve that prices no start takes the heat of the learned approach as the objective does; one that prices starts leaves it out",
+        [_sr_descent_heat(0.0), _sr_descent_heat(0.5)] == [[False, False], [False, True]], repr([_sr_descent_heat(0.0), _sr_descent_heat(0.5)]))
+_sr_ends_of = lambda count, dhw: _dsp_om._commit_runs(
+    _DspOpt(_DspTM(_DspTP()), _DspCfg(peak_price_per_kw=60.0, peak_count=count, peak_distinct_days=False)), None,
+    (None, None, lambda rows, *plan: np.sum(rows, axis=1) + len(plan), None), [np.array([[3.0, 3.0], [1.0, 2.0]]), np.zeros(2)], dhw, 1)[0].tolist()
+R.check("of a multi-start's ends the plan the true objective scores lowest is committed, beside hot water and without (#5259)",
+        [_sr_ends_of(3, dhw) for dhw in (None, np.zeros(2))] == [[1.0, 2.0]] * 2, repr(_sr_ends_of(3, None)))
+
+# #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
+_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(s.result, track)[-1]) for field, track in (
+    ("room_temperature", "room_temp_trajectory"), ("slab_temperature", "slab_temp_trajectory"))] for name, s in _fr_all.items()}
+R.check("the saving settles the heat the published walk ends with (#5119)", all(gap == [0.0, 0.0] for gap in _sr_ends.values()), repr(_sr_ends))
+
+
+# The reference and the plan end on the same people's heat: a learned profile flat at g saves what a configured g does. Without the
+# hour in the reference's step the saving booked 2.0 and more of the 0.15 kW between them, on both paths.
+def _sr_gains_saving(dhw, learned):
+    params = dataclasses.replace(_DspTP(two_zone_enabled=False, dhw_enabled=dhw), **(
+        {"internal_gains_profile": [0.45] * 24} if learned else {"internal_gains": 0.45}))
+    return _DspOpt(_DspTM(params), _DspCfg(horizon_hours=24, time_step_minutes=60)).optimize(inputs=solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, slab_temperature=24.0), prices=1.5 + np.sin(np.arange(24) / 3.0),
+        outdoor_temps=np.full(24, -5.0), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))).predicted_savings
+
+
+_sr_gains = {dhw: _sr_gains_saving(dhw, True) - _sr_gains_saving(dhw, False) for dhw in (False, True)}
+R.check("a learned day of people's heat at one level saves what the same configured heat does, with hot water and without",
+        all(abs(gap) < 0.5 for gap in _sr_gains.values()), repr(_sr_gains))
+
+
+# #5198, #5486: a re-plan given up before its ranking hands back the very record it was given. Control: an adopted one does not.
+def _sr_replan(schedule, solve, better=False):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg())
+    first = plan_record(np.array([3.0, 1.0, 1.0, 1.0]), np.array([0.0, 2.0, 0.0, 0.0]), score=10.0, avail=np.ones(4), requirement=np.full(4, 45.0))
+    planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *_a: None)
+    with _sa_mk.patch.object(_dsp_om, "_dhw_build", lambda *_a, **_k: (SimpleNamespace(schedule=np.array(schedule)), np.full(4, 50.0))), \
+            _sa_mk.patch.object(_dsp_om, "_hot_water_better", lambda *_a: better):
+        return opt._co_optimize(SimpleNamespace(step_hours=np.arange(4) / 4.0, dt=0.25), first, solve_space=solve, p_max=3.0, planner=planner) is first
+
+
+def _sr_boom(*_a):
+    raise RuntimeError("the candidate's solve")
+
+
+_sr_other = lambda dhw, owed, _warm: plan_record(np.zeros(4), dhw, score=1.0, avail=np.zeros(4), requirement=owed)  # noqa: E731
+_sr_stands = [_sr_replan([0.0, 2.0, 0.0, 0.0], _sr_boom), _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_boom),
+              _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_other), _sr_replan([1.0, 0.0, 0.0, 0.0], _sr_other, better=True)]
+R.check("a hot-water re-plan that repeats, raises or ranks no lower hands back the plan it was given, its limits with it (#5198, #5486)",
+        _sr_stands == [True, True, True, False], repr(_sr_stands))
+
+
+# #5222: an objective that raises ends the space solve in a failed plan no other ranks under. Control: a sound one solves.
+def _sr_space(objective):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=1, time_step_minutes=15))
+    h = SimpleNamespace(n_steps=4, dt=0.25, prices=np.ones(4), space_blocked=False, space_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None)
+    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a: np.sum(rows, axis=1))
+
+
+_sr_failed, _sr_sound = _sr_space(_sr_boom), _sr_space(lambda x, *_a: float(np.sum(x)))
+R.check("a space solve whose objective raises ends as a failed plan (#5222)",
+        _sr_failed.status.startswith("failed (") and _sr_failed.objective_value == np.inf
+        and _sr_sound.status == "optimal" and _sr_sound.objective_value == 0.0, f"{_sr_failed.status} {_sr_sound.status}")
+
 R.section("R12-OWNER-NIGHT-MINIMUM: night_min_offset floor and comfort band")
 from datetime import date as _no_date  # noqa: E402
 from heatpump_optimizer import away as _no_away  # noqa: E402
@@ -13904,7 +13960,7 @@ R.check(
 )
 
 R.section("R12-SURV-b3-tariff: zero-threshold and zero-window guards in tariff.py")
-_tb3_neg_zero = _rmt_tf._smooth_topk_sum(np.array([-5.0, 0.0]), 1, 0.1)
+_tb3_neg_zero = one_row(_rmt_tf._smooth_topk_sum_batch)(np.array([-5.0, 0.0]), 1, 0.1)
 _tb3_batch_k0 = _rmt_tf._smooth_topk_sum_batch(np.array([[1.0, 2.0]]), 0, 0.1)
 _tb3_mask_tariff = _rmt_tf.CapacityTariff(peak_hours=((17, 19),), offpeak_factor=0.5, window_minutes=60)
 _tb3_wf0 = _rmt_tf.window_factors(_tb3_mask_tariff, datetime(2026, 2, 1, 12, 0, tzinfo=UTC), 0)

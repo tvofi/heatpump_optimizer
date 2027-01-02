@@ -124,51 +124,29 @@ def scored(objective: Callable[..., float], *plan: Any) -> PlanScore:
 
 
 def zone_scores(
-    comfort: Callable[..., tuple[float, float]], temps: Mapping[str, np.ndarray], two_zone: bool,
+    comfort: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[float, float]], airs: Mapping[str, np.ndarray],
     floors: np.ndarray, ceilings: np.ndarray, shared: Mapping[str, float], total: float,
 ) -> PlanScore:
     """The objective's terms with its comfort penalty split into each zone's
-    minimum and the rest, all of it priced by ``comfort``, the objective's own.
+    minimum and the rest, all of it priced by ``comfort``, the objective's own,
+    which takes the zones' air as ``[K, n + 1]``.
 
     A zone's share is the penalty with no ceiling and every other zone resting
     on its minimum, where it owes nothing. Two-dimensional ``floors`` carry
-    one row per zone group, so every entry in ``temps`` is scored by its own
-    row regardless of its id.
+    one row per zone group; one series is every zone's.
     """
-    if floors.ndim == 2:
-        zones = list(temps)
-        resting = {zone: np.concatenate([f[:1], f]) for zone, f in zip(zones, floors)}
-        held = {zone: (temps[zone][1:], f) for zone, f in zip(zones, floors)}
-    else:
-        zones = [zone for zone in temps if (zone != "house") == two_zone]
-        floor_rest = np.concatenate([floors[:1], floors])
-        resting = {zone: floor_rest for zone in temps}
-        held = {zone: (temps[zone][1:], floors) for zone in zones}
-    penalty, pull = comfort(*temps.values(), floors, ceilings)
+    air = np.stack([np.asarray(track, dtype=float) for track in airs.values()])
+    owed = np.broadcast_to(floors, (len(air), np.shape(floors)[-1]))
+    resting = np.concatenate([owed[:, :1], owed], axis=1)
+    penalty, pull = comfort(air, floors, ceilings)
     below = {
-        (FLOOR, zone): comfort(*(t if z == zone else resting[z] for z, t in temps.items()), floors, np.full_like(floors, np.inf))[0]
-        for zone in zones
+        (FLOOR, zone): comfort(np.where(np.arange(len(air))[:, None] == k, air, resting), floors, np.full_like(floors, np.inf))[0]
+        for k, zone in enumerate(airs)
     }
     return PlanScore(
         total, {**{(term, ""): cost for term, cost in shared.items()}, ("comfort", ""): pull,
                 **below, ("ceiling", ""): penalty - sum(below.values())},
-        held)
-
-
-def score_groups(
-    comfort_batch: Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
-    groups: Sequence[Any], zone_air: np.ndarray, floors: np.ndarray, ceilings: np.ndarray,
-    shared: Mapping[str, float], total: float,
-) -> PlanScore:
-    """``zone_scores`` for zone groups whose comfort pricing takes ``[1, K, n + 1]``."""
-    def _comfort(*rows_and_bounds: np.ndarray) -> tuple[float, float]:
-        penalty, pull = comfort_batch(
-            np.stack(rows_and_bounds[:-2], axis=0)[None], rows_and_bounds[-2], rows_and_bounds[-1])
-        return float(penalty[0]), float(pull[0])
-
-    return zone_scores(
-        _comfort, {group.group_id: zone_air[k] for k, group in enumerate(groups)},
-        True, floors, ceilings, shared, total)
+        {zone: (air[k][1:], owed[k]) for k, zone in enumerate(airs)})
 
 
 class RunWhy(NamedTuple):
