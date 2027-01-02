@@ -45,6 +45,8 @@ Should: the options page refuses an entity whose unit is not a power's, and the 
 Run, one plan, 23:00, rooms 21.0 (floor 19), limit 0 kW, hot water blocked, tank 30 °C: ceilings 3.5, 3.5; heating 3.5 kW in each of the first four steps, hot water 0. The same with the tank at 50 °C: 0, 0. So the limit is no limit, for water this pump will not make, for as long as the mode stands.
 Should: one question to the tank, the solver's own (`_dhw_requirement`: windows, away, blocked), for 3 and 8 alike.
 
+On the head 9938aaf5c6ec, whose tank floor follows the windows: 17:00, the same house, tank 30 °C, hot water blocked: ceilings 3.5, 3.5, and no heating in the first four steps at that hour's price. So the limit is still lifted inside the windows and two hours before them, no longer all night.
+
 ## 9. Who is told, and how often. Must be settled. Code.
 "One repair notice while it is set" (`power_limit_gives_way_at`) is a fact of one plan: it comes when the house nears its floor and goes when the pump has run. In the standing-limit arm the pump starts 14 times in two days. Should: the notice follows "a limit under the lowest level stands". The note names neither R13-SEAM-NOTICES (raised with its entry, kept over a reload) nor R13-MESSAGE-PATH (one table of messages).
 
