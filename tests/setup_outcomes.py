@@ -66,11 +66,13 @@ import warnings  # noqa: E402
 from collections import Counter  # noqa: E402
 from collections.abc import Iterator, Mapping  # noqa: E402
 from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
-from dataclasses import fields  # noqa: E402
+from dataclasses import fields, replace  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 from pathlib import Path  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 from typing import Any  # noqa: E402
+
+from zoneinfo import ZoneInfo  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -118,6 +120,8 @@ from heatpump_optimizer.tariff import (  # noqa: E402
 from profiles import comfort_rows, house_kind, prices, solve_inputs, unswept_kinds, weather  # noqa: E402
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
+#: The zone of a house that names none, and the one the double's clock has outside a house.
+ZONE = dt_util.DEFAULT_TIME_ZONE
 PR_BUDGET_SECONDS = 300
 CURATED_REL = "dev/audit/config/setup_curated.json"
 BUNDLES_REL = "dev/audit/config/bundles.json"
@@ -349,57 +353,45 @@ class _FakeHttpSession:
         return _FakeHttpResponse(200, self._forecast_payload)
 
 
+def _reads(curve: Any, at: datetime) -> float:
+    """A day's curve of quarters at ``at``, by that instant's own clock."""
+    return float(curve[(at.hour * 4 + at.minute // 15) % len(curve)])
+
+
+def _quarters(now: datetime, days_on: int = 0) -> list[datetime]:
+    """Every quarter of a local day, ``days_on`` after the one ``now`` is in: 92 or 100 where the clock changes."""
+    day = dt_util.as_local(now).replace(hour=0, minute=0, second=0, microsecond=0, fold=0) + timedelta(days=days_on)
+    begin, end = (edge.astimezone(timezone.utc) for edge in (day, day + timedelta(days=1)))
+    return [(begin + timedelta(minutes=15 * q)).astimezone(day.tzinfo) for q in range(round((end - begin) / timedelta(minutes=15)))]
+
+
 def _tibber_payload(px: np.ndarray, now: datetime) -> dict[str, Any]:
-    """Build a Tibber GraphQL quarter-hour payload covering yesterday..tomorrow."""
-    base = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    today_rows = [
-        {
-            "startsAt": (base + timedelta(minutes=15 * q)).isoformat(),
-            "total": float(px[q % len(px)]),
-            "level": "NORMAL",
-        }
-        for q in range(96)
-    ]
-    tomorrow_rows = [
-        {
-            "startsAt": (base + timedelta(days=1, minutes=15 * q)).isoformat(),
-            "total": float(px[q % len(px)]),
-            "level": "NORMAL",
-        }
-        for q in range(96)
-    ]
-    return {
-        "data": {
-            "viewer": {
-                "homes": [
-                    {"currentSubscription": {"priceInfo": {"today": today_rows, "tomorrow": tomorrow_rows}}}
-                ]
-            }
-        }
+    """Build a Tibber GraphQL quarter-hour payload of today and tomorrow."""
+    days = {
+        name: [{"startsAt": at.isoformat(), "total": _reads(px, at), "level": "NORMAL"} for at in _quarters(now, on)]
+        for name, on in (("today", 0), ("tomorrow", 1))
     }
+    return {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": days}}]}}}
 
 
 def _price_entity_attrs(px: np.ndarray, now: datetime) -> dict[str, Any]:
-    base = now.replace(hour=0, minute=0, second=0, microsecond=0)
     return {
         "unit_of_measurement": "SEK/kWh",
-        "raw_today": [
-            {"start": (base + timedelta(minutes=15 * q)).isoformat(), "value": float(px[q % len(px)])}
-            for q in range(96)
-        ],
-        "raw_tomorrow": [
-            {"start": (base + timedelta(days=1, minutes=15 * q)).isoformat(), "value": float(px[q % len(px)])}
-            for q in range(96)
-        ],
+        **{name: [{"start": at.isoformat(), "value": _reads(px, at)} for at in _quarters(now, on)]
+           for name, on in (("raw_today", 0), ("raw_tomorrow", 1))},
     }
 
 
 def _open_meteo_payloads(so: np.ndarray, now: datetime, *, include_solar: bool) -> tuple[dict[str, Any], dict[str, Any]]:
-    base = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
-    times_15 = [(base + timedelta(minutes=15 * q)).isoformat().replace("+00:00", "Z") for q in range(288)]
-    rad_15 = [float(so[q % len(so)]) if include_solar else 0.0 for q in range(288)]
-    times_h = [(base + timedelta(hours=h)).isoformat().replace("+00:00", "Z") for h in range(72)]
-    rad_h = [float(so[(h * 4) % len(so)]) if include_solar else 0.0 for h in range(72)]
+    base = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
+
+    def sun(step: timedelta, count: int) -> tuple[list[str], list[float]]:
+        at = [base + step * k for k in range(count)]
+        return ([t.isoformat().replace("+00:00", "Z") for t in at],
+                [_reads(so, dt_util.as_local(t)) if include_solar else 0.0 for t in at])
+
+    times_15, rad_15 = sun(timedelta(minutes=15), 288)
+    times_h, rad_h = sun(timedelta(hours=1), 72)
     forecast = {
         "minutely_15": {"time": times_15, "shortwave_radiation": rad_15},
         "hourly": {
@@ -510,18 +502,19 @@ def _install_outer_feeds(
     """Wire entity states, weather.get_forecasts, and HTTP session stubs at the outer boundary."""
     ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, datetime(2026, 1, 15)))
     px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float) * price_factor
+    local = dt_util.as_local(now)
     away_on = bool(cfg.get(C.CONF_AWAY_ENABLED, False) or cfg.get(C.CONF_AWAY_PRESENCE_ENTITY))
     for key, ids in _extract_entities(cfg).items():
         for e in ids:
             if key == C.CONF_PRICE_ENTITY:
-                hass.states.set(e, FakeState(f"{px[24]:.2f}", attributes=_price_entity_attrs(px, now)))
+                hass.states.set(e, FakeState(f"{_reads(px, local):.2f}", attributes=_price_entity_attrs(px, now)))
             elif key == C.CONF_WEATHER_ENTITY:
                 hass.states.set(
                     e,
                     FakeState(
                         "cloudy",
                         attributes={
-                            "temperature": float(ot[24]),
+                            "temperature": _reads(ot, local),
                             "temperature_unit": "°C",
                             "wind_speed": 3.0,
                             "wind_speed_unit": "m/s",
@@ -532,23 +525,23 @@ def _install_outer_feeds(
                 hass.states.set(
                     e,
                     FakeState(
-                        _value(key, away_on=away_on) if "outdoor" not in key else f"{ot[24]:.1f}",
+                        _value(key, away_on=away_on) if "outdoor" not in key else f"{_reads(ot, local):.1f}",
                         unit=_unit(key),
                     ),
                 )
 
     weather_entity = cfg.get(C.CONF_WEATHER_ENTITY)
-    h0 = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
+    h0 = now.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0) - timedelta(hours=6)
     fc_rows = [
         {
-            "datetime": (h0 + timedelta(hours=i)).isoformat(),
-            "temperature": float(ot[(i * 4) % len(ot)]),
+            "datetime": at.isoformat(),
+            "temperature": _reads(ot, at),
             "wind_speed": 3.0,
             "precipitation": 0.0,
             "humidity": 85.0,
-            "solar_irradiance": float(so[(i * 4) % len(so)]) if feed_solar else 0.0,
+            "solar_irradiance": _reads(so, at) if feed_solar else 0.0,
         }
-        for i in range(60)
+        for at in (dt_util.as_local(h0 + timedelta(hours=i)) for i in range(60))
     ]
 
     async def _handle_get_forecasts(call: Any) -> dict[str, Any]:
@@ -612,6 +605,112 @@ def _seed_frequencies(coord: cm.HeatPumpOptimizerCoordinator, kw_per_hz: float, 
             coord._learned.freq_map.observe(float(hz), kw_per_hz * float(hz), low, high)
 
 
+#: Settings a solve must hold as they are stored: its field -> what the setting and its default are called in ``const``. Written
+#: here and not read off the product's own tables: a setting its reader drops would be dropped on both sides.
+PLAIN_COMFORT = {
+    "target_temp": "TARGET_TEMP", "min_temp": "MIN_TEMP", "max_temp": "MAX_TEMP", "night_min_offset": "NIGHT_MIN_OFFSET",
+    "comfort_temp_day": "COMFORT_TEMP_DAY", "comfort_temp_night": "COMFORT_TEMP_NIGHT",
+    "day_start_hour": "DAY_START_HOUR", "day_end_hour": "DAY_END_HOUR",
+    "comfort_temp_day_weekend": "COMFORT_TEMP_DAY_WEEKEND", "comfort_temp_night_weekend": "COMFORT_TEMP_NIGHT_WEEKEND",
+    "day_start_hour_weekend": "DAY_START_HOUR_WEEKEND", "day_end_hour_weekend": "DAY_END_HOUR_WEEKEND",
+    "price_weight": "PRICE_WEIGHT", "price_risk_lambda": "PRICE_RISK_LAMBDA", "pv_export_price": "PV_EXPORT_PRICE",
+    "comfort_weight": "COMFORT_WEIGHT", "cycling_cost": "CYCLING_COST",
+}
+PLAIN_PLANT = {
+    "room_thermal_mass": "HOUSE_THERMAL_MASS", "slab_thermal_mass": "SLAB_THERMAL_MASS", "slab_heat_transfer": "SLAB_HEAT_TRANSFER",
+    "heat_loss_coefficient": "HOUSE_HEAT_LOSS_COEFFICIENT", "upper_floor_heat_loss": "UPPER_FLOOR_HEAT_LOSS",
+    "lower_floor_heat_loss": "LOWER_FLOOR_HEAT_LOSS", "lower_floor_thermal_mass": "LOWER_FLOOR_THERMAL_MASS",
+    "inter_zone_transfer": "INTER_ZONE_TRANSFER", "buffer_tank_volume": "BUFFER_TANK_VOLUME", "buffer_max_temp": "BUFFER_MAX_TEMP",
+    "window_area": "WINDOW_AREA", "max_electrical_power": "HEAT_PUMP_MAX_POWER", "min_electrical_power": "HEAT_PUMP_MIN_POWER",
+    "cop_nominal": "HEAT_PUMP_COP_NOMINAL", "dhw_tank_volume": "DHW_TANK_VOLUME", "dhw_setpoint": "DHW_SETPOINT",
+    "dhw_min_temp": "DHW_MIN_TEMP", "dhw_daily_consumption": "DHW_DAILY_CONSUMPTION", "dhw_idle_min_temp": "DHW_IDLE_MIN_TEMP",
+    "dhw_schedule_enabled": "DHW_SCHEDULE_ENABLED", "comfort_ceiling": "MAX_TEMP",
+}
+
+
+def stored_figure(stored: Mapping[str, Any], name: str) -> Any:
+    """The setting ``CONF_<name>`` as the house stores it, else the default it ships with."""
+    return stored.get(getattr(C, f"CONF_{name}"), getattr(C, f"DEFAULT_{name}", None))
+
+
+def stored_band(stored: Mapping[str, Any], at: datetime, away_c: float, group: Mapping[str, Any] | None = None) -> tuple[float, float, float]:
+    """(lowest, target, highest) room temperature the settings ask for at ``at`` by the house's own clock, °C.
+
+    ``away_c``: the temperature of an empty house, infinite in one that is lived in. ``group``: one stored zone group, whose own
+    figures stand before the house's. A weekend figure that is not stored is the weekday's.
+    """
+    local = dt_util.as_local(at)
+
+    def figure(name: str) -> float:
+        own = stored_figure(stored, f"{name}_WEEKEND") if local.weekday() >= 5 else None
+        return float(stored_figure(stored, name) if own is None else own)
+
+    is_day = figure("DAY_START_HOUR") <= local.hour + local.minute / 60.0 < figure("DAY_END_HOUR")
+    low, high = float(stored_figure(stored, "MIN_TEMP")), float(stored_figure(stored, "MAX_TEMP"))
+    target = figure("COMFORT_TEMP_DAY" if is_day else "COMFORT_TEMP_NIGHT")
+    if group is not None:
+        low, high = (kept if (own := group.get(key)) is None else float(own) for key, kept in (("comfort_min_c", low), ("comfort_max_c", high)))
+        if (own := group.get("comfort_day_c" if is_day else "comfort_night_c")) is not None:
+            target = min(max(float(own), low), high)
+    return min(low, away_c) - (0.0 if is_day else float(stored_figure(stored, "NIGHT_MIN_OFFSET"))), min(target, away_c), high
+
+
+def away_temperature(stored: Mapping[str, Any], hass: FakeHass) -> float:
+    """What the rooms of an empty house are kept at, °C; infinite while somebody is home."""
+    state = hass.states.get(ent) if (ent := stored.get(C.CONF_AWAY_PRESENCE_ENTITY)) else None
+    return float(stored_figure(stored, "AWAY_TEMPERATURE")) if state is not None and state.state == "not_home" else float("inf")
+
+
+def band_faults(stored: Mapping[str, Any], away_c: float, times: list[datetime], bands: tuple[Any, ...]) -> list[str]:
+    """Where the comfort band a solve held, ``(target, lowest, highest)`` for each step, is not the one the settings ask for then.
+
+    A guard may hold a room warmer than its stored minimum, never colder.
+    """
+    target, low, high = (np.atleast_2d(np.asarray(track, dtype=float)) for track in bands[:3])
+    groups = list(stored.get(C.CONF_ZONE_GROUPS) or ()) if len(target) > 1 else [None]
+    wrong: Counter[str] = Counter()
+    first: dict[str, str] = {}
+    for row, group in enumerate(groups):
+        for step, at in enumerate(times):
+            want_low, want, want_high = stored_band(stored, at, away_c, group)
+            got_low, got, got_high = float(low[row, step]), float(target[row, step]), float(high[row, step])
+            for name, fine, has, asked in (
+                ("lowest", got_low >= want_low - 1e-6, got_low, want_low), ("target", abs(got - want) < 1e-6, got, want),
+                ("highest", abs(got_high - want_high) < 1e-6, got_high, want_high)):
+                if not fine:
+                    text = f"comfort band: {name} {has:g} °C where the settings ask for {asked:g}"
+                    wrong[text] += 1
+                    first.setdefault(text, f"{dt_util.as_local(at):%a %H:%M}")
+    return [f"{text} ({count} steps from {first[text]} by the house's clock)" for text, count in sorted(wrong.items())]
+
+
+#: How far a room may be under its stored minimum while the pump has power left, °C.
+UNDER_FLOOR_K = 0.25
+#: The steps before a cold room in which the pump must have given all it may, and how much of it is all.
+LAGS_H, FLAT_OUT = 2.0, 0.95
+
+
+def cold_rooms(
+    rooms: Mapping[str, Any], lows: Mapping[str, Any], drawn: Any, allowed: Any, times: list[datetime], *, slack: float = UNDER_FLOOR_K,
+) -> list[str]:
+    """The rooms that are colder than the settings allow although the pump could have done more.
+
+    ``rooms``: the temperature at the end of each step, ``lows``: the stored minimum in it, by room. ``drawn`` and ``allowed``: the
+    pump's kW in each step and the most it may draw.
+    """
+    lag = max(1, round(LAGS_H * 3600.0 / (times[1] - times[0]).total_seconds()))
+    faults = []
+    for room, track in rooms.items():
+        short = np.asarray(lows[room], dtype=float) - np.asarray(track, dtype=float)
+        left = [k for k in np.flatnonzero(short > slack)
+                if np.sum(drawn[max(0, k + 1 - lag):k + 1]) < FLAT_OUT * np.sum(allowed[max(0, k + 1 - lag):k + 1])]
+        if left:
+            k = max(left, key=lambda step: short[step])
+            faults.append(f"{room} {track[k]:.1f} °C at {dt_util.as_local(times[k]):%a %H:%M} where the settings allow {lows[room][k]:g}, "
+                          f"with the pump at {drawn[k]:.1f} of {allowed[k]:.1f} kW ({len(left)} steps)")
+    return faults
+
+
 def _group_band(zone: Any, low: float, high: float, away_c: float) -> dict[str, float]:
     """What a zone group's own stored figures put in its solve: its minimum, and its day and night figure inside its limits."""
     low, high = low if zone.min_c is None else zone.min_c, high if zone.max_c is None else zone.max_c
@@ -639,6 +738,7 @@ def _expected_from_stored(
     ec = ec_mod.EntryConfig.from_mapping(stored)
     want_oc = OptimizationConfig.from_mapping(stored)
     want_tp = TM.ThermalParameters.from_config(stored)
+    want_oc = replace(want_oc, **{field: stored_figure(stored, name) for field, name in PLAIN_COMFORT.items()})
 
     away_ent = ec.away_presence_entity
     away_state_obj = hass.states.get(away_ent) if away_ent else None
@@ -666,15 +766,15 @@ def _expected_from_stored(
     # Fresh month returns threshold = float("inf") unconditionally, whether
     # peak_tariff_enabled is True or False (coordinator.py:5399, tariff.py:409-410).
     tariff = CapacityTariff(
-        enabled=ec.peak_tariff_enabled,
-        price_per_kw=ec.peak_tariff_price_per_kw,
-        peaks_averaged=int(ec.peak_tariff_peaks_averaged),
-        window_minutes=int(ec.peak_tariff_window_minutes),
-        months=peak_tariff_months(ec.peak_tariff_months),
-        peak_hours=peak_tariff_hours(ec.peak_tariff_hours),
-        weekdays_only=ec.peak_tariff_weekdays_only,
-        distinct_days=ec.peak_tariff_distinct_days,
-        offpeak_factor=ec.peak_tariff_offpeak_factor,
+        enabled=bool(stored_figure(stored, "PEAK_TARIFF_ENABLED")),
+        price_per_kw=float(stored_figure(stored, "PEAK_TARIFF_PRICE")),
+        peaks_averaged=int(stored_figure(stored, "PEAK_TARIFF_COUNT")),
+        window_minutes=int(stored_figure(stored, "PEAK_TARIFF_WINDOW")),
+        months=peak_tariff_months(stored_figure(stored, "PEAK_TARIFF_MONTHS")),
+        peak_hours=peak_tariff_hours(stored_figure(stored, "PEAK_TARIFF_HOURS")),
+        weekdays_only=bool(stored_figure(stored, "PEAK_TARIFF_WEEKDAYS_ONLY")),
+        distinct_days=bool(stored_figure(stored, "PEAK_TARIFF_DISTINCT_DAYS")),
+        offpeak_factor=float(stored_figure(stored, "PEAK_TARIFF_OFFPEAK_FACTOR")),
     )
     exp_peak_price = tariff.marginal_price_per_kw
     if seed_peaks:
@@ -683,7 +783,7 @@ def _expected_from_stored(
     else:
         exp_peak_thresh = float("inf")
 
-    pv_exp = ec.pv_export_price
+    pv_exp = want_oc.pv_export_price
     if ec.pv_export_price_entity:
         st_exp = hass.states.get(ec.pv_export_price_entity)
         if st_exp is not None:
@@ -744,18 +844,14 @@ def _expected_from_stored(
         "mode_leg_dhw_min_minutes": ec.mode_leg_dhw_min_minutes,
         "mode_leg_heat_min_minutes": ec.mode_leg_heat_min_minutes,
         "serves_duty_legs": want_oc.serves_duty_legs,
-        "price_risk_lambda": ec.price_risk_lambda,
     })
-    if not ec.comfort_learning_enabled:
-        exp_oc["comfort_weight"] = ec.comfort_weight
-    if not ec.wear_autotune_enabled:
-        exp_oc["cycling_cost"] = ec.compressor_cycling_cost
 
     exp_tp = {
         f: getattr(want_tp, f)
         for f in want_tp.__dataclass_fields__
         if not f.startswith("_") and f not in RUNTIME_TP
     }
+    exp_tp |= {field: stored_figure(stored, name) for field, name in PLAIN_PLANT.items()}
     exp_tp["dhw_min_temp"] = dhw_min
     exp_tp["dhw_daily_consumption"] = dhw_cons
 
@@ -785,6 +881,8 @@ def _values_equal(got: Any, want: Any) -> bool:
             return (got > 0) == (want > 0)
         if np.isnan(got) and np.isnan(want):
             return True
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (got, want)):
+        return float(got) == float(want)
     return repr(got) == repr(want)
 
 
@@ -885,14 +983,19 @@ def _run_coordinator_cycles(
     device_states: Mapping[str, Mapping[str, Any]] | None = None,
     follow: house_plant.FollowedDay | None = None,
     price_factor: float = 1.0,
+    zone: str | None = None,
+    start: str | None = None,
 ) -> dict[str, Any]:
     """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds.
 
     Each entity it commands is a device that follows (``house_devices``), found as ``device_states`` has it. The
     integration's own ticks run every minute between the cycles, and each minute is judged against the plan.
     ``do_letgo``: switched Off, then unloaded; ``"unload"``: unloaded while it runs. ``follow``: the house that lives with
-    what the devices ask, and whose sensors the next cycle reads.
+    what the devices ask, and whose sensors the next cycle reads. ``zone`` and ``start``: where the house stands and its own
+    clock at the first cycle, else ``NOW`` in UTC.
     """
+    home = ZoneInfo(zone) if zone else ZONE
+    began = datetime.fromisoformat(start).replace(tzinfo=home).astimezone(timezone.utc) if start else NOW
     unknown = sorted(set(cfg) - KNOWN)
     seen: list[tuple[str, float, Any, Any]] = []
     read_keys: set[str] = set()
@@ -997,6 +1100,18 @@ def _run_coordinator_cycles(
         ec_mod.EntryConfig.values = tr_values
         ec_mod.EntryConfig.from_mapping = classmethod(tr_fm)
 
+    held_bands: dict[int, tuple[list[datetime], tuple[Any, ...]]] = {}
+    solvers: list[HeatPumpOptimizer] = []  # kept, so that no later one takes an earlier one's id
+    real_bounds = HeatPumpOptimizer._build_comfort_bounds
+
+    def _bounds(self, step_hours, n_steps, margins, floors, step_times=None, *args, **kwargs):
+        built = real_bounds(self, step_hours, n_steps, margins, floors, step_times, *args, **kwargs)
+        if step_times is not None and len(step_times) >= n_steps:
+            held_bands.setdefault(id(self), (list(step_times[:n_steps]), built))
+            solvers.append(self)
+        return built
+
+    HeatPumpOptimizer._build_comfort_bounds = _bounds
     real_opt_init = None
     if coord_fault == "drop_away_day":
         away_mod.solve_bands = lambda oc, tp, st=None, wb=(): real_solve_bands(oc, tp, None, wb)
@@ -1019,8 +1134,6 @@ def _run_coordinator_cycles(
         real_opt_init = HeatPumpOptimizer.__init__
 
         def _drop_lambda(self, model, oc):
-            from dataclasses import replace
-
             return real_opt_init(self, model, replace(oc, price_risk_lambda=9.99))
 
         HeatPumpOptimizer.__init__ = _drop_lambda
@@ -1036,8 +1149,9 @@ def _run_coordinator_cycles(
     session = None
     judge: house_devices.Judge | None = None
     try:
+        dt_util.DEFAULT_TIME_ZONE = home
         hass, coord, session = make_hass_and_coord(
-            cfg, climate, price_shape, now=NOW, feed_solar=feed_solar, seed_peaks=seed_peaks, price_factor=price_factor
+            cfg, climate, price_shape, now=began, feed_solar=feed_solar, seed_peaks=seed_peaks, price_factor=price_factor
         )
         cm.async_get_clientsession = lambda _hass, verify_ssl=True: session
         open_meteo.async_get_clientsession = lambda _hass, verify_ssl=True: session
@@ -1048,7 +1162,7 @@ def _run_coordinator_cycles(
                     hass.states.set(ent, FakeState(val, unit="°C"))
         for ent, stands in (device_states or {}).items():
             hass.states.set(ent, FakeState(
-                stands["state"], unit=stands.get("unit"), attributes=stands.get("attributes"), last_updated=NOW - timedelta(hours=1)))
+                stands["state"], unit=stands.get("unit"), attributes=stands.get("attributes"), last_updated=began - timedelta(hours=1)))
         devices, clock = house_devices.Devices(hass), house_devices.Clock(hass)
         judge = house_devices.Judge(cfg, devices, device_states)
         for ent, stands in (device_states or {}).items():
@@ -1082,7 +1196,7 @@ def _run_coordinator_cycles(
             nonlocal d, letgo_s, letgo_calls
             await asyncio.gather(*getattr(hass, "_tasks", []))
             for k in range(n_cycles):
-                begin = NOW + timedelta(minutes=30 * k)
+                begin = began + timedelta(minutes=30 * k)
                 dt_util.freeze(begin)
                 n_s = len(seen)
                 m_c = len(devices.writes)
@@ -1099,7 +1213,7 @@ def _run_coordinator_cycles(
             if do_letgo:
                 t_lg = time.process_time()
                 m_lg = len(devices.writes)
-                end = NOW + timedelta(minutes=30 * n_cycles)
+                end = began + timedelta(minutes=30 * n_cycles)
                 dt_util.freeze(end)
                 if do_letgo != "unload":
                     await coord.async_set_mode(C.MODE_OFF, refresh=False)
@@ -1136,9 +1250,11 @@ def _run_coordinator_cycles(
         solve_record.tariff_fields = real_tariff_fields
         duty_switch.planner_fields = real_planner_fields
         cm.HeatPumpOptimizerCoordinator._pv_export_price = real_pv_export
+        HeatPumpOptimizer._build_comfort_bounds = real_bounds
         if real_opt_init is not None:
             HeatPumpOptimizer.__init__ = real_opt_init
         dt_util.freeze(None)
+        dt_util.DEFAULT_TIME_ZONE = ZONE
 
     solves = [s for s in seen if s[0] == "optimize_in_process"]
     kwh = dhw_kwh = plan_sig = None
@@ -1147,6 +1263,7 @@ def _run_coordinator_cycles(
     over_cap = None
     max_tot = None
     saturated = False
+    plan_faults: list[str] = []
     status = d.get("optimization_status") if isinstance(d, dict) else None
     tp_diff: list[str] = []
     oc_diff: list[str] = []
@@ -1193,6 +1310,12 @@ def _run_coordinator_cycles(
         tp_diff = sorted(f for f, want in exp_tp.items() if not _values_equal(getattr(opt.model.params, f, None), want))
         oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(_solved_field(opt.config, f, want), want))
         cap_diff = not _values_equal(inputs.limits.power_caps_extra, exp_caps)
+        # The double has no clock outside a house; what follows reads the house's own.
+        dt_util.DEFAULT_TIME_ZONE = home
+        try:
+            plan_faults = _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands)
+        finally:
+            dt_util.DEFAULT_TIME_ZONE = ZONE
 
         if compute_realistic_metrics:
             raw_px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
@@ -1270,11 +1393,37 @@ def _run_coordinator_cycles(
         "http_post_calls": session.post_calls if session is not None else 0,
         "http_get_calls": len(session.get_urls) if session is not None else 0,
         "devices": judge.result() if judge is not None else {},
+        "plan_faults": plan_faults,
     }
     if compute_realistic_metrics:
         out_d["owner_one_number"] = owner_score
         out_d["plant_check"] = plant_check
     return out_d
+
+
+def _plan_faults(
+    cfg: Mapping[str, Any], hass: FakeHass, opt: HeatPumpOptimizer, inputs: Any, result: Any,
+    held_bands: Mapping[int, tuple[list[datetime], tuple[Any, ...]]],
+) -> list[str]:
+    """What a plan, and the band its solve held, show against the house's stored settings at the house's own hours."""
+    away_c, times = away_temperature(cfg, hass), list(result.timestamps)
+    faults = band_faults(cfg, away_c, *held_bands[id(opt)]) if id(opt) in held_bands else ["comfort band: no solve of this plan built one"]
+    groups = {str(g["group_id"]): g for g in cfg.get(C.CONF_ZONE_GROUPS) or ()}
+    floors = result.zone_trajectories(opt.model.params.two_zone_enabled)
+    rooms = dict(result.zone_temps) or (
+        {"the upper floor": floors[0], "the lower floor": floors[1]} if floors else {"the room": result.room_temp_trajectory})
+    drawn = np.asarray(result.power_schedule, dtype=float)
+    if len(hot := getattr(result, "dhw_power_schedule", None) or ()):
+        drawn = drawn + np.asarray(hot, dtype=float)
+    allowed = np.full(len(drawn), float(stored_figure(cfg, "HEAT_PUMP_MAX_POWER")))
+    if (caps := inputs.limits.power_caps_extra) is not None:
+        allowed = np.minimum(allowed, np.resize(np.asarray(caps, dtype=float), len(drawn)))
+    if off := cfg.get(C.CONF_QUIET_OFF_WINDOWS):
+        allowed = np.where([house_devices.inside(at, str(off)) for at in times], 0.0, allowed)
+    lows = {room: [stored_band(cfg, at, away_c, groups.get(room))[0] for at in times] for room in rooms}
+    faults += [f"cold in the plan: {cold}" for cold in
+               cold_rooms({room: track[1:] for room, track in rooms.items()}, lows, drawn, allowed, times)]
+    return faults
 
 
 def proof(
@@ -3001,6 +3150,7 @@ def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "", strict: 
     if over_cap is not None and over_cap > 1e-6:
         errs.append(f"{prefix}over_cap={over_cap}")
     told = res.get("devices") or {}
+    errs.extend(f"{prefix}{fault}" for fault in res.get("plan_faults") or ())
     errs.extend(f"{prefix}{fault}" for fault in (*told.get("faults", ()), *(f"refused call: {r}" for r in told.get("refused", ()))))
     return errs
 
