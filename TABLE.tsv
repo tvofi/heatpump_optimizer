@@ -1,0 +1,104 @@
+kind	file	verdict	reason_or_owner
+contract	CLAUDE.md	RULE	the one statement of the rule; its index rows name a rule and no longer retell it
+contract	dev/governance/roles/fixer.md	applies	step 17: find the owner before adding a fact, extend it, remove the copy the change meets
+contract	dev/governance/roles/fix-review.md	applies	step 15: a new second copy blocks, both places named; the head line lists it among what may block
+contract	dev/governance/roles/designer.md	applies	step 2: the note names the owner of every new fact and how each reader gets it
+contract	dev/governance/roles/design-review.md	applies	step 1: a new fact with no owner, or two, is revise
+contract	dev/governance/roles/architect-planner.md	applies	step 1: a fact with two owners is a finding (on main since #5061); new: a group plans the copy away
+contract	dev/governance/roles/plan-review.md	applies	step 1: a new copy is revise, and so is a fact left with two owners unless deferred or refused with reason
+contract	dev/governance/roles/orchestrator.md	applies	section 9: briefs, records and status link the owner or are rendered from it
+contract	dev/governance/roles/proposal-triage.md	applies	Bar: a list or a check beside a copy that can go is REJECT
+contract	dev/governance/roles/root-cause.md	applies	section 5: where a second copy is the cause, it goes; no list or check beside it while it can
+contract	dev/governance/roles/COMMON.md	applies	What a finding is: how a second copy is proven
+contract	dev/governance/roles/verifier.md	applies	step 3: drive both places; refute what the rule says is not a copy
+contract	dev/governance/dimensions/D5.md	applies	step 2: a fact explained in two documents, with the owner to link to
+contract	dev/governance/dimensions/D6.md	applies	step 3: a code-owned figure in a text that nothing generates or registers
+contract	dev/governance/dimensions/D7.md	applies	step 8 (on main since #5061): the census of facts with two deciders; only its pointer moves, from fixer.md to CLAUDE.md
+contract	dev/governance/dimensions/D11.md	applies	step 3: the whole policy set, and lists an instrument keeps by hand
+contract	dev/governance/dimensions/D14.md	applies	step 5: the barrier against a second copy is its removal
+contract	dev/governance/rules/writing-for-agents.md	applies	a fact another file owns is a pointer
+contract	dev/governance/rules/finding-propagation.md	applies	a stage brief has one owner, the roster group; the text asked for two copies before
+contract	dev/audit/README.md	applies	harness contract: defaults, limits and lists are imported or enumerated, never typed in
+contract	dev/governance/roles/judge.md	does not apply	decides on re-measured numbers; the proof and its attack stand in COMMON.md and verifier.md
+contract	dev/governance/roles/evaluator.md	does not apply	scores objects by decision 0018 and builds nothing; a card is built under fixer.md
+contract	dev/governance/roles/standing.md	does not apply	how a standing seat waits and reads; it already reads refs, not accounts of them
+contract	dev/governance/roles/standing-merge.md	does not apply	runs queue lines; writes no fact of its own
+contract	dev/governance/roles/standing-dispatch.md	does not apply	same; its "Read the ref, not the record" is the rule already applied
+contract	dev/governance/roles/standing-roster.md	does not apply	retired, a pointer
+contract	dev/governance/roles/standing-tick.md	does not apply	retired, a pointer
+contract	dev/governance/dimensions/D0.md	does not apply	searches for cheaper plans; a copied limit goes to D7 as a lead
+contract	dev/governance/dimensions/D1.md	does not apply	lifecycle and store faults; a stored value a person chose is exempt
+contract	dev/governance/dimensions/D2.md	does not apply	physics and mathematics; two places deciding one constant are D7 step 8
+contract	dev/governance/dimensions/D3.md	does not apply	test gaps; the independent value a test states is exempt, and a duty here would invite its deletion
+contract	dev/governance/dimensions/D4.md	does not apply	card and config flow as a user meets them; card against Python defaults are D7 step 8
+contract	dev/governance/dimensions/D8.md	does not apply	each entity against its source; two deciders are D7 step 8
+contract	dev/governance/dimensions/D9.md	does not apply	time and memory only
+contract	dev/governance/dimensions/D10.md	does not apply	its list is fetched from the quality-scale page each round
+contract	dev/governance/dimensions/D12.md	does not apply	considered: its universe is already read from check_scopes.py --population, so there is no duty to add
+contract	dev/governance/dimensions/D13.md	does not apply	its counts are already derived at the window, "none carried from a document or a comment"
+contract	dev/governance/dimensions/D15.md	does not apply	replays recorded data: records of a past state
+contract	dev/governance/dimensions/D16.md	does not apply	writes against the plan; two writers of one fact are D7 step 8
+contract	dev/governance/dimensions/D17.md	does not apply	the feature against its own documented effect; the sentence is D6
+contract	dev/governance/dimensions/DX0.md	does not apply	security, for the owner only
+contract	dev/governance/dimensions/criteria/D4-criteria.md	does not apply	user-interface criteria
+contract	dev/governance/dimensions/criteria/D5-criteria.md	does not apply	S3, "one home per fact", is its own form already, by paragraph; the same fact in other words is D5 step 2
+contract	dev/governance/dimensions/criteria/D9-criteria.md	does not apply	time and memory criteria
+contract	dev/governance/dimensions/criteria/D10-criteria.md	does not apply	quality-scale criteria
+contract	dev/governance/rules/brief-citations.md	does not apply	already holds its own form: derive counts, never carry
+contract	dev/governance/rules/ci-autofix.md	does not apply	what the repair jobs do; no fact is authored here
+contract	dev/governance/rules/claim-files.md	does not apply	claims are records of one diff
+contract	dev/governance/rules/comment-readback.md	does not apply	how a comment is posted
+contract	dev/governance/rules/defect-root-cause.md	does not apply	when an analysis is owed; the countermeasure duty stands in root-cause.md
+contract	dev/governance/rules/delivery-status-tracking.md	does not apply	names the record and its tool; the writer is the orchestrator, whose contract holds the duty
+contract	dev/governance/rules/gate-scoping.md	does not apply	how to run the gate
+contract	dev/governance/rules/ratchet-budgets.md	does not apply	its first payment already names duplicated prose
+contract	.github/PULL_REQUEST_TEMPLATE.md	does not apply	its Figures section already refuses stored figures; a new heading would be a second place for the duty of fixer.md
+contract	AGENTS.md	does not apply	states no policy of its own
+cut	CLAUDE.md	brief-citations row: what the linter refuses	dev/governance/rules/brief-citations.md
+cut	CLAUDE.md	ci-autofix row: do not duplicate, read the summary line, never automate triage	dev/governance/rules/ci-autofix.md
+cut	CLAUDE.md	comment-readback row: why a read-back	dev/governance/rules/comment-readback.md
+cut	CLAUDE.md	finding-propagation row: its first sentence, word for word	dev/governance/rules/finding-propagation.md
+cut	CLAUDE.md	gate-scoping row: what the full path did	dev/governance/rules/gate-scoping.md
+cut	CLAUDE.md	ratchet-budgets row: why there are several caps	dev/governance/rules/ratchet-budgets.md
+cut	CLAUDE.md	fix-review row: what may block	fix-review.md, opening
+cut	CLAUDE.md	"There is exactly one COMMON.md" and SEAT-BLOCK.md as a convenience copy	the COMMON.md row; a convenience copy is what the rule forbids
+cut	CLAUDE.md	tests/README row: a test that re-implements a formula	tests/README.md, and fixer.md step 2
+cut	CLAUDE.md	handover row: a second one is refused	dev/governance/rules/writing-for-agents.md
+cut	CLAUDE.md	"an issue is not the instrument for propagation"; "the owner's ruling, not only the orchestrator"	said by the sentences beside them
+cut	CLAUDE.md	"One per dimension ... Named individually, never as a range"	tools/policy/policy_lint.mjs, index check
+cut	dev/governance/roles/fixer.md	step 17: "one place decides each fact ... or a named check compares them on every run"	CLAUDE.md, the rule
+cut	dev/governance/roles/fixer.md	step 6: the merge-tree command	dev/governance/rules/claim-files.md
+cut	dev/governance/roles/fixer.md	why the reason stands in the commit message	dev/governance/decisions/0010-merge-commits-on-main.md
+cut	dev/governance/roles/fix-review.md	step 5: the three version places	CLAUDE.md rule 4
+cut	dev/governance/roles/fix-review.md	step 13: the merge-tree command	dev/governance/rules/claim-files.md
+cut	dev/governance/roles/fix-review.md	step 11: "(never a block, C5)"	its own opening
+cut	dev/governance/roles/designer.md	step 5: the null control for unconfigured keys	fixer.md step 17
+cut	dev/governance/roles/design-review.md	step 4: the grid of screenshots	fix-review.md step 17
+cut	dev/governance/roles/design-review.md	"(R10-SCORES: 8 -> 4 -> approve)"	spent: history of round 10
+cut	dev/governance/roles/architect-planner.md	the Method line, five names of methods	steps 1, 2, 4, 5 and 7, which carry out each of them
+cut	dev/governance/roles/plan-review.md	"Only approve sends the plan to the owner"	CLAUDE.md, the plan-review.md row (which also names the second revise)
+cut	dev/governance/roles/plan-review.md	step 3: the forbidden moves	architect-planner.md step 6
+cut	dev/governance/roles/orchestrator.md	section 6: the merge-tree command	dev/governance/rules/claim-files.md
+cut	dev/governance/roles/orchestrator.md	section 8: "if the two disagree"	CLAUDE.md; only a pointer is left, so nothing can disagree
+cut	dev/governance/roles/orchestrator.md	section 8: the heading, word for word the one in CLAUDE.md	CLAUDE.md, "Fix it"; the section keeps its number
+cut	dev/governance/roles/orchestrator.md	section 13: when the owner confirms a raise and a policy change	CLAUDE.md rule 2, and "Where the policy is"
+cut	dev/governance/roles/proposal-triage.md	when accepted proposals are built	dev/audit/README.md, phase 12b
+cut	dev/governance/roles/proposal-triage.md	that the pull request records an exemption	dev/governance/rules/ratchet-budgets.md
+cut	dev/governance/roles/COMMON.md	the parts of the harness contract	dev/audit/README.md, "The harness contract"
+cut	dev/governance/roles/COMMON.md	"argument is no finding"; "(builders, traps)" after the audit README	its own section "What a finding is"; the headings of dev/audit/README.md
+cut	dev/governance/roles/COMMON.md	"Provisional; the judge sets it"	judge.md step 6
+cut	dev/governance/roles/verifier.md	what the test stub does differently	dev/audit/README.md, Traps; D1.md, Traps
+cut	dev/governance/dimensions/D5.md	where the criterion is registered	dev/audit/config/objective.json; the file is now named directly, once
+cut	dev/governance/dimensions/D6.md	"Do 1 in round 10, and 2 and 3 in round 11 ..."	spent: both rounds are closed
+cut	dev/governance/dimensions/D6.md	"(unrowed=0)"	what the check prints
+cut	dev/governance/dimensions/D11.md	the rule of one mandate in one place, and its quote	CLAUDE.md, the rule; the quote stands in RULINGS.md
+cut	dev/governance/dimensions/D11.md	the restatement in orchestrator.md section 8, recorded as deliberate	gone: that section is a pointer now
+cut	dev/governance/dimensions/D14.md	"never read GitHub directly"	COMMON.md, "Where you work"
+cut	dev/governance/rules/writing-for-agents.md	"links to the Delivery-status table rather than restating it"	the new sentence above it, and the rule
+cut	dev/governance/rules/finding-propagation.md	"A stage's brief lives in two places, and both must receive it"	changed, not only cut: one owner, the roster group
+cut	dev/audit/README.md	the target is a floor; no seat is credited for dS alone	architect-planner.md, "The programme target"
+cut	dev/programme/RULINGS.md	2026-12-31: the three places, "still to be merged"	policy itself; merged by #5061 (2c64fe34c45). The entry keeps the card test, which is open, and the score ruling
+cut	dev/governance/roles/plan-review.md	"never a third round"; "groups", "over"	the same sentence: after two revise rounds the plan goes to the owner
+cut	dev/governance/rules/finding-propagation.md	"Where two copies disagree, the newer one is right"; "Say which is which in the carry"	changed: the owner is right, never the newer text
+cut	dev/governance/config/policy_known_bad.json	four recorded defects that are now repaired: SEAT-BLOCK.md twice, and two repeated sentences	re-recorded by policy_lint.mjs --record-known-bad
+raise	none	no cap is raised	every file is at or under its recorded cap

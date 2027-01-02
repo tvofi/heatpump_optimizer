@@ -1,0 +1,1 @@
+policy: one source of truth stands once in CLAUDE.md, each contract holds its own duty
