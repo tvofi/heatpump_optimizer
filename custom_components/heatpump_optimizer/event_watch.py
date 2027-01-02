@@ -18,7 +18,7 @@ from .const import (
     SNOW_ROOF_DAYS,
     finite_float,
 )
-from .drift import EvidenceLog, stored_instant, utc_elapsed_seconds, utc_shift
+from .drift import EvidenceLog, not_ahead, stored_instant, utc_elapsed_seconds, utc_shift
 
 
 def _restored_instant(raw: Any, kept: datetime | None) -> datetime | None:
@@ -172,8 +172,8 @@ class FeedOutage:
     def failed(self, now: datetime) -> int:
         """Count one failed cycle; how many there are now."""
         self.cycles += 1
-        if self.since is None or utc_elapsed_seconds(now, self.since) < 0.0:
-            self.since = now  # not ahead: the clock may have been set back since the outage began
+        # Not ahead: the clock may have been set back since the outage began.
+        self.since = not_ahead(self.since, now) or now
         return self.cycles
 
     def ask_reauth(self) -> bool:

@@ -2285,8 +2285,8 @@ try:
         _sf_kept[_sf_name] = ([r["temperature"] for r in _sf_c._weather.rows] == _sf_good, _sf_c._weather.stale_hours() == 0.0)
     R.check("a reply without usable temperatures leaves the held forecast, marked stale (D1-s3-01)",
             set(_sf_kept.values()) == {(True, True)}, f"{_sf_kept}")
-    _sf_half = {n: _sf_wf.forecast_reply_problem(_sf_rows([-1.0] * n + [None] * (24 - n)), _SF_T0, _SF_WX) for n in (11, 12)}
-    R.check("half of the plan's rows with a temperature are enough, fewer are not",
+    _sf_half = {n: _sf_wf.forecast_reply_problem(_sf_rows([-1.0] * n + [None] * (25 - n)), _SF_T0, _SF_WX) for n in (11, 12)}
+    R.check("half of the plan's 24 rows with a temperature are enough, fewer are not",
             _sf_half == {11: f"Forecast for {_SF_WX} carries too few temperatures", 12: None}, f"{_sf_half}")
     R.check("only the rows the plan is made on count: temperatures that start after a day are no forecast of it",
             _sf_wf.forecast_reply_problem(_sf_rows([None] * 24 + [-1.0] * 72), _SF_T0, _SF_WX) is not None
@@ -2424,7 +2424,7 @@ R.check("rows are converted field by field where the entity's unit is not the mo
             [32.0, 1.0, 1.0], [32.0, 3.6, 10.0], [0.0, 3.6, 1.0], [32.0, 3.6, 10.0]], f"{_sf_us} {_sf_mixed}")
 _sf_windowed = _sf_wf._plausible_forecast_rows([{"wind_speed": v, "humidity": h} for v, h in ((100.0, 0.0), (100.1, -0.1), (float("inf"), "x"), (True, None))] + ["x"])
 R.check("a value on its window's edge stays, one past it is dropped, and what is no number is left to its reader; a row that is none goes",
-        _sf_windowed == [{"wind_speed": 100.0, "humidity": 0.0}, {"wind_speed": None, "humidity": None}, {"wind_speed": None, "humidity": "x"},
+        _sf_wf._plausible_forecast_rows(None) == [] and _sf_windowed == [{"wind_speed": 100.0, "humidity": 0.0}, {"wind_speed": None, "humidity": None}, {"wind_speed": None, "humidity": "x"},
                          {"wind_speed": True, "humidity": None}] and _sf_wf._plausible_forecast_rows({"a": 1}) == [], f"{_sf_windowed}")
 _sf_two_rows = _sf_rows([1.0, 2.0])
 R.check("the row that covers an instant: the first before its time, each for its hour, none after the last",
@@ -2434,8 +2434,9 @@ R.check("a reply that is empty or has ended says so", [_sf_wf.forecast_reply_pro
     f"Empty forecast returned for {_SF_WX}", f"Forecast for {_SF_WX} ends before now"])
 _sf_air = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0))
 _sf_air.rows[0].update(humidity=40.0, wind_speed=-1.0, precipitation=-1.0)
+_sf_air.rows[1].update(precipitation=0.5)
 R.check("wind and rain are never below zero, and the humidity is the nearest row's, a percentage or nothing",
-        _sf_air.wind_and_rain(_SF_T0) == (0.0, 0.0) and _sf_air.wind_and_rain(_SF_T0 + timedelta(hours=1)) == (3.0, 0.0) and _sf_air.wind_and_rain(
+        _sf_air.wind_and_rain(_SF_T0) == (0.0, 0.0) and _sf_air.wind_and_rain(_SF_T0 + timedelta(hours=1)) == (3.0, 0.5) and _sf_air.wind_and_rain(
             _SF_T0 + timedelta(hours=9)) == (0.0, 0.0) and [_sf_air.humidity(_SF_T0 + timedelta(hours=h)) for h in (0.4, 0.6)] == [40.0, 70.0]
         and [_sf_wf.WeatherFeed([{"humidity": h}] if h is not None else []).humidity(_SF_T0) for h in (0, 100, 101, -1, "wet", None)] == [0.0, 100.0] + [None] * 4)
 _sf_sunny = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0, solar_irradiance=-5.0))
@@ -2482,6 +2483,7 @@ R.check("the price guess spreads as widely below zero as above (D2-s3-72)",
 _sf_twice = [0.0, 3600.0, 7200.0, 7200.0]
 R.check("a last stamp that is there twice still covers its own width, and no more; null: once (D2-s3-71)",
         [[_sf_step.covering_index(s, at, 900.0) for at in (7200.0, 10799.0, 10800.0)] for s in (_sf_twice, _sf_twice[:3])] == [[3, 3, None], [2, 2, None]]
+        and _sf_step.covering_index([0.0, 7200.0], 14399.0, 900.0) == 1
         and _sf_step.covering_index([5.0, 5.0], 904.0, 900.0) == 1 and _sf_step.covering_index([5.0, 5.0], 905.0, 900.0) is None)
 _sf_late = [datetime(2026, 1, 15, h, tzinfo=_ff_tz.utc) for h in (21, 22, 22)]
 R.check("and so for datetimes", _sf_step.covering_index(_sf_late, _sf_late[2] + timedelta(minutes=59), timedelta(hours=1)) == 2
@@ -2655,6 +2657,8 @@ for _sf_x in _sf_shapes:
         _sf_raised.append((_sf_x, repr(err)))
 R.check("no shape of a Tibber reply raises: each is a named failure, or an account without a contract (D1-s3-71)",
         not _sf_raised and all(isinstance(r, _sf_pm.PriceFailure) or r == [] for r in _sf_read) and len(_sf_read) == 54, f"{_sf_raised[:3]}")
+R.check("and what is wrong with it is named", [_sf_tib.prices_from_tibber_payload(x).kind for x in (None, {"errors": ["x"]}, {}, {"errors": [{"extensions": {"code": "UNAUTHENTICATED"}}]})] == [
+    _sf_pm.NO_PRICES, _sf_pm.RAW, _sf_pm.NO_HOMES, _sf_pm.AUTH])
 R.check("null control: a good reply still gives its rows", _sf_tib.prices_from_tibber_payload(
     _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row], "tomorrow": "x"}}}])) == [
         {"total": 1.0, "starts_at": "2026-01-15T06:00:00+00:00", "level": "CHEAP"}])
@@ -2669,6 +2673,21 @@ _sf_second = _asyncio.run(_sf_pf.pull_prices(_sf_bad_then_good, {"tibber_token":
 R.check("quarters without a price fall back to the hours, and the reply's account is told",
         _sf_second[0] == "ok" and ["QUARTER_HOURLY" in q for q in _sf_bad_then_good.asked] == [True, False]
         and _sf_noted == [_sf_tib.account_of(_sf_homes([]))] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
+
+_sf_latch_owner = _sf_wf.WeatherFeed()
+with _SfWarnings() as _sf_said:
+    for _sf_total in (1e9, 1e9, 1.0, 1e9):
+        _asyncio.run(_sf_tib.fetch_prices(_SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [
+            {**_sf_ok_row, "total": _sf_total}]}}}]))), "tok", owner=_sf_latch_owner))
+R.check("prices past the bound are named once for each query, and again after a good fetch in between",
+        len([t for t in _sf_said if t.startswith("Dropped 1 price row")]) == 4, f"{_sf_said}")
+_sf_unread = _SfSession((503, AssertionError("the body of a fault is not asked for")))
+_sf_read_body = []
+_sf_post_reply = _sf_unread.post("x")
+type(_sf_post_reply).json = lambda self: _sf_read_body.append(1)
+with _ek_mock.patch.object(_sf_unread, "post", lambda *_a, **_k: _sf_post_reply):
+    _sf_fault = _asyncio.run(_sf_tib._post(_sf_unread, "tok", "q", 1))
+R.check("the body of a fault that says nothing of the token is not read", _sf_fault == (503, None) and not _sf_read_body)
 
 # The price feed: what it holds, what it takes, and the rows every source hands it.
 _sf_feed = _sf_pf.PriceFeed([{"total": 0.4, "starts_at": _SF_T0.isoformat()}, {"total": 0.6, "starts_at": (_SF_T0 + timedelta(hours=1)).isoformat()}])

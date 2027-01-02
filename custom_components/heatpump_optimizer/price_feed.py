@@ -13,12 +13,11 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_PRICE_ENTITY, CONF_TIBBER_TOKEN
+from .const import CONF_TIBBER_TOKEN
 from .entry_config import EntryConfig
 from .event_watch import FeedOutage
 from .price_model import (
     AUTH,
-    ENTITY_EMPTY,
     NO_TOKEN,
     PriceFailure,
     entity_priced,
@@ -71,11 +70,12 @@ async def pull_prices(
     owner: Any = None,
     note_account: Callable[[str], None] | None = None,
 ) -> tuple[str, Any]:
-    """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
+    """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`.
+
+    ``entity_state`` is the price entity's, ``None`` where none is chosen or Home Assistant has none.
+    """
     parsed: list[dict[str, Any]] | PriceFailure
     if entity_priced(config):
-        if not config.get(CONF_PRICE_ENTITY):
-            return "fail", PriceFailure("Price entity is empty", ENTITY_EMPTY)
         cfg = EntryConfig.from_mapping(config)
         parsed = prices_from_entity_state(entity_state, cfg.price_vat, cfg.price_surcharge, currency, owner=owner)
     elif token := config.get(CONF_TIBBER_TOKEN):
