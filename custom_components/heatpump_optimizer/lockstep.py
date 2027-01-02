@@ -225,7 +225,7 @@ def scored_outcomes(
     memo: dict[bytes, Any] | None = None,
 ) -> tuple[list[tuple[float, Any]], Exception | None]:
     """Score non-failing ``outcomes`` (best-effort batch/memo), returning ``(ended, last_error)``."""
-    good_res = [o for o in outcomes if not isinstance(o, Exception)]
+    good_res = [o[0] for o in outcomes if not isinstance(o, Exception)]
     last_error = next((o for o in reversed(outcomes) if isinstance(o, Exception)), None)
     vals = batch_scores([r.x for r in good_res], score_of, batch_score, memo)
     return [(s, r) for s, r in zip(vals, good_res) if np.isfinite(s)], last_error
@@ -256,3 +256,44 @@ def ranked_starts(
     if not scored:
         raise ValueError("no usable starting point")
     return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
+
+
+def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+    """What ``count`` works give one after the other, most of them run side by side.
+
+    ``work(index, turned, shared)`` returns its result and whether it is
+    turned; once one is, every later work runs turned. The first runs alone,
+    as it mostly tells which way the others go; one that finished unturned
+    behind a later turn runs again.
+    """
+    ran: list[Any] = []
+    for part in (range(1), range(1, count)):
+        if part.start and part:
+            time.sleep(PAUSE_S)
+        ran += run_together([partial(work, i, _turned(ran)) for i in part])
+    overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
+    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
+        ran[i] = again
+    return ran
+
+
+def evaluations_in_order(starts: Sequence[Any]) -> int:
+    """What the starts evaluate one after the other: behind the first that met the ceiling's law, all run under it alone."""
+    total, law = 0, False
+    for start in starts:
+        total += start.lawful + (0 if law else start.lifted)
+        law = law or start.batch is start.law
+    return total
+
+
+def _turned(ran: list[Any]) -> bool:
+    """Whether any of these runs turned; one that raised did not."""
+    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)
+
+
+def run_sequentially(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+    """Run ``count`` works one after the other without spawning threads or retaining concurrent memos."""
+    outcomes: list[Any] = []
+    for index in range(count):
+        outcomes += run_together([partial(work, index, _turned(outcomes))])
+    return outcomes

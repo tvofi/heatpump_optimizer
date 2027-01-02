@@ -9490,6 +9490,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r13_floor_raise_pins().items():
         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
+    for name, ok in _r13_solve_record_pins().items():
+        R.check(f"R13-SEAM-SOLVE-RECORD {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -10028,6 +10030,21 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
     except ValueError:
         rs_raised = True
 
+    sleeps1: list[float] = []
+    sleeps: list[float] = []
+    calls_order: list[tuple[int, bool]] = []
+    with mock.patch.object(ls.time, "sleep", side_effect=sleeps1.append):
+        ls.run_in_order(lambda i, l, _s: (i, False), 1)
+    with mock.patch.object(ls.time, "sleep", side_effect=sleeps.append):
+        ord_res = ls.run_in_order(lambda i, l, _s: (calls_order.append((i, l)), (f"r{i}:{l}", i == 1))[1], 3)
+
+    law_fn = object()
+    ev = ls.evaluations_in_order([
+        SimpleNamespace(lawful=2, lifted=3, batch=object(), law=law_fn),
+        SimpleNamespace(lawful=4, lifted=5, batch=law_fn, law=law_fn),
+        SimpleNamespace(lawful=1, lifted=7, batch=object(), law=law_fn),
+    ])
+    seq_res = ls.run_sequentially(lambda i, law, _s: ((i, law), i == 0), 3)
     return {
         "lockstep: PAUSE_S, MAX_BATCH_ROWS, and unstarted lane stop exact": ls.PAUSE_S == 0.002 and ls.MAX_BATCH_ROWS == 97 and _unstarted_stopped,
         "lockstep: chunking keeps 97 together and splits 98": (
@@ -10045,6 +10062,16 @@ def _r12_4952_lockstep_pins() -> dict[str, bool]:
             rs_calls == [2] and float(rs_one[0][0]) == 2.0
             and [float(x[0]) for x in rs_two] == [1.0, 3.0]
             and [float(x[0]) for x in rs_fb] == [1.0, 3.0] and rs_raised
+        ),
+        "lockstep: run_in_order sleeps only multi-part and reruns overtaken lane": (
+            sleeps1 == [] and bool(sleeps) and all(s == 0.002 for s in sleeps)
+            and ord_res == [("r0:False", False), ("r1:False", True), ("r2:True", False)]
+            and (2, False) in calls_order and (2, True) in calls_order
+        ),
+        "lockstep: evaluations_in_order, _turned, run_sequentially exact": (
+            ev == 15 and ls._turned([RuntimeError("x"), ("a", False)]) is False
+            and ls._turned([RuntimeError("x"), ("a", True)]) is True
+            and seq_res == [((0, False), True), ((1, True), False), ((2, True), False)]
         ),
     }
 
@@ -14955,8 +14982,8 @@ def _brc_sweep30_pins() -> dict[str, bool]:
         return bool(called)
     out["init.async_migrate_entry minor<4"] = asyncio.run(_chk_mig(3)) is True and asyncio.run(_chk_mig(4)) is False
     p_dl = tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0, dhw_tank_volume=100.0)
-    dl_big = vs.direct_limits(p_dl, 100.0)
-    dl_zero = vs.direct_limits(p_dl, 0.0)
+    dl_big = vs.direct_limits(p_dl, 100.0, held=True)
+    dl_zero = vs.direct_limits(p_dl, 0.0, held=True)
     out["valve_store.direct_limits clamps"] = dl_big.sure < dl_big.ua and float(dl_zero.sure) > 0.0 and bool(np.isfinite(dl_zero.sure))
     ct_a = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=-2.0)
     ct_b = zs.comfort_terms(np.array([[[20.5]]]), (np.array([21.0]), np.array([21.0]), np.array([23.0]), np.array([1.0])), (NS(cost_weight=1.0, name="m", index=0, is_main=True, heated=True),), 1.0, (1.0, 1.0), width=0.0)
@@ -19797,6 +19824,189 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
         "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
             stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
             and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
+    }
+
+
+def _r13_solve_record_pins() -> dict[str, bool]:
+    """The decisions of a solve on its record, each on stand-ins for the solves and builds around it (R13-SEAM-SOLVE-RECORD)."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer import tariff
+    from profiles import plan_record
+
+    def given(**fakes):
+        stack = contextlib.ExitStack()
+        for name, fake in fakes.items():
+            stack.enter_context(mock.patch.object(om, name, fake))
+        return stack
+
+    n, lot = 4, _ends_optimizer(1.0)[1]
+    first = plan_record(np.ones(n), np.zeros(n), score=5.0, requirement=np.full(n, 40.0))
+    built = SimpleNamespace(schedule=np.array([0.0, 2.0, 0.0, 0.0]), draw_rates=np.zeros(n))
+    h = SimpleNamespace(dhw_pins=None, space_pins=None, initial_state=SimpleNamespace(dhw_temperature=50.0), outdoor_temps=np.zeros(n), dt=1.0, humidity=None)
+    planner = SimpleNamespace(_dhw_coil_wood_forecast=lambda *_a: np.zeros(n), _dhw_shortfall=lambda *_a: (np.zeros(n + 1), None, None))
+
+    def switched(weight, incumbent=first, status="optimal", better=True):
+        """How many builds the switch pass asks for, and whether it ships its candidate."""
+        builds = []
+        with given(_walk_inputs=lambda *_a: (np.ones(n), np.zeros(n), np.ones(n)), _priced_stops=lambda _o: (0.3, 0.3), _hot_water_better=lambda *_a: better,
+                   _dhw_build=lambda *_a, **_k: builds.append(1) or (built, np.full(n, 41.0))), \
+                mock.patch.object(om.duty_legs, "switch_weight", lambda *_a: weight), mock.patch.object(om.duty_legs, "switch_ban", lambda *_a: np.zeros(n, dtype=bool)):
+            out = om._avoid_priced_switches(lot, h, planner, lambda dhw, owed, warm: plan_record(warm, dhw, status=status, requirement=owed), 4.0, incumbent)
+        return len(builds), out is not incumbent
+
+    # Nine rounds whose builds never repeat: the space is solved again in the first six alone.
+    solves, turn = [], iter(range(1, 99))
+    with given(_walk_inputs=lambda _o, plan, _p: (plan.space, np.asarray(plan.dhw), plan.space),
+               _dhw_build=lambda *_a, **_k: (SimpleNamespace(schedule=np.full(n, float(next(turn))), draw_rates=None), "owed")), \
+            mock.patch.object(om.duty_legs, "space_headroom", lambda *_a: np.full(n, 4.0)):
+        rounds_end = om._self_priced_rounds(lot, h, SimpleNamespace(_dhw_coil_wood_forecast=lambda _h, _heat, dhw: np.asarray(dhw) * 1.0),
+                               lambda dhw, owed, space: solves.append(1) or plan_record(space, dhw), lambda *_a: 0.0, 4.0, first, None)
+
+    def descended(kept, moved=None, cand="optimal", better=True):
+        """Which plan a descended arm's self-pricing ends on: ``"none"``, ``"kept"`` or ``"cand"``."""
+        kept_rounds = om._PricedRounds(dataclasses.replace(first, status=kept), (np.ones(n),) * 3, np.zeros(n))
+        cand_rounds = om._PricedRounds(dataclasses.replace(first, status=cand), (np.ones(n),) * 3, np.zeros(n))
+        rounds = iter([kept_rounds, cand_rounds])
+        with given(_self_priced_rounds=lambda *_a: next(rounds), _avoid_priced_switches=lambda _o, _h, _p, _s, _m, plan, **_k: moved or plan,
+                   _priced_stops=lambda _o: (0.3, 0.3), _hot_water_better=lambda *_a: better), \
+                mock.patch.object(om.duty_legs, "switch_ban", lambda *_a: None):
+            out = om._self_priced_descent(lot, h, planner, None, None, 4.0, first)
+        return "none" if out is None else "kept" if out is kept_rounds else "cand" if out is cand_rounds else "?"
+
+    def published(arm, walks):
+        """The builds an arm beside a coil asks for until its walk repeats, and whether it ships; ``walks`` are its walk inputs in turn."""
+        builds, seen = [], iter(walks)
+        with given(_walk_inputs=lambda *_a: next(seen), _dhw_build=lambda *_a, **_k: builds.append(1) or (built, "owed"),
+                   _self_priced_descent=lambda *_a: om._PricedRounds(first, (np.ones(n),) * 3, np.zeros(n))):
+            out = om._published_walk(lot, h, planner, lambda dhw, owed, _w: plan_record(np.zeros(n), dhw), None, 4.0, first, arm, np.zeros(n))
+        return len(builds), out is not None
+    a, b = np.zeros(n), np.ones(n)
+
+    def coupled(schedule):
+        """Whether a re-plan to ``schedule`` is solved."""
+        asked = []
+        with given(_dhw_build=lambda *_a, **_k: (SimpleNamespace(schedule=schedule), np.full(n, 41.0)), _hot_water_better=lambda *_a: False), \
+                mock.patch.object(om.duty_legs, "space_headroom", lambda *_a: np.zeros(n)):
+            _ends_optimizer(1.0)[1]._co_optimize(h, dataclasses.replace(first, dhw=np.array([0.0, 2.0, 0.0, 0.0])), p_max=4.0, planner=SimpleNamespace(_dhw_coil_wood_forecast=lambda *_a: None), draw_rates=np.zeros(n),
+                                                 solve_space=lambda *args: asked.append(1) or plan_record(args[2], args[0]))
+        return bool(asked)
+
+    def polished(nfev):
+        restarts = []
+        with given(_lbfgsb_run=lambda _o, _b, x0, *_a: SimpleNamespace(x=x0, nfev=nfev), _lbfgsb_restart=lambda res, *_a: restarts.append(1) or res), \
+                mock.patch.object(om.work, "current", lambda: SimpleNamespace(descents=lambda count, _n: (count, 5))):
+            om._multi_start_minimize(lambda x, *_a: float(x[0]), [np.array([1.0])], [(0.0, 4.0)])
+        return len(restarts)
+
+    def shipped_off(arm):
+        raised = mock.Mock(side_effect=AssertionError("a descent of the all-off arm"))
+        scope = ([(0.5, 4.0)] * n, lambda x, *_a, **_k: float(np.sum(x)), None, None)
+        with given(_space_scope=lambda *_a, **_k: (np.full(n, 4.0), scope), _relaxed_plans=raised):
+            out = lot._solve_space(np.zeros(n), None, SimpleNamespace(dt=1.0, prices=np.ones(n), extra_starts=None, space_pins=None), 4.0, np.ones(n), np.ones(n), None, None, arm)
+        return out is not None and out.status == "optimal" and out.space.tolist() == [0.5] * n and out.objective_value == 2.0
+
+    def tied(**bill):
+        """Whether a solve under ``bill`` that prices no start leaves the objective it is handed to descend."""
+        opt = _ends_optimizer(bill.pop("start", 0.0))[1]
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, "horizon_hours": 48, **bill})
+        return om._descent_pair(opt, sum, max) != (sum, max)
+
+    def heat_read(start):
+        """Whether an objective, and a descent, take a plan's heat past the learned approach."""
+        opt, plan = _ends_optimizer(start)[1], np.array([[0.0, 0.0, 2.0, 2.0]])
+        opt._approach = om.runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5)
+        return [not np.array_equal(om._shipped_and_received(opt, plan, None, None, descent)[2], plan) for descent in (None, om._RELAXED)]
+
+    def committed(relaxed, dhw=None):
+        scope = (None, None, lambda rows, *plan: np.sum(rows, axis=1) * (-1.0 if plan else 1.0), None)
+        return om._commit_runs(_ends_optimizer(0.0)[1], None, scope, [relaxed], dhw, 1)[0]
+    alone, ends = np.array([3.0, 3.0]), np.array([[3.0, 3.0], [1.0, 2.0]])
+
+    def fuel(cost_of):
+        """What a second source's fuel adds to the cost of a plan, ``None`` leaving it out."""
+        with mock.patch.object(om, "named_tracks", lambda _p, traj: traj), mock.patch.object(lot, "_comfort_terms_batch", lambda *_a: (np.zeros(1), np.zeros(1))):
+            return lot._cost_terms_batch({"zone_air": None, "source": np.array([[1.0, 2.0]])}, np.zeros((1, 2)), level_cost=0.0, energy_cost_of=lambda rows: np.zeros(len(rows)),
+                                         terminal_cost_batch=lambda _t: np.zeros(1), comfort=(None, None, None, None), fuel_cost_of=cost_of).tolist()
+
+    def deaf(temps, start, plan, *_a, **_k):
+        """A tank whose step 3 no charge warms, and whose step 6 one at step 5 does."""
+        temps[start + 1:] = 60.0
+        temps[4] = 40.0
+        temps[7] = 60.0 if plan[5] > 0 else 40.0
+    with mock.patch("heatpump_optimizer.dhw_planner.DhwPlanner._dhw_extend_temps", staticmethod(deaf)):
+        stalled = _sve_greedy([9.0, 9.0, 1.0, 9.0, 9.0, 2.0, 9.0, 9.0], {3: 50.0, 6: 50.0})
+    res = SimpleNamespace(x=ends[0], ends=ends)
+    kept_ends = []
+    for start, more in ((0.0, {"peak_count": 1}), (0.0, {}), (1.0, {"peak_price_per_kw": 0.0})):
+        opt = _ends_optimizer(start)[1]
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, **more})
+        kept_ends.append(np.ndim(om._committed_ends(opt, res)))
+
+    def reference_heat(**gains):
+        """The electricity a thermostat draws on a mean day, and its cost over the horizon as a priced reference."""
+        from heatpump_optimizer import whatif
+        from profiles import solve_inputs
+        opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(dhw_enabled=False, **gains)), om.OptimizationConfig(horizon_hours=24, time_step_minutes=60))
+        given_inputs = solve_inputs(initial_state=ThermalState(room_temperature=21.0, slab_temperature=24.0), prices=1.5 + np.sin(np.arange(24) / 3.0), outdoor_temps=np.full(24, -5.0),
+                                    start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+        caught = []
+
+        def priced(h, _solve):
+            try:
+                whatif._price_reference(opt, h, None)
+            except whatif._ReferencePriced as cost:
+                caught.append(float(cost.args[0]))
+            raise RuntimeError("priced")
+        with mock.patch.object(om, "_framed", lambda _o, h, solve: priced(h, solve)), contextlib.suppress(RuntimeError):
+            opt.optimize(inputs=given_inputs)
+        return opt.reference_day(given_inputs)[1], caught[0]
+    learned_heat, set_heat = reference_heat(internal_gains_profile=[1.0] * 24), reference_heat(internal_gains=1.0)
+    with given(_stop_availability=lambda *_a: b):
+        shared = om._with_stop_availability(lot, a, np.zeros(n), 4.0, sum, max)[1:]
+    bill = tariff.PeakBilling(threshold_kw=1.0, price_per_kw=10.0, window_minutes=60, dt_hours=1.0, peaks_averaged=2, window_days=np.array([0, 0, 1, 1]))
+    def charged(**more):
+        return tariff.peak_cost(np.array([3.0, 4.0, 2.0, 2.0]), np.zeros(n), dataclasses.replace(bill, **more))
+    starts = om._start_cost_fn(lot, False)(np.array([[2.0, 0.0, 2.0, 0.0], [0.0, 0.0, 2.0, 2.0]]), None)
+    pinned_off = lot._safety_release_steps(SimpleNamespace(_dhw_requirement=None, dhw_temp_trajectory=[50.0] * 5), np.zeros(n), None, np.zeros(n))
+    return {
+        "dhw_planner._plan_dhw_cheapest_first: a charge that warms nothing is taken back and not tried again, and a later step is still bought": (
+            np.flatnonzero(stalled).tolist() == [5]),
+        "optimizer._avoid_priced_switches: a plan without a requirement, or without a switch, is no candidate's incumbent": (
+            [switched(1.0)[0], switched(0.0)[0], switched(1.0, dataclasses.replace(first, requirement=None))[0]] == [1, 0, 0]),
+        "optimizer._avoid_priced_switches: a candidate ships where it solved and ranks lower, not where one of the two holds": (
+            [switched(1.0)[1], switched(1.0, status="failed (x)")[1], switched(1.0, better=False)[1]] == [True, False, False]),
+        "optimizer._self_priced_rounds: the space is solved in the first six rounds alone": len(solves) == om._DESCENDED_PRICING_ROUNDS,
+        "optimizer._self_priced_descent: failed rounds stand back for a plan that solved, and only they": [descended("failed (x)"), descended("optimal")] == ["none", "kept"],
+        "optimizer._self_priced_descent: the switch candidate ships where it solved and ranks lower": (
+            [descended("optimal", first, *case) for case in (("optimal", True), ("failed (x)", True), ("optimal", False))] == ["cand", "kept", "kept"]),
+        "optimizer._published_walk: the all-off arm on a coil builds until heat and hot water both repeat": (
+            [published(om._OFF, [(a, a, a), (a, a, a)]), published(om._OFF, [(a, a, a), (a, b, a), (a, a, a), (a, a, a)]),
+             published(om._OFF, [(a, a, a), (a, b, a), (a, b, b), (a, a, b)]), published(om._BOTH, [])] == [(1, True), (3, True), (3, False), (0, True)]),
+        "optimizer._co_optimize: a re-plan to the plan it has is not solved again": [coupled(np.array([0.0, 2.0, 0.0, 0.0])), coupled(np.full(n, 1.0))] == [False, True],
+        "optimizer._multi_start_minimize: a run that spent its cap is not polished, one below it is": [polished(k) for k in (4, 5, 6)] == [1, 0, 0],
+        "optimizer._solve_space: the all-off arm is its lower bounds at their own score, undescended": shipped_off(om._OFF),
+        "optimizer._start_cost_fn: a start price for each start, a row each, none on a descent": (
+            starts.tolist() == [2.0, 1.0] and om._start_cost_fn(lot, False)(np.ones((1, n)), "relaxed") is None),
+        "optimizer._safety_release_steps: a plan without a requirement releases no hot-water step": pinned_off == ([], []),
+        "optimizer._descent_pair: a descent leaves the objective where a start costs, or where a bill averages fewer peaks than the horizon offers": (
+            [tied(), tied(start=1.0, peak_price_per_kw=0.0), tied(peak_distinct_days=True, peak_count=2), tied(peak_distinct_days=True), tied(peak_count=1), tied(peak_price_per_kw=0.0)]
+            == [True, True, True, False, False, False]),
+        "optimizer._committed_ends: every end is kept where a start costs or peaks can tie, the winner alone elsewhere": kept_ends == [1, 2, 2],
+        "optimizer.reference_day, whatif._price_reference: a day of people's heat learned at one level prices as the same heat configured does": all(
+            abs(one - other) < 0.02 * other for one, other in zip(learned_heat, set_heat)),
+        "optimizer._shipped_and_received: the learned approach is left out of a descent that prices starts alone": [heat_read(0.0), heat_read(1.0)] == [[True, True], [True, False]],
+        "optimizer._commit_runs: where no start costs the one plan ships as it is, and of several the one the objective scores lowest beside its hot water": (
+            committed(alone) is alone and committed(ends).tolist() == [1.0, 2.0] and committed(ends, alone).tolist() == [3.0, 3.0]),
+        "optimizer._cost_terms_batch: a second source's fuel is in the cost where it has a price": [fuel(None), fuel(lambda row: float(np.sum(row)))] == [[0.0], [3.0 * lot.config.price_weight]],
+        "optimizer._self_priced_rounds: the plan, its walk and its draws come back together": isinstance(rounds_end, om._PricedRounds) and rounds_end.plan.requirement == "owed",
+        "optimizer._with_stop_availability: with no stop priced the solve keeps its own objectives; a share goes with both and with the plan": (
+            om._with_stop_availability(_ends_optimizer(0.0)[1], None, np.zeros(n), 4.0, sum, max)[1:] == (sum, max, None) and shared[2] is b
+            and [(f.func, f.keywords["avail"] is b) for f in shared[:2]] == [(sum, True), (max, True)]),
+        "tariff._plateau_aware_topk_sum_batch: several peaks are exact at a tie, one is smooth there, and a single window is itself": (
+            tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 5.0, 1.0]]), 2).tolist() == [10.0]
+            and tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 4.9, 1.0]]), 1)[0] < 5.0 - 1e-3 and tariff._plateau_aware_topk_sum_batch(np.array([[5.0]]), 1).tolist() == [5.0]),
+        "tariff.peak_cost: a day bills once where days are distinct, k is at least one and takes the windows there are": (
+            [charged(), charged(distinct_days=False), charged(distinct_days=False, peaks_averaged=9), charged(peaks_averaged=0)] == [40.0, 50.0, 70.0, 30.0]),
     }
 
 

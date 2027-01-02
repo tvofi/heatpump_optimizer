@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_zone_walk RETURN_DEL 0812cd3d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (tracks[\"zone_air\"][0], tracks[\"zone_slab\"][0]) if model.params.nzone_active else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tariff.py:_plateau_aware_topk_sum_batch CMP_BOUND a44d8d97",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if k != 1 or x.shape[1] <= k:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if k != 1 or x.shape[1] < k:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

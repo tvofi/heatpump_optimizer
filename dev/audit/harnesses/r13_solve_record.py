@@ -16,6 +16,7 @@ RESULT score_by_kind: ``score`` of each kind of ``outlets`` and ``peaks`` house,
 RESULT colder / tank_colder: the most K h any house spends further under its floor after than before.
 RESULT cost_up: the most any plan's predicted cost rises, money; RESULT score_up: its ``score``.
 RESULT cpu_ratio: process time of all solves, after over before, lowest of ``--repeats``; and per case the worst one.
+RESULT thread_factor: the most process time a solve takes per second of wall clock; 1 where nothing beside the pinned thread computes.
 
 Command:
   python3 dev/audit/harnesses/r13_solve_record.py --before <tree at the base> [--after <tree>] [--only <substring>] [--repeats 1] [--hours 12]
@@ -32,7 +33,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_name, "1")
 
 HERE = Path(__file__).resolve()
@@ -42,9 +43,13 @@ BOOKKEEPING = {"work_spent", "_ranked_dhw_breach_cost"}  # what a solve counts a
 
 def repo_root(start):
     """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
     here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
     for cand in (here, *here.parents):
-        if (cand / "custom_components" / "heatpump_optimizer" / "manifest.json").is_file():
+        if (cand / marker).is_file():
             return cand
     raise RuntimeError(f"no repository root above {start}")
 
@@ -62,7 +67,7 @@ def cases(steps):
     for dhw in (False, True):
         yield f"three groups, {'dhw' if dhw else 'no dhw'}", built(False, 0.0, "none", dhw, groups=3), money, {}
     plain = [(f"{2 if z else 1} zone {'dhw' if d else 'no dhw'}", z, d) for z in (False, True) for d in (False, True)]
-    for upper, lower, dhw in itertools.product(("radiator", "floor"), ("radiator", "floor"), (False, True)):
+    for upper, lower, dhw in itertools.product(("radiators", "floor"), ("radiators", "floor"), (False, True)):
         for valve in ("none", "manual"):
             yield (f"emitters {upper}/{lower}, {valve}, {'dhw' if dhw else 'no dhw'}",
                    built(True, 500.0 if valve != "none" else 0.0, valve, dhw, upper_floor_emitter=upper, lower_floor_emitter=lower), money, {})
@@ -149,7 +154,7 @@ def plain(value):
     return value if isinstance(value, (int, float, str, bool, type(None))) else str(value)
 
 
-def record(opt, result, spent):
+def record(opt, result, spent, wall):
     """One plan's published fields, the process time it took and how far under its floors it runs."""
     from dataclasses import fields
     import numpy as np
@@ -161,7 +166,7 @@ def record(opt, result, spent):
     under = max(float(np.sum(np.maximum(0.0, opt.config.min_temp - np.asarray(air, dtype=float)[1:])) * dt) for air in airs)
     tank = result.dhw_temp_trajectory
     cold = float(np.sum(np.maximum(0.0, opt.model.params.dhw_min_temp - np.asarray(tank, dtype=float)[1:])) * dt) if tank else 0.0
-    return {"fields": fields_, "cpu": spent, "under": under, "cold": cold, "score": exact_score(opt, result, opt.config.n_steps)}
+    return {"fields": fields_, "cpu": spent, "wall": wall, "under": under, "cold": cold, "score": exact_score(opt, result, opt.config.n_steps)}
 
 
 def solve(steps, options, config, given):
@@ -209,9 +214,9 @@ def solve(steps, options, config, given):
         solar_radiation=sun, start_time=start, **given)
     if approach:
         inputs = replace(inputs, approach=runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5))
-    began = time.process_time()
+    began, clock = time.process_time(), time.perf_counter()
     result = opt.optimize(inputs=inputs)
-    return record(opt, result, time.process_time() - began)
+    return record(opt, result, time.process_time() - began, time.perf_counter() - clock)
 
 
 def golden_case(name):
@@ -221,9 +226,9 @@ def golden_case(name):
     taken, whole = [], HeatPumpOptimizer.optimize
 
     def kept(self, *args, **more):
-        began = time.process_time()
+        began, clock = time.process_time(), time.perf_counter()
         result = whole(self, *args, **more)
-        taken.append(record(self, result, time.process_time() - began))
+        taken.append(record(self, result, time.process_time() - began, time.perf_counter() - clock))
         return result
     HeatPumpOptimizer.optimize = kept
     try:
@@ -333,6 +338,7 @@ def main():
     ratio = sorted((low["after"][n] / max(low["before"][n], 1e-3), n) for n in after)
     print(f"RESULT cpu_ratio={sum(low['after'].values()) / max(sum(low['before'].values()), 1e-9):.3f} "
           f"median {ratio[len(ratio) // 2][0]:.3f} worst {ratio[-1][0]:.3f} ({ratio[-1][1]})")
+    print(f"RESULT thread_factor={max(r['cpu'] / max(r['wall'], 1e-9) for rows in (before, after) for r in rows.values()):.3f}")
 
 
 if __name__ == "__main__":

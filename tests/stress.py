@@ -4158,9 +4158,9 @@ def sweep_combinations() -> list[dict]:
         dict(season="winter", building="typical_slab", dhw=True, hours=16, cycling=0.5,
              stop_probability=0.5, label="winter/1z/dhw/priced-stop"),
     ])
-    # Every other kind of house there is (house_kind), a summer day each but for
-    # the small tanks below. A day of 24 hours, as a home plans it: under 16 the
-    # solver runs its starts in another way.
+    # Every other kind of house there is (house_kind), a summer day each. A day of
+    # 24 hours, as a home plans it: under 16 the solver runs its starts in
+    # another way.
     _groups = SOLVE_SHAPES["zone-groups"]
     _stores = {
         "tank": {"dhw": False, "config": {**_valve, "mixing_valve_mode": "manual"}, "state": {"buffer_tank_temperature": 32.0}},
@@ -4171,8 +4171,9 @@ def sweep_combinations() -> list[dict]:
         **{name: {"dhw": True, **{k: SOLVE_SHAPES[name][k] for k in ("config", "state")}} for name in ("wood-coil", "one-store")},
     }
     for zones, two_zone, more, names in (
+        ("1z", False, {"config": {}, "state": {}}, ("small-tank",)),
         ("2z", True, {"config": {}, "state": {}}, ("small-tank", "one-store")),
-        ("groups", False, _groups, ("tank", "wood-tank", "wood-coil", "one-store")),
+        ("groups", False, _groups, tuple(_stores)),
     ):
         for name in names:
             combinations.append(
@@ -4183,7 +4184,9 @@ def sweep_combinations() -> list[dict]:
     # Little water behind a valve (#5434): the walk takes four to nine sub-steps
     # a step, and a winter day of it is the dearest solve there is, 42 s here for
     # two zones. So the day is whole and the solve is cut short: the rows see
-    # what each evaluation costs, and summer/2z/small-tank how many there are.
+    # what each evaluation costs. How many there are is fixed by the budget; only
+    # the summer days above show that, and a heating day that takes more of them
+    # in a house with a small tank is not seen.
     _CUT_SHORT = solve_work.LEAST_UNITS / 16
     for label, two_zone, name, more in (
         ("1z/small-tank", False, "small-tank", {}),
@@ -4198,10 +4201,14 @@ def sweep_combinations() -> list[dict]:
                  state={**_stores[name]["state"], **more.get("state", {})},
                  **({"hybrid_cost": 1.2} if "hybrid" in label else {}), label=f"winter/{label}")
         )
-    # A day with heating for the other kinds of house with a store.
-    # Above they stand in summer, where a quick solve is over after two
-    # evaluations; quick_population reads it on these.
-    for label in ("summer/2z/space/valve-direct-slab", "summer/wood-coil/dhw", "summer/one-store/dhw"):
+    # A day with heating for five more kinds of house. Above they stand in summer,
+    # where a quick solve is over after two evaluations. Eight kinds still have no
+    # heating day solved whole, and a solver that takes more evaluations on one
+    # passes there: the three with little water, zone groups with each other store,
+    # and two zones with one tank for both. Their winter days cost 150 to 2600
+    # reference solves each; R13-SEAM-SPEED owes them for its limit per kind.
+    for label in ("summer/2z/space/valve-direct-slab", "summer/2z/space/wood-two-tank", "summer/zone-groups/dhw",
+                  "summer/wood-coil/dhw", "summer/one-store/dhw"):
         summer = next(c for c in combinations if c["label"] == label)
         combinations.append({**summer, "season": "shoulder", "label": label.replace("summer", "shoulder")})
     return combinations
@@ -4419,10 +4426,11 @@ if __name__ == "__main__":
         "a sweep of one no-valve plant must leave the valve axes unsampled",
     )
 
-    _walked: dict[str, int] = {}
+    _walked: dict[str, int] = {}  # by kind, the solves a work budget cuts short left out
     for _opt, _inputs in built_plants(sweep_combinations()).values():
-        _kind = house_kind(_opt.model.params)
-        _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
+        if _inputs.limits.work_budget is None:
+            _kind = house_kind(_opt.model.params)
+            _walked[_kind] = max(_walked.get(_kind, 0), sub_steps(_opt))
     R.check(
         "the sweep walks several sub-steps a step behind a small tank, a kind of its own for each kind of zones (#5434)",
         {kind for kind, steps in _walked.items() if steps > 1}
@@ -4433,8 +4441,8 @@ if __name__ == "__main__":
         season="summer", two_zone=False, dhw=True, label="x",
         **{k: SOLVE_SHAPES["wood-coil"][k] for k in ("config", "state")})])["x"][0].model.params
     R.check(
-        "every kind of house house_kind can name is in the sweep, or cannot be built; "
-        "one that left the sweep is named",
+        "every kind of house house_kind can name is in the sweep with a solve no budget "
+        "cuts short, or cannot be built; one that left the sweep is named",
         not unswept_kinds(_walked)
         and unswept_kinds(set(_walked) - {"zone groups, a tank"}) == ["zone groups, a tank"]
         and not set(UNBUILT_KINDS) & set(_walked)
@@ -5736,9 +5744,8 @@ if __name__ == "__main__":
         and [f.split()[0] for f in _over_drift.cost_over] == [_probe_label],
         f"{_over_note}; per-call-cost fired {_over_drift.cost_over}",
     )
-    # ...and the hot-water kernel, whose 2x the sum of both kernels swallows
-    # (D9-s3-74): the same arm on a house with hot water, judged by the same rule
-    # with the hot-water seconds handed in, and without them.
+    # ...and the hot-water kernel (D9-s3-74): the same arm on a house with hot
+    # water, judged by the same rule with the hot-water seconds handed in.
     _by_label = {c["label"]: {k: v for k, v in c.items() if k != "label"} for c in sweep_combinations()}
     _wet_label = "summer/1z/dhw"
     _wbase_ms, _wslow_ms, _wnull_ms, _wslow, _wnull = per_call_cost_rounds(
@@ -5753,16 +5760,14 @@ if __name__ == "__main__":
         # The space kernel held at the baseline's, so that only the hot-water part moves.
         return work_drift_compare(
             {_wet_label: int(run["solver_evals"])}, {_wet_label: int(run["solver_simulate_steps"])},
-            {_wet_label: float(run["result"].objective_value)},
-            {_wet_label: _wrow["kernel_ms"] - _wbase_ms + (_wslow_ms if dhw_ms is None else dhw_ms)},
-            {_wet_label: _wrow}, observed_dhw=None if dhw_ms is None else {_wet_label: (run["solver_dhw"][0], dhw_ms)},
+            {_wet_label: float(run["result"].objective_value)}, {_wet_label: _wrow["kernel_ms"] - _wbase_ms + dhw_ms},
+            {_wet_label: _wrow}, observed_dhw={_wet_label: (run["solver_dhw"][0], dhw_ms)},
         ).cost_over
 
     R.check(
-        "a hot-water kernel twice as dear per call fires, the unchanged one does "
-        "not, and the sum of both kernels does not see it (D9-s3-74)",
-        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms)
-        and not _wet_rule(_wslow, None),
+        "a hot-water kernel twice as dear per call fires, and the unchanged one does "
+        "not (D9-s3-74)",
+        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms),
         f"{_wet_label}: {_wbase_ms:.1f} ms of hot-water kernel plain, {_wnull_ms:.1f} ms plain again, "
         f"{_wslow_ms:.1f} ms doubled, of {_wrow['kernel_ms']:.1f} ms in both kernels",
     )
@@ -5774,10 +5779,19 @@ if __name__ == "__main__":
     _less = {"evals": 10, "simulate": 1000, "objective": 1.0, "kernel_ms": 30.0, "dhw_steps": 300, "dhw_kernel_ms": 20.0}
     _more = {**_less, "evals": 100, "simulate": 10000, "kernel_ms": 60.0}
 
-    def _fired(here, base):
+    def _fired(here, base, apart=True):
         columns = [{"x": here[key]} for key in ("evals", "simulate", "objective", "kernel_ms")]
-        judged = work_drift_compare(*columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])})
+        judged = work_drift_compare(
+            *columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])} if apart else None)
         return len(judged.sim_over), len(judged.cost_over)
+
+    _wet_2x = {**_more, "kernel_ms": 80.0, "dhw_kernel_ms": 40.0}
+    R.check(
+        "...a third of the kernel time made twice as dear fires apart, and the sum of "
+        "both kernels does not see it (D9-s3-74)",
+        _fired(_wet_2x, _more) == (0, 1) and _fired(_wet_2x, _more, apart=False) == (0, 0),
+        f"apart {_fired(_wet_2x, _more)}, in the sum {_fired(_wet_2x, _more, apart=False)}",
+    )
 
     R.check(
         "a solver that drops evaluations and gets cheaper fires no cost verdict, and "
@@ -5849,6 +5863,20 @@ if __name__ == "__main__":
         and _slow_ones(_taxed, lambda reading: None) == sorted(_taxed)
         and _slow_ones([], lambda reading: 1 / 0) == [],
         "the second look decides only what it measured",
+    )
+    # The sweep takes minutes to show that a verdict lost its result; the source
+    # shows it here, as it does for the coverage floors above.
+    _source = ast.parse(open(__file__, encoding="utf-8").read())
+    _set = {ast.unparse(n.targets[0]): ast.unparse(n.value) for n in ast.walk(_source) if isinstance(n, ast.Assign)}
+    _graded = {ast.unparse(n.args[1]) for n in ast.walk(_source)
+               if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "timing_check" and len(n.args) > 1}
+    R.check(
+        "the sweep fails on what judge_solve_cpu and judge_kind_time return, over the factor",
+        {"not _slow_solves", "not _slow_kinds"} <= _graded
+        and _set.get("(_slow_solves, _cpu_note)", "").startswith("judge_solve_cpu(")
+        and _set.get("(_kind_times, _unread_kinds, _kind_note)", "").startswith("judge_kind_time(")
+        and _set.get("_slow_kinds", "").endswith("in _kind_times.items() if solve_cpu_over_verdict(ratio)]"),
+        f"graded {sorted(_graded)}; _slow_kinds = {_set.get('_slow_kinds')}",
     )
     *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
     _again_ratios = second_ratios(*_again_rows)

@@ -3468,6 +3468,7 @@ class ThermalModel:
         dt_hours: float = 0.25,
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
+        held: bool = True,
         full_tracks: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
@@ -3489,6 +3490,7 @@ class ThermalModel:
         the scalar code's exact operation order -- the comments in the
         two-zone step about division-vs-reciprocal ulps apply here doubly.
 
+        ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
         ``full_tracks=False`` keeps only the final step of slabs and house
         summaries for callers that score comfort and terminal energy alone.
 
@@ -3505,7 +3507,7 @@ class ThermalModel:
         run = simulate_nzone(
             self, initial_state, _nzone_pump_heat(self, power_arr, level, weather), w_run,
             (power_arr.shape[0], power_arr.shape[1]), dt_hours,
-            valve_targets=valve_targets, limits=direct_limits(p, dt_hours),
+            valve_targets=valve_targets, limits=direct_limits(p, dt_hours, held),
             apart=parted(power_arr), full_tracks=full_tracks)
         over = run.store_below_refused
         self._last_store_below_refused = None if over is None else over[0]
