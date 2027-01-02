@@ -1074,8 +1074,9 @@ def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool 
 
 def room_at_lowest(comfort_floor_c: float, snap: Any, room_k: float = 0.0) -> bool:
     """Whether a zone a thermometer reads is at the house's own lowest temperature: the comfort floor in force
-    less economy's widening, never under 15 degC. The one line a block and a pause both give way to."""
-    lowest_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
+    less economy's widening, never under 15 degC nor, in a house kept cooler than that, over the floor itself.
+    The one line a block and a pause both give way to."""
+    lowest_c = max(min(ECONOMY_ABSOLUTE_FLOOR, comfort_floor_c), widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
     return any(float(air) <= lowest_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap))
 
 

@@ -1,12 +1,15 @@
 """The pause on the real entry: what is given back, when it ends, what ends it, and what a stop of Home Assistant leaves.
 
 command: PYTHONPATH=tests/hastub python3 spike/pause_runs.py <section> ...   (needs the finder's D17/s3/rig.py)
-sections: press away end window crash cold prices economy; each prints its own table.
+sections: press away window gap crash restart cold line prices; each prints its own table.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, "dev/audit/rounds/round13/D17/s3")
 from rig import *  # noqa: F401,F403,E402
-from heatpump_optimizer import boost, off_restore, pause, pump_arbiter, wishes  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from heatpump_optimizer import boost, off_restore, pause, pump_arbiter, wishes, work  # noqa: E402
+from heatpump_optimizer.optimizer import optimize_in_process  # noqa: E402
 from homeassistant.helpers import issue_registry as ir  # noqa: E402
 from homeassistant.helpers.update_coordinator import UpdateFailed  # noqa: E402
 
@@ -27,6 +30,13 @@ def _recorded(hass, delay, action):
 
 
 wishes.async_call_later = _recorded
+
+
+async def _least(_hass, optimizer, inputs_, *_a, **_k):
+    """The solver on its least work budget, as spike/null.py: what is measured is who writes when, never how good a plan is."""
+    return optimize_in_process(optimizer, replace(inputs_, limits=replace(inputs_.limits, work_budget=work.LEAST_UNITS / 4)))
+
+cm._await_optimize = _least
 MODES5 = ("auto", "economy", "comfort", "boost", "off")
 HOUSES = {
     "all entities": ({}, ()),
@@ -34,21 +44,27 @@ HOUSES = {
     "only a power switch": ({}, ("heat_pump_mode_entity", "dhw_setpoint_entity", "space_setpoint_entity", "space_setpoint_unit")),
     "no hot water": ({"dhw_enabled": False}, ("dhw_temp_entity", "dhw_setpoint_entity", "dhw_tank_volume")),
     "no room sensor": ({}, ("indoor_temp_entity",)),
+    "two zones, smart valve": ({"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower", "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve"}, ()),
     "reads only": ({"pump_duty_mode": "observe"}, ("heat_pump_switch_entity",)),
 }
-COMMANDED = ("switch.hp", "select.mode", "number.dhw", "number.flow")
+COMMANDED = ("switch.hp", "select.mode", "number.dhw", "number.flow", "number.valve")
 
 
 def values(r):
-    return {e: r.act[e][0] for e in COMMANDED}
+    return {e: r.act[e][0] for e in COMMANDED if e in r.act}
+
+
+def on_optimizer(r):
+    """Entities the ledger still holds."""
+    rec = off_restore._RECORDS.get(r.entry)
+    return [] if rec is None else sorted({h.entity_id for h in rec.armed.values()} | {h.entity_id for _k, h in rec.left})
 
 
 def listeners(r, entity, old, new):
     """What Home Assistant does on a state change: every listener on ``entity`` hears it."""
-    from types import SimpleNamespace as N
     for ids, action in list(getattr(r.hass, "state_listeners", [])):
         if entity in ids:
-            action(N(data={"entity_id": entity, "old_state": old, "new_state": new}))
+            action(SimpleNamespace(data={"entity_id": entity, "old_state": old, "new_state": new}))
 
 
 async def minute(r, n=1, *, regular=None):
@@ -69,13 +85,19 @@ async def minute(r, n=1, *, regular=None):
             await r.drain()
 
 
+def half_hours(t0):
+    return lambda now: (now - t0).total_seconds() % 1800 < 1
+
+
 async def booted(mode="auto", house="all entities", **k):
     fresh()
     DUE.clear()
     cfg, drop = HOUSES[house]
     r = Rig({**cfg, **k.pop("cfg", {})}, drop=drop, price=k.pop("price", lambda t: 3.0 if t.hour % 2 else 0.3), **k)
     r.vals["sensor.indoor"] = ("21.6", "°C")
-    before = values(r)
+    if "number.valve" in str(cfg):
+        r.act["number.valve"] = ("20", {"min": 10, "max": 35, "step": 0.5})
+        r.vals["sensor.lower"] = ("21.0", "°C")
     await r.start()
     if mode != "auto":
         await r.call("set_mode", {"mode": mode})
@@ -83,94 +105,93 @@ async def booted(mode="auto", house="all entities", **k):
     await r.cycle(30)
     await r.cycle(30)
     r.writes()
-    return r, before
+    return r
 
 
 def writes(r):
-    return [f"{d}.{s} {x.get('entity_id')} {x.get('value', x.get('option', ''))}".strip() for d, s, x in r.writes()]
+    return [f"{s} {x.get('entity_id')} {x.get('value', x.get('option', ''))}".strip() for d, s, x in r.writes()]
 
 
 def notice(r):
     """The pause's own notice, if it stands."""
-    reg = ir.async_get(r.hass)
-    got = getattr(reg, "issues", {})
-    return any("pause_ended_cold" in str(k) for k in got)
+    return any("pause_ended_cold" in str(k) for k in getattr(ir.async_get(r.hass), "issues", {}))
+
+
+async def _off(mode, house):
+    """The same house and minute, Off pressed by hand: what Off gives back."""
+    r = await booted(mode, house)
+    await r.call("set_mode", {"mode": "off"})
+    return values(r), on_optimizer(r)
 
 
 async def _press(mode, house):
-    r, before = await booted(mode, house)
-    held = [e for e, v in values(r).items() if v != before[e]]
-    sw = r.ents["switch.pause"]
+    r = await booted(mode, house)
+    held, sw = on_optimizer(r), r.ents["switch.pause"]
     await sw.async_turn_on()
-    left = [e for e, v in values(r).items() if v != before[e]]  # before any cycle has run
-    at_press = writes(r)
+    vals, left, at_press = values(r), on_optimizer(r), writes(r)  # before any cycle has run
     await r.drain(); await r.settle()
     during, t0 = writes(r), r.now
     shown = (r.c.mode, r.c.data["mode"], r.c._mode, sw.is_on, r.ents["switch.optimizer_switch"].is_on)
-    await minute(r, 119, regular=lambda now: (now - t0).total_seconds() % 1800 < 1)
+    await minute(r, 119, regular=half_hours(t0))
     during += writes(r)
-    off_first = None
-    real = r.c.async_run_optimization
-
-    async def solve(*a, **k):
-        nonlocal off_first
-        off_first = writes(r)
-        return await real(*a, **k)
-    r.c.async_run_optimization = solve
     await minute(r, 1)
     after = (r.c.mode, r.c.data["mode"], sw.is_on, round((r.now - t0).total_seconds() / 60))
-    end = writes(r)
     await r.cycle(30); await r.cycle(30)
-    again = [e for e, v in values(r).items() if v != before[e]]
-    return dict(mode=mode, house=house, held=len(held), left=len(left), at_press=len(at_press), during=len(during), shown=shown,
-                before_plan=off_first, after=after, off_at_end=sum("turn_off" in w for w in end), held_again=len(again), errors=r.errors[:2])
+    return dict(held=len(held), left=left, vals=vals, at_press=len(at_press), during=len(during), shown=shown, after=after, errors=r.errors[:2])
 
 
 def press():
-    """Every mode in every house: held before the press, still held after it, written in two hours, the way back."""
-    tot = dict(runs=0, held=0, left=0, during=0, off=0)
+    """Every mode in every house: held before the press and after it, the values against Off's own, written in two hours, the way back."""
+    tot = dict(runs=0, held=0, left=0, unlike_off=0, during=0, back=0)
     for house in HOUSES:
         for mode in MODES5:
-            x = asyncio.run(_press(mode, house))
-            tot["runs"] += 1; tot["held"] += x["held"]; tot["left"] += x["left"]; tot["during"] += x["during"]; tot["off"] += x["off_at_end"] + len(x["before_plan"] or [])
-            print(f"{house:20} {mode:8} held {x['held']} left {x['left']} writes at press {x['at_press']}, in the pause {x['during']} | in force/shown/chosen/switch/active {x['shown']} | "
-                  f"before the plan {x['before_plan']} | after {x['after']} supply off at the end {x['off_at_end']} held again {x['held_again']} {x['errors'] or ''}", flush=True)
+            x, (off_vals, off_left) = asyncio.run(_press(mode, house)), asyncio.run(_off(mode, house))
+            want = "auto" if mode == "off" else mode
+            same = x["vals"] == off_vals and x["left"] == off_left
+            back = x["after"] == (want, want, False, 120) and x["shown"] == ("off", "off", want, True, False)
+            tot["runs"] += 1; tot["held"] += x["held"]; tot["left"] += len(x["left"]); tot["unlike_off"] += not same; tot["during"] += x["during"]; tot["back"] += back
+            print(f"{house:22} {mode:8} held {x['held']}, left {x['left']}, values as Off leaves them {same}; writes at the press {x['at_press']}, in the two hours {x['during']}; Off shown, {want} back after 120 min {back} {x['errors'] or ''}", flush=True)
     print("press totals:", tot)
 
 
-async def _away(back, watch):
-    r, before = await booted("auto")
-    real = off_restore.watch_answer
+async def _away(entity, back, watch):
+    r = await booted("auto")
+    real = off_restore.unanswered
     if not watch:
-        off_restore.watch_answer = lambda *_a: None
+        off_restore.unanswered = lambda *_a: []
     try:
-        gone = next(e for e in ("select.mode", "number.flow", "number.dhw") if values(r)[e] != before[e])
-        was = r.act[gone]
-        r.act[gone] = ("unavailable", was[1]); r.touch()
+        if entity not in on_optimizer(r):
+            return "not held"
+        was = r.act[entity]
+        r.act[entity] = ("unavailable", was[1]); r.touch()
         await r.ents["switch.pause"].async_turn_on()
         await r.drain(); await r.settle()
-        others = [e for e, v in values(r).items() if v != before[e] and e != gone]
-        t0, at = r.now, None
+        others, t0 = [e for e in on_optimizer(r) if e != entity], r.now
         for m in range(1, 61):
+            old = r.hass.states.get(entity)
             if m == back:
-                old = r.hass.states.get(gone)
-                r.act[gone] = was; r.touch()
-                listeners(r, gone, old, r.hass.states.get(gone))
-                await r.drain(); await r.settle() if watch and r.hass.live else None
-            await minute(r, 1, regular=lambda now: (now - t0).total_seconds() % 1800 < 1)
-            if at is None and m >= back and values(r)[gone] == before[gone]:
-                at = m
-        return gone, others, None if at is None else at - back
+                r.act[entity] = was
+            r.now += timedelta(minutes=1); r.touch()
+            if m == back:
+                n = len(r.hass.live)
+                listeners(r, entity, old, r.hass.states.get(entity))
+                if len(r.hass.live) > n:  # a refresh was asked for: it waits out the debouncer's ten seconds
+                    await r.drain(); await r.settle()
+            if half_hours(t0)(r.now):
+                await r.c.async_refresh(); await r.drain()
+            if m >= back and entity not in on_optimizer(r):
+                return f"others left {others}, back after {m - back} min at {r.act[entity][0]}"
+        return f"others left {others}, not back within the hour"
     finally:
-        off_restore.watch_answer = real
+        off_restore.unanswered = real
 
 
 def away():
     """A device away at the press: minutes from its answer until it has its value back."""
-    for back in (1, 7, 16, 29):
-        for watch in (False, True):
-            gone, others, late = asyncio.run(_away(back, watch))
-            print(f"{gone} answers {back:2} min after the press, {'asked for at the answer' if watch else 'next cycle only     '}: others left {others}, its value back after {late} min", flush=True)
+    for entity in ("select.mode", "number.flow", "number.dhw", "switch.hp"):
+        for back in (7, 16):
+            for watch in (False, True):
+                print(f"{entity:12} answers {back:2} min after the press, {'owed entities watched' if watch else 'as the ledger alone  '}: {asyncio.run(_away(entity, back, watch))}", flush=True)
 
 
 async def _end(length, act, whole):
@@ -179,42 +200,64 @@ async def _end(length, act, whole):
     if whole:
         wishes.Wishes.lapse = lambda self, now, kinds: real(self, now, (*wishes.ON_THE_ACTION, wishes.AWAY, wishes.PAUSE, wishes.PAUSE_CUT))
     try:
-        r, before = await booted("auto")
+        r = await booted("auto")
         await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=length))
         await r.drain(); await r.settle()
         if act == "cancel":  # a block pressed in the pause
             await r.ents["switch.block_space"].async_turn_on(); await r.drain()
-        t0 = r.now
-        await minute(r, length - 1, regular=lambda now: (now - t0).total_seconds() % 1800 < 1)
+        await minute(r, length - 1, regular=half_hours(r.now))
         writes(r)
         r.now += timedelta(seconds=63); r.touch()  # three seconds past the end: the refresh it asked for has not begun
-        if act == "cancel":
-            await r.ents["switch.block_space"].async_turn_off()
-        elif act == "boost":
-            await r.ents["switch.boost_dhw"].async_turn_on()
-        else:
-            boost.apply(r.c, boost.BoostOverlay(6.0, 24.0, 10.0, ecl_min=0.0, off=r.c.mode == "off"))
-            await r.c._apply_action()
+        await r.ents["switch.block_space" if act == "cancel" else "switch.boost_dhw"]._press(act != "cancel")
         await r.drain()
-        out = (r.c.mode, [w for w in writes(r)], r.c._current_action.get("mode"))
-        await r.settle()
-        return out, (r.c.mode, r.c._current_action.get("mode")), r.errors[:1]
+        out = (r.c.mode, writes(r))
+        return out, r.errors[:1]
     finally:
         wishes.Wishes.lapse = real
 
 
 def window():
-    """Three seconds after the end another wish is pressed: what reaches the pump before the plan does."""
+    """Three seconds after the end another wish is pressed or taken back: what reaches the pump before any plan is made."""
     for length in (45, 120):
-        for act in ("cycle", "boost", "cancel"):
+        for act in ("boost", "cancel"):
             for whole in (True, False):
-                out, after, err = asyncio.run(_end(length, act, whole))
-                print(f"pause of {length} min, {act:6} three seconds past its end, {'every look ends it' if whole else 'the cycle ends it '}: mode {out[0]}, action {out[2]}, written {out[1]}; after the cycle {after} {err or ''}", flush=True)
+                out, err = asyncio.run(_end(length, act, whole))
+                print(f"pause of {length} min, {act:6} {'every look ends the pause' if whole else 'only a cycle ends it     '}: mode {out[0]}, written {out[1]} {err or ''}", flush=True)
+
+
+async def _gap(length, mode="auto"):
+    """The first solve after the end takes a minute: the step tick and an arbiter pass run inside it."""
+    r = await booted(mode)
+    await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=length))
+    await r.drain(); await r.settle()
+    await minute(r, length - 1, regular=half_hours(r.now))
+    writes(r)
+    got = []
+    real = r.c.async_run_optimization
+
+    async def solve(*a, **k):
+        if not got:
+            held = pump_arbiter.state_for(r.c)
+            got.append((r.c.mode, (r.c._current_action or {}).get("mode"), writes(r)))
+            if held.wiring is not None:
+                await pump_arbiter.supply_tick(held, held.wiring)
+            await pump_arbiter.apply(r.c)
+            got.append(writes(r))
+        return await real(*a, **k)
+    r.c.async_run_optimization = solve
+    await minute(r, 1)
+    return got
+
+
+def gap():
+    """Between the end and the first plan: what the tick and the arbiter write while the plan is being made."""
+    for length in (20, 45, 80, 120):
+        print(f"pause of {length} min: {asyncio.run(_gap(length))}", flush=True)
 
 
 async def _crash(shape, at):
     """Stop Home Assistant at point ``at`` of the press and start it again; the mode then, and after the time chosen."""
-    r, before = await booted("economy")
+    r = await booted("economy")
     c, end = r.c, r.now + timedelta(hours=2)
 
     class Stop(BaseException):
@@ -222,51 +265,41 @@ async def _crash(shape, at):
 
     async def dead(*_a, **_k):
         raise Stop
-    saves = {"n": 0}
+    persist, change = boost.persist, off_restore.async_mode_change
+    if at == "before the record":
+        boost.persist = dead
+    elif at == "before the hand-back":
+        off_restore.async_mode_change = dead
     try:
         if shape == "chosen":
-            if at == "before the record":
-                real, boost.persist = boost.persist, dead
-            elif at == "before the hand-back":
-                real, off_restore.async_mode_change = off_restore.async_mode_change, dead
-            try:
-                await c.async_pause(pause.until(end))
-            except Stop:
-                pass
-            finally:
-                if at == "before the record":
-                    boost.persist = real
-                elif at == "before the hand-back":
-                    off_restore.async_mode_change = real
-        else:  # the refused shape: Off stored as the mode, the mode before kept beside the wish
-            if at == "between the two records":
-                await c.async_set_mode("off", refresh=False)
-    finally:
+            await c.async_pause(pause.until(end))
+        else:  # the refused shape: Off stored as the mode, the mode before kept beside the wish in the other store
+            await c.async_set_mode("off", refresh=False)
+    except Stop:
         pass
-    try:
-        await r.restart(minutes=5)
-    except BaseException as err:  # noqa: BLE001
-        return repr(err)
+    finally:
+        boost.persist, off_restore.async_mode_change = persist, change
+    await r.restart(minutes=5)
     await r.cycle(30)
-    first = (r.c.mode, r.c._mode, [e for e, v in values(r).items() if v != before[e]])
+    first = f"mode {r.c.mode}, chosen {r.c._mode}, held {len(on_optimizer(r))}"
     await r.cycle(120); await r.cycle(30)
-    return first, (r.c.mode, r.c._mode)
+    return first, f"mode {r.c.mode}"
 
 
 def crash():
-    """Home Assistant stops in the middle of the press (the mode chosen was economy)."""
-    for shape, at in (("chosen", "before the record"), ("chosen", "before the hand-back"), ("chosen", "after all"), ("refused", "between the two records")):
-        print(f"{shape:8} stop {at:24}: half an hour after the start (in force, chosen, entities held) and after the time chosen: {asyncio.run(_crash(shape, at))}", flush=True)
+    """Home Assistant stops in the middle of the press; the mode chosen was economy."""
+    for shape, at in (("chosen", "before the record"), ("chosen", "before the hand-back"), ("chosen", "after all"), ("refused", "between its two records")):
+        print(f"{shape:8} shape, stop {at:24}: half an hour after the start, and after the time chosen: {asyncio.run(_crash(shape, at))}", flush=True)
 
 
 async def _down(minutes):
-    r, before = await booted("economy")
+    r = await booted("economy")
     await r.ents["switch.pause"].async_turn_on(); await r.drain(); await r.settle()
+    writes(r)
     await r.restart(minutes=minutes)
-    now = (r.c.mode, r.ents["switch.pause"].is_on)
-    w = writes(r)
+    now, w = (r.c.mode, r.ents["switch.pause"].is_on), writes(r)
     await r.cycle(30)
-    return now, w, (r.c.mode, r.c.data["mode"], r.ents["switch.pause"].is_on), [x for x in writes(r) if "turn_off" in x], r.errors[:1]
+    return now, w, (r.c.mode, r.c.data["mode"], r.ents["switch.pause"].is_on), r.errors[:1]
 
 
 def restart():
@@ -275,61 +308,94 @@ def restart():
         print(f"down for {m} min: at the start {asyncio.run(_down(m))}", flush=True)
 
 
-async def _cold(name, room, cfg, drop, t_out, extra=None, press_at="21.6"):
+async def _cold(name, room, cfg, drop, t_out, lower=None, press_at="21.6"):
     fresh(); DUE.clear()
     r = Rig(cfg, drop=drop, t_out=t_out, price=lambda t: 3.0 if t.hour % 2 else 0.3)
-    r.vals["sensor.indoor"] = (press_at, "°C")
-    for e, v in (extra or {}).items():
-        r.vals[e] = ("21.0", "°C")
+    r.vals["sensor.indoor"] = (press_at, "°C"); r.vals["sensor.lower"] = ("21.0", "°C")
     await r.start(); await r.cycle(30)
-    line = round(max(15.0, r.c.comfort_floors_c(r.now)[0] - 1.5) + 0.3, 2)
+    line = round(max(min(15.0, f := r.c.comfort_floors_c(r.now)[0]), f - 1.5) + 0.3, 2)
     try:
         await r.ents["switch.pause"].async_turn_on()
     except Exception as err:  # noqa: BLE001
-        return line, f"refused: {type(err).__name__} {getattr(err, 'translation_key', '')}", r.c.mode, notice(r)
+        return line, f"refused ({getattr(err, 'translation_key', err)})", r.c.mode, notice(r), ""
     await r.drain(); await r.settle()
     r.vals["sensor.indoor"] = (room, "°C") if room is not None else ("unavailable", "°C")
-    for e, v in (extra or {}).items():
-        r.vals[e] = (v, "°C")
+    if lower is not None:
+        r.vals["sensor.lower"] = (lower, "°C")
     await r.cycle(30)
-    return line, "stands" if pause.wish_of(r.c) else "ended", r.c.mode, notice(r)
+    first, mode, told = "stands" if pause.wish_of(r.c) else "ended", r.c.mode, notice(r)
+    extra = ""
+    if first == "ended":  # the notice over a restart, and at the time chosen
+        await r.restart(minutes=5); mid = notice(r)
+        await r.cycle(60); await r.cycle(30)
+        extra = f"after a restart {mid}, past the time chosen {notice(r)}"
+    return line, first, mode, told, extra
 
 
 def cold():
     """What ends a pause early: half an hour into it, by house and by what the thermometers read."""
     two = {"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower"}
     rows = [
-        ("room well over the line, -3 out", "19.5", {}, (), -3.0, None, "21.6"),
-        ("room at the line", "18.7", {}, (), -3.0, None, "21.6"),
-        ("room under the line", "16.0", {}, (), -3.0, None, "21.6"),
-        ("room over the line, -25 out", "19.5", {}, (), -25.0, None, "21.6"),
-        ("room over the line, -25 out, frost hold on", "19.5", {"frost_hold": True}, (), -25.0, None, "21.6"),
-        ("no room sensor, -25 out", "10.0", {}, ("indoor_temp_entity",), -25.0, None, "21.6"),
-        ("room sensor falls silent, -25 out", None, {}, (), -25.0, None, "21.6"),
-        ("lower floor at the line, its own sensor", "21.0", two, (), -3.0, {"sensor.lower": "18.0"}, "21.6"),
-        ("lower floor over the line", "21.0", two, (), -3.0, {"sensor.lower": "20.5"}, "21.6"),
-        ("pressed with the room at the line", "18.7", {}, (), -3.0, None, "18.6"),
+        ("room over the line, -3 out", "17.9", {}, (), -3.0),
+        ("room at the line", "17.8", {}, (), -3.0),
+        ("room over the line, -25 out", "17.9", {}, (), -25.0),
+        ("room over the line, -25 out, frost hold on", "17.9", {"frost_hold": True}, (), -25.0),
+        ("no room sensor, -25 out", "10.0", {}, ("indoor_temp_entity",), -25.0),
+        ("room sensor falls silent, -25 out", None, {}, (), -25.0),
+        ("lower floor at the line, its own sensor", "21.0", two, (), -3.0, "17.8"),
+        ("lower floor over the line", "21.0", two, (), -3.0, "17.9"),
+        ("lower floor without a sensor, -25 out", "21.0", {"two_zone_enabled": True}, (), -25.0),
+        ("pressed with the room at the line", "17.8", {}, (), -3.0, None, "17.8"),
     ]
     for row in rows:
         try:
-            line, what, mode, told = asyncio.run(_cold(*row))
+            line_c, what, mode, told, extra = asyncio.run(_cold(*row))
         except Exception as err:  # noqa: BLE001
-            line, what, mode, told = None, repr(err)[:160], None, None
-        print(f"{row[0]:44} line {line}: {what}; mode {mode}; notice {told}", flush=True)
+            line_c, what, mode, told, extra = None, repr(err)[:200], None, None, ""
+        print(f"{row[0]:44} line {line_c}: {what}; mode {mode}; notice {told} {extra}", flush=True)
+
+
+async def _line(floor, room, away_to=None, old=False):
+    fresh(); DUE.clear()
+    real = boost.room_at_lowest
+    if old:  # the line as the base has it: 15 degrees however cool the house is kept
+        boost.room_at_lowest = lambda f, snap, k=0.0: any(a <= max(15.0, f - 1.5) + 0.3 + k for a in boost._zones_read_c(snap))
+    try:
+        r = Rig({"min_temperature": floor, "target_temperature": max(floor + 1.0, 16.0), **({} if away_to is None else {"away_enabled": True, "away_temperature": away_to})}, t_out=-3.0)
+        r.vals["sensor.indoor"] = (room, "°C")
+        await r.start()
+        if away_to is not None:
+            await r.ents["switch.away"].async_turn_on(); await r.drain(); await r.settle()
+        await r.cycle(30)
+        f = r.c.comfort_floors_c(r.now)[0]
+        try:
+            await r.ents["switch.pause"].async_turn_on()
+        except Exception as err:  # noqa: BLE001
+            return f"floor in force {f:.1f}: refused ({getattr(err, 'translation_key', err)})"
+        await r.drain(); await r.settle(); await r.cycle(30)
+        return f"floor in force {f:.1f}: {'stands' if pause.wish_of(r.c) else 'ended'}"
+    finally:
+        boost.room_at_lowest = real
+
+
+def line():
+    """A house kept under fifteen degrees on purpose: may it be paused at the temperature it is kept at?"""
+    for floor, room, away_to in ((19.0, "18.0", None), (14.0, "14.6", None), (19.0, "13.0", 12.0), (19.0, "16.0", 16.0)):
+        for old in (True, False):
+            print(f"minimum {floor}, room {room}, {'at home' if away_to is None else f'away at {away_to}'}, {'15 degrees always' if old else 'never over its floor'}: {asyncio.run(_line(floor, room, away_to, old))}", flush=True)
 
 
 async def _prices(length):
-    r, before = await booted("auto")
+    r = await booted("auto")
     await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=length)); await r.drain(); await r.settle()
+    writes(r)
     real = r.c._fetch_tibber_prices
 
     async def none():
         raise UpdateFailed("no published price covers now")
     r.c._fetch_tibber_prices = none
-    t0 = r.now
-    await minute(r, length + 1, regular=lambda now: (now - t0).total_seconds() % 1800 < 1)
+    await minute(r, length + 1, regular=half_hours(r.now))
     mid = (r.c.mode, r.ents["switch.pause"].is_on, writes(r))
-    r.vals["sensor.indoor"] = ("21.0", "°C")
     r.c._fetch_tibber_prices = real
     await r.cycle(30)
     return mid, (r.c.mode, r.c.data["mode"], r.c.last_update_success)
@@ -339,24 +405,6 @@ def prices():
     """No price covers now from the press on: does the pause still end at its time?"""
     for length in (45, 120):
         print(f"pause of {length} min in a price outage: a minute past its end {asyncio.run(_prices(length))}", flush=True)
-
-
-async def _economy(mode, room):
-    r, _ = await booted(mode)
-    r.vals["sensor.indoor"] = (room, "°C"); await r.cycle(30)
-    line = round(max(15.0, r.c.comfort_floors_c(r.now)[0] - 1.5) + 0.3, 2)
-    try:
-        await r.ents["switch.pause"].async_turn_on()
-    except Exception as err:  # noqa: BLE001
-        return line, "refused", getattr(err, "translation_key", repr(err))
-    await r.drain(); await r.settle(); await r.cycle(30)
-    return line, "stands" if pause.wish_of(r.c) else "ended", r.c.mode
-
-
-def economy():
-    """The line is the chosen mode's own: a house in economy planned to 18.5 degrees can be paused at 18.6."""
-    for mode, room in (("auto", "18.6"), ("economy", "18.6"), ("economy", "17.2")):
-        print(f"{mode:8} room {room}: {asyncio.run(_economy(mode, room))}", flush=True)
 
 
 if __name__ == "__main__":

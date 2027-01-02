@@ -2532,8 +2532,6 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
     stale = _plan_let_go(coord)
     await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord.mode == MODE_OFF, stale)
-    if coord.mode == MODE_OFF:
-        off_restore.watch_answer(coord.hass, coord.entry, lambda: coord.tasks.spawn(coord.async_request_refresh()))
     if coord._freq_fallback and not fault_hold.held(coord.entry):  # control stood down: the register is the pump's again (D16-s3-04)
         await off_restore.async_restore(coord.hass, coord.entry, _ctx_of(coord)._config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
     return stale
@@ -4028,7 +4026,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         a window is detected open, holding the comfort floor heats the street."""
         relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
         return tuple(by for on, by in (
-            (self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
+            (self.mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
             (relax, OPEN_WINDOW_RELAX_C),
         ) if on)
 
@@ -4182,11 +4180,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if wish is not None and self._mode == MODE_OFF:
             self._mode = MODE_AUTO
             await self._async_save_accuracy()
-
-    @property
-    def mode_to_come_back(self) -> str:
-        """What the on-switch gives: the mode chosen, Auto where that is Off."""
-        return MODE_AUTO if self._mode == MODE_OFF else self._mode
 
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
@@ -4424,7 +4417,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._update_external_heat_detection(reader)
         # Complete the health snapshot before any learner consults it.
         self._input_health = reader.health
-        self._input_returns.arm(reader.health)
+        self._input_returns.arm(reader.health, off_restore.unanswered(self.hass, self.entry) if self.mode == MODE_OFF else ())
         self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,

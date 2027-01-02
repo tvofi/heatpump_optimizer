@@ -275,8 +275,6 @@ class _Held:
     later: Callable[[], None] | None = None
     #: The cancels of the switches' listeners (:func:`_watch_hold`).
     watches: list[Callable[[], None]] = field(default_factory=list)
-    #: The cancel of the listener on entities that do not answer and are owed their value (:func:`watch_answer`).
-    unanswered: Callable[[], None] | None = None
     #: The loop time by which :func:`async_let_go`'s tries have ended, set by the first.
     let_go_by: float | None = None
     #: Consumer keys allowed one stop-time write while their ``before_stop`` hook runs.
@@ -879,26 +877,11 @@ async def async_cycle(
     return await async_restore(hass, entry, config, (*asked, NOT_OURS)[0], only=only) if only or held.left else 0
 
 
-@callback
-def watch_answer(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, due: Callable[[], object]) -> None:
-    """While a hold is owed to an entity that does not answer: ``due`` the moment one does, in place of the last watch.
-
-    What is given back then, if anything, is decided by the cycle ``due`` asks for, by the mode in force by then."""
+def unanswered(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> list[str]:
+    """The entities that are held and do not answer: each is given its value back at the first cycle after it does."""
     held = _RECORDS.get(entry)
-    if held is None:
-        return
-    if held.unanswered is not None:
-        held.unanswered()
-        held.unanswered = None
-    silent = [h.entity_id for h in (*held.armed.values(), *(h for _k, h in held.left)) if not delivers_to(hass.states.get(h.entity_id))]
-    if not silent:
-        return
-
-    @callback
-    def _changed(event: Any) -> None:
-        if delivers_to(event.data.get("new_state")) and not delivers_to(event.data.get("old_state")):
-            due()
-    held.unanswered = async_track_state_change_event(hass, silent, _changed)
+    holds = [] if held is None else [*held.armed.values(), *(hold for _key, hold in held.left)]
+    return [hold.entity_id for hold in holds if not delivers_to(hass.states.get(hold.entity_id))]
 
 
 async def async_mode_change(

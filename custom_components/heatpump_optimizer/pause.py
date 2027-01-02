@@ -18,7 +18,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from . import boost, issues, wishes
-from .const import DOMAIN, MODE_OFF
+from .const import DOMAIN, MODE_AUTO, MODE_OFF
 from .drift import utc_shift
 
 #: The switch's length, as a boost's and a block's; the time entity sets any other end.
@@ -82,3 +82,11 @@ async def async_settle(coord: Any, moved: Callable[[str], Awaitable[None]]) -> N
     cut = book.get(wishes.PAUSE_CUT, wishes.HOUSE)
     end = "" if cut is None or cut.until is None else dt_util.as_local(cut.until).strftime("%Y-%m-%d %H:%M")
     issues.set_issue(coord.hass, ISSUE_COLD, cut is not None, placeholders={"until": end}, entry_id=coord.entry.entry_id)
+
+
+async def async_turn_on(coord: Any) -> None:
+    """The optimizer turned on, from the switch or the thermostat: back from a pause in the mode chosen, else Auto."""
+    if wish_of(coord) is None:
+        await coord.async_set_mode(MODE_AUTO, refresh=False)
+    else:
+        await coord.async_pause(None)

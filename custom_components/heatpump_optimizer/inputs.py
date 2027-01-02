@@ -41,7 +41,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from types import SimpleNamespace
 from typing import Any, Final, Literal, NamedTuple
 from weakref import WeakKeyDictionary
@@ -1656,8 +1656,8 @@ class InputReturnWatch:
         self._pending: set[str] = set()
         self._reread_at: dict[str, float] = {}
 
-    def arm(self, health: InputHealth) -> None:
-        """Take a read's snapshot: settle what it re-read, watch what it lacked."""
+    def arm(self, health: InputHealth, owed: Iterable[str] = ()) -> None:
+        """Take a read's snapshot: settle what it re-read, watch what it lacked, and the entities ``owed`` a value."""
         if self.released:
             return
         now = self.clock()
@@ -1668,7 +1668,7 @@ class InputReturnWatch:
             reading.entity_id
             for reading in health.readings.values()
             if reading.entity_id and reading.problem in RETURN_WATCHED_PROBLEMS
-        )
+        ) | frozenset(owed)
         if wanted == self._entities:
             return
         self._drop()

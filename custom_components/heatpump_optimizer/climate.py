@@ -31,6 +31,7 @@ from .const import (
     MODE_BOOST,
 )
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+from . import pause
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
 from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin
@@ -297,7 +298,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         await self._async_set_mode(mode, "manual_preset")
 
     async def async_turn_on(self) -> None:
-        await self._async_set_mode(self.coordinator.mode_to_come_back if self.coordinator.mode == MODE_OFF else MODE_AUTO, "manual_turn_on")
+        await pause.async_turn_on(self.coordinator)
+        publish_then_refresh(self, partial(self._async_publish_displace_from_current_action, "manual_turn_on"))
 
     async def async_turn_off(self) -> None:
         await self._async_set_mode(MODE_OFF, "manual_turn_off")
