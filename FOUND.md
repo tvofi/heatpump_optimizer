@@ -1,6 +1,6 @@
 # R13-FIRST-HOUR, live review: read at design/r13-first-hour-wip bbc14f77d9
 
-Fifth sending, 01:44Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
+The frozen note 5662ca188b has taken up 1, 2, 4, 5 and most of 6, see RESULT.md; what follows is about bbc14f77d9. Fifth sending, 01:44Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
 Taken in your new draft: the line "Nothing steers your heat pump yet" stands on the last page, on the card and on Health; what `lab/` printed is there; the floor loop's row exists where the steps name it.
 
 ## 1. Steering: the other half, and who counts as steered
