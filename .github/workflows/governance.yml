@@ -1694,6 +1694,19 @@ jobs:
         if: ${{ !cancelled() && steps.scope.outputs.entry-exits == 'true' }}
         run: python3 -I tools/ci/entry_exits.py --self-test
 
+      # A refusal on a line this diff wrote, emptied: the tool's own self-test must
+      # notice. The older untested ones stand in tools/ci/untested_refusals.json,
+      # which may only fall (#5353, #5354, #5355, #5356, #5363). Its entry in
+      # selftest_closures.json holds tools/**, so every diff under tools/ runs it.
+      - name: Refuse a touched refusal no self-test holds, and a longer list of untested ones
+        id: refusal-sites
+        if: ${{ !cancelled() && steps.scope.outputs.refusal-sites == 'true' }}
+        env:
+          BASE: ${{ inputs.base || 'main' }}
+        run: |
+          python3 -I tools/ci/refusal_sites.py --self-test
+          python3 -I tools/ci/refusal_sites.py check --base "origin/${BASE:-main}"
+
       # The wrapper every step here runs in, which refuses a self-test without
       # its tally (#5793), and three controls no step started (#5336, #5441).
       - name: Show the step wrapper, the host probe, the autofix census, the local nightly shim and the held-run approver refusing their fixtures
