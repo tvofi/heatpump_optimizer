@@ -1411,6 +1411,23 @@ def self_test() -> int:
     t("a B that keeps an unreached rank-2 group is refused (the floor cost shrunk)",
       has(projection_refusals(block, a, plan_of(proj_a, 9.0, 10.0)), "REDUCED roster keeps G3"))
     record = projection_record(block, a, b, {"G1", "G3"})
+    t("projection_record keeps the closing date for A and B when present, and says why when absent",
+      record["a"]["closure"] == when(10) and record["b"]["closure"] == when(10)
+      and projection_record(
+          block,
+          {**a, "summary": {**a["summary"], "closure": None},
+           "closing": {"unread": [{"input": "accounts", "why": "no capacity file was given"}]}},
+          {**b, "summary": {**b["summary"], "closure": None},
+           "closing": {"unread": [{"input": "pace", "why": "no merge"}]}},
+          {"G1", "G3"})["a"]["closure"] == "not dated: accounts: no capacity file was given"
+      and projection_record(
+          block,
+          {**a, "summary": {**a["summary"], "closure": None},
+           "closing": {"unread": [{"input": "accounts", "why": "no capacity file was given"}]}},
+          {**b, "summary": {**b["summary"], "closure": None},
+           "closing": {"unread": [{"input": "pace", "why": "no merge"}]}},
+          {"G1", "G3"})["b"]["closure"] == "not dated: pace: no merge",
+      repr((record["a"]["closure"], record["b"]["closure"])))
     t("lead time reads production groups only",
       projection_record(block, a, b, {"G1"})["a"]["lead_time_p50_hours"] == 9.0)
     t("the record holds the floor cost: A less B, and each rank-1 group's delay",

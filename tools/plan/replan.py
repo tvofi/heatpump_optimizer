@@ -2555,9 +2555,11 @@ def merged_weight(repo: str, roster: dict, weights: dict, a: dt.datetime, z: dt.
     or else the merge of its pull request on origin/main. A commit recorded on a
     group still under way (or absorbed) is not counted: a part of a batch whose
     whole size is still charged as open work, or charged to the group it went to.
-    A recorded merge that cannot be read is refused by name."""
+    A recorded merge that cannot be read, or a `done` group's pull request with
+    no merge on origin/main, is refused by name."""
     by_sha: dict = {}
     by_pr: dict = {}
+    done_pr: set = set()
     for g in groups_of(roster).values():
         res = g.get("resume") or {}
         if res.get("stage") not in roster_lib.DONE_STAGES + (HELD_STAGE,) or g.get("size") not in weights:
@@ -2565,6 +2567,8 @@ def merged_weight(repo: str, roster: dict, weights: dict, a: dt.datetime, z: dt.
         book, key = (by_sha, res.get("commit")) if res.get("commit") else (by_pr, res.get("pr"))
         if key:
             book[key] = max(book.get(key, 0.0), float(weights[g["size"]]))
+            if book is by_pr and res.get("stage") in roster_lib.DONE_STAGES:
+                done_pr.add(key)
     if by_pr:
         merges = _git(repo, "log", "--merges", "--format=%H %s", "origin/main")
         if merges.returncode:
@@ -2575,10 +2579,14 @@ def merged_weight(repo: str, roster: dict, weights: dict, a: dt.datetime, z: dt.
             w = by_pr.pop(int(m.group(1)), None) if m else None
             if w:
                 by_sha[sha] = max(by_sha.get(sha, 0.0), w)
-        # Not found: still open, unless the clone does not hold the history.
+        # Not found: still open, unless the clone does not hold the history or a done group names it.
         if by_pr and _git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() != "false":
             raise PlanError("the merge of " + ", ".join(f"#{n}" for n in sorted(by_pr))
                             + " could not be read: the clone is shallow")
+        unmerged_done = sorted(set(by_pr) & done_pr)
+        if unmerged_done:
+            raise PlanError("the merge of " + ", ".join(f"#{n}" for n in unmerged_done)
+                            + " was not found on origin/main")
     if not by_sha:
         return 0.0, 0
     log = _git(repo, "log", "--no-walk=unsorted", "--format=%H %ct", *by_sha)
@@ -4560,6 +4568,34 @@ def selftest() -> int:
         bent = json.loads(json.dumps(moved))
         edit(bent)
         expect(f"closing: --check refuses {what}", any("summary: " in b for b in check_plan(bent)))
+    import contextlib
+    import io
+    cli_plan = json.loads(json.dumps(moved))
+    cli_plan["closing"]["error"] = {"early_days": 2, "late_days": 3, "source": "f"}
+    cli_plan["capacity"] = {"closure_without_pauses": iso(start, 60), "paused_hours": 1.0,
+                            "deferred": [], "cut": []}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        print_waves(cli_plan)
+    cli_out = buf.getvalue()
+    cday = c_["at"][:10]
+    expect("print_waves: summary, capacity and closing date give the day, not the minute, "
+           "with the measured error",
+           f"summary: closure {cday} | " in cli_out
+           and f"capacity: closure {cday} with pauses, {iso(start, 60)[:10]} without | " in cli_out
+           and f"closing date: {cday}, measured error from 2 days too early to 3 days too late" in cli_out
+           and c_["at"] not in "\n".join(ln for ln in cli_out.splitlines()
+                                         if ln.startswith(("summary: ", "capacity: ", "closing date: "))),
+           cli_out)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        print_waves(blind)
+    blind_out = buf.getvalue()
+    expect("print_waves: without a date summary says not known and names the unread input",
+           "summary: closure not known | " in blind_out
+           and "no closing date: pace: fixture" in blind_out
+           and not any(ln.startswith("closing date: ") for ln in blind_out.splitlines()),
+           blind_out)
     expect("closing: a design note is hours on a group that owes one, and on no other",
            moved["groups"]["A"]["work_minutes"] - plain["groups"]["A"]["work_minutes"] == 300
            and "design note" in moved["groups"]["A"]["duration_basis"]
@@ -4613,7 +4649,11 @@ def selftest() -> int:
                            gone("R2-NEW", "XL", shas[2]),
                            {"group": "R2-Q", "size": "S", "resume": {"stage": "not-started"}},
                            {"group": "R3-Z", "size": "M", "design": "owed", "resume": {"stage": "not-started"}}]}
+        live_error = json.loads(
+            (Path(__file__).resolve().parent / "durations.json").read_text(encoding="utf-8")
+        )["closing"]["13"]["error"]
         fixed = {"closing": {"2": {
+            "error": live_error,
             "size_weights": {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0},
             "design_notes": {"hours": 4.0, "weight": 0.5, "source": "f"},
             "late_groups": {"expected": 10, "weight_each": 1.2, "from_h": 48, "to_h": 96, "source": "f"},
@@ -4630,7 +4670,14 @@ def selftest() -> int:
                and got["notes"]["groups"] == ["R2-X"]
                and got["accounts"]["rows"] == [{"id": "A", "left": 0.25, "resets_at": "2026-01-22T00:00:00Z"},
                                                {"id": "B", "left": 1.0, "resets_at": "2026-01-24T00:00:00Z"}]
-               and got["approved"]["groups"] == ["R2-Q", "R2-X", "R2-Y"], str(got))
+               and got["approved"]["groups"] == ["R2-Q", "R2-X", "R2-Y"]
+               and got["error"] == live_error, str(got))
+        from_inputs = closing_plan(cdraw, durations, [], got, start)["closing"]
+        want_err = (f"measured error from {live_error['early_days']} days too early "
+                    f"to {live_error['late_days']} days too late")
+        expect("closing inputs: durations.json's measured error reaches closing.error and closing_error",
+               from_inputs["error"] == live_error and closing_error(from_inputs) == want_err,
+               str(from_inputs.get("error")))
         own = closing_inputs(td, 2, mine, fixed, {**kept_cap, "doc": {**kept_cap["doc"],
                              "measured_at": "2026-01-20T12:00:00Z"}}, d20)
         expect("closing inputs: once the plan runs, its own merges replace the earlier pace hour by hour",
@@ -4665,6 +4712,7 @@ def selftest() -> int:
         side = git_("commit-tree", "-p", base, "-m", "side", f"{base}^{{tree}}", at="2026-01-04T00:00:00Z")
         pull = git_("commit-tree", "-p", base, "-p", side, "-m", "Merge pull request #7 from x/y",
                     f"{base}^{{tree}}", at="2026-01-05T00:00:00Z")
+        rca_sha = git_("commit-tree", "-p", base, "-m", "rca", f"{base}^{{tree}}", at="2026-01-06T00:00:00Z")
         git_("update-ref", "refs/remotes/origin/main", pull)
         span = (dt.datetime(2026, 1, 1), dt.datetime(2026, 1, 8))
         W = {"S": 1.0, "M": 1.6, "L": 2.5, "XL": 4.0}
@@ -4675,7 +4723,7 @@ def selftest() -> int:
                 for i, (z, s, k) in enumerate(rows)]}, W, *span)
         expect("merged: follow-ups still open take nothing from the work done",
                merges(("M", "carries-open", {"commit": shas[1]}), ("S", "done", {"commit": shas[0]}),
-                      ("L", "rca-done", {"commit": shas[2]})) == (2.6, 2))
+                      ("L", "rca-done", {"commit": rca_sha})) == (5.1, 3))
         expect("merged: a commit on a group under way or absorbed is not counted",
                merges(("M", "in-progress", {"commit": shas[1]}), ("M", "not-started", {"commit": shas[1]}),
                       ("M", "absorbed", {"commit": shas[0]})) == (0.0, 0))
@@ -4683,7 +4731,16 @@ def selftest() -> int:
                "records it, and an unmerged one does not",
                merges(("M", "carries-open", {"pr": 7})) == (1.6, 1)
                and merges(("M", "carries-open", {"pr": 7}), ("L", "done", {"commit": pull[:12]})) == (2.5, 1)
+               and merges(("M", "carries-open", {"pr": 7}), ("L", "done", {"commit": pull})) == (2.5, 1)
                and merges(("M", "carries-open", {"pr": 8})) == (0.0, 0))
+        for st in roster_lib.DONE_STAGES:
+            try:
+                merges(("M", st, {"pr": 8}))
+                why = ""
+            except PlanError as exc:
+                why = str(exc)
+            expect(f"merged: a {st} group whose pull request has no merge on origin/main is refused by name",
+                   "#8" in why and "origin/main" in why, why)
         try:
             merges(("M", "done", {"commit": shas[0]}), ("M", "done", {"commit": "f" * 40}))
             why = ""
@@ -4700,7 +4757,8 @@ def selftest() -> int:
                 why = ""
             except PlanError as exc:
                 why = str(exc)
-        expect("merged: in a shallow clone an unfound merge is named, not taken as open", "#8" in why, why)
+        expect("merged: in a shallow clone an unfound merge is named, not taken as open",
+               "#8" in why and "shallow" in why, why)
         planned.write_text(planned.read_text(encoding="utf-8").replace("2026-02-01", "2026-03-01"),
                            encoding="utf-8")
         git_("add", "-A")
@@ -4716,7 +4774,8 @@ def selftest() -> int:
         expect("closing inputs: an account with no measured use, no capacity file, a round with no "
                "terms and a round with no approved plan are each named, once",
                [[x["input"] for x in u["unread"]] for u in unknown]
-               == [["accounts"], ["accounts"], ["terms"], ["approved"]], str([u["unread"] for u in unknown]))
+               == [["accounts"], ["accounts"], ["terms"], ["approved"]]
+               and unknown[2]["error"] is None, str([u["unread"] for u in unknown]))
         bare = {"closing": {"2": {**fixed["closing"]["2"], "pace": {
             "round": 1, "from": "2025-01-01T00:00:00Z", "to": "2025-01-08T00:00:00Z"}}}}
         expect("closing inputs: a measured week without a merge is no pace, and is named",
@@ -5188,6 +5247,27 @@ def selftest() -> int:
             ('closing-carries-open',
              _m('def merged_wei', 'ght(repo: str,'),
              _m('roster_lib.DONE_STAGES + ', '(HELD_STAGE,)'), 'roster_lib.DONE_STAGES'),
+            ('closing-rca-done',
+             _m('def merged_wei', 'ght(repo: str,'),
+             _m('roster_lib.DONE_STAGES + ', '(HELD_STAGE,)'), '("done", HELD_STAGE)'),
+            ('closing-pr-merge-max',
+             _m('def merged_wei', 'ght(repo: str,'),
+             _m('by_sha[sha] = max(by_sha.get(sha, 0.0), ', 'w)'), 'by_sha[sha] = w'),
+            ('closing-done-pr-missing',
+             _m('def merged_wei', 'ght(repo: str,'),
+             _m('if unmerged_', 'done:'), 'if False:'),
+            ('closing-error-input',
+             _m('def closing_inp', 'uts(repo: str,'),
+             _m('out["error"] = ', '(fixed or {}).get("error")'), 'out["error"] = None'),
+            ('closing-error-plan',
+             _m('def closing', '_plan(draw,'),
+             _m('"error": terms.', 'get("error")'), '"error": None'),
+            ('closing-cli-day',
+             _m('def print_', 'waves(plan: dict)'),
+             _m("day = (s['closure'] or ", "'not known')[:10]"), "day = s['closure'] or 'not known'"),
+            ('closing-cli-line',
+             _m('def print_', 'waves(plan: dict)'),
+             _m('if z.get(', '"at"):'), 'if False:'),
             ('closing-merge-unread',
              _m('def merged_wei', 'ght(repo: str,'),
              _m('"--no-walk=unsorted", ', '"--format=%H %ct"'), '"--no-walk=unsorted", "--ignore-missing", "--format=%H %ct"'),

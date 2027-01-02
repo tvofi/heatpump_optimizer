@@ -209,6 +209,10 @@ MUTANTS = [
     ("closing-dark-post-bars", PAGE, '"groups": {k: {**g, "start": None, "finish": None} if k in post else g', '"groups": {k: g'),
     ("closing-dark-post-finish", PAGE, '"summary": {**plan["summary"], "post_closure_finish": None},',
      '"summary": plan["summary"],'),
+    ("closing-issue-day", PAGE, "cl_txt = f'closure {cl.strftime(\"%d %b\")}'",
+     "cl_txt = f'closure {_when(iso_(cl))}'"),
+    ("closing-next-day", PAGE, '{e(_date(nr["starts_at"]) if nr["starts_at"] else "not known")}',
+     '{e(_when(nr["starts_at"]) if nr["starts_at"] else "not known")}'),
     ("closing-list-after", PAGE, "{f['after_merged']} of them merged", "{len(f['after'])} batches merged"),
 ]
 

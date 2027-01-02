@@ -2363,6 +2363,9 @@ def _self_test() -> int:
                   and f"merge batches, closure {_date(at_)}." in tpage and "without pauses" not in tpage
                   and at_ not in tpage and _when(at_) not in tpage.split("<h2>Swimlanes")[0],
                   [x for x in (at_, _when(at_)) if x in tpage.split("<h2>Swimlanes")[0]])
+            check("closing date: the issue chart labels the closure line with the day, not the minute",
+                  f'class="closelab">closure {_t(at_).strftime("%d %b")}</text>' in tpage,
+                  re.findall(r'class="closelab">[^<]+', tpage))
             check("closing date: the approved plan's date stands beside it, and each part with its "
                   "hours and its source",
                   "<b>Sun 01 Feb</b><span>close in the approved plan</span><em>even odds; four in five "
@@ -2404,6 +2407,47 @@ def _self_test() -> int:
                   first == second, [i for i, (x, y) in enumerate(zip(first, second)) if x != y][:1])
             check("closing null control: a plan without the record draws no block and no approved date",
                   'id="closing"' not in page and "approved plan" not in page)
+            # From durations.json through replan.closing_inputs and closing_plan to the rendered tile.
+            with tempfile.TemporaryDirectory() as err_td:
+                def git_(*args, at="2026-12-25T00:00:00Z"):
+                    env_ = {**os.environ, "GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at}
+                    return subprocess.run(
+                        ["git", "-C", err_td, "-c", "user.name=f", "-c", "user.email=f@example.invalid", *args],
+                        check=True, capture_output=True, text=True, env=env_).stdout.strip()
+                git_("init", "-q")
+                git_("commit", "-q", "--allow-empty", "-m", "m", at="2026-12-25T00:00:00Z")
+                sha12 = git_("rev-parse", "HEAD")
+                r12p = Path(err_td) / roster_lib.ROSTERS_DIR / "wave-r12-groups.json"
+                r12p.parent.mkdir(parents=True)
+                r12p.write_text(json.dumps({"groups": [{"group": "R12-A", "size": "M",
+                                                        "resume": {"stage": "done", "commit": sha12}}]}))
+                pl13 = Path(err_td) / "dev/audit/rounds/round13/PLAN/PLAN.json"
+                pl13.parent.mkdir(parents=True)
+                pl13.write_text(json.dumps({"closing": {"p50": "2027-01-10", "p80": "2027-01-15",
+                                                        "start": "2026-12-30T00:00:00Z"},
+                                            "groups": [{"group": "R13-A"}]}))
+                git_("add", "-A")
+                git_("commit", "-q", "-m", "records", at="2026-12-30T00:00:00Z")
+                git_("update-ref", "refs/remotes/origin/main", "HEAD")
+                r13 = {"groups": [grp("R13-A", "CO", size="S")]}
+                cap13 = {"doc": {"measured_at": "2026-12-31T00:00:00Z", "accounts": [
+                    {"id": "A", "weekly_used_pct": 10, "resets_at": "2027-01-05T00:00:00Z"}]}, "pauses": []}
+                now13 = dt.datetime(2026, 12, 31, 0, 0)
+                terms13 = replan.closing_inputs(err_td, 13, r13, durations, cap13, now13)
+                e13 = durations["closing"]["13"]["error"]
+                plan13 = replan.closing_plan(
+                    lambda d, p: replan.build_round_plan(r13, d, dict(replan.DEFAULT_CAPS), now13,
+                                                         "v1.0.0", "main", "", round_n=13),
+                    durations, [], terms13, now13)
+                plan13["closing"]["left"] = replan.closing_left(r13, {})
+                page13 = render(r13, f"main:{roster_lib.ROSTERS_DIR}/wave-r13-groups.json", plan13,
+                                {"issues": [], "open_prs": [], "merged_prs": []})
+                want_err = (f"measured error from {e13['early_days']} days too early "
+                            f"to {e13['late_days']} days too late")
+                check("closing error: durations.json reaches plan.closing.error and the rendered tile",
+                      terms13["unread"] == [] and plan13["closing"]["error"] == e13
+                      and f'<span>projected programme close</span><em>{want_err}</em>' in page13,
+                      (terms13["unread"], plan13["closing"].get("error")))
             # No work drawn in a pause (tvofi 2026-12-07): a group's bar is one
             # rect per plan segment, a gap where the plan moved its work past a
             # pause; a group without segments is one rect (the null control).
@@ -2654,7 +2698,9 @@ def _self_test() -> int:
             check("the second tab is labelled preliminary, names the closure it starts at, and "
                   "lists its groups; the first tab names none of them",
                   "Round 10 (preliminary)" in tabbed and "Preliminary: round 10" in nxt2
-                  and _when(p2["summary"]["closure"]) in nxt2 and "NEXT-A" in nxt2
+                  and f"starting at round 9's planned closure ({_date(p2['summary']['closure'])})." in nxt2
+                  and _when(p2["summary"]["closure"]) not in nxt2.split('<p class="note preliminary">')[1].split("</p>")[0]
+                  and "NEXT-A" in nxt2
                   and "NEXT-A" not in cur2 and 'id="rows-next"' in nxt2)
             check("null control: a page whose roster has no next-round group has no tabs",
                   'class="tabs"' not in only and "tab-next" not in only)
