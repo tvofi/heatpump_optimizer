@@ -26,7 +26,7 @@ _DAY_S = 86400.0
 #: The rooms' plan stood still: heat bought within this share of the plan in hand, and the coldest room within so many K.
 STILL_SHARE, STILL_K = 0.02, 0.1
 #: Two descents end at nearly the same score within this share of it, and buy different amounts beyond this one.
-NEAR_SCORE, APART_SHARE = 0.03, 0.03
+NEAR_SCORE, APART_SHARE = 0.03, 0.025
 #: How far under the floor asked for a room may stay, K.
 MET_K = 0.1
 

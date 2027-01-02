@@ -20231,8 +20231,8 @@ def _r13_quick_solve_pins() -> dict:
             sure() and sure(22.5) and sure(25.0, 0.2) and sure(25.0, -0.2) and sure(27.5, 0.0) and not sure(25.0, 0.0) and not sure(25.5, 0.1)
             and not sure(24.5, -0.1)),
         "not sure: a room stays over a tenth of a degree under the floor asked for": sure(short_k=0.1) and not sure(short_k=0.11),
-        "not sure: two descents of one search near the same score with plans over 3 % apart; null: a worse one, a like one, two searches": (
-            ph.apart([(100.0, 10.0), (103.0, 11.0)]) and not ph.apart([(100.0, 10.0), (103.1, 11.0)]) and not ph.apart([(100.0, 97.0), (100.5, 100.0)])
+        "not sure: two descents of one search near the same score with plans over 2.5 % apart; null: a worse one, a like one, two searches": (
+            ph.apart([(100.0, 10.0), (103.0, 11.0)]) and not ph.apart([(100.0, 10.0), (103.1, 11.0)]) and not ph.apart([(100.0, 97.5), (100.5, 100.0)])
             and ph.apart([(-100.0, 10.0), (-98.0, 11.0)]) and not sure(searches=[[(1.0, 1.0)], [(1.0, 1.0), (1.0, 2.0)]])
             and sure(searches=[[(1.0, 1.0)], [(1.0, 2.0)]])),
         "a quick solve gets two fifths of a whole one's budget, and none where there is none": (
