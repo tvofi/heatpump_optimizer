@@ -1,0 +1,12 @@
+mild exact room two floors {'buffer_tank_volume': 500.0, 'mixing_valve_mode': 'manual', 'hybrid_source_enabled': True, 'hybrid_source_cost': 0.3, 'hybrid_source_capacity_kw': 8.0}: 2 days, room 21.1..23.1, room heat bought 14.2 kWh/day, hot water 5.5; cycles without a plan 0
+   booked as heat kept +30.7 kWh; the integration's own start states rose +26.6; the plant +26.6   (+2.1 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 26.28 kWh/day, a real one in this house 26.93; error of the thermostat's bill -10.64 a day
+   paid 15.05 a day at 0.76 per kWh, COP 3.02; kept beyond the thermostat house +33.8 kWh
+   planned   books    +0.0 kWh: saving wrong by -14.92 a day, -447 a month
+   measured  books   +26.6 kWh: saving wrong by -11.55 a day, -347 a month
+   idle      books    +0.0 kWh: saving wrong by -14.92 a day, -447 a month
+   whole row: paid 30.11, saving 58.33, of it heat left in the house 7.77, comfort -3.77
+   CARRIED: thermostat's room bill 99.15, really 98.53; heat beyond the thermostat's booked +30.7 kWh, really +33.8; stated 58.33, truth 58.49, off -0.16 = -0.08 a day
+   gas booked 131.7 kWh, burnt 130.2; hours without a reading 0.0; pace [[87.09990461638282, 87.09990461638282], [0.29343671143234556, -1.5881397690431094], [1.327994139255802, 3.2986188811594146], [0.10618393991163977, 0.11432457721309741], [-0.0031805336314131567, -0.10365116387786216]]
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

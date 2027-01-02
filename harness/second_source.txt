@@ -1,0 +1,13 @@
+ok   1 zone(s), boiler read: the carried house holds +0.00 kWh more than the thermostat's own
+ok   1 zone(s), boiler not read: the carried house holds +0.00 kWh more than the thermostat's own
+ok   1 zone(s), boiler off: the carried house holds +0.00 kWh more than the thermostat's own
+ok   2 zone(s), boiler read: the carried house holds +0.00 kWh more than the thermostat's own
+ok   2 zone(s), boiler not read: the carried house holds +0.00 kWh more than the thermostat's own
+ok   2 zone(s), boiler off: the carried house holds +0.00 kWh more than the thermostat's own
+-- the first prototype
+FAIL 1 zone(s), boiler read: the carried house holds +0.98 kWh more than the thermostat's own
+FAIL 1 zone(s), boiler not read: the carried house holds +0.98 kWh more than the thermostat's own
+ok   1 zone(s), boiler off: the carried house holds +0.00 kWh more than the thermostat's own
+FAIL 2 zone(s), boiler read: the carried house holds +1.65 kWh more than the thermostat's own
+FAIL 2 zone(s), boiler not read: the carried house holds +1.65 kWh more than the thermostat's own
+ok   2 zone(s), boiler off: the carried house holds +0.00 kWh more than the thermostat's own

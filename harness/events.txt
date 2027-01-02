@@ -2,7 +2,7 @@
 1z no tank             winter  plain  19.5  x1.00       1391.8      0.0 |    -20.7    -20.7 |      0.0     +0.0
 1z no tank             winter  plain  19.5  x0.87       1235.8      0.0 |    -37.5    -37.5 |     -0.1     -0.1
 1z no tank             winter  shift  19.5  x1.00       1226.7    166.0 |    145.2    -20.8 |    166.1     +0.0
-1z no tank             winter  shift  19.5  x0.87       1059.5    177.0 |    161.7    -15.2 |    176.2     -0.7
+1z no tank             winter  shift  19.5  x0.87       1059.5    177.0 |    161.7    -15.2 |    176.1     -0.8
 ## boost
 1z no tank             winter  plain  19.5  x1.00       1561.7     -0.1 |   -119.0   -118.9 |     -0.1     +0.0
 1z no tank             winter  plain  19.5  x0.87       1383.6     -0.0 |   -131.8   -131.7 |     -0.1     -0.1

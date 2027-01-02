@@ -27,6 +27,9 @@ from homeassistant.util import dt as dt_util
 from profiles import house, prices, weather
 from heatpump_optimizer import const as C, coordinator as cm, ledger as L, open_meteo, thermal_model as T
 from heatpump_optimizer.optimizer import HeatPumpOptimizer
+from heatpump_optimizer.valve_store import SecondSource
+
+FED, LOG = [], []
 
 SEASON, PLANT, SENSOR, DAYS, LEAD = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 EXTRA = {}
@@ -44,6 +47,11 @@ day0 = START.replace(tzinfo=None)
 OUT, _w, _r, SUN = (np.asarray(x, float) for x in weather(CLIMATE, day0))
 PX = np.asarray(prices(PRICE, day0), float)
 two = bool(EXTRA.pop("two_zone", False))
+GAS, UNREAD = EXTRA.pop("gas", 0.0), int(EXTRA.pop("unread", 0))  # gas=PRICE: a boiler in series on the valve; unread=N: its entity unavailable the first N half hours of a day
+if GAS:
+    EXTRA.update({C.CONF_HYBRID_SOURCE_ENABLED: True, C.CONF_HYBRID_SOURCE_COST: GAS, C.CONF_HYBRID_SOURCE_CAPACITY_KW: 8.0})
+    if UNREAD:
+        EXTRA[C.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY] = "binary_sensor.gas"
 cfg = house(two_zone=two, dhw=True, **{C.CONF_WINDOW_AREA: C.DEFAULT_WINDOW_AREA, **EXTRA})
 cfg.update({"tibber_token": "x", C.CONF_WEATHER_ENTITY: "weather.home", C.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
             C.CONF_DHW_TEMP_ENTITY: "sensor.tank", C.CONF_POWER_ENTITY: "sensor.power", C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer"})
@@ -86,9 +94,12 @@ class Model:
     def run(self, kw, water, now):
         for q in range(2):
             t = now + timedelta(minutes=15 * q)
-            w = T.WeatherSeries(outdoor_temps=np.array([at(OUT, t)]), wind_speeds=np.array([2.0]), precipitation=np.array([0.0]), solar_radiation=np.array([at(SUN, t)]))
+            w = T.WeatherSeries(outdoor_temps=np.array([at(OUT, t)]), wind_speeds=np.array([2.0]), precipitation=np.array([0.0]), solar_radiation=np.array([at(SUN, t)]),
+                                **({"second_source": SecondSource(capacity_kw=np.full(1, 8.0), design_spread_k=5.0)} if GAS and kw >= 0 else {}))
             got = self.m.simulate_trajectory_with_dhw(initial_state=self.s, space_power_schedule=np.array([kw]), dhw_power_schedule=np.array([water]),
                                                       weather=w, step_hours=np.array([t.hour + t.minute / 60.0]), dt_hours=0.25)
+            if GAS:
+                FED.append(float(np.sum(got[-2])) * 0.25 if got[-2] is not None else 0.0)
             self.s = self.opened(replace(self.s, **{f: float(getattr(got, x)[-1]) for x, f in TRACKS if getattr(got, x) is not None}))
 
     def opened(self, s):
@@ -112,7 +123,21 @@ class Other:
         return HP.measured(self.h, at(OUT, now))
 
 
+def listened():
+    """The product's own step, heard: each settled interval's thermostat room kW and heat, kWh."""
+    own = cm.saving_house.settled
+
+    def settled(house, opt, pending, closing, hours, *more):
+        got = own(house, opt, pending, closing, hours, *more)
+        if got.get("reference_house"):
+            LOG.append((got["baseline_kw"] - float(pending.get("reference_dhw_kw") or 0.0), got["stored_kw_th"] * hours))
+        return got
+    cm.saving_house.settled = settled
+
+
 async def main():
+    if hasattr(cm, "saving_house"):
+        listened()
     dt_util.freeze(START)
     hass = FakeHass()
     session = {"s": feeds(hass, START)}
@@ -160,6 +185,8 @@ async def main():
                         ("sensor.outdoor", at(OUT, now), "°C"), ("sensor.tank", s.dhw_temperature, "°C"), ("sensor.buffer", s.buffer_tank_temperature, "°C"),
                         ("sensor.power", kw + water, "kW")):
             hass.states.set(e, FakeState(f"{v:.3f}", unit=u))
+        if UNREAD:
+            hass.states.set("binary_sensor.gas", FakeState("unavailable" if k % 48 < UNREAD else "on"))
         n, nb = len(seen), len(bases)
         await coord._async_update_data()
         for _ in range(5):
@@ -239,13 +266,15 @@ async def main():
     if "less_energy_sek" in row:
         print("   parts:", {k: row[k] for k in ("stored_heat_sek", "cheaper_hours_sek", "cooler_rooms_sek", "less_energy_sek")},
               "with the heat really kept:", {"stored_heat_sek": round(held / cop * price, 2)})
-    log = coord.__dict__.get("_saving_house", {}).get("log")
+    log = LOG
     if log:  # the prototype: what it booked, beside the thermostat's own house (LEAD 0)
         room = sum(kw * 0.5 * at(PX, START + timedelta(minutes=30 * i)) for i, (kw, _s) in enumerate(log[:DAYS * 48]))
         true = sum(kw * 0.5 * at(PX, START + timedelta(minutes=30 * i)) for i, kw in enumerate(fed["true"][:DAYS * 48]))
         stored = sum(x for _kw, x in log[:DAYS * 48])
         off = room - true + (stored - kept) / cop * price
-        print(f"   CARRIED: thermostat's room bill {room:.2f}, really {true:.2f}; heat beyond the thermostat's booked {stored:+.1f} kWh, really {kept:+.1f}; stated {row['savings_sek']}, truth {row['savings_sek'] - off:.2f}, off {off:+.2f}")
+        print(f"   CARRIED: thermostat's room bill {room:.2f}, really {true:.2f}; heat beyond the thermostat's booked {stored:+.1f} kWh, really {kept:+.1f}; stated {row['savings_sek']}, truth {(row['savings_sek'] or 0.0) - off:.2f}, off {off:+.2f} = {off / DAYS:+.2f} a day")
+        fuel = coord._ledger.line(month, L.FUEL_LINE_PREFIX + "hybrid")
+        print(f"   gas booked {fuel['kwh']:.1f} kWh, burnt {sum(FED):.1f}; hours without a reading {(coord._ledger.months[month]['meta'].get('hybrid' + L.UNPRICED_META_SUFFIX) or {}).get('sum', 0.0)}; pace {coord._ledger.reference_house.get('pace')}")
     learned = coord._thermal_params
     print(f"   model at the end: loss {learned.heat_loss_coefficient:.4f} (start {p.heat_loss_coefficient:.4f}), window area {learned.window_area:.2f} (start {p.window_area:.2f})", flush=True)
     dt_util.freeze(None)
