@@ -7,7 +7,7 @@ It cannot open as a pull request yet, for two reasons:
 
 ## The code
 - Head: refs/heads/handoff-wip/r13-settings-table. Four commits on the predecessor: the repeated specs, the table and the judge, the tests with docs and tools, and last `coordinator.py` alone.
-- It merges without conflict with origin/main 33fe6194ce, `r13-repairs-joined` and `r13-hotfix-freq-split`; the group's own checks passed with the last two joined, on an earlier head.
+- It merges without conflict with origin/main 33fe6194ce and `r13-hotfix-freq-split`. `r13-repairs-joined` at its new head c30f79a4c5 clashes in one place, the end of `tests/features_surface.py`, where both sides append checks: keep both. Its product code merges cleanly. The group's own checks passed with its earlier head 2a48acc7e3 joined.
 
 ## Run at this head
 - `tests/entities.py`, `config_flow_steps.py`, `typing_ruler.py`, `features_surface.py`: green but for the predecessor's budget. Mutation table passed, no copies, the proof in BODY.md.
