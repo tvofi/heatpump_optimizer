@@ -12524,6 +12524,15 @@ async def _hl_reading():
                           [_hl_fh._long_enough(_R11AR_T0, _R11AR_T0 + after - timedelta(seconds=s)) for s in (0, 1)],
                           _hl_fh._since(None, hass, {"heat_pump_fault_entity": _HL_FAULT}, _R11AR_T0)[0])
     _HL_U["the slots"] = "the select offers no HEATDHW", [], True, 21, [True, False], _R11AR_T0
+    cfg = {"heat_curve_displace_entity": "number.c", "heat_curve_target_kind": "persistent"}
+    sent = []
+    for fixed, before in ((True, 0.0), (False, 30.0)):  # the offset kind's 0, still held, is no level; a level of its own is
+        hass, entry = FakeHass({"number.c": FakeState("30", unit="°C", attributes={"min": 20, "max": 60, "step": 1})}), FakeEntry(
+            data=cfg, entry_id=f"hlu_{next(_R11AR_IDS)}")
+        (await _hl_or._armed_record(hass, entry)).armed["heat_curve"] = _hl_or.Hold("number.c", before, fixed)
+        await _wh_hc.write_persistent(hass, entry, _hl_cm.EntryConfig.from_mapping(cfg), 2)
+        sent.append([call[2]["value"] for call in hass.services.calls])
+    _hl_u["a curve level"], _HL_U["a curve level"] = sent, [[32.0], [32.0]]
     hass, entry = _hl_plant()
     c = await _hl_start(hass, entry)
     inp, held = c.arbiter_inputs(), _ca_pa.state_for(c)
