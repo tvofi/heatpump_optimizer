@@ -1318,7 +1318,7 @@ def measurement(table: str, run: str | None, before: dict,
 
     Only a ratchet refusal is measured (`table` is the lane's output). The
     status comes from the base program's OWN summary line, never from the
-    ledger diff alone: a red baseline (INCONCLUSIVE, rc 0), a refusal or a
+    ledger diff alone: a red baseline (INCONCLUSIVE, rc 1), a refusal or a
     crash prints no `PIN KILLED:` line and changes nothing, which a diff
     would read as "every site survived" -- the #523 class, measured by the
     #1599 review. `run` is None when the base had no `--pin-killed`.
@@ -4033,7 +4033,7 @@ def deferred_drivers(needed: list[str], scope: str) -> list[str]:
     driver: alone, they were a third of #1611's 100 minutes, spent for no
     mutant. Every mutant such a driver drives still has both first, so no
     kill or LIVES verdict moves. What can move is the headline: when no mutant
-    reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 0) or a killed
+    reaches it, a red or timed-out baseline (INCONCLUSIVE, exit 1) or a killed
     null control (REFUSED, exit 1) now leaves the table PASSED (exit 0), with a
     line naming the driver as never run. --scope full defers EXCLUSIVE drivers via SCOPE_DEFERRED.
     """
@@ -4343,14 +4343,14 @@ def _timeout_bound(run: ScriptRun) -> int:
     return int(m.group(1)) if m else round(run.seconds)
 
 
-def baseline_refusal(baseline: dict[str, ScriptRun], scope: str,
+def baseline_refusal(baseline: dict[str, ScriptRun],
                      recorded: dict[str, dict] | None = None) -> int | None:
     """The verdict on a red baseline, or ``None`` when it is green.
 
     A red baseline makes every mutant's verdict meaningless: the table
-    evaluated nothing, so no mutation information is lost either way. The two
-    scopes differ only in what that is worth reporting as, and `mutation` is
-    not a required context while `fast` is.
+    evaluated nothing, and a lane that evaluated nothing is not green, whatever
+    the scope (#5794). `fast` and `mutation` are both required, so a failing
+    check costs a pull request no second repair.
 
     **The baseline's driver set is a subset of the scoped gate's selection.**
     The drivers are those whose measured closure reaches a file the diff
@@ -4367,9 +4367,6 @@ def baseline_refusal(baseline: dict[str, ScriptRun], scope: str,
     `fast` ran that script GREEN while this lane's own bound was too small: the
     recording is stale, not the suite. Naming that distinction is the whole
     point -- "Fix the suite first" sends the reader to a suite that is green.
-
-    `--scope full` keeps the refusal: it runs on a schedule, where nothing
-    else reports that lane's baseline per commit.
 
     `run_script` returns the stdout and stderr it judged alongside the counts,
     so this names the red SCRIPT and, from that captured output, the failing
@@ -4388,9 +4385,7 @@ def baseline_refusal(baseline: dict[str, ScriptRun], scope: str,
         print("  - the baseline is already red in " + ", ".join(failed) +
               ", so no mutant's verdict means anything. Fix the suite first. "
               "A script the scoped gate also selected carries this red on "
-              "`fast`; one it scoped out does not, and is covered by the forced "
-              "`full` run on `main` rather than by any check on this pull "
-              "request.")
+              "`fast`; one it scoped out is red at the merge base too.")
         for s in failed:
             checks = failed_checks(baseline[s])
             print(f"      {s}: " + ("; ".join(checks) if checks
@@ -4426,7 +4421,7 @@ def baseline_refusal(baseline: dict[str, ScriptRun], scope: str,
             print(f"      {s}: pool cost reached the {bound}s bound "
                   f"({TIMEOUT_SCALE} x the committed solo recording {solo_txt}"
                   f"{factor}, committed rc {rc}); {judge}. Remedy: {remedy}.")
-    return 1 if scope == "full" else 0
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -4967,7 +4962,7 @@ def main(argv: list[str] | None = None) -> int:
                                         if s not in deferred and s not in lazy],
                                        jobs, run_baseline,
                                        null_run=run_null, null_out=null_runs)
-            verdict = baseline_refusal(baseline, args.scope)
+            verdict = baseline_refusal(baseline)
             if verdict is not None:
                 return verdict
             refusal = null_control_refusal(
@@ -4994,7 +4989,7 @@ def main(argv: list[str] | None = None) -> int:
         def settle_on(w: int, s: str) -> int | None:
             """A deferred or lazy driver's baseline and null run on tree `w`."""
             base, nul = run_baseline(w, s), run_null(w, s)
-            stop = baseline_refusal({s: base}, args.scope)
+            stop = baseline_refusal({s: base})
             if stop is None:
                 why = null_control_refusal(triage_key(null),
                                            null_control_verdict({s: nul},

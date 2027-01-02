@@ -12084,6 +12084,7 @@
    "tools/pr/app_comment.sh",
    "tools/pr/app_mint.sh",
    "tools/pr/app_push.sh",
+   "tools/pr/approve_bot_runs.sh",
    "tools/pr/approve_held_runs.sh",
    "tools/pr/ci_predict.py",
    "tools/pr/dependabot_merge.py",

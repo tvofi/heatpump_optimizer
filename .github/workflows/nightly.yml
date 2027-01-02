@@ -108,6 +108,7 @@ jobs:
           FORCED: ${{ github.event_name != 'schedule' || vars.NIGHTLY_GATE == 'off' }}
           HA_VERSION: ${{ steps.ha.outputs.version }}
         run: |
+          set -o pipefail  # a decide that crashed ended green behind `tee`, ran no lane and was recorded as proof (#5339)
           python3 tools/ci/nightly_gate.py decide \
             --record "$RUNNER_TEMP/nightly-gate/record.json" \
             --sha "$GITHUB_SHA" --ha "$HA_VERSION" \
@@ -749,7 +750,24 @@ jobs:
         if: success() || failure()
         env:
           PYTHONPATH: tests/hastub
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: python3 tests/class_ratchet.py --self-test
+
+      # The controls of the test programs, which no pull request starts: too
+      # slow for it, or in need of the solver (#5336). Each prints its own
+      # result; the step is red if one is.
+      - name: Self-test the test programs whose control no pull request starts
+        if: success() || failure()
+        env:
+          PYTHONPATH: tests/hastub
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
+        run: |
+          rc=0
+          python3 tests/house_plant.py --self-test || rc=1
+          python3 tests/generality_matrix.py --self-test || rc=1
+          python3 tests/config_flow_steps.py --self-check || rc=1
+          python3 tests/setup_outcomes.py --self-test || rc=1
+          exit "$rc"
 
   # Whole-house setup outcomes (R12-OWNER-SETUP-TESTS, p1): runs the accepted
   # house matrix, 55 combi 24 h lane, coordinator-driven #4942 cap check,
@@ -862,7 +880,9 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           HA_VERSION: ${{ needs.nightly-gate.outputs.ha_version }}
           HA_IMAGES: ${{ needs.nightly-gate.outputs.ha_images }}
+          DECIDED: ${{ needs.nightly-gate.outputs.slow }}
         run: |
+          set -o pipefail
           ran=$(python3 - <<'PY'
           import json, os
           needs = json.loads(os.environ["NEEDS"])
@@ -887,7 +907,8 @@ jobs:
           python3 tools/ci/nightly_gate.py record \
             --record "$RUNNER_TEMP/nightly-gate/record.json" \
             --out "$RUNNER_TEMP/nightly-gate-new/record.json" \
-            --sha "$GITHUB_SHA" --ha "$HA_VERSION" --run "$GITHUB_RUN_ID" --ran "$@" \
+            --sha "$GITHUB_SHA" --ha "$HA_VERSION" --run "$GITHUB_RUN_ID" \
+            --decided "$DECIDED" --ran "$@" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           echo "save=true" >> "$GITHUB_OUTPUT"
 
