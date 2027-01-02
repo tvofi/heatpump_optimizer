@@ -1,5 +1,5 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:_floors BOOLOP 6e038364",
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:_floors_kept BOOLOP 6e038364",
   "killed_by": "tests/features_surface.py",
   "old": "    gained = was.gained if was.floors and was.floors[-1][1] == floor_c else None",
   "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`gained = was.gained if was.floors or was.floors[-1][1] == floor_c else None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."

@@ -506,10 +506,10 @@ class Notifier:
             told = raw.get("told")
             self._outbox = Outbox(
                 {oid: kept for oid, one in told.items() if (kept := Told.load(one)) is not None} if isinstance(told, dict)
-                else told_before(sent if isinstance(sent, dict) else {}, issues.known(self._hass, self._entry_id)))
+                else told_before(sent if isinstance(sent, dict) else {}, issues.known_ids(self._hass, self._entry_id)))
             read = raw.get("read")
             self._read = {who: at for who, one in (read if isinstance(read, dict) else {}).items() if (at := stored_instant(one))}
-            self._cold = cold_watch.load(raw.get("cold"), dt_util.utcnow())
+            self._cold = cold_watch.revive(raw.get("cold"), dt_util.utcnow())
             if self._cold.standing:  # before a reading: a silent sensor does not end it
                 self._show_cold()
         if isinstance(sent, dict):

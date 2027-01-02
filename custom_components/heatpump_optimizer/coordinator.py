@@ -4773,8 +4773,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 idx = max(0, bisect_right(starts, step_start) - 1)
                 rows.append(timed[idx][1])
         else:
-            # No timestamps at all: the old positional assumption, hourly
-            # entries starting now.
+            # No timestamps at all: the old positional assumption, hourly entries starting now.
             for _, row in parsed:
                 rows.extend((row,) * 4)
         outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()

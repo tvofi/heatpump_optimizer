@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:measured RETURN_DEL 381ed230",
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:_floors_kept RETURN_DEL 6ef3e6de",
   "killed_by": "tests/features_surface.py",
-  "old": "    return bool(_last(cold.readings[-1:], now, SILENT))",
+  "old": "    return floors if excused else floors[-1:], gained",
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
 }

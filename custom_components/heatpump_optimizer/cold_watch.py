@@ -1,7 +1,7 @@
 """The cold alarm's rule: a measured room that stays too cold. Pure; the notifier owns the state and stores it.
 
 It stands when a thermometer has read more than ``BELOW_K`` under the floor for over ``HOLD``, with no silence over
-``SILENT``, and the room is not rising. It ends within ``CLEAR_K`` of the floor. Airing, a defrost or hot water end
+``LAPSE``, and the room is not rising. It ends within ``CLEAR_K`` of the floor. Airing, a defrost or hot water end
 within the hold; a room that gains heat needs no alarm; a plan's value is no evidence, so none reaches this module.
 
 A floor that rises (a return from away, a holiday date that ends, a raised minimum) is no fault, and how long the
@@ -23,7 +23,7 @@ CLEAR_K: Final = 0.5
 RISING_K: Final = 0.2
 HOLD: Final = timedelta(hours=4)
 #: The longest gap between two readings that are one cold spell: past the longest cycle, 120 min.
-SILENT: Final = timedelta(hours=3)
+LAPSE: Final = timedelta(hours=3)
 FLOOR_MEMORY: Final = timedelta(days=5)
 #: 24 h takes a healthy house's cold spell for a stall (one in 100 houses with weekday absences, in three winters of four).
 STALLED: Final = timedelta(hours=36)
@@ -41,7 +41,7 @@ class Cold(NamedTuple):
     floors: Series = ()
     #: the readings of the last ``HOLD``; the last ones read, while the thermometer is silent
     readings: Series = ()
-    #: cold since, without a break, an Off window or a silence over ``SILENT``
+    #: cold since, without a break, an Off window or a silence over ``LAPSE``
     since: datetime | None = None
     standing: bool = False
     #: when the room last gained ``RISING_K`` under the floor in force, and what it read
@@ -53,7 +53,7 @@ def _last(series: Series, now: datetime, span: timedelta) -> Series:
     return tuple(s for s in series if timedelta(0) <= now - s[0] <= span)
 
 
-def _floors(
+def _floors_kept(
     was: Cold, now: datetime, room_c: float | None, floor_c: float,
 ) -> tuple[Series, tuple[datetime, float] | None]:
     """``Cold.floors`` and ``Cold.gained`` with ``floor_c`` in force now: an older floor goes once the room is back or has stalled."""
@@ -72,7 +72,7 @@ def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, 
     force, None where no mode holds one; ``heat_allowed`` is False in the owner's own Off windows."""
     if floor_c is None:
         return Cold()
-    floors, gained = _floors(was, now, room_c, math.floor(floor_c / FLOOR_STEP_K) * FLOOR_STEP_K)
+    floors, gained = _floors_kept(was, now, room_c, math.floor(floor_c / FLOOR_STEP_K) * FLOOR_STEP_K)
     if room_c is None:  # nothing measured: nothing starts, fires or ends
         return was._replace(floors=floors, gained=gained)
     floor = min(c for _, c in floors)
@@ -88,8 +88,8 @@ def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, 
 
 
 def measured(cold: Cold, now: datetime) -> bool:
-    """Whether the thermometer has been read within ``SILENT`` of ``now``."""
-    return bool(_last(cold.readings[-1:], now, SILENT))
+    """Whether the thermometer has been read within ``LAPSE`` of ``now``."""
+    return bool(_last(cold.readings[-1:], now, LAPSE))
 
 
 def needed(cycle: timedelta) -> timedelta:
@@ -120,7 +120,7 @@ def _instant(raw: Any) -> datetime:
     return at
 
 
-def load(raw: Any, now: datetime) -> Cold:
+def revive(raw: Any, now: datetime) -> Cold:
     """What :func:`dump` wrote, or a fresh start for anything else. The newest floor counts as in force until ``now``."""
     def series(rows: Any) -> Series:
         return tuple((_instant(at), float(c)) for at, c in rows)

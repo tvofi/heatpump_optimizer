@@ -317,7 +317,7 @@ def up_now(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
     }
 
 
-def known(hass: Any, entry_id: str) -> set[str]:
+def known_ids(hass: Any, entry_id: str) -> set[str]:
     """Every notice id the registry holds that may be ``entry_id``'s, up or remembered from before a restart.
 
     Home Assistant keeps the id of a notice that was up when it stopped; up to v12.0.1 some carried no entry id.

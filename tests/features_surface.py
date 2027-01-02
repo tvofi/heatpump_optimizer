@@ -17005,7 +17005,7 @@ def _mp_restarted(rows):
     cold, disk, seen = _mp_cw.Cold(), None, []
     for hour, room, floor, *allowed in rows:
         now = _MP_T0 + hour * _MP_H
-        cold = _mp_cw.load(disk, now) if disk else cold
+        cold = _mp_cw.revive(disk, now) if disk else cold
         was, cold = cold, _mp_cw.step(cold, now, room, floor, *allowed)
         if _mp_cw.worth_keeping(was, cold):
             disk = _fl_json.loads(_fl_json.dumps(_mp_cw.dump(cold)))
@@ -17028,7 +17028,7 @@ R.check("a house at its floor writes nothing; the first floor, a cold spell's ev
         [_mp_cw.worth_keeping(was, _mp_cw.step(was, _MP_T0 + 4 * _MP_H, room, 20.0)) for was, room in (
             (_mp_still, 21.0), (_mp_cw.Cold(), 21.0), (_mp_still, 15.0), (_mp_run(_mp_flat(3, 15.0))[1], 21.0))] == [False, True, True, True])
 R.check("a stored state that is no state is a fresh start",
-        all(_mp_cw.load(raw, _MP_T0) == _mp_cw.Cold() for raw in (None, {}, [], {"floors": [["x", 1]]}, {
+        all(_mp_cw.revive(raw, _MP_T0) == _mp_cw.Cold() for raw in (None, {}, [], {"floors": [["x", 1]]}, {
             **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "since": "yesterday"}, {
             **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "readings": [["2027-01-01T00:00:00+00:00", None]]})))
 
