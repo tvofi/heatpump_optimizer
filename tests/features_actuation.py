@@ -4300,6 +4300,14 @@ R.check(
     repr(_oo_modes),
 )
 
+_OO_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=timezone.utc)
+_oo_wd = _oo_fc.FrequencyWatchdog(commanded=25.0)
+_oo_ahead = [_oo_wd.due(duty, "heat", kw, 9.0, lambda kw: 20.0 * kw, _OO_T0 + timedelta(minutes=m))
+             for duty, kw, m in (("heat", 2.0, 60), ("DHW", 1.0, 60), ("heat", 1.5, 60))]
+_oo_ahead.append(_oo_wd.due("heat", "DHW", 2.0, 9.0, lambda kw: 20.0 * kw, _OO_T0))
+R.check("#5209: a frequency booked ahead of a clock set back is of no known age: the one that stands is held, not it",
+        _oo_ahead == [40.0, 25.0, 30.0, 25.0], f"{_oo_ahead}")
+
 R.section("R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)")
 import asyncio  # noqa: E402
 from dataclasses import replace  # noqa: E402
@@ -9121,12 +9129,6 @@ _fk_limits = {
         lambda: _fk_day("ds-", "dss", at=37, minutes=40, turns={**_fk_back, 30: _DHW_AL}, **_fk_sensor)),
     "in hot water from the start, none sent yet": _r11ar_try(lambda: _fk_day("ss", turns={0: _DHW_AL, 7: "Heating"}, **_fk_sensor)),
 }
-_fk_wd = _oo_fc.FrequencyWatchdog(commanded=25.0)
-_fk_ahead = [_fk_wd.due(duty, "heat", kw, 9.0, lambda kw: 20.0 * kw, _R11AR_T0 + timedelta(minutes=m))
-             for duty, kw, m in (("heat", 2.0, 60), ("DHW", 1.0, 60), ("heat", 1.5, 60))]
-_fk_ahead.append(_fk_wd.due("heat", "DHW", 2.0, 9.0, lambda kw: 20.0 * kw, _R11AR_T0))
-R.check("#5209: a frequency booked ahead of a clock set back is of no known age: the one that stands is held, not it",
-        _fk_ahead == [40.0, 25.0, 30.0, 25.0], f"{_fk_ahead}")
 R.check(
     "#5209: a pump in the other duty is held to the limit of the running step, whatever frequency stands, and is sent its own duty's "
     "last frequency no later than two steps after the one that booked it, and none from before Off",
