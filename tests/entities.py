@@ -23220,13 +23220,13 @@ try:
 except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any raise
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
-    "option_resubmit nests price_entity under the credentials section",
+    "option_resubmit nests price_entity under the pricing section",
     isinstance(_a5_entities_posted.get("pricing"), dict)
     and _a5_entities_posted["pricing"].get(const.CONF_PRICE_ENTITY)
     == "sensor.ci_price"
     and const.CONF_PRICE_ENTITY not in _a5_entities_posted
     and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["pricing"]
-    and "indoor" in _a5_entities_posted
+    and "temperatures" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",
 )
@@ -23460,9 +23460,9 @@ _a8_sensor_posted = _nightly.a8_sensors_payload(
     ("weather_entity", "indoor_temp_entity"),
 )
 R.check(
-    "A8 sensors payload nests indoor under indoor; omits weather_entity",
+    "A8 sensors payload nests the indoor sensor under temperatures; omits weather_entity",
     _a8_sensor_posted
-    == {"indoor": {"indoor_temp_entity": "sensor.ci_indoor_temperature"}},
+    == {"temperatures": {"indoor_temp_entity": "sensor.ci_indoor_temperature"}},
     f"posted={_a8_sensor_posted!r}",
 )
 _a5_seed_opts = _nightly._seed_payload()["options"]
