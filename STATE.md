@@ -1,7 +1,8 @@
 STATE: not for v12.0.1. #5209 moves to v12.1, because its code still changes.
 
-The runner of the whole suites was stopped at 01:57:02Z; nothing starts by itself any more. 22 of its 51 jobs had passed on 6b117bc4d6, none was red. They
-do not count for a later head. The ledger commit was not made.
+The runner of the whole suites was stopped at 01:57:02Z; nothing starts by itself any more. 22 of its 51 jobs had passed on 6b117bc4d6. `card_drift` was red once,
+because my list started it before `plan_view.py` had written its input; the list is corrected, it has not run again. None of this counts for a later head.
+One whole run of `tests/features_actuation.py` on 6b117bc4d6, started by hand earlier, goes on at low priority; its last line goes to `out/join/actuation.txt`. The ledger commit was not made.
 
 ## The third blocker: the mode the pump SHOWS must count too
 
@@ -24,15 +25,16 @@ The repair, by the reviewer, uncommitted on 6b117bc4d6 in the tree `dr-freq/frep
     -    return books == other
     +    return books in (other.get(_mode_for(inp, served) or ""), other.get(live or ""))
 
-I have not reviewed it. What I ran on it, once: the three kept-duty checks of `tests/features_actuation.py`. Last line: `2 of 3 CUT FAILED`.
-- FAIL #5209: while the pump is kept in the other duty than the step's, by a minimum leg or a held disinfection, no frequency is sent or shown for the step's own; it is sen
-- FAIL null control: a step whose duty the pump serves, a shared step at its one level, a boost's own draw, and a pump whose mode no minimum leg holds are sent the plan's f
+**As it stands this patch is not ready.** I ran the three kept-duty checks of `tests/features_actuation.py` on it, 2 of 3 fail, the null control among them: where
+the pump takes its mode at once, the frequency goes out one minute later at every change of duty (minute 15 to 16; at the end of a kept leg 18 to 19, 29 to 30,
+10 to 11, 20 to 21). The step tick runs ahead of the arbiter's pass, so the select still shows the old mode when the tick asks. The reviewer's own probe shows no
+difference there. Output: `out/cut-frepb.txt`.
 
 ## What a fresh seat does next
 
-1. Settle the order within a minute first. The step tick runs ahead of the arbiter's pass, so at a duty change the select can still show the old mode when
-   the tick asks, and the frequency may go out a minute later than at 6b117bc4d6. The null control "sent the plan's frequency in the step's first minute,
-   ahead of the arbiter's pass" decides it. Every minute outside a kept leg must write as before, where the pump takes its mode at once.
+1. Keep that null control green while a shown mode counts: every minute outside a kept leg writes as at 6b117bc4d6 where the pump takes its mode at once. Two ways to
+   look at: count the shown mode only once the arbiter has written the step's mode and the pump still shows another, or let the owed write go out after the pass of the
+   same minute. Neither is tried.
 2. Failing check first, in `tests/features_actuation.py`: a select that ignores the mode write for some minutes and then takes it. No frequency for the
    step's duty before, the write in the minute it takes it. Red on 6b117bc4d6.
 3. The repair in `barred` on top of 38e8ece3d6 (handoff-wip/r13-freq-split-ready). Its lines are to be paid for, `tests/structure.py` has no room: the
