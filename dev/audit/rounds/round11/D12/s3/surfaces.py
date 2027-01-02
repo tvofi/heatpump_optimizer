@@ -260,7 +260,7 @@ def entry_services(hass):
 
     from heatpump_optimizer import services
     why = []
-    services.async_register_services(hass)
+    (getattr(services, "async_setup_services", None) or services.async_register_services)(hass)
     for name, fn, data in (("run_optimization", services.handle_run_optimization, {}),
                            ("simulate_plan", services.handle_simulate_plan, {"target_temp": 21.5}),
                            ("diagnose_interval", services.handle_diagnose_interval, {})):

@@ -70,7 +70,7 @@ def make():
     async def _noop():
         return None
     coord.async_request_refresh = _noop
-    services.async_register_services(hass)
+    (getattr(services, "async_setup_services", None) or services.async_register_services)(hass)
     return hass, coord
 
 

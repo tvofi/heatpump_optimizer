@@ -197,7 +197,7 @@ from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 from harness import FakeServiceCall  # noqa: E402
 svc_mod = importlib.import_module("custom_components.heatpump_optimizer.services")
 sh = FakeHass()
-svc_mod.async_register_services(sh)
+(getattr(svc_mod, "async_setup_services", None) or svc_mod.async_register_services)(sh)
 CALL_DATA = {"set_mode": {"mode": "auto"}, "set_away": {"active": True},
              "debug_collect": {"action": "status"},
              "apply_schedule": {"dhw_windows": "06:00-07:00"},

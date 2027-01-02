@@ -147,7 +147,7 @@ from harness import FakeEntry, FakeHass  # noqa: E402
 from heatpump_optimizer import services as svc  # noqa: E402
 
 _svc_hass = FakeHass()
-svc.async_register_services(_svc_hass)
+(getattr(svc, "async_setup_services", None) or svc.async_register_services)(_svc_hass)
 services_count = len(_svc_hass.services.async_services().get("heatpump_optimizer", {}))
 
 # 3e. entity censuses through the real platform setup (tests/entities.py runs

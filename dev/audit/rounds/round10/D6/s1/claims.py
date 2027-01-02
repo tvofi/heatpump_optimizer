@@ -45,7 +45,7 @@ def collect(mod):
 
 counts = {m.__name__.rsplit(".",1)[-1]: len(collect(m)) for m in (sensor, binary_sensor, button, climate, switch, dtm)}
 total = sum(counts.values())
-h = FakeHass(); services.async_register_services(h)
+h = FakeHass(); (getattr(services, "async_setup_services", None) or services.async_register_services)(h)
 n_services = len(h.services.async_services().get(const.DOMAIN, {}))
 n_thermal = len(services.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema)
 README = open("README.md").read()

@@ -183,7 +183,7 @@ def entities(extra=None):
 def services():
     from custom_components.heatpump_optimizer import services as svc
     hass = FakeHass()
-    svc.async_register_services(hass)
+    (getattr(svc, "async_setup_services", None) or svc.async_register_services)(hass)
     reg = {}
     for (dom, name), schema in hass.services._schemas.items():
         keys = set()

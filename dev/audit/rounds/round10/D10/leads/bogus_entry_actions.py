@@ -54,7 +54,7 @@ if PERTURB:
     svc.handle_apply_schedule = _fixed
 
 hass = FakeHass()
-svc.async_register_services(hass)
+(getattr(svc, "async_setup_services", None) or svc.async_register_services)(hass)
 silent, raised, rejected, other = [], 0, [], []
 for name, handler in sorted(hass.services.async_services()[const.DOMAIN].items()):
     schema = hass.services._schemas.get((const.DOMAIN, name))

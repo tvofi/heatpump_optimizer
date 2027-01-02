@@ -167,7 +167,7 @@ async def main():
     controls += int(raised is not None)
 
     hass, entry, coord = make()
-    services.async_register_services(hass)
+    (getattr(services, "async_setup_services", None) or services.async_register_services)(hass)
     coord_mod._await_process = _worker_down
     try:
         await hass.services.async_call(DOMAIN, "diagnose_interval", {}, blocking=True)
