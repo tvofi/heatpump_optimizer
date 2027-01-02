@@ -1,0 +1,18 @@
+restart_rc2 rc=1 last=NameError: name 'HeatPumpOptimizerCoordinator' is not defined
+p5 rc=1 last=NameError: name '_SysIdModule' is not defined
+egb1 rc=1 last=NameError: name '_solve_coord' is not defined
+optimality rc=0 last=ALL 116 OPTIMALITY CHECKS PASSED
+card_mjs rc=1 last=FAIL: plan payload /tmp/plandata-3a2fd9629afd.json not found — run tests/plan_view.py first
+check_scopes_st rc=2 last=check_scopes.py: error: the following arguments are required: --repo
+p4 rc=0 last=ALL 116 OPTIMALITY CHECKS PASSED
+cardjs rc=1 last=FAIL: plan payload /tmp/plandata-3a2fd9629afd.json not found — run tests/plan_view.py first
+capsc rc=2 last=check_scopes.py: error: the following arguments are required: --repo
+p9 rc=1 last=Node.js v22.23.5
+DONE
+plan_view rc=0 last=plan reason codes, price provenance and slot energy OK
+class_ratchet_st rc=1 last=subprocess.TimeoutExpired: Command '['venv-ci/bin/python3', 'tools/audit/classes/p2_fact_twice.py', '--perturb', '--live']' timed out after 900 seconds
+cardjs2 rc=0 last=ALL CARD CHECKS PASSED
+capsc2 rc=0 last=SELF-TEST passed (every perturbed scope refused)
+DONE2
+rc2_block rc=0 last=ALL 7 FEATURES BLOCK PASSED
+arch_score_head rc=0 last=ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED
