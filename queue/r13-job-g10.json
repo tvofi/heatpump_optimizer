@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g10",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-BACKUP-HEATER",
+  "pr": null,
+  "head": "27852e18712c4f2e0e40818a3e94bd0d82678026",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g10.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-backup-heater-agy"
+  ],
+  "created_at": "2027-01-02T10:39:58Z"
+}
