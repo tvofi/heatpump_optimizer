@@ -203,18 +203,18 @@ class DayRecord:
                     self.ring.put(name, q, value)
         end = int(max(at + p.hours * 3600.0 - 1.0 for at, p, _ in pieces) // STEP_S)
         self._take_waiting(end)
-        self.ring.last, self.ring.open = end, {end}
+        # A start or stop still under its debounce tells its seconds after this, from ``run.at`` on.
+        self.ring.last, self.ring.open = end, {q for q in (end, int(self.run.at // STEP_S)) if self.ring.has(q)}
 
-    def credit(self, now: datetime, on: bool | None) -> None:
-        """The run and the action in force, credited up to ``now``; each goes on."""
-        if on is not None:
-            self.note_run((now, on))
+    def credit(self, now: datetime, run: running_signal.Edge) -> None:
+        """The run credited as far as its class is known to have held, and the action up to ``now``; each goes on."""
+        self.note_run(run)
         self.note_action(None, now)
 
-    def close(self, now: datetime) -> None:
+    def close(self, now: datetime, run: running_signal.Edge) -> None:
         """The last call before a save at a stop: the run and the action are told up to ``now``, though the interval
         they fell in is never settled. Its quarters then have no energy, which says not known."""
-        self.credit(now, self.run.value)
+        self.credit(now, run)
         self.take()
         self.ring.last = int((now.timestamp() - 1.0) // STEP_S)
         self._take_waiting(self.ring.last)
@@ -323,7 +323,7 @@ async def _persist(rec: DayRecord) -> None:
 async def async_note_cycle(coord: Any, now: datetime) -> None:
     """The cycle's step: the run and the action credited to now, what was heard written, and a save when one is due."""
     rec = record_of(coord)
-    rec.credit(now, running_signal.running_now(running_signal.signal_for(coord)))
+    rec.credit(now, running_signal.held_until(running_signal.signal_for(coord), now))
     if not rec.loaded:
         await _load(rec)
     if rec.loaded:
@@ -335,7 +335,8 @@ async def async_note_cycle(coord: Any, now: datetime) -> None:
 async def async_flush(coord: Any) -> None:
     """The save at unload and at Home Assistant's stop, with what still waited."""
     if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
-        hear(coord, DayRecord.close, dt_util.now())
+        now = dt_util.now()
+        hear(coord, DayRecord.close, now, running_signal.held_until(running_signal.signal_for(coord), now))
         await _persist(rec)
 
 

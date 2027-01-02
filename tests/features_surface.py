@@ -16325,6 +16325,56 @@ R.check(
     and _dyr_cuts[3] > 0, f"{_dyr_cuts}")
 
 
+def _dyr_pending(changes, cycles=8, second=17):
+    """Seconds run per quarter, told by the real tracker and its debounce, and the truth, where ``changes`` are
+    (seconds from the start, running) and a cycle comes every half hour at ``second``."""
+    events = sorted([(at, 1, on) for at, on in changes] + [(at + 30, 0, None) for at, _on in changes]
+                    + [(second + 1800 * k, 2, None) for k in range(cycles + 1)], key=lambda e: e[:2])
+
+    async def body():
+        _ss_storage._DISK.clear()
+        c = _dyr_house("no meter, frequency", _DYR_T0)
+        sig = _dyr_rs.signal_for(c)
+        c.hass.states.set("sensor.hz", FakeState("0", unit="Hz"))
+        for at, kind, on in events:
+            now = _DYR_T0 + timedelta(seconds=at)
+            _ss_dt.freeze(now)
+            if kind == 1:
+                c.hass.states.set("sensor.hz", FakeState("45" if on else "0", unit="Hz"))
+                _dyr_rs.note(sig, now)
+            elif kind == 0:
+                _dyr_rs.confirm(sig, now)
+            else:
+                _dyr_rs.refresh(sig, now)
+                await _dyr_cycle(c, now)
+        return [v or 0.0 for v in _dyr_cells(_dyr.record_of(c), "on", _DYR_T0, cycles * 2)]
+
+    _options, _sensors, _minutes, _pv = _DYR_HOUSES["no meter, frequency"]
+    true, since = [0.0] * (cycles * 2), None
+    for at, on in [*sorted(changes), (900 * cycles * 2, False)]:
+        for second_on in range(since, at) if since is not None else ():
+            true[second_on // 900] += 1.0
+        since = (at if since is None else since) if on else None
+    with _dyr_mock.patch.dict(_DYR_HOUSES, {"no meter, frequency": (_options, _sensors, 30, _pv)}):
+        return _dyr_run(body), true
+
+
+_dyr_heard = {name: _dyr_pending(changes) for name, changes in {
+    "a start just before a cycle": [(1805, True), (2700, False)],
+    "a stop before a quarter's edge, its cycle after it": [(600, True), (3590, False)],
+    "a start before a quarter's edge, its cycle after it": [(3590, True), (5000, False)],
+    "the pump switched just before each cycle": [(1800 * k + 16, k % 2 == 1) for k in range(1, 8)],
+    "null control, no change near a cycle": [(600, True), (3000, False)],
+}.items()}
+# An undone zero is no edge, the tracker's own rule: the run goes on through its thirty seconds here.
+_dyr_zero = _dyr_pending([(600, True), (3595, False), (3620, True), (5000, False)])
+R.check(
+    "a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side "
+    "of a quarter's edge, and a zero that is undone is no stop",
+    all(got == true and sum(true) > 0 for got, true in _dyr_heard.values()) and sum(_dyr_zero[0]) == sum(_dyr_zero[1]) + 25 == 4400.0,
+    f"{ {n: g for n, g in _dyr_heard.items() if g[0] != g[1]} } {_dyr_zero}")
+
+
 def _dyr_longest(cuts):
     """The reason kept where A holds a quarter 9 minutes and B 6, cycles cutting A's stretch at ``cuts``."""
     rec = _dyr.DayRecord(None)
