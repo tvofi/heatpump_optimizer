@@ -5346,9 +5346,9 @@
     "Moved from R12-OWNER-ASSISTANT-GUIDE (built, on main at 0cb9e028e7): Coordinator, 26 December: part 1a stacks now on M4 d802c2075ef75e6b29db94c840bf29dded2b6eac (job fix-r12-owner-assistant-guide-1a), then 1b and 1c on its head; 1c never lands without 1a and 1b in the same release. handoff/r12-owner-assistant-guide-p0 c8553d6411 leaves batch H because 1c deletes the files it repairs; its 200-character cut is an item of 1c. Part 2 is not closed: job design-r12-owner-assistant-guide-figures (measured figures only, taken over by the user's click). At main 3080188d92: 1a and part 2 are released; the page of outcomes (1b) and the removal (1c) are not, and assistant.py:47 still cuts a reason at 200 characters. Rendered previews of the card without its section are owed by the removal (verdict note 7)."
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "",
-    "commit": null,
+    "commit": "f67d358409ef8a012915dd41788f54f71f779ac5",
     "last_step": "",
     "next_step": "approved at 0b422d248b0e; joined with the release on handoff-wip/r13-removal-main, its pull request goes first",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/ASSISTANT-STUDY.md | set-files files ['custom_components/heatpump_optimizer/assistant.py'] -> ['custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/assistant_flow.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/zone_answers.py', 'custom_components/heatpump_optimizer/services.yaml', 'custom_components/heatpump_optimizer/strings.json', 'docs/configuration.md']; hot_files [] -> ['config_flow.py', 'strings.json'] | set-field class ui -> production",
@@ -6703,7 +6703,8 @@
    "design": "approved: r13 card house, Known faults",
    "carry": [
     "Moved from R12-OWNER-COMBI-LAYERED (built, merged in v12.0.0 at 3e0d92eee2): From the P17 review (verdict merge b65df290b4f9b0edc578e0fef64e931bbc745061, note 4): the process view does not yet draw the combi store as one tank from the stored kind that R12-OWNER-COMBI-LAYERED-P0 brings (plan revision 21 asked it of P17). P0 is text only and already in #4937, so it is built in this group.",
-    "Moved from R12-NZONE-CONFIG-FLOW (built, on main at 0cb9e028e7): From r12-nzone-card-docs-r3, body item 39839af6: A group box's Configure button names the group, because no options page owns groups yet. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CONFIG-FLOW (items 39839af6) At main 3080188d92: the options page now exists (config_flow.py:1532 \"Zone groups\"), so the button can name it: SETUP_CONFIGURE_PAGE (heatpump-optimizer-card.js:7442) lacks the entry and :8601 shows the group label."
+    "Moved from R12-NZONE-CONFIG-FLOW (built, on main at 0cb9e028e7): From r12-nzone-card-docs-r3, body item 39839af6: A group box's Configure button names the group, because no options page owns groups yet. `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` Carry: R12-NZONE-CONFIG-FLOW (items 39839af6) At main 3080188d92: the options page now exists (config_flow.py:1532 \"Zone groups\"), so the button can name it: SETUP_CONFIGURE_PAGE (heatpump-optimizer-card.js:7442) lacks the entry and :8601 shows the group label.",
+    "The two setup pictures and `docs/img/card/pages.json` were redrawn; R13-CARD-DRAWINGS changes the same page and redraws them in the pull request stacked on this one. Carry: R13-CARD-DRAWINGS"
    ],
    "architect_note": "The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width.",
    "brief": "The pipe that leads nowhere (`processTagRouting`, `teeAt`; the trial diff in house.md clears all seven test houses), the empty space below the setup boxes, a box as wide as its widest row in the language, and one frame that draws from the measured width."
