@@ -223,8 +223,8 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 
 #: The objectives a multi-start descends on in place of the true one
 #: (:func:`_descent_pair`): without the start term, and without the
-#: duty-switch term as well.
-_RELAXED, _UNPRICED = "relaxed", "unpriced"
+#: duty-switch term as well. The third is the true one but for several billed peaks' blend at a tie.
+_RELAXED, _UNPRICED, _BLENDED = "relaxed", "unpriced", "blended"
 #: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`), and the undescended all-off arm.
 _BOTH, _OPERAND, _OFF = "both", "operand", "off"
 
@@ -239,7 +239,7 @@ def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any
 
 def _peaks_can_tie(opt: HeatPumpOptimizer) -> bool:
     """Whether the bill averages fewer peaks than the horizon offers it, windows or days: their ranking is then exact, and flat
-    along a tie, so a descent takes the relaxed pair's smooth one (#5259)."""
+    along a tie, so no descent takes it (#5259)."""
     cfg = opt.config
     return cfg.peak_price_per_kw > 0 and cfg.peak_count > 1 and (not cfg.peak_distinct_days or cfg.horizon_hours / 24.0 + 1.0 > cfg.peak_count)
 
@@ -256,10 +256,13 @@ def _descent_pair(
     its end, and a descent priced with it stays where its start lay
     (measured by Bankaifan, pull request 3529). The duty-switch operand
     stays: every summand of it is a level or the smaller of two, never a
-    product. Unengaged, the pair handed in; where peaks can tie, with the peak term alone relaxed.
+    product. Unengaged, the pair handed in; where peaks can tie, with their blend: on the smooth
+    peaks the pump stands still by turns inside the billed hours, starts nobody priced (:func:`_within_starts`).
     """
-    if not (_engaged(opt) or _peaks_can_tie(opt)):
-        return objective, objective_batch
+    if not _engaged(opt):
+        if not _peaks_can_tie(opt):
+            return objective, objective_batch
+        descent = _BLENDED
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
 
@@ -763,6 +766,24 @@ def _best_runs(
     return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])
 
 
+def _within_starts(
+    opt: HeatPumpOptimizer, scope: _Scope, ends: np.ndarray, dhw: np.ndarray | None, maxiter: int, running: bool,
+) -> np.ndarray:
+    """The lowest true score a descent's ``ends`` lead to with no more starts than the first, its winner, has.
+
+    No start has a price here, so the score alone would buy any number for the least saving: their count is a bound.
+    The best :data:`_RESOLVED_CANDIDATES` inside it have their levels re-solved on the smooth peaks, their starts held.
+    """
+    args, hot = (() if dhw is None else (dhw,)), (0.0 if dhw is None else dhw)
+    plans = runs.starting_no_more(ends, hot, running)
+    lo, hi = (np.array(b, dtype=float) for b in zip(*scope[0]))
+    smooth = [partial(price, descent=_RELAXED) for price in scope[1:3]]
+    for i in np.argsort(scope[2](np.array(plans), *args), kind="stable")[:work.current().descents(_RESOLVED_CANDIDATES, lo.size)[0]]:
+        run = _lbfgsb_run(*smooth, plans[i], runs.held_runs(plans[i], hot, lo, hi), args, maxiter, dict[bytes, Any]())
+        plans.append(np.asarray(run.x, dtype=float))
+    return plans[int(np.argmin(scope[2](np.array(plans), *args)))]
+
+
 def _commit_runs(
     opt: HeatPumpOptimizer,
     h: _Horizon,
@@ -775,24 +796,26 @@ def _commit_runs(
     """A solve's relaxed plans as runs the pump can run, and the scope the
     plan that ships was scored in (Bankaifan, pull request 3529).
 
-    The first relaxed plan unengaged, of several ends the one the true objective scores lowest; an engaged solve always
+    The first relaxed plan unengaged, of several ends :func:`_within_starts`' choice; an engaged solve always
     prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
     plan never raises the score, and a failure anywhere in this stage ships
-    that projection.
+    that projection, or the first end unengaged.
     """
-    if not _engaged(opt):
-        if np.ndim(ends := relaxed[0]) == 1:
-            return ends, scope
-        return ends[int(np.argmin(scope[2](ends, *(() if dhw is None else (dhw,)))))], scope
-    _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
-    first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
+    first = np.atleast_2d(relaxed[0])[0]
+    if engaged := _engaged(opt):
+        _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
+        first = _projection(opt, first, dhw, hi, cycled)
+    elif np.ndim(relaxed[0]) == 1:
+        return relaxed[0], scope
     try:
+        if not engaged:
+            return _within_starts(opt, scope, relaxed[0], dhw, maxiter, h.compressor_running), scope
         return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed),
                    key=lambda c: c[0])[1:]
     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
-        _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
+        _LOGGER.debug("Committing runs failed, the first plan ships: %s", err)
         return first, scope
 
 
@@ -1401,11 +1424,7 @@ def _lbfgsb_run(
 
     scipy calls the gradient at every trial point, so a supplied jac removes
     96/97 of ALL evaluations, not just of the gradient's own, and the value
-    rides in the same batch (R9 D9-s1-02), so the run makes no scalar
-    evaluation. The two start-moving runs took the value from the scalar
-    objective twice per gradient -- once as ``fun``, once as the
-    difference's base -- until R10 D9-s1-01; bitwise the batched row, so
-    fusing them moved no iterate.
+    rides in the same batch (R9 D9-s1-02), so the run makes no scalar evaluation.
     """
     fun: Callable[..., Any] = objective
     jac: bool | None = None
@@ -1459,19 +1478,8 @@ def _memoized_value_and_gradient(
     before this wrapper exists, so they can never be served to the
     loop on the true corners.
 
-    Bounded to ``_EVAL_MEMO_MAX_ENTRIES`` most-recent points, because the
-    key it retains is the whole of the per-solve memory the memo costs
-    (the row-matrix key this replaces held ~37-75 KiB per entry and blew
-    the stress gate's recorded per-scenario traced peaks 3.5 -> 27-41 MiB;
-    an ``x`` key is ~0.8 KiB, and the four blown scenarios' peaks return
-    to their recorded values under the bound). The bound is sized to the
-    measured reuse structure, not to the budget alone: repeats come from
-    a start or polish re-walking the previous walk's points, so the reuse
-    distance is one walk -- measured p99 = 111 evaluations on
-    heavy_old/shoulder, where 27 % of a solve's batch evaluations are
-    repeats -- and costs only the repeats whose original sits further
-    back than that: 2 of the #1935 replay's channel-arm 11,311. Evicted
-    is the least recently used entry.
+    Bounded to ``_EVAL_MEMO_MAX_ENTRIES`` points, by its measured reuse and its memory (an ``x``
+    key is ~0.8 KiB); evicted is the least recently used entry.
     """
     plain = _fused_value_and_gradient(batch_objective, bounds, fd_eps)
     if memo is None:
@@ -1513,10 +1521,7 @@ def _bounds_supported_by_batch(bounds: list[tuple[float, float]]) -> bool:
     supplied jac kills L-BFGS-B in its first line search, so
     ``_batch_fd_gradient`` returns that variable's true derivative, 0.0.
 
-    ``lo > hi`` and non-finite (NaN or infinite) bounds are still refused
-    by this gate. This function stays the single, documented gate,
-    so any bound class that ever proves impossible to serve has exactly one
-    place to be carved out and explained.
+    ``lo > hi`` and non-finite (NaN or infinite) bounds are refused here, the one gate.
     """
     if not bounds:
         return False
@@ -4086,10 +4091,7 @@ class HeatPumpOptimizer:
     ) -> Callable[..., np.ndarray]:
         """The capacity-tariff penalty over a [B, n] matrix of plans, one entry per row (#948).
 
-        Shared between the space-only and DHW paths. Keeping it in one place
-        is not just tidiness: the previous divergence between the two
-        objectives meant that simply enabling hot water changed the space
-        heating objective, which is a class of bug worth designing out.
+        Shared between the space-only and DHW paths, so enabling hot water does not change the space heating objective.
         """
         baseline = self.config.baseline_load_array(n_steps)
         bill = self._peak_billing(n_steps, dt, start_time)
@@ -4098,7 +4100,7 @@ class HeatPumpOptimizer:
         # says why), its threshold softened on a descent; every billed or published
         # figure is the exact peak_cost (_grid_report, OptimizationResult.peak_cost).
         def capacity(matrix: np.ndarray, descent: str | None = None) -> np.ndarray:
-            return peak_cost_batch(matrix, baseline, bill, DESCENT_HINGE_KW if descent else None)
+            return peak_cost_batch(matrix, baseline, bill, DESCENT_HINGE_KW if descent in (_RELAXED, _UNPRICED) else None, descent == _BLENDED)
 
         return capacity
 
@@ -5202,10 +5204,7 @@ class HeatPumpOptimizer:
             )[0]
             status = _solver_status(result, descent, initial_power)
         except Exception as e:
-            # The ``failed (...)`` status reaches the coordinator, which
-            # reports the failure once through its own latched
-            # ``_note_solve_failure``; the per-solve ERROR here was the
-            # duplicate (R10-N-log-flood, #2337).
+            # The coordinator reports the ``failed (...)`` status once (``_note_solve_failure``, #2337).
             _LOGGER.debug("Optimization failed: %s", e)
             optimal_power = initial_power
             status = f"failed ({e})"
