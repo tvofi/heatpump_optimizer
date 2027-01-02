@@ -1,0 +1,27 @@
+INCOMPLETE. Live design review of R13-SEAM-OBJECTIVE, findings for the designer. Read against the draft a38709f9a2 and the prototype 63118c3f11, on R13-SEAM-SOLVE-RECORD's head 80fbac41a8 (this group's ground, GROUPS `after`).
+"Measured" = a number from your own files or a probe; "read" = from the code.
+
+## Round 1 (01:15Z)
+
+F1 [blocking: brief not met, class open] Two continuations stay. The brief: "one descent stage for both solve paths ... the second continuation is removed here and nowhere else". The draft renames `_with_continuation` to `_smoothed` and keeps `_with_group_continuation`: two before, two after. That function IS the second one: SOLVE-RECORD's STATE.md names it and leaves it to you alone.
+  Who meets it: every house of zone groups with a peak tariff and no start price. Measured in your own readings: `3 groups|tariff` is the one cell of 32 the peak smoothing does not move (hinge0 = base, 102.637, same schedule), so #5088 stays open for the n-zone houses this round builds.
+  Smallest change: one stage, and WHAT it smooths is a value: (corner width K, floor price scale, peak hinge), (0.1, 1, hinge) for two floors, (0, 1/K, hinge) for groups; ends kept = best 2 + best start as it stood, for both. Then `_with_group_continuation` goes and `opt._breach_width_k` / `opt._floor_l1_scale` are set in one place. Arm to run: `3 groups` with and without hot water, cold and tariff, old against new.
+
+F2 [blocking: evidence] The deciding loop is not the home's loop on the tariff day. `kinds.py --mode loop` keeps `peak_threshold_kw=3.0` and never sets `peak_today`, so each of the six plans pays again for a peak the day has already had. The product hands both to every solve (`solve_record.py:48-52`, `PeakTracker.threshold_kw`, #4663). Your first row shows why it matters: `2z 500 l valve dhw|tariff`, first plan's score -3.64, lived day +2.10 paid, peak 4.57 -> 4.82 kW.
+  Smallest change: after each executed piece set `opt.config.peak_today` and the threshold from the executed hours, as the tracker does; run the tariff day again; the cold day stands.
+
+F3 [blocking: one fact, two owners; class open] The reference's pump limit. (a) The prototype writes the reference tank's draw a second time (`refd`: setpoint, mean COP, draw + standing loss) beside `DhwPlanner._baseline_dhw_economics`, which owns it: a copy the brief forbids ("one new copy costs 8.9"). (b) Three places ask what the reference's pump can do: `_compute_baseline_power`, `_pump_unreachable` and `rated_kw` in `_thermostat_held_state`. Only the first gets the limit beside hot water, so the reference starts from a house its own pump cannot hold, which is the finding's first sentence.
+  Smallest change: one function for the reference tank's flat kW (planner), read by the economics and by one `room_kw` handed to all three.
+
+F4 [blocking: ground] On SOLVE-RECORD `_descent_pair` already relaxes the peak term where peaks can tie (`_peaks_can_tie`, #5259), plans are ranked by the exact sum, `_committed_ends` hands on every end there, and `free_batch` and the second memo are gone. `_hinged` is a second answer to the same question, "which terms does a descent take smooth". MAX-DESIGN.md: the base is the newest heads below you. Write the shape on 80fbac41a8 with one rule for both, and read the peak row there; the prototype's numbers for it are of a descent that no longer exists.
+
+F5 [evidence] The walk from the measured house: on SOLVE-RECORD the reference takes `step_hours` at every caller (its live review's F1: without the hour a learned profile of people's heat entered the saving by 2.2). Neither of the prototype's two walks passes it. The held walk is already in the frame (`_Reference.baseline_power`, `baseline_end`), so one more walk is enough, not two.
+
+F6 [commit 5's test as written is red, or silent] "Objective and settlement price the same end state alike, per kind of tank." A tank that is modelled but is no store is in the settlement and not in the objective: `buffer_modelled` (two zones, or a valve) against `buffer_is_store` (a valve and 100 l or more); `_buffer_survival` answers 1.0 there. That is every valved house under 100 l, the 35 l default among them, and two zones on 500 l without a valve.
+  Smallest change: one list of stores (mass x share that survives, track, ceiling) in `heat_price.py`, read by `_terminal_cost`, `_deferred_energy_cost` and `_stored_thermal_energy`. That is also what "one owner" in the draft needs: a share under a key `_kept` in a dict of temperatures is none.
+
+F7 [evidence] `kinds.py` runs 48 half hours; a home runs 96 quarters (`time_step_minutes = 15`). From 64 unknowns `_multi_start_minimize` takes another path (one shared memo, batch scores). Add 15-minute rows, and the kinds R13-SEAM-SPEED lists above 60 s: its `tests/work_budgets.json` holds Pi 4 seconds and gradients per kind, "may only fall". A second descent adds gradients to exactly those with two zones and hot water. Say which rows rise, and what pays.
+
+F8 [paper] #4932 (the combi tank held as one temperature) is in the group's issue list and in no line of `carries.txt`, which claims every issue.
+
+Followed and found right so far: the source's price is never negative (`hybrid_source.cost_per_kwh` refuses it), so the clamp at 0 needs no twin there; the month row's stored heat is uncapped on purpose and must not get the surviving share (its steps telescope over plans); the hot-water tank's end is capped at what the plan owes at the horizon's end, so its start needs no settling.
