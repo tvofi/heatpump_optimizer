@@ -84,13 +84,13 @@ The finders' harnesses are the round's, cited by sha1, run from their own files 
 
   | house | one step, no source | batch, no source | one step, 1 kW source | batch, 1 kW source |
   |---|---|---|---|---|
-  | one floor, no valve | 1.03 | 0.99 | | |
-  | two floors, no valve | 1.03 | 1.02 | | |
-  | one floor behind a valve | 0.97 | 1.00 | 0.99 | 1.07 |
-  | two floors behind a valve | 0.98 | 1.01 | 0.99 | 1.13 |
-  | three zone groups behind a valve | 1.03 | 1.02 | 1.01 | 1.16 |
+  | one floor, no valve | 1.03 | 1.01 | | |
+  | two floors, no valve | 1.03 | 0.97 | | |
+  | one floor behind a valve | 0.97 | 1.02 | 0.97 | 1.04 |
+  | two floors behind a valve | 1.03 | 1.00 | 1.00 | 1.20 |
+  | three zone groups behind a valve | 1.02 | 1.04 | 0.97 | 1.23 |
 
-  Two runs of the same tree differ by 1 to 3 % here.
+  Taken beside a running test; the same tree against itself differs by 1 to 4 % here.
 
 - The slab in series, `a * b / (a + b)`: `tests/entities.py` now finds every spelling by its shape. Five sites, two owners (`valve_store.through_slab`, `emitters.in_series`) and three that are no conductance (two tanks' capacities, a share of time, the vapour fit).
 - New mutation sites: `tests/guard_pins.py` kills all but two, which are marked equivalent: a bound only a tie reaches, and an early end of a loop; `python3 tests/mutation_table.py --scope changed --base origin/main --max 0` counts 0.
@@ -98,9 +98,9 @@ The finders' harnesses are the round's, cited by sha1, run from their own files 
 
 ## What it costs
 
-Houses without a capped second source: no change in time, one step or a batch. With one, the batch the solver runs takes 7 % more (one emitter circuit), 13 to 14 % (two floors) and 16 to 19 % (three zone groups); a single step takes the same. It is the price of giving each emitter its own heat.
+Houses without a capped second source: no change in time, one step or a batch. With one, the batch the solver runs takes 4 to 7 % more (one emitter circuit), 13 to 20 % (two floors) and 14 to 23 % (three zone groups) over several runs; a single step takes the same. It is the price of giving each emitter its own heat.
 
-A whole solve can take longer by more than that, because the plan is another one and the search for it is longer. The reviewer's 12 hour solves: with a source of 10 kW 1.09 of main's time; with 1 kW 0.94 on one floor and 1.65 on two floors (7.2 s on main), most of it 411 batches where main ran 261. A longer search was not worked on here. R13-SEAM-SPEED owns the time of a solve.
+A whole solve can take longer by more than that, because the plan is another one and the search for it is longer. The reviewer's 12 hour solves, at the earlier head `30d6c30e13`: with a source of 10 kW 1.09 of main's time; with 1 kW 0.94 on one floor and 1.65 on two floors (7.2 s on main), most of it 411 batches where main ran 261. A longer search was not worked on here. R13-SEAM-SPEED owns the time of a solve.
 
 ## Architecture score
 
