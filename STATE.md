@@ -1,5 +1,7 @@
 # State
-- doc_claims.py whole at the head: 493 passed. entities.py runs.
-- Found: a quick solve that fails or loses its budget with nothing asked is called sure (`optimizer.py`, `result.sure = not inputs.asked or ...`).
-- Joined locally on the chain trial by the four rules: 31 of 31 checks green.
-- Running: three days closed loop of two kinds against v12.0.0; the signals of "sure" in 38 kinds.
+- entities.py 3536 and doc_claims.py 493, both whole and green at the head.
+- Blocking so far: a failed quick solve with nothing asked is called sure; the help text of the price tiles is false in six languages.
+- Three days closed loop, two kinds, four days of weather and prices: no kind worse off than v12.0.0.
+- Null control: 13 kinds and 12 replayed cycles the same to the byte.
+- Finders' harnesses read at both ends. Joined on the chain trial: 31 of 31 checks.
+- Running: the signals of "sure" in 38 kinds, four surviving mutants on the whole suites. Then the verdict.
