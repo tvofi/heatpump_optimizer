@@ -18,4 +18,4 @@ Followed and found right
 Run: the ledger probe, the carve-out probe, and the tests in PREP.md. The eight money checks: seven fail at honest-saving's head and the null passes; all eight pass with the sketch.
 The wiring test and the message's detector test pass with the sketch too.
 Not run: any suite, gate, type check, or the existing tests over the edited functions. Nothing in the product was changed.
-Left: the decision on finding 1; the card's and the docs' sentences about the parts; the remaining separate designs, not searched for heater hand-overs; the message text in four languages.
+Left: the decision on finding 1; the card's and the docs' sentences about the parts; the heater matches in the designs PREP.md section 8 names; the message text in four languages.

@@ -368,6 +368,7 @@ index d012b3c2d3..7992a589f4 100644
 5. F1's fix reaches only the kWh the carve-out knows. A heater that stays under the threshold, or has no flag, still lifts the calibration.
 6. After F1 the whole extra is charged to the plan, though a thermostat might have called the heater too in the coldest hours. The saving then errs to the low side.
 7. Flags are read when a cycle closes and go unknown after 30 minutes without a report (ruled; #4493 stays closed): hours are a lower bound where a pump reports only on change.
+7b. The month that is open at the upgrade is corrected only from then on: its earlier heater hours stay in the calibration.
 8. The COP is the plan step's (`steady_cop`). Without one, no money is booked, only hours.
 9. Ratchets have no headroom: `build_savings_row` must not gain branches (hence `_heater_columns`), `add_savings_settlement` no parameter (hence the field on `SettleTerms`), and the two lines in `coordinator.py` must be paid for.
 10. No heater: no key in the row and no figure moved. The null check pins it; golden files must stay byte for byte.
@@ -391,4 +392,4 @@ Left out, because a branch in flight changes it: the latch's names, the fee arit
 
 ## 8. Left
 
-Not run: any suite, gate, type check or the existing tests over the edited functions. Not read: the card's and the docs' sentences about the parts. Searched for heater hand-overs: eight of the separate designs (hybrid-source, look-back, one-record, first-hour, hot-water-step, hot-water-wish, input-ranking: none; day-record: only the respelled call in the first four matches). Not searched: the remaining separate designs.
+Not run: any suite, gate, type check or the existing tests over the edited functions. Not read: the card's and the docs' sentences about the parts. Searched for heater hand-overs: eight of the separate designs (hybrid-source, look-back, one-record, first-hour, hot-water-step, hot-water-wish, input-ranking: none; day-record: only the respelled call in the first four matches). The other 49 separate designs were searched too: matches in help-page (2), help-page-v2 (1), help-page-v3 (1), input-ranking (1), message-path-wip (1), power-loop (1), to be read.
