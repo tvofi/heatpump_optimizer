@@ -14073,4 +14073,23 @@ R.check("a quick answer whose budget dropped a part of the search is not sure", 
 R.check("a quick solve without a plan in hand is a whole one",
         _qs_solve(quick=True)[0].sure is None and len(_qs_solve(quick=True)[1][0]) == len(_qs_cold[0]))
 
+with mock.patch.object(_qs_opt, "_multi_start_minimize", side_effect=RuntimeError("no search")):
+    _qs_broke = _qs_solve(plan=_qs_hand, quick=True, asked=False)[0]
+_qs_cut = _qs_solve(plan=_qs_hand, quick=True, asked=False, limits=_qs_opt.SolveLimits(work_budget=3000.0))[0]
+R.check("a quick solve that failed is not sure, nothing asked or not", _qs_broke.status.startswith("failed") and _qs_broke.sure is False,
+        f"{_qs_broke.status} {_qs_broke.sure}")
+R.check("a quick solve whose budget dropped two parts is not sure, nothing asked or not", len(_qs_cut.work_dropped) == 2 and _qs_cut.sure is False,
+        f"{_qs_cut.work_dropped} {_qs_cut.sure}")
+
+_qs_arms = []
+with mock.patch.object(_qs_opt.HeatPumpOptimizer, "_with_hold_schedule", side_effect=AssertionError("a hold schedule was tried")):
+    _, _qs_wet, _ = _qs_solve(-1.5, hot=True, plan=_qs_hand, quick=True, instead=lambda _o, h, _p: _qs_arms.append((h.few_starts, h.both_arm)))
+R.check("what makes a quick solve quick, with hot water too: each search has two starts, no hold schedule is tried, and only one arm runs",
+        [len(x) for x in _qs_wet] == [2] and _qs_arms == [(True, "operand")], f"{[len(x) for x in _qs_wet]} {_qs_arms}")
+
+_qs_meter = _qs_opt.work.begin(None)
+for _qs_at in (1.0, 2.0):
+    _qs_opt._multi_start_minimize(lambda x, at=_qs_at: float(np.sum((x - at) ** 2)), [np.zeros(2), np.ones(2)], [(0.0, 3.0)] * 2)
+R.check("every search of a solve is judged for the sure sign, not the first alone", len(_qs_meter.searches) == 2, str(_qs_meter.searches))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
