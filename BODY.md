@@ -10,11 +10,11 @@ What a user sees: the first hours of an off order stay off. A hot-water slot arr
 
 ## Head
 
-`@HEAD@`
+`a792550547a6d9d72d6eaf4f99245385db92b9da`
 
 ## Mutation proof
 
-`_RUN_UP_LOSS = 0.0` and `_HELD_AT_FLOOR_K = 0.0`: `tests/manual_plan.py` "the faster house keeps its floor through the coast and the run-up" goes red; the same script carries that arm as its null control. On the base the two checks "the hours before the run-up stay off" fail: the first freed step is 0. @MUT@
+`_RUN_UP_LOSS = 0.0` and `_HELD_AT_FLOOR_K = 0.0`: `tests/manual_plan.py` "the faster house keeps its floor through the coast and the run-up" goes red; the same script carries that arm as its null control. On the base the two checks "the hours before the run-up stay off" fail: the first freed step is 0. `mutation_table.py --scope changed --pin-killed` against the base: 36 added sites, 36 killed, 0 left.
 
 ## Null control
 
@@ -42,12 +42,16 @@ Single plans: the sum under the floor falls from 304 to 299 K h. The most any ho
 
 ## Red checks
 
-Inherited from the solve record, red on its branch too: in `tests/features.py` "R10-SOLVER D9-s1-01 (positive control)", and in `tests/features_plan.py` "a space solve whose objective raises ends as a failed plan (#5222)". Both are stubs or meters that read the scalar objective that branch removed.
+None of this change's own. Four are inherited from the solve-record branch at e3455b4659 and red there too:
+
+- `tests/features.py`: "R10-SOLVER D9-s1-01 (positive control)". Its meter counts scalar simulations, which that branch no longer makes.
+- `tests/features_plan.py`: "a space solve whose objective raises ends as a failed plan (#5222)". The sound stub does not take the keyword `held`.
+- `tests/entities.py`: "every tracked file is either measured or deliberately classified", for `tests/guard_pins.py.orig`. The file also makes the scoped gate choose `MODE: FULL`.
+- `prepr.sh`, merged tree: `tests/seam_map.json` conflicts with main; the solve-record branch alone conflicts there the same way.
 
 ## Forward-carry
 
-`tests/guard_pins.py.orig`, a backup copy tracked by mistake on the solve-record branch, goes there. Carry: R13-SEAM-SOLVE-RECORD
-The two inherited red checks above. Carry: R13-SEAM-SOLVE-RECORD
+- The four inherited reds above, `tests/guard_pins.py.orig` among them: a backup copy tracked by mistake. Carry: R13-SEAM-SOLVE-RECORD
 
 ## Friction
 
