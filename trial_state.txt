@@ -1,0 +1,5 @@
+service up           calls 2, failed 0, tomorrow in the plan at 13:05, fewest quarters known 46, cycles without prices []
+down 13:00 to 14:20  calls 5, failed 3, tomorrow in the plan at 14:35, fewest quarters known 40, cycles without prices []
+down 00:00 to 02:20  calls 7, failed 5, tomorrow in the plan at 13:05, fewest quarters known 0, cycles without prices ['00:05 fail', '00:35 fail', '01:05 fail', '01:35 fail', '02:05 fail']
+control, the HACS sensor with the same days: 136 quarters, largest difference 8.881784197001252e-16
+VAT taken off at 15:00: price at 14:35 1.0161 was 1.0161 | at 15:05 0.7294 was 0.8867 | calls 2
