@@ -15,6 +15,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from harness import (
+    ENTRY_IDS,
+    notice_key,
     SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
@@ -2966,8 +2968,8 @@ for _r9p8_unit in ("EUR/kWh", "SEK/kWh"):
     _r9p8_h.issues = []
     _r9p8_coord._audit_price_units(_r9p8_h, _r9p8_cfg)
     _r9p8_issues[_r9p8_unit] = ([
-        (i[1], i[2].get("translation_placeholders")) for i in _r9p8_h.issues
-        if i[1] == "price_currency"
+        (notice_key(i[1]), i[2].get("translation_placeholders")) for i in _r9p8_h.issues
+        if notice_key(i[1]) == "price_currency"
     ])
 R.check(
     "D14-s2-02: a EUR feed on a SEK instance raises the price_currency notice "
@@ -3036,7 +3038,7 @@ for _r9p8_inst in ("HUF", "SEK"):
     _r9p8_c._fee_series([NOW + timedelta(minutes=15 * i) for i in range(4)])
     _r9p8_fee_issue[_r9p8_inst] = [
         i[2].get("translation_placeholders", {}).get("currency")
-        for i in getattr(_r9p8_c.hass, "issues", []) if i[1] == "grid_fee_magnitude"
+        for i in getattr(_r9p8_c.hass, "issues", []) if notice_key(i[1]) == "grid_fee_magnitude"
     ]
 R.check(
     "D12-s3-81: the coordinator's fee notice scales too: 20 HUF/kWh raises "
@@ -10957,7 +10959,7 @@ R.check(
 #    plausible number with nothing behind it is what made this hard to see.
 _owner_issues = [
     i for i in getattr(_owner.hass, "issues", [])
-    if i[1] == "lower_floor_modelled"
+    if notice_key(i[1]) == "lower_floor_modelled"
 ]
 R.check(
     "an unmeasured lower zone raises the repair issue",
@@ -10970,7 +10972,7 @@ R.check(
     "raised once, not once per cycle",
     len([
         i for i in getattr(_owner.hass, "issues", [])
-        if i[1] == "lower_floor_modelled"
+        if notice_key(i[1]) == "lower_floor_modelled"
     ]) == 1,
 )
 _measured_coord = _zone_coord(
@@ -10983,7 +10985,7 @@ R.check(
     "a configured thermometer raises nothing",
     not [
         i for i in getattr(_measured_coord.hass, "issues", [])
-        if i[1] == "lower_floor_modelled"
+        if notice_key(i[1]) == "lower_floor_modelled"
     ],
 )
 _single = _Coord(
@@ -11000,7 +11002,7 @@ R.check(
     "a single-zone house is never told about a zone it does not have",
     not [
         i for i in getattr(_single.hass, "issues", [])
-        if i[1] == "lower_floor_modelled"
+        if notice_key(i[1]) == "lower_floor_modelled"
     ],
 )
 # 10. Clearing it, through the transition the integration ACTUALLY performs.
@@ -11020,7 +11022,7 @@ _asyncio.run(_before_reload._update_current_state())
 _reload_hass = _before_reload.hass
 R.check(
     "the notice is up before the sensor is assigned",
-    [i[1] for i in getattr(_reload_hass, "issues", [])] == ["lower_floor_modelled"],
+    [notice_key(i[1]) for i in getattr(_reload_hass, "issues", [])] == ["lower_floor_modelled"],
 )
 _after_reload = _Coord(
     _reload_hass,
@@ -11040,7 +11042,7 @@ R.check(
     "and assigning one clears it across the reload that follows",
     not [
         i for i in getattr(_reload_hass, "issues", [])
-        if i[1] == "lower_floor_modelled"
+        if notice_key(i[1]) == "lower_floor_modelled"
     ],
     "a fresh coordinator's flag starts False, so the clear must not be "
     "gated on it",
@@ -11074,7 +11076,7 @@ R.check(
     "correcting a grid fee clears its notice across the reload too",
     not [
         i for i in getattr(_fee_hass, "issues", [])
-        if i[1] == "grid_fee_magnitude"
+        if notice_key(i[1]) == "grid_fee_magnitude"
     ],
 )
 
@@ -22284,7 +22286,7 @@ for i in range(12):
         _trip_n = i + 1
         break
 _cop_issues = [
-    i for i in getattr(_ch.hass, "issues", []) if i[1] == "cop_degradation"
+    i for i in getattr(_ch.hass, "issues", []) if notice_key(i[1]) == "cop_degradation"
 ]
 R.check(
     "a 20% shortfall trips within a handful of samples and raises the issue",
@@ -22319,7 +22321,7 @@ learners_of(_eur_cop).measured_cop.cop = 2.4
 _cop_half_month(_eur_cop)
 _eur_cop._raise_cop_issue(3.0)
 _eur_cop_issues = [
-    i for i in getattr(_eur_hass, "issues", []) if i[1] == "cop_degradation"
+    i for i in getattr(_eur_hass, "issues", []) if notice_key(i[1]) == "cop_degradation"
 ]
 R.check(
     "the notice carries the instance currency as a placeholder",
@@ -22345,7 +22347,7 @@ def _raise_and_read(coord, baseline, current):
     coord.hass.issues = []
     learners_of(coord).measured_cop.cop = current
     coord._raise_cop_issue(baseline)
-    issues = [i for i in coord.hass.issues if i[1] == "cop_degradation"]
+    issues = [i for i in coord.hass.issues if notice_key(i[1]) == "cop_degradation"]
     placeholders = issues[-1][2]["translation_placeholders"]
     return float(placeholders["shortfall_percent"]), float(placeholders["cost_month"])
 
@@ -22373,7 +22375,7 @@ for _ in range(5):
 R.check(
     "staying degraded keeps exactly one issue, not a pile",
     len([
-        i for i in getattr(_ch.hass, "issues", []) if i[1] == "cop_degradation"
+        i for i in getattr(_ch.hass, "issues", []) if notice_key(i[1]) == "cop_degradation"
     ]) == 1,
 )
 R.check(
@@ -22390,7 +22392,7 @@ R.check(
     "recovery releases the watch and deletes the issue",
     not learners_of(_ch).cop_health_cusum.tripped
     and not [
-        i for i in getattr(_ch.hass, "issues", []) if i[1] == "cop_degradation"
+        i for i in getattr(_ch.hass, "issues", []) if notice_key(i[1]) == "cop_degradation"
     ],
     "a repair issue that outlives its problem trains users to ignore repairs",
 )
@@ -22677,7 +22679,7 @@ def _drift_run(unhealthy_day=None):
 
 _cd = _drift_run()
 _drift_issues = [
-    i for i in getattr(_cd.hass, "issues", []) if i[1] == "accuracy_drift"
+    i for i in getattr(_cd.hass, "issues", []) if notice_key(i[1]) == "accuracy_drift"
 ]
 R.check(
     "five out-of-band days on healthy inputs roll the learners back",
@@ -22713,14 +22715,14 @@ R.check(
     "the alarm stays latched while the bias stays out of band",
     _cd._snapshot_ring.alarmed
     and [
-        i for i in getattr(_cd.hass, "issues", []) if i[1] == "accuracy_drift"
+        i for i in getattr(_cd.hass, "issues", []) if notice_key(i[1]) == "accuracy_drift"
     ][0][2].get("is_persistent") is True,
     "no self-release, and the notice survives a Home Assistant restart",
 )
 
 _cd2 = _drift_run(unhealthy_day=3)
 _drift_issues2 = [
-    i for i in getattr(_cd2.hass, "issues", []) if i[1] == "accuracy_drift"
+    i for i in getattr(_cd2.hass, "issues", []) if notice_key(i[1]) == "accuracy_drift"
 ]
 R.check(
     "one unhealthy drift day raises the alarm but leaves the learners alone",
@@ -26544,7 +26546,7 @@ for _d14s3_unit in ("EUR/kWh", "SEK/kWh"):
     _d14s3_c._raise_cop_issue(3.0)
     _d14s3_cop[_d14s3_unit] = [
         _i[2]["translation_placeholders"]["currency"]
-        for _i in getattr(_d14s3_h, "issues", []) if _i[1] == "cop_degradation"
+        for _i in getattr(_d14s3_h, "issues", []) if notice_key(_i[1]) == "cop_degradation"
     ]
 R.check(
     "R10-CURRENCY: the COP notice prices a EUR feed on a SEK instance in EUR, "
@@ -28813,7 +28815,7 @@ _g_coord._forecast_arrays = _g_boom
 for _ in range(_G_FAIL_COUNT):
     _asyncio.run(_g_coord.async_run_optimization())
 _g_issues = [
-    i for i in getattr(_g_coord.hass, "issues", []) if i[1] == "solve_failures"
+    i for i in getattr(_g_coord.hass, "issues", []) if notice_key(i[1]) == "solve_failures"
 ]
 R.check(
     "three consecutive failed solves raise exactly one repair issue",
@@ -29330,7 +29332,7 @@ _gf_bad = HeatPumpOptimizerCoordinator(
 )
 _gf_vec = _gf_bad._fee_series(_gf_steps)
 _gf_issues = [
-    i for i in getattr(_gf_bad.hass, "issues", []) if i[1] == "grid_fee_magnitude"
+    i for i in getattr(_gf_bad.hass, "issues", []) if notice_key(i[1]) == "grid_fee_magnitude"
 ]
 R.check(
     "a 25 SEK/kWh rule — öre in a SEK field — raises the repair issue",
@@ -29352,7 +29354,7 @@ R.check(
         [
             i
             for i in getattr(_gf_bad.hass, "issues", [])
-            if i[1] == "grid_fee_magnitude"
+            if notice_key(i[1]) == "grid_fee_magnitude"
         ]
     )
     == 1,
@@ -29364,7 +29366,7 @@ R.check(
     not [
         i
         for i in getattr(_gf_bad.hass, "issues", [])
-        if i[1] == "grid_fee_magnitude"
+        if notice_key(i[1]) == "grid_fee_magnitude"
     ],
 )
 _gf_ok = HeatPumpOptimizerCoordinator(
@@ -29379,7 +29381,7 @@ R.check(
     not [
         i
         for i in getattr(_gf_ok.hass, "issues", [])
-        if i[1] == "grid_fee_magnitude"
+        if notice_key(i[1]) == "grid_fee_magnitude"
     ],
 )
 _gf_ent = HeatPumpOptimizerCoordinator(
@@ -29394,7 +29396,7 @@ _gf_ent = HeatPumpOptimizerCoordinator(
 )
 _gf_ent._fee_series(_gf_steps)
 _gf_ent_issues = [
-    i for i in getattr(_gf_ent.hass, "issues", []) if i[1] == "grid_fee_magnitude"
+    i for i in getattr(_gf_ent.hass, "issues", []) if notice_key(i[1]) == "grid_fee_magnitude"
 ]
 R.check(
     "a fee sensor publishing öre trips the same issue, attributed to it",
@@ -29409,7 +29411,7 @@ R.check(
 
 
 def _sign_issues(hass):
-    return [i for i in getattr(hass, "issues", []) if i[1] == "grid_fee_sign"]
+    return [i for i in getattr(hass, "issues", []) if notice_key(i[1]) == "grid_fee_sign"]
 
 
 _gf_neg = HeatPumpOptimizerCoordinator(
@@ -29443,7 +29445,7 @@ R.check(
     not [
         i
         for i in getattr(_gf_neg.hass, "issues", [])
-        if i[1] == "grid_fee_magnitude"
+        if notice_key(i[1]) == "grid_fee_magnitude"
     ],
 )
 with_config(_gf_neg, {"grid_fee_rules": "= 0.25"})
@@ -29475,7 +29477,7 @@ R.check(
                 [
                     i
                     for i in getattr(c.hass, "issues", [])
-                    if i[1] == "grid_fee_magnitude"
+                    if notice_key(i[1]) == "grid_fee_magnitude"
                 ]
             )
             == 1
@@ -30986,7 +30988,7 @@ class _PfLevels(_logging_pf.Handler):
 _pf_levels: list = []
 _pf_handler = _PfLevels()
 _logging_pf.getLogger("heatpump_optimizer").addHandler(_pf_handler)
-_pf_issue_ids = lambda: [i[1] for i in getattr(_tib.hass, "issues", [])]  # noqa: E731
+_pf_issue_ids = lambda: [notice_key(i[1]) for i in getattr(_tib.hass, "issues", [])]  # noqa: E731
 
 _tib.hass.issues = []
 _tib._tibber_outage_cycles = 0
@@ -39375,7 +39377,7 @@ def _lg_coord(*, days_since=20.0, enabled=True, dhw=True):
 
 
 def _lg_issues(c):
-    return [i for i in getattr(c.hass, "issues", []) if i[1] == _LG_ISSUE]
+    return [i for i in getattr(c.hass, "issues", []) if notice_key(i[1]) == _LG_ISSUE]
 
 
 _lg_blocked = _lg_coord()
@@ -39469,19 +39471,19 @@ R.check(
     not _lg_issues(_lg_unknown),
 )
 # #1532 (R8-D3-s2-01): a last cycle stamped in the FUTURE by a clock that
-# stepped back while the process ran is 0 h ago, not a negative age. A stored
+# stepped back while the process ran has no known age, 0 h or negative (D1-s2-74). A stored
 # stamp ahead of the clock never reaches here: the store boundary bounds it on
-# load (#1660), and its true age is unknowable, not 0 (#775). Deleting hours_since's clamp moved a 2 h-future reading to
+# load (#1660), and async_observe bounds it each cycle. Deleting hours_since's check moved a 2 h-future reading to
 # -2.0 h, and the countdown past the interval, with every check green. The
-# 2 h-past reading is the null control: the clamp bites only below zero.
+# 2 h-past reading is the null control: the check bites only below zero.
 _lg_skew = _lg_coord()
 _lg_skew._legionella.last_cycle = dt_util.now() + timedelta(hours=2)
 _lg_skew_future = _lg_skew._legionella.hours_since()
 _lg_skew._legionella.last_cycle = dt_util.now() - timedelta(hours=2)
 _lg_skew_past = _lg_skew._legionella.hours_since()
 R.check(
-    "a last cycle stamped in the future is 0 h ago, not a negative age (#1532)",
-    _lg_skew_future == 0.0
+    "a last cycle stamped in the future has no known age, neither 0 h nor a negative one (#1532)",
+    _lg_skew_future is None
     and _lg_skew_past is not None
     and abs(_lg_skew_past - 2.0) < 1e-3,
     f"future {_lg_skew_future!r} h, past {_lg_skew_past!r} h",
@@ -39564,7 +39566,7 @@ R.check(
     "a healthy pump alternating space and hot water raises NO fault report",
     _hw_alarm_at is None
     and not [
-        i for i in getattr(_hw_mixed.hass, "issues", []) if i[1] == "cop_degradation"
+        i for i in getattr(_hw_mixed.hass, "issues", []) if notice_key(i[1]) == "cop_degradation"
     ],
     f"tripped at interval {_hw_alarm_at} — before the fix the 50/50 shape of "
     f"the committed shoulder fixture raised cop_degradation inside a day, "
@@ -39810,7 +39812,7 @@ R.check(
     and not [
         i
         for i in getattr(_pme_coord.hass, "issues", [])
-        if i[1] == "pump_mode_unreadable"
+        if notice_key(i[1]) == "pump_mode_unreadable"
     ],
 )
 _pme_coord._pump_signals = dataclasses.replace(
@@ -39820,7 +39822,7 @@ _pme_coord._check_pump_mode_expired()
 _pme_raised = [
     i
     for i in getattr(_pme_coord.hass, "issues", [])
-    if i[1] == "pump_mode_unreadable"
+    if notice_key(i[1]) == "pump_mode_unreadable"
 ]
 R.check(
     "an expired pump-mode source actually raises the repair issue end-to-end",
@@ -39839,7 +39841,7 @@ R.check(
     not [
         i
         for i in getattr(_pme_coord.hass, "issues", [])
-        if i[1] == "pump_mode_unreadable"
+        if notice_key(i[1]) == "pump_mode_unreadable"
     ]
     and _pme_coord._pump_mode_expired_notice is False,
 )
@@ -41106,7 +41108,7 @@ R.check(
 # The model still has to allow the boost: the everyday ceiling is a
 # preference, the tank rating is physics, and conflating the two would cap a
 # disinfection cycle at the setpoint.
-_lg_p = ThermalParameters(dhw_setpoint=52.0, dhw_legionella_temp=60.0)
+_lg_p = ThermalParameters(dhw_enabled=True, dhw_setpoint=52.0, dhw_legionella_temp=60.0)
 R.check(
     "the tank rating stays above the disinfection temperature",
     _lg_p.dhw_max_temp == 52.0 and _lg_p.dhw_hard_max_temp == 60.0,
@@ -41201,7 +41203,7 @@ R.check(
 R.check(
     "…and the user is told the water is not being disinfected",
     any(
-        i[1] == "dhw_legionella_unreachable"
+        notice_key(i[1]) == "dhw_legionella_unreachable"
         for i in getattr(_lg_short.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_short.hass, 'issues', [])]}",
@@ -41226,7 +41228,7 @@ def _lg_overdue(coord):
     """The overdue notice's placeholders as the guard's own cycle leaves them."""
     _asyncio.run(coord._legionella.async_observe(None, None))
     for i in getattr(coord.hass, "issues", []):
-        if i[1] == "dhw_legionella_overdue":
+        if notice_key(i[1]) == "dhw_legionella_overdue":
             return i[2].get("translation_placeholders")
     return None
 
@@ -41246,7 +41248,7 @@ R.check(
     and _lg_overdue_short["interval_days"] == "7"
     and _lg_overdue_silent is not None
     and not any(
-        i[1] in ("dhw_legionella_unreachable", "dhw_legionella_unverified")
+        notice_key(i[1]) in ("dhw_legionella_unreachable", "dhw_legionella_unverified")
         for i in getattr(_lg_silent.hass, "issues", [])
     ),
     f"short {_lg_overdue_short!r}, silent probe {_lg_overdue_silent!r}",
@@ -41307,8 +41309,8 @@ R.check(
 _lgx_writes: list[str] = []
 _lgx_ir = _lgx_issues_mod.ir
 _lgx_orig = _lgx_ir.async_create_issue, _lgx_ir.async_delete_issue
-_lgx_ir.async_create_issue = lambda *a, **k: _lgx_writes.append(f"create {a[2]}")
-_lgx_ir.async_delete_issue = lambda h, d, iid: _lgx_writes.append(f"delete {iid}")
+_lgx_ir.async_create_issue = lambda *a, **k: _lgx_writes.append(f"create {notice_key(a[2])}")
+_lgx_ir.async_delete_issue = lambda h, d, iid: _lgx_writes.append(f"delete {notice_key(iid)}")
 try:
     _lgx_memo = _lg_coord()
     _lgx_memo._legionella.check_overdue()
@@ -41407,7 +41409,7 @@ R.check(
     _lg_short._legionella.attempt is None
     and (_lg_short._legionella.hours_since() or 99.0) < 1.0
     and not any(
-        i[1] in ("dhw_legionella_unreachable", "dhw_legionella_overdue")
+        notice_key(i[1]) in ("dhw_legionella_unreachable", "dhw_legionella_overdue")
         for i in getattr(_lg_short.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_short.hass, 'issues', [])]}",
@@ -41440,7 +41442,7 @@ R.check(
     "and the unverified notice speaks for it rather than the overdue one",
     _lg_overdue(_lg_blind) is None
     and any(
-        i[1] == "dhw_legionella_unverified"
+        notice_key(i[1]) == "dhw_legionella_unverified"
         for i in getattr(_lg_blind.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_blind.hass, 'issues', [])]}",
@@ -41499,12 +41501,12 @@ _lg_warn._legionella.check_ceiling()
 _lg_ceiling = [
     i
     for i in getattr(_lg_warn.hass, "issues", [])
-    if i[1] == "dhw_legionella_above_setpoint"
+    if notice_key(i[1]) == "dhw_legionella_above_setpoint"
 ]
 R.check(
     "the coordinator raises the notice for a live 52/60 pair",
     any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_warn.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_warn.hass, 'issues', [])]}",
@@ -41521,7 +41523,7 @@ _lg_warn._legionella.check_ceiling()
 R.check(
     "…and takes it down again once the pair no longer says anything",
     not any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_warn.hass, "issues", [])
     ),
 )
@@ -42008,7 +42010,7 @@ R.check(
 R.check(
     "…and the user is told the cycle cannot be verified",
     any(
-        i[1] == "dhw_legionella_unverified"
+        notice_key(i[1]) == "dhw_legionella_unverified"
         for i in getattr(_lg_blind2.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_blind2.hass, 'issues', [])]}",
@@ -42034,7 +42036,7 @@ _asyncio.run(_lg_blind2._legionella.async_track(60.5))
 R.check(
     "an observed cycle clears the cannot-verify notice",
     not any(
-        i[1] == "dhw_legionella_unverified"
+        notice_key(i[1]) == "dhw_legionella_unverified"
         for i in getattr(_lg_blind2.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_blind2.hass, 'issues', [])]}",
@@ -42098,8 +42100,8 @@ _lg_hold_gap = _lg_coord(dhw_free_disinfection_enabled=True)
 _lg_cycle_obs(_lg_hold_gap, [55.0, 58.0, 59.6])
 R.check(
     "…raises 'cannot reach temperature' below the 0.5 K hold margin (59.2 °C), and none once inside it when only the hold fell short (59.6 °C)",
-    any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", []))
-    and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(i[1] == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
+    any(notice_key(i[1]) == "dhw_legionella_unreachable" for i in getattr(_lg_gap.hass, "issues", []))
+    and _lg_hold_gap._legionella.last_cycle == _LG_LAST and _lg_hold_gap._legionella.attempt_peak == 59.6 and not any(notice_key(i[1]) == "dhw_legionella_unreachable" for i in getattr(_lg_hold_gap.hass, "issues", [])),
     f"59.2 issues={[i[1] for i in getattr(_lg_gap.hass, 'issues', [])]} 59.6 issues={[i[1] for i in getattr(_lg_hold_gap.hass, 'issues', [])]}",
 )
 # With the flag off the observer credits at 59.0, so nothing is recorded here.
@@ -42141,7 +42143,7 @@ R.check(
 R.check(
     "…and the user is told the tank is not reaching temperature",
     any(
-        i[1] == "dhw_legionella_unreachable"
+        notice_key(i[1]) == "dhw_legionella_unreachable"
         for i in getattr(_lg_stuck.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_stuck.hass, 'issues', [])]}",
@@ -42173,7 +42175,7 @@ _lg_stock._legionella.check_ceiling()
 R.check(
     "…and it raises no Repairs card",
     not any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_stock.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_stock.hass, 'issues', [])]}",
@@ -42185,7 +42187,7 @@ _lg_edited._legionella.check_ceiling()
 R.check(
     "a pair the owner edited to differ still gets it (mutation check)",
     any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_edited.hass, "issues", [])
     ),
     f"52/60: issues {[i[1] for i in getattr(_lg_edited.hass, 'issues', [])]}",
@@ -42195,7 +42197,7 @@ _lg_edited_leg._legionella.check_ceiling()
 R.check(
     "…and so does a raised disinfection temperature on the default limit",
     any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_edited_leg.hass, "issues", [])
     ),
 )
@@ -42215,7 +42217,7 @@ R.check(
     and _lg_combi_none._thermal_params.dhw_enabled
     and not _lg_combi_none._thermal_params.legionella_cycle_active
     and not any(
-        i[1] == "dhw_legionella_above_setpoint"
+        notice_key(i[1]) == "dhw_legionella_above_setpoint"
         for i in getattr(_lg_combi_none.hass, "issues", [])
     ),
     f"issues {[i[1] for i in getattr(_lg_combi_none.hass, 'issues', [])]}",
@@ -46641,7 +46643,7 @@ def _g511_quiet(coord, hass, warned):
     return (
         hass.jobs == [coord._run_in_process]
         and warned == []
-        and [i for i in hass.issues if i[1] == "solve_worker_fallback"] == []
+        and [i for i in hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == []
     )
 
 
@@ -46662,7 +46664,7 @@ R.check(
     and "_G511LocalOptimizer" in _g511_warned[0].getMessage(),
     f"got {[r.getMessage() for r in _g511_warned]!r}",
 )
-_g511_notice = [i for i in _g511_hass.issues if i[1] == "solve_worker_fallback"]
+_g511_notice = [i for i in _g511_hass.issues if notice_key(i[1]) == "solve_worker_fallback"]
 R.check(
     "and raises a repair notice the way solve_failures does",
     len(_g511_notice) == 1
@@ -46853,7 +46855,7 @@ def _g1755_run(coord, hass, order):
                 inproc += 1
             if isinstance(err, _G783Failed):
                 capped += 1
-    issue = any(i[1] == "solve_worker_fallback" for i in hass.issues)
+    issue = any(i[1] == "solve_worker_fallback_A" for i in hass.issues)
     return inproc, capped, issue
 
 
@@ -46873,7 +46875,7 @@ R.check(
     "and A's repair issue survives B's successes rather than flapping (#1755)",
     _g1755_issue,
     "the cause latch was per hass, so B's _clear_worker_fallback deleted A's "
-    "issue every interval; keyed by entry, B's clear leaves A's latched",
+    "issue every interval; each entry's notice is its own",
 )
 R.check("#4469: neither entry's streak is held in hass.data", not {"A", "B"} & {
     k for held in getattr(_g1755_hass, "data", {}).values() if isinstance(held, dict) for k in held})
@@ -46914,12 +46916,13 @@ def _g1755_leak():
     # A is REMOVED: the unload path runs (async_on_unload and async_shutdown both
     # route through _release_registrations).
     coord._release_registrations()
+    cm.issues.withdraw(hass, eid)
     leaked = eid in cm._WORKER_FALLBACK_CAUSES
     # A surviving entry B fails then recovers; with A's latch dropped the shared
     # issue must withdraw and no key may remain.
     cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable("B boom"), "B")
     cm._clear_worker_fallback(hass, "B")
-    issue_survives = any(i[1] == "solve_worker_fallback" for i in hass.issues)
+    issue_survives = any(i[1].startswith("solve_worker_fallback") for i in hass.issues)
     keys = sorted(map(str, cm._WORKER_FALLBACK_CAUSES))
     cm._WORKER_FALLBACK_CAUSES.clear()  # leave no residue for later checks
     return latched, leaked, issue_survives, keys
@@ -46939,34 +46942,33 @@ R.check(
 
 
 # The notice is raised once per distinct cause PER ENTRY. Two entries failing
-# with different causes share ONE issue id, so re-raising on every interval
-# would rewrite its cause placeholder A, B, A, B -- an update event and a store
-# save per interval in real HA -- which is the flap #1755 removed. The stub
-# replaces an issue in place, so count the calls to _create_issue.
+# each hold a notice of their own, and re-raising one on every interval would
+# be an update event and a store save per interval in real HA (#1755). The stub
+# replaces an issue in place, so count the calls to set_issue.
 def _g1755_raises():
     cm, hass, causes = _g1755leak, _G511Hass(), []
-    real = cm._create_issue
+    real = cm.issues.set_issue
     cm._WORKER_FALLBACK_CAUSES.clear()
-    cm._create_issue = lambda *a, **k: (
-        causes.append(k["translation_placeholders"]["cause"]), real(*a, **k))
+    cm.issues.set_issue = lambda *a, **k: (
+        causes.append(k["placeholders"]["cause"]), real(*a, **k))
     try:
         for _ in range(3):
             for eid in ("A", "B"):
                 err = cm.ProcessWorkerUnavailable(f"{eid} boom")
                 cm._note_worker_fallback(hass, err, eid)
     finally:
-        cm._create_issue = real
+        cm.issues.set_issue = real
         cm._WORKER_FALLBACK_CAUSES.clear()
     return causes
 
 
 _g1755_causes = _g1755_raises()
 R.check(
-    "two failing entries raise the shared notice once per cause, not once per "
+    "two failing entries raise their notices once per cause, not once per "
     "interval (#511's latch, keyed per entry by #1755)",
     _g1755_causes == ["ProcessWorkerUnavailable: A boom",
                       "ProcessWorkerUnavailable: B boom"],
-    f"_create_issue causes over 3 intervals: {_g1755_causes!r}",
+    f"set_issue causes over 3 intervals: {_g1755_causes!r}",
 )
 
 # ---------------------------------------------------------------------------
@@ -47037,7 +47039,7 @@ R.check(
     _g524_hass.jobs == [_g511_coord._run_in_process]
     and not isinstance(_g524_err, _g511_unavailable)
     and _g524_warned == []
-    and [i for i in _g524_hass.issues if i[1] == "solve_worker_fallback"] == [],
+    and [i for i in _g524_hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == [],
     f"jobs={_g524_hass.jobs!r} raised={type(_g524_err).__name__} "
     f"warned={len(_g524_warned)} issues={_g524_hass.issues!r}",
 )
@@ -47481,7 +47483,7 @@ def _f15_spawn_fallback():
     return (
         out,
         [r.getMessage() for r in sink.records],
-        [i for i in hass.issues if i[1] == "solve_worker_fallback"],
+        [i for i in hass.issues if notice_key(i[1]) == "solve_worker_fallback"],
     )
 
 
@@ -47663,14 +47665,14 @@ from heatpump_optimizer.const import (  # noqa: E402
 from heatpump_optimizer.setpoint_check import (  # noqa: E402
     ISSUE_DHW as _SP_ISSUE_DHW,
     ISSUE_SPACE as _SP_ISSUE_SPACE,
-    evaluate as _sp_evaluate,
 )
+from heatpump_optimizer.pump_arbiter import check_setpoints as _sp_evaluate  # noqa: E402
 from heatpump_optimizer import repairs as _sp_repairs  # noqa: E402
 
 
 def _sp_coord(states, **extra):
     coord = _t2_coord(states=states, **extra)
-    coord._thermal_params.dhw_legionella_enabled = True
+    coord._thermal_params.dhw_enabled = coord._thermal_params.dhw_legionella_enabled = True
     coord._thermal_params.dhw_legionella_temp = 60.0
     coord._thermal_params.dhw_min_temp = 45.0
     coord.hass.issues = []
@@ -47678,7 +47680,7 @@ def _sp_coord(states, **extra):
 
 
 def _sp_issues(coord, issue_id):
-    return [i for i in getattr(coord.hass, "issues", []) if i[1] == issue_id]
+    return [i for i in getattr(coord.hass, "issues", []) if notice_key(i[1]) == issue_id]
 
 
 _sp_below = _sp_coord(
@@ -47814,7 +47816,7 @@ R.check(
     and not [
         i
         for i in getattr(_sp_space_ok.hass, "issues", [])
-        if "space" in i[1] and i[1] != _SP_ISSUE_SPACE
+        if "space" in notice_key(i[1]) and notice_key(i[1]) != _SP_ISSUE_SPACE
     ],
 )
 
@@ -47827,7 +47829,7 @@ R.check(
 )
 R.check(
     "the detector is called from the core update path",
-    "setpoint_check.evaluate" in inspect.getsource(_Coord._update_current_state),
+    "pump_arbiter.check_setpoints(self)" in inspect.getsource(_Coord._update_current_state),
 )
 
 _sp_fix = _sp_coord(
@@ -47838,7 +47840,7 @@ _sp_evaluate(_sp_fix)
 _sp_flow = _sp_repairs.DhwSetpointRepairFlow()
 _sp_flow.hass = _sp_fix.hass
 _sp_flow.issue_id = _SP_ISSUE_DHW
-_sp_flow.data = {"entity_id": "number.dhw_sp", "target": 60.0}
+_sp_flow.data = {"entity_id": "number.dhw_sp", "target": 60.0, "entry_id": _sp_fix.entry.entry_id}
 _sp_shown = _asyncio.run(_sp_flow.async_step_confirm(None))
 R.check(
     "the DHW repair confirm step shows a form before writing",
@@ -58957,7 +58959,7 @@ class _G8SpBoom:
         raise RuntimeError("entry is being reloaded")
 
 
-_g8_sp_swallowed = _t6_call(_g8_sp.evaluate, _G8SpBoom())
+_g8_sp_swallowed = _t6_call(_sp_evaluate, _G8SpBoom())
 R.check(
     "a balky entity skips the consistency check rather than breaking the solve",
     _g8_sp_swallowed is None,
@@ -60564,12 +60566,12 @@ try:
     _g8_g_empty_saves = list(_G8TwoStore.saves)
 
     # Every "clear the notice" path, against a registry that refuses.
+    ENTRY_IDS.add("g8")
     _g8_leg_reg = _G8LegIssues(refuse=True)
     _g8_leg.ir.async_delete_issue = _g8_leg_reg.async_delete_issue
     _g8_leg.ir.async_create_issue = _g8_leg_reg.async_create_issue
     _g8_leg_clears = [
-        _t6_call(_g8_g_full.clear_unreachable_issue),
-        _t6_call(_g8_g_full.clear_unverified_issue),
+        _t6_call(_g8_g_full.clear_attempt_notices),
     ]
     _g8_g_ceiling = _g8_guard(dhw_legionella_enabled=True)
     _g8_g_ceiling.ceiling_notice = (60.0, 55.0, 7.0)
@@ -60623,7 +60625,7 @@ R.check(
 R.check(
     "all four legionella notices survive a registry that refuses to clear them",
     all(c is None for c in _g8_leg_clears)
-    and sorted(set(_g8_leg_reg.deleted)) == [
+    and sorted({notice_key(i) for i in _g8_leg_reg.deleted}) == [
         "dhw_legionella_above_setpoint", "dhw_legionella_mode_blocked",
         "dhw_legionella_unreachable", "dhw_legionella_unverified"],
     f"returns {_g8_leg_clears!r}; attempted {sorted(set(_g8_leg_reg.deleted))!r} "
@@ -63048,7 +63050,7 @@ def _g5_state(coord, entity=_G5_SWITCH):
 
 
 def _g5_issue(coord):
-    return [i for i in getattr(coord.hass, "issues", []) if i[1] == _G5_ISSUE]
+    return [i for i in getattr(coord.hass, "issues", []) if notice_key(i[1]) == _G5_ISSUE]
 
 
 def _g5_control(**initial):
@@ -64242,9 +64244,10 @@ R.check(
 def _p8_setpoint(state):
     hass = _FakeHass({"number.dhw_sp": state})
     hass.issues = []
-    params = _r9f12_tp(dhw_min_temp=55.0, dhw_legionella_enabled=False, dhw_legionella_temp=60.0)
-    _p8_sp._dhw(hass, {_SP_DHW_ENT: "number.dhw_sp"}, params)
-    return [i for i in hass.issues if i[1] == _SP_ISSUE_DHW]
+    params = _r9f12_tp(dhw_enabled=True, dhw_min_temp=55.0, dhw_legionella_enabled=False, dhw_legionella_temp=60.0)
+    config = {_SP_DHW_ENT: "number.dhw_sp"}
+    _g8_issues.sync_findings(hass, _g8_sp.evaluate(_g8_inputs.read_setpoints(hass, config), config, params), FakeEntry().entry_id)
+    return [i for i in hass.issues if notice_key(i[1]) == _SP_ISSUE_DHW]
 
 
 _p8_sp_f = _p8_setpoint(FakeState("122", unit="°F"))
@@ -67817,13 +67820,13 @@ def _r11awa_fix(lo, hi):
     """(issue target, the value the confirmed Fix writes) on a tank set-point entity ranged [lo, hi]."""
     c = _r11awa_coord({"number.dhw_set": FakeState("41", attributes={
         "unit_of_measurement": "\u00b0C", "min": lo, "max": hi, "step": 1})}, plan=False)
-    c._thermal_params.dhw_legionella_enabled = True
+    c._thermal_params.dhw_enabled = c._thermal_params.dhw_legionella_enabled = True
     c._thermal_params.dhw_legionella_temp = 60.0
     c._thermal_params.dhw_min_temp = 45.0
     c.hass.issues = []
-    _r11awa_sc.evaluate(c)
-    issue = next(i for i in c.hass.issues if i[1] == _r11awa_sc.ISSUE_DHW)
-    flow = _r11ar_aio.run(_r11awa_repairs.async_create_fix_flow(c.hass, _r11awa_sc.ISSUE_DHW, issue[2].get("data")))
+    _sp_evaluate(c)
+    issue = next(i for i in c.hass.issues if notice_key(i[1]) == _r11awa_sc.ISSUE_DHW)
+    flow = _r11ar_aio.run(_r11awa_repairs.async_create_fix_flow(c.hass, issue[1], issue[2].get("data")))
     flow.hass, flow.issue_id, flow.data = c.hass, _r11awa_sc.ISSUE_DHW, issue[2].get("data")
     c.hass.services.calls.clear()
     _r11ar_aio.run(flow.async_step_confirm({}))
@@ -67987,10 +67990,10 @@ def _r11ar_notices():
     params = c3._thermal_params
     g = c3._legionella
     g._interval_notice("dhw_legionella_overdue", "days", 12, params)
-    raised = [i for i in getattr(c3.hass, "issues", []) if i[1] == "dhw_legionella_overdue"]
+    raised = [i for i in getattr(c3.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_overdue"]
     out["raised"] = [i[2].get("translation_placeholders") for i in raised]
     g._interval_notice("dhw_legionella_overdue", "days", None, params)
-    out["cleared"] = [i for i in getattr(c3.hass, "issues", []) if i[1] == "dhw_legionella_overdue"]
+    out["cleared"] = [i for i in getattr(c3.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_overdue"]
     return out
 
 
@@ -68322,15 +68325,15 @@ R.check(
 )
 _pa_mbs = _PaCoord(_PA_MODBUS, duties="s")
 _pa_mbs._thermal_params = _r9f12_tp(
-    dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
+    dhw_enabled=True, dhw_setpoint=48.0, dhw_min_temp=45.0, dhw_legionella_enabled=True, dhw_legionella_temp=60.0
 )
 _pa_settled(_pa_mbs, 1)
-_p8_sp.evaluate(_pa_mbs, lambda pump: _pa.dhw_gated(_pa_mbs, pump))
-_pa_mbs_issues = [i for i in getattr(_pa_mbs.hass, "issues", []) if i[1] == _p8_sp.ISSUE_DHW]
+_pa.check_setpoints(_pa_mbs)
+_pa_mbs_issues = [i for i in getattr(_pa_mbs.hass, "issues", []) if notice_key(i[1]) == _p8_sp.ISSUE_DHW]
 _pa_mbs_null = _PaCoord(_PA_MODBUS, duties="s", duty="observe")
 _pa_mbs_null._thermal_params = _pa_mbs._thermal_params
 _pa_mbs_null.device("number.dhw_set", "40")
-_p8_sp.evaluate(_pa_mbs_null, lambda pump: _pa.dhw_gated(_pa_mbs_null, pump))
+_pa.check_setpoints(_pa_mbs_null)
 R.check(
     "with no heating-only mode (GCHV Modbus) the hot-water set-point is the gate, at the entity's minimum",
     _pa_mbs.hass.states.get("number.dhw_set").state == "40"
@@ -68339,7 +68342,7 @@ R.check(
 R.check(
     "the arbiter's own hot-water gate raises no disinfection-floor notice; a person's 40 does",
     _pa_mbs_issues == []
-    and [i for i in getattr(_pa_mbs_null.hass, "issues", []) if i[1] == _p8_sp.ISSUE_DHW],
+    and [i for i in getattr(_pa_mbs_null.hass, "issues", []) if notice_key(i[1]) == _p8_sp.ISSUE_DHW],
     f"{_pa_mbs_issues=}",
 )
 _pa_dis = _PaCoord(_PA_TUYA, duties="s")
@@ -68382,7 +68385,7 @@ _pa_aio.run(_pa.apply(_pa_ign, _PA_T0 + timedelta(seconds=60)))
 _pa_ign_first = list(_pa_ign.writes())
 _pa_ign.hass.services.calls.clear()
 _pa_run(_pa_ign, 2)
-_pa_ign_issue = [i for i in getattr(_pa_ign.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+_pa_ign_issue = [i for i in getattr(_pa_ign.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
 R.check(
     "a write the pump never took is sent again at once, and warned about when that does not hold either",
     len(_pa_ign_first) == 3 and _pa_ign.set_modes == []
@@ -68397,7 +68400,7 @@ _pa_run(_pa_ign, 9)
 R.check(
     "a write the pump does not hold is sent again after five minutes, and the first one that holds clears the warning",
     _pa_ign_wait == [] and _pa_ign_retry == "DHW (Hot Water)"
-    and not [i for i in getattr(_pa_ign.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+    and not [i for i in getattr(_pa_ign.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
     and _pa_ign.set_modes == [],
     f"{_pa_ign_wait=} {_pa_ign_retry=}",
 )
@@ -68417,13 +68420,13 @@ _pa_aio.run(_pa.apply(_pa_two, _PA_T0 + timedelta(seconds=60)))
 _pa_run(_pa_two, 6)
 _pa_two.device("select.pump_mode", "DHW (Hot Water)")
 _pa_aio.run(_pa.apply(_pa_two, _PA_T0 + timedelta(minutes=6, seconds=10)))
-_pa_two_kept = [i for i in getattr(_pa_two.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+_pa_two_kept = [i for i in getattr(_pa_two.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
 with_config(_pa_two, {"pump_duty_mode": "observe"})
 _pa_run(_pa_two, 8)
 R.check(
     "the warning stays while any ignored write is still pending, and leaving control clears it",
     len(_pa_two_kept) == 1 and _pa_two.set_modes == []
-    and not [i for i in getattr(_pa_two.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+    and not [i for i in getattr(_pa_two.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
     and _pa.diagnostics_view(_pa_two)["retrying"] == [],
     f"{_pa_two_kept=} {_pa_two.set_modes=} {_pa.diagnostics_view(_pa_two)['retrying']=}",
 )
@@ -68444,7 +68447,7 @@ _pa_run(_pa_multi, 8)
 _pa_multi_diag = _pa.diagnostics_view(_pa_multi)
 R.check(
     "the warning stays while a second slot is still retrying, even once the mode's own rewrite holds",
-    bool([i for i in getattr(_pa_multi.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED])
+    bool([i for i in getattr(_pa_multi.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED])
     and _pa_multi_diag["retrying"] == ["dhw_setpoint"],
     f"{_pa_multi_diag=}",
 )
@@ -68455,7 +68458,7 @@ _pa_run(_pa_unav, 2)
 R.check(
     "an unavailable mode select is no reading: neither a manual change nor an ignored write",
     _pa_unav.set_modes == []
-    and not [i for i in getattr(_pa_unav.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED],
+    and not [i for i in getattr(_pa_unav.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED],
     f"{_pa_unav.set_modes=}",
 )
 
@@ -68481,7 +68484,7 @@ _pa_run(_pa_rs2, 2)
 R.check(
     "a write the pump ignored before a restart is retried after it, not read as a manual change",
     _pa_rs2.set_modes == []
-    and not [i for i in getattr(_pa_rs2.hass, "issues", []) if i[1] == _pa.arbiter_record.ISSUE_MANUAL],
+    and not [i for i in getattr(_pa_rs2.hass, "issues", []) if notice_key(i[1]) == _pa.arbiter_record.ISSUE_MANUAL],
     f"{_pa_rs2.set_modes=}",
 )
 _pa_rm = _PaCoord(_PA_TUYA)
@@ -68503,12 +68506,12 @@ _pa_echo.device("number.water_set", "25")
 _pa_aio.run(_pa.apply(_pa_echo, _PA_T0 + timedelta(seconds=5)))
 _pa_echo.device("number.water_set", "53")
 _pa_aio.run(_pa.apply(_pa_echo, _PA_T0 + timedelta(seconds=60)))
-_pa_echo_warned = [i for i in getattr(_pa_echo.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+_pa_echo_warned = [i for i in getattr(_pa_echo.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
 _pa_run(_pa_echo, 2)
 R.check(
     "a set-point the fork echoes for a few seconds and the device never took is sent again, then warned about",
     _pa_echo.set_modes == [] and _pa_echo_warned == []
-    and [i for i in getattr(_pa_echo.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED],
+    and [i for i in getattr(_pa_echo.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED],
     f"{_pa_echo.set_modes=} {_pa_echo_warned=}",
 )
 _pa_legacy = _PaCoord(_PA_TUYA)
@@ -68886,7 +68889,7 @@ _pa_aio.run(_pa.release(_pa_stored))
 R.check(
     "a v6.6.12 stand-down on record clears its repair on load, and unloading writes nothing",
     _pa_stored.writes() == []
-    and not [i for i in getattr(_pa_stored.hass, "issues", []) if i[1] == _pa.arbiter_record.ISSUE_MANUAL],
+    and not [i for i in getattr(_pa_stored.hass, "issues", []) if notice_key(i[1]) == _pa.arbiter_record.ISSUE_MANUAL],
     f"{_pa_stored.writes()} {getattr(_pa_stored.hass, 'issues', [])}",
 )
 _pa_sw = _PaCoord(_PA_TUYA)
@@ -68905,12 +68908,12 @@ _pa_settled(_pa_rw, 0)
 _pa_run(_pa_rw, 1)
 _pa_run(_pa_rw, 16)
 _pa_aio.run(_pa.apply(_pa_rw, _PA_T0 + timedelta(minutes=17)))
-_pa_rw_once = [i for i in getattr(_pa_rw.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED]
+_pa_rw_once = [i for i in getattr(_pa_rw.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED]
 _pa_run(_pa_rw, 19)
 R.check(
     "a new step's write the pump ignores is sent again once, then warned about",
     _pa_rw.set_modes == [] and _pa_rw_once == []
-    and [i for i in getattr(_pa_rw.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED],
+    and [i for i in getattr(_pa_rw.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED],
     f"{_pa_rw.set_modes=} {_pa_rw_once=}",
 )
 _pa_tol = _PaCoord(_PA_TUYA)
@@ -69218,13 +69221,13 @@ _pa_hold.hass.services.calls.clear()
 _pa_aio.run(_pa.apply(_pa_hold, _PA_T0 + timedelta(seconds=60)))
 _pa_hold_rewrite = list(_pa_sw(_pa_hold))
 _pa_hold_issues = [
-    i for i in getattr(_pa_hold.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED
+    i for i in getattr(_pa_hold.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED
 ]
 _pa_echo_duty(_pa_hold)
 _pa_aio.run(_pa.apply(_pa_hold, _PA_T0 + timedelta(seconds=120)))
 _pa_hold_second = list(_pa_sw(_pa_hold))
 _pa_hold_warned = [
-    i for i in getattr(_pa_hold.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED
+    i for i in getattr(_pa_hold.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED
 ]
 _pa_hold.hass.services.calls.clear()
 _pa_aio.run(_pa.apply(
@@ -69254,7 +69257,7 @@ _pa_held.device("switch.pump_night_mode", "off")
 _pa_aio.run(_pa.apply(_pa_held, _PA_T0 + timedelta(seconds=180)))
 _pa_held_back = list(_pa_sw(_pa_held))
 _pa_held_issue = [
-    i for i in getattr(_pa_held.hass, "issues", []) if i[1] == _pa.ISSUE_IGNORED
+    i for i in getattr(_pa_held.hass, "issues", []) if notice_key(i[1]) == _pa.ISSUE_IGNORED
 ]
 R.check(
     "an on echo clears the miss, so the next off is rewritten once and not yet a warning",
@@ -70648,7 +70651,8 @@ _P5_DISPOSED = {
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
-    # _detect_immersion delegates to pump_signals.record_immersion (#4434).
+    "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
+    "async_start": "clears the watch where nothing measures a COP; no evidence enters",
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
@@ -75273,7 +75277,7 @@ async def _ux4_scenarios_frozen():
     rebooted = _Ux4Rig("ux4_restart")
     await rebooted.load()
     out["restart_same"] = await rebooted.feed(every)
-    out["restart_clear"] = await rebooted.feed(_ux4_payload())
+    out["restart_clear"] = await rebooted.feed(_ux4_released(space=()))
     rebooted_again = _Ux4Rig("ux4_restart")
     await rebooted_again.load()
     out["restart_after_clear"] = await rebooted_again.feed(every)
@@ -80188,7 +80192,7 @@ _R11AWG_PLANT = (_R11AWB_PLANT, _R11AWB_DISPLACE, _r11awb_coord, _r11awb_plan, _
 
 
 def _r11awg_overdue(c):
-    return [i for i in getattr(c.hass, "issues", []) if i[1] == "dhw_legionella_overdue"]
+    return [i for i in getattr(c.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_overdue"]
 
 
 # Note 5. One cycle = the observer on the tank reading (as the cycle's observe), then the tail's follower.
@@ -83404,7 +83408,7 @@ import json as _frs_json  # noqa: E402
 from pathlib import Path as _frs_Path  # noqa: E402
 
 from harness import FakeEntry as _frs_Entry  # noqa: E402
-from heatpump_optimizer import notifier as _frs_mod  # noqa: E402
+from heatpump_optimizer import issues as _frs_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_FLOOR_RETURN_TEMP_ENTITY as _FRS_KEY,
 )
@@ -83440,7 +83444,7 @@ def _frs_payload(state, configured=True, indoor="21.0"):
 
 
 def _frs_issues(hass):
-    return [i for i in getattr(hass, "issues", []) if i[1] == _frs_mod.ISSUE_FLOOR_RETURN_SILENT]
+    return [i for i in getattr(hass, "issues", []) if notice_key(i[1]) == _frs_mod.ISSUE_FLOOR_RETURN_SILENT]
 
 
 def _frs_run(steps):
@@ -83543,52 +83547,14 @@ R.check(
 
 
 def _frs_wiring():
-    """``async_setup_notifier`` runs the watch on each coordinator update."""
-    from homeassistant.util import dt as _frs_dt
-
-    class _C:
-        def __init__(self):
-            self.listeners = []
-            self.data = _frs_dead
-
-        def async_add_listener(self, cb, context=None):
-            self.listeners.append(cb)
-            return lambda: self.listeners.remove(cb)
-
-    class _E:
-        entry_id = "frs_wire"
-
-        def __init__(self):
-            self.unloads = []
-
-        def async_on_unload(self, fn):
-            self.unloads.append(fn)
-
-        def async_create_background_task(self, hass, coro, name, eager_start=True):
-            coro.close()
-            return EndedTask()
-
-    async def go():
-        hass, coord, entry = FakeHass(), _C(), _E()
-        await _frs_mod.async_setup_notifier(hass, entry, coord)
-        seen = []
-        for minutes, data in ((0, _frs_dead), (_frs_lim, _frs_dead), (_frs_lim + 1, _frs_live)):
-            coord.data = data
-            _frs_dt.freeze(_FRS_T0 + timedelta(minutes=minutes))
-            try:
-                for cb in list(coord.listeners):
-                    cb()
-            finally:
-                _frs_dt.freeze(None)
-            seen.append(len(_frs_issues(hass)))
-        return seen
-
-    return _frs_aio.run(go())
+    """The cycle's two notice steps, in the order it takes them."""
+    lines = inspect.getsource(Coord._async_update_data).splitlines()
+    return [line.strip() for line in lines if "_floor_return." in line or "clear_unraised" in line]
 
 
 R.check(
-    "the entry's notifier setup raises and clears the repair on coordinator updates",
-    _frs_wiring() == [0, 1, 0],
+    "the coordinator's cycle feeds the silence watch, before it clears what nothing raised again",
+    _frs_wiring() == ["self._floor_return.handle(data)", "issues.clear_unraised(self.hass, self.entry.entry_id)"],
     str(_frs_wiring()),
 )
 _FRS_PKG = _frs_Path(__file__).resolve().parent.parent / "custom_components/heatpump_optimizer"
@@ -84912,7 +84878,7 @@ _df_missing = {
     for eid in (None, "")
 }
 _df_space_hass = _df_strict_hass({"number.space": FakeState("unavailable")})
-_df_sc.evaluate(_DfNS(
+_sp_evaluate(_DfNS(
     hass=_df_space_hass, entry=_DfNS(entry_id="df"),
     effective_config={"space_setpoint_entity": "number.space"},
     thermal_params=_r9f12_tp(dhw_min_temp=45.0, dhw_legionella_enabled=False,
@@ -86900,9 +86866,9 @@ R.check(
 )
 
 # R10 ARCH2-s2 P1: the standing configuration notices have one owner
-# (setpoint_check.ConfigNotices): created once per offending value, cleared
+# (issues.ConfigNotices): created once per offending value, cleared
 # unconditionally even by an instance whose memory is empty (the reload case).
-from heatpump_optimizer import setpoint_check as _cn_sc  # noqa: E402
+from heatpump_optimizer import issues as _cn_sc  # noqa: E402
 
 _cn_hass = FakeHass()
 _cn = _cn_sc.ConfigNotices()
@@ -86924,7 +86890,7 @@ _cn_fresh = _cn_sc.ConfigNotices()
 _cn_fresh.report(_cn_hass, "grid_fee_sign", None)
 R.check(
     "ConfigNotices: a fresh instance (entry reload) still clears the notice",
-    [i[1] for i in getattr(_cn_hass, "issues", [])] == [],
+    [notice_key(i[1]) for i in getattr(_cn_hass, "issues", [])] == [],
     f"{getattr(_cn_hass, 'issues', None)}",
 )
 
@@ -86938,14 +86904,14 @@ _cn_edge = HeatPumpOptimizerCoordinator(
     FakeEntry(data={**_LC_DATA, "grid_fee_mode": "rules", "grid_fee_rules": "= 0"}),
 )
 _cn_edge._fee_series(_gf_steps)
-_cn_zero = [i[1] for i in getattr(_cn_edge.hass, "issues", []) if i[1].startswith("grid_fee")]
+_cn_zero = [notice_key(i[1]) for i in getattr(_cn_edge.hass, "issues", []) if notice_key(i[1]).startswith("grid_fee")]
 _cn_bound = _cn_fee_bound(_cn_edge.currency)
 with_config(_cn_edge, {"grid_fee_rules": f"= {_cn_bound!r}"})
 _cn_edge._fee_series(_gf_steps)
-_cn_at = [i[1] for i in getattr(_cn_edge.hass, "issues", []) if i[1].startswith("grid_fee")]
+_cn_at = [notice_key(i[1]) for i in getattr(_cn_edge.hass, "issues", []) if notice_key(i[1]).startswith("grid_fee")]
 with_config(_cn_edge, {"grid_fee_rules": f"= {_cn_bound * 1.01!r}"})
 _cn_edge._fee_series(_gf_steps)
-_cn_above = [i[1] for i in getattr(_cn_edge.hass, "issues", []) if i[1].startswith("grid_fee")]
+_cn_above = [notice_key(i[1]) for i in getattr(_cn_edge.hass, "issues", []) if notice_key(i[1]).startswith("grid_fee")]
 R.check(
     "fee audits: a zero fee and a fee exactly at the bound raise nothing; 1% above raises the magnitude notice",
     _cn_zero == [] and _cn_at == [] and _cn_above == ["grid_fee_magnitude"],
@@ -87467,7 +87433,7 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
 def _pl_model(derate, p_min=1.5, p_max=5.0):
     return ThermalModel(ThermalParameters(
         min_electrical_power=p_min, max_electrical_power=p_max,
-        cop_partload_derate=derate))
+        cop_partload_derate=derate, dhw_enabled=True))
 
 
 _pl = _pl_model(0.12)
@@ -91046,17 +91012,17 @@ async def _cg_episode():
         seen = []
         for minute in (0, 1):
             await _cg_cycle(coord, minute=minute)
-        seen.append(([i[1] for i in getattr(hass, "issues", [])], list(made)))
+        seen.append(([notice_key(i[1]) for i in getattr(hass, "issues", [])], list(made)))
         coord._mode = "off"  # the clear does not wait for a supply write
         await _cg_read(coord, 3)  # the cycle's own signal read, no heat asked
-        seen.append([i[1] for i in getattr(hass, "issues", [])])
+        seen.append([notice_key(i[1]) for i in getattr(hass, "issues", [])])
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0))
         await _cg_read(coord, 4)
-        seen.append([i[1] for i in getattr(hass, "issues", [])])
+        seen.append([notice_key(i[1]) for i in getattr(hass, "issues", [])])
         coord._mode = "auto"
         hass.states.set("select.hp_mode", FakeState("Cooling + DHW", last_updated=_CG_T0))
         await _cg_cycle(coord, minute=2)
-        seen.append((([i[1] for i in getattr(hass, "issues", [])]), len(made)))
+        seen.append((([notice_key(i[1]) for i in getattr(hass, "issues", [])]), len(made)))
         return seen
     finally:
         _cg_issues.create_issue = real
@@ -91080,7 +91046,7 @@ R.check("cooling repair: raised again in the next episode (Cooling + DHW)",
 async def _cg_no_episode():
     hass, coord = _cg_coord("Heating")
     await _cg_cycle(coord)
-    return [i[1] for i in getattr(hass, "issues", [])]
+    return [notice_key(i[1]) for i in getattr(hass, "issues", [])]
 
 
 R.check("cooling repair: null control: a boost in Heating raises no cooling repair",
@@ -91091,7 +91057,7 @@ R.check("cooling repair: null control: a boost in Heating raises no cooling repa
 async def _cg_off_in_cooling():
     hass, coord = _cg_coord("Cooling", switch="on")
     await _cg_cycle(coord, boosted=False)
-    return [i[1] for i in getattr(hass, "issues", [])]
+    return [notice_key(i[1]) for i in getattr(hass, "issues", [])]
 
 
 _cg_off_issues = _asyncio.run(_cg_off_in_cooling())
@@ -91120,7 +91086,7 @@ async def _cg_stale(live, cooling):
     cap = importlib.import_module(_cg_pa.__package__ + ".pump_mode").MODES["cool" if cooling else "heat"]
     coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": cap})
     _on, calls = await _cg_cycle(coord)
-    return [c[1] for c in calls], [i[1] for i in getattr(hass, "issues", [])]
+    return [c[1] for c in calls], [notice_key(i[1]) for i in getattr(hass, "issues", [])]
 
 
 for _cg_name, _cg_args, _cg_want in (
@@ -91151,7 +91117,7 @@ async def _cg_release(leave):
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])
-    return seen, [i[1] for i in getattr(hass, "issues", [])]
+    return seen, [notice_key(i[1]) for i in getattr(hass, "issues", [])]
 
 
 for _cg_name, _cg_leave, _cg_want in (
@@ -91212,7 +91178,7 @@ def _fz_pump_writes(c):
 
 
 def _fz_issue(c, issue_id=_fz.ISSUE):
-    return [i for i in getattr(c.hass, "issues", []) if i[1] == issue_id]
+    return [i for i in getattr(c.hass, "issues", []) if notice_key(i[1]) == issue_id]
 
 
 # 1. Control, the alarm on for 11 minutes: no mode, set-point or silent write.
@@ -91268,7 +91234,7 @@ def _fz_drift_run(fault):
     _fz_settle(c, 0)
     held = _pa.state_for(c)
     held.retry["mode"] = _PA_T0
-    _fz_issues.set_issue(c.hass, _pa.ISSUE_IGNORED, True, placeholders={"detail": "x"})
+    _fz_issues.set_issue(c.hass, _pa.ISSUE_IGNORED, True, placeholders={"detail": "x"}, entry_id=c.arbiter_inputs().entry_id)
     if fault:
         _fz_fault(c, "on", -20)
     c.device("number.dhw_set", "53")
@@ -91429,7 +91395,7 @@ def _fz_publish(fault_since, released=False):
     _sa_dt.freeze(_PA_T0)
     _asyncio.run(_fz_hc.publish(hass, entry, cfg, -3, {"displace": -3}, released=released))
     _sa_dt.freeze(None)
-    return [c[0] for c in hass.services.calls], [i[1] for i in getattr(hass, "issues", [])]
+    return [c[0] for c in hass.services.calls], [notice_key(i[1]) for i in getattr(hass, "issues", [])]
 
 
 _fz_pub = _fz_publish(-30)
@@ -91467,7 +91433,7 @@ def _fz_latch(states, steps, entity=_FZ_FAULT, hold=True):
         if state is not None:
             hass.states.set(entity, state)
         out.append(_fz.holding(entry, hass, cfg, off=off, now=_PA_T0 + timedelta(minutes=minute)))
-    return out, [i[1] for i in getattr(hass, "issues", [])], entry
+    return out, [notice_key(i[1]) for i in getattr(hass, "issues", [])], entry
 
 
 _fz_on70 = FakeState("on", last_updated=_PA_T0 - timedelta(minutes=70))
@@ -91513,14 +91479,14 @@ for _fz_name, _fz_steps in (("rise", [(0, False, None)]),
 _fz_unl_hass = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_unl_entry = _pa_entry(entry_id=f"fh{next(_PA_IDS)}")
 _fz.holding(_fz_unl_entry, _fz_unl_hass, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
-_fz_rep["unload"] = (_fz.release(_fz_unl_hass, _fz_unl_entry), [i[1] for i in getattr(_fz_unl_hass, "issues", [])])
+_fz_rep["unload"] = (_fz.release(_fz_unl_entry), [notice_key(i[1]) for i in getattr(_fz_unl_hass, "issues", [])])
 _fz_relh = FakeHass({_FZ_FAULT: _fz_on70})
 _fz_rep["released"] = (_fz.holding(_pa_entry(entry_id="fhrel"), _fz_relh, {"heat_pump_fault_entity": _FZ_FAULT},
                                    off=False, released=True, now=_PA_T0), getattr(_fz_relh, "issues", []))
 _fz_rep["nine"] = _fz_latch({_FZ_FAULT: FakeState("on", last_updated=_PA_T0 - timedelta(minutes=9))}, [(0, False, None)])[1]
 R.check("the fault repair is raised on the hold's rising edge", _fz_rep["rise"] == [_fz.ISSUE], f"{_fz_rep}")
-R.check("and cleared on its falling edge, at Off and at unload",
-        _fz_rep["fall"] == [] and _fz_rep["off"] == [] and _fz_rep["unload"] == (True, []), f"{_fz_rep}")
+R.check("and cleared on its falling edge and at Off; an unload keeps it for the next load to judge",
+        _fz_rep["fall"] == [] and _fz_rep["off"] == [] and _fz_rep["unload"] == (True, [_fz.ISSUE]), f"{_fz_rep}")
 R.check("an unloaded entry and a 9-minute fault raise none",
         _fz_rep["released"] == (False, []) and _fz_rep["nine"] == [], f"{_fz_rep}")
 _fz_two = FakeHass({_FZ_FAULT: _fz_on70})
@@ -91528,9 +91494,9 @@ _fz_e1, _fz_e2 = _pa_entry(entry_id="fh2a"), _pa_entry(entry_id="fh2b")
 for _fz_e in (_fz_e1, _fz_e2):
     _fz.holding(_fz_e, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=False, now=_PA_T0)
 _fz.holding(_fz_e1, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
-_fz_two_kept = [i[1] for i in getattr(_fz_two, "issues", [])]
+_fz_two_kept = [notice_key(i[1]) for i in getattr(_fz_two, "issues", [])]
 _fz.holding(_fz_e2, _fz_two, {"heat_pump_fault_entity": _FZ_FAULT}, off=True, now=_PA_T0)
-R.check("the one domain-wide repair stays while another entry still holds, and goes with the last",
+R.check("an entry that lets go clears its own repair; the other's stays until it lets go too",
         _fz_two_kept == [_fz.ISSUE] and getattr(_fz_two, "issues", []) == [], f"{_fz_two_kept}")
 
 # 9. The ledger: a step in which any pass held is device-fault; a short fault
@@ -91755,7 +91721,7 @@ def _fz_publish_then(mode_off):
         _asyncio.run(_fz_hc.publish(hass, entry, cfg, 0, {"displace": 0}, mode_off=mode_off))
     finally:
         _sa_dt.freeze(None)
-    return first, ([c[0] for c in hass.services.calls], _fz.held(entry), [i[1] for i in getattr(hass, "issues", [])])
+    return first, ([c[0] for c in hass.services.calls], _fz.held(entry), [notice_key(i[1]) for i in getattr(hass, "issues", [])])
 
 
 _fz_cs_pub = _fz_publish_then(True)
@@ -96889,7 +96855,7 @@ def _vt_issues(target, **extra):
     c = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=cfg))
     c._audit_comfort_band()
     c._audit_comfort_band()
-    return [i for i in getattr(c.hass, "issues", []) if i[1] == "valve_target_above_comfort"]
+    return [i for i in getattr(c.hass, "issues", []) if notice_key(i[1]) == "valve_target_above_comfort"]
 
 
 _vt_hot = _vt_issues(30.0)
@@ -100064,7 +100030,7 @@ def _ssg_cycles(return_c, cycles=6, mode=None, defrost=None):
         kwh = sum(float(p) for p in coord._optimization_result.power_schedule) * 0.25
     finally:
         _r9f12_dt.freeze(None)
-    return seen, kwh, {i[1]: i[2] for i in getattr(hass, "issues", [])}
+    return seen, kwh, {notice_key(i[1]): i[2] for i in getattr(hass, "issues", [])}
 
 
 _ssg_warm = _ssg_cycles(38.0)
@@ -102468,14 +102434,14 @@ R.check(
 
 def _sg_clear_probe(latched):
     deleted = []
-    real_delete, causes = _sg_cm.ir.async_delete_issue, dict(_sg_cm._WORKER_FALLBACK_CAUSES)
-    _sg_cm.ir.async_delete_issue = lambda _h, _d, issue: deleted.append(issue)
+    real_delete, causes = _sg_cm.issues.ir.async_delete_issue, dict(_sg_cm._WORKER_FALLBACK_CAUSES)
+    _sg_cm.issues.ir.async_delete_issue = lambda _h, _d, issue: deleted.append(issue)
     _sg_cm._WORKER_FALLBACK_CAUSES.clear()
     _sg_cm._WORKER_FALLBACK_CAUSES.update(latched)
     try:
         _sg_cm._clear_worker_fallback(_SgHass(), "entry-a")
     finally:
-        _sg_cm.ir.async_delete_issue = real_delete
+        _sg_cm.issues.ir.async_delete_issue = real_delete
         _sg_cm._WORKER_FALLBACK_CAUSES.clear()
         _sg_cm._WORKER_FALLBACK_CAUSES.update(causes)
     return deleted
@@ -102485,8 +102451,8 @@ _sg_restored = _sg_clear_probe({})
 _sg_other = _sg_clear_probe({"entry-b": "OSError: x"})
 R.check(
     "D1-s1-01: a healthy solve clears a fallback notice restored from before a restart, "
-    "with no cause latched in this process; null control, another entry's latched cause keeps it",
-    _sg_restored == ["solve_worker_fallback"] and _sg_other == [],
+    "with no cause latched in this process; null control, another entry's notice is never its to clear",
+    _sg_restored == _sg_other == ["solve_worker_fallback_entry-a"],
     f"restored {_sg_restored}, other entry latched {_sg_other}",
 )
 

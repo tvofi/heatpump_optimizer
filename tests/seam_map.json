@@ -157,6 +157,7 @@
   "_record_accuracy": "core",
   "_record_issued_forecast": "core",
   "_record_quiet_comfort_period": "learning",
+  "_record_rescue": "core",
   "_refresh_model_corrections": "learning",
   "_release_failed_setup": "core",
   "_release_registrations": "core",

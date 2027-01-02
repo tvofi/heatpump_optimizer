@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 from homeassistant.util import dt as _ca_dt
 
-from harness import SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import notice_key, SEPARATE_TANK, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC
 from plants import _run_supply  # noqa: E402
 from plants import (  # the shared fixture plants, not local copies
     _cp_begin,
@@ -351,7 +351,7 @@ def _ca_calls(hass):
 
 
 def _ca_issues(hass, ids=(_CA_COOLING, _CA_KEPT, "pump_fault_hold")):
-    return sorted({i[1] for i in getattr(hass, "issues", []) if i[1] in ids})
+    return sorted({notice_key(i[1]) for i in getattr(hass, "issues", []) if notice_key(i[1]) in ids})
 
 
 def _ca_run(coro):
@@ -3603,7 +3603,7 @@ _ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no m
 
 def _ml_raised(hass, issue_id):
     """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
-    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    got = [i[2] for i in getattr(hass, "issues", []) if notice_key(i[1]) == issue_id]
     return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
 
 

@@ -508,6 +508,12 @@ class ThermalLearning:
         """The longest gap that is still one cycle here, hours."""
         return longest_sample_hours(self._ports.config().optimization_interval, floor)
 
+    async def async_start(self) -> None:
+        """A set-up's load, and the end of an efficiency watch no COP is measured for now (D10-s2-02)."""
+        await self.async_load()
+        if not probe_install(self._ports.config()).cop_measured(dhw=False):
+            self.cop_health_cusum.load({})
+
     async def async_load(self) -> None:
         """Load the learned buffer cooling rate and house heat loss scale."""
         try:
