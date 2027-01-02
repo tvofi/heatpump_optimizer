@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day._beside RETURN_DEL 1208c7dd",
+  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day.scores RETURN_DEL 0c116785",
   "killed_by": "tests/features_plan.py",
-  "old": "        return () if self.hot_water is None else (self.hot_water, self.opt._space_avail)",
+  "old": "        return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, self.hot_water, self.opt._space_avail))",
   "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
 }

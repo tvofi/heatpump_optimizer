@@ -188,10 +188,11 @@ class Ask(NamedTuple):
 
 class Day:
     """One day of the house as :func:`choose` asks about it: the product's own solver, objective and walk, on the horizon ``h``
-    of a solve. The hot-water plan stands as it is. ``tests/room_plant.py`` brings another, of a plant of its own."""
+    of a solve. The hot-water plan stands as it is, zeros without one. ``tests/room_plant.py`` brings another, of a plant of its own."""
 
     def __init__(self, optimizer: HeatPumpOptimizer, h: Any, ask: Ask) -> None:
-        self.opt, self.h, self.hot_water = optimizer, h, ask.hot_water
+        self.opt, self.h = optimizer, h
+        self.hot_water = np.zeros(h.n_steps) if ask.hot_water is None else ask.hot_water
         p = optimizer.model.params
         blocks = np.asarray(h.step_hours) // BLOCK_HOURS
         self.block = np.cumsum(np.diff(blocks, prepend=blocks[0]) != 0)
@@ -223,26 +224,17 @@ class Day:
     def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
         """The heat plan that costs least under ``setpoints``, ``[blocks, K]``, searched from ``start``, and its objective."""
         h = self.under(setpoints, extra_starts=(start,) if whole else None)
-        if whole and self.hot_water is None:
-            plan = self.opt._optimize_space_only(h)
-            heat, objective, status = np.asarray(plan.power_schedule, dtype=float), plan.objective_value, plan.status
-        else:  # the space plan beside a hot-water plan that stands, none being one of zeros; warm-started, it searches from ``start`` alone
-            hot_water = np.zeros(h.n_steps) if self.hot_water is None else self.hot_water
-            _, one, batch, _ = self.opt._solve_objectives(h)
-            heat, status, objective = self.opt._solve_space(
-                hot_water, None if whole else start, h, self.opt.model.params.max_electrical_power, start, start, one, batch)
+        _, one, batch, _ = self.opt._solve_objectives(h)
+        heat, status, objective = self.opt._solve_space(  # warm-started, it searches from ``start`` alone
+            self.hot_water, None if whole else start, h, self.opt.model.params.max_electrical_power, start, start, one, batch)
         if status.startswith("failed"):
             raise RuntimeError(f"the room plan's pump solve {status}")
         return heat, objective
 
-    def _beside(self) -> tuple[Any, ...]:
-        """What the objective takes after the space plan: the hot water's, and the availability its last solve was scored with."""
-        return () if self.hot_water is None else (self.hot_water, self.opt._space_avail)
-
     def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
         """The objective of ``heat`` under each of ``setpoints``, ``[B, blocks, K]``."""
         rows = np.broadcast_to(heat, (len(setpoints), len(heat)))
-        return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, *self._beside()))
+        return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, self.hot_water, self.opt._space_avail))
 
     def _rooms(self, h: Any, heat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Every room's air and every node's temperature through the day, ``[..., n + 1]``."""
@@ -266,7 +258,7 @@ class Day:
             else:
                 slab[self.slabs[node - len(air)]] += kelvin
             h = replace(h, initial_state=with_zone_temperatures(p, h.initial_state, air, slab))
-        score = slot_drivers.scored(self.opt._solve_objectives(h)[1], heat, *self._beside())
+        score = slot_drivers.scored(self.opt._solve_objectives(h)[1], heat, self.hot_water, self.opt._space_avail)
         return score.total - score.terms[("end_heat", "")], self._rooms(h, heat)[1][:, -1]
 
     def plan(self, choice: Choice) -> RoomPlan:
@@ -274,8 +266,7 @@ class Day:
         setpoints, shift = None, None
         if choice.ceilings is not None:
             h, model, setpoints = self.under(choice.ceilings), self.opt.model, choice.ceilings[self.block]
-            level = choice.heat if self.hot_water is None else choice.heat + self.hot_water
-            heat_kw = _nzone_pump_heat(model, choice.heat[None], level[None], WeatherSeries.from_horizon(h)).known
+            heat_kw = _nzone_pump_heat(model, choice.heat[None], (choice.heat + self.hot_water)[None], WeatherSeries.from_horizon(h)).known
             air, nodes = self._rooms(h, choice.heat)
             assert heat_kw is not None  # no valve throttles here, so no tank is read
             shift = command_shift(model, h.rooms, heat_kw[:, 0], air[:, :-1], nodes[zone_arrays(model.params.zones).heated, :-1])
