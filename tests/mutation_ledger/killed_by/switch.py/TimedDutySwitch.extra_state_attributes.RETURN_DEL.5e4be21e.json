@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/switch.py:TimedDutySwitch.extra_state_attributes RETURN_DEL 5e4be21e",
+  "killed_by": "tests/features_plan.py",
+  "old": "            return {**running, \"waits_for_fuse\": True} if running is not None and held.fuse.full else running",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:live_air GUARD_OFF f1a74e4a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if rh is None or not 0.0 < rh <= 100.0 or room_c is None or not math.isfinite(room_c):",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

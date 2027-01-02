@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:FuseRoom.held CLAMP_DROP 0ea9c2d2",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return kw if self.left_kw is None else min(kw, self.left_kw)",
+  "reason": "CLAMP_DROP (`return kw if self.left_kw is None else (kw)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

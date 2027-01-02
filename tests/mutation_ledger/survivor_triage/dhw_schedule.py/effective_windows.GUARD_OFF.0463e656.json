@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:effective_windows GUARD_OFF 0463e656",
+  "old": "        if hour == prev + 1:",
+  "reason": "Equivalent (GUARD_OFF): skipping the loop-local merge emits `(h, h + 1.0)` per busy hour, and the return passes the list through `parse_windows(format_windows(learned))`, whose `_normalize` merges consecutive ranges whenever `start <= last_end`, yielding the identical list.",
+  "verdict": "equivalent"
+}

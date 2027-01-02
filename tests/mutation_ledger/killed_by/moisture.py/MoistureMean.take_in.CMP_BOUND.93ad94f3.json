@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:MoistureMean.take_in CMP_BOUND 93ad94f3",
+  "killed_by": "tests/features_plan.py",
+  "old": "        elif (gone := max(0.0, at - self.at) / 3600.0) > 0.0:",
+  "reason": "CMP_BOUND (`elif (gone := max(0.0, at - self.at) / 3600.0) >= 0.0:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

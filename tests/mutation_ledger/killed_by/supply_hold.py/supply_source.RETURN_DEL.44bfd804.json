@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:supply_source RETURN_DEL 44bfd804",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return \"boost\" if any(boosts.running(c, now) for c in (CHANNEL_SPACE, CHANNEL_DHW)) else \"plan\"",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

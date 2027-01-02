@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:space_boost_active RETURN_DEL ff1b63ec",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return _mode_live(coord) or held_for(coord).running(CHANNEL_SPACE, now or dt_util.now())",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

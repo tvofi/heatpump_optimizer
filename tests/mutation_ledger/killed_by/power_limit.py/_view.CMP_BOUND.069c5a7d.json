@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:_view CMP_BOUND 069c5a7d",
+  "killed_by": "tests/features_plan.py",
+  "old": "        out[\"over_hours\"] = round(sum(h for kw, h in _draws(plan, now, 60.0 * life_min) if kw > held_kw + SLACK_KW), 2)",
+  "reason": "CMP_BOUND (`out[\"over_hours\"] = round(sum(h for kw, h in _draws(plan, now, 60.0 * life_min) if kw >= held_kw + SLACK_KW), 2)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

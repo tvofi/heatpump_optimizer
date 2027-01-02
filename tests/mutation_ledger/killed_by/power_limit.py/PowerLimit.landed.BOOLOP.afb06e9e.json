@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_limit.py:PowerLimit.landed BOOLOP afb06e9e",
+  "killed_by": "tests/features_plan.py",
+  "old": "        renew = self._renew and self._renew()",
+  "reason": "BOOLOP (`renew = self._renew or self._renew()`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

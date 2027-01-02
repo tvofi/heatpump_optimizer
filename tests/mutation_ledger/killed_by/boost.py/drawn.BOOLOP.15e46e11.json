@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:drawn BOOLOP 15e46e11",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if a.get(\"mode\") == MODE_BOOST and not a.get(\"boost_space\"):",
+  "reason": "BOOLOP (`if a.get(\"mode\") == MODE_BOOST or not a.get(\"boost_space\"):`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

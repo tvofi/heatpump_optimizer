@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._silent_window_errors RETURN_DEL cb3a2d62",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return {**errors, CONF_SILENT_MODE_WINDOWS: problem} if problem else errors or _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

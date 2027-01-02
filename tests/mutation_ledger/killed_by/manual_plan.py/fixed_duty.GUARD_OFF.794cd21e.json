@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:fixed_duty GUARD_OFF 794cd21e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if a.get(\"space_reason\") == REASON_IDLE_FUSE:",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

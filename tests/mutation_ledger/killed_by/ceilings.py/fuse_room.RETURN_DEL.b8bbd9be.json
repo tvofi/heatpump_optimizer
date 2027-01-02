@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:fuse_room RETURN_DEL b8bbd9be",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return FuseRoom(None if left_kw is None else float(left_kw[0]), lowest_kw(params))",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}
