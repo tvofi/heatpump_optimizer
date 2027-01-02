@@ -1,0 +1,589 @@
+Update gap of 600 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 7753, in _command_frequency
+    if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )):
+    ^^
+  File "./custom_components/heatpump_optimizer/off_restore.py", line 371, in in_flight
+    return await write
+           ^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/freq_control.py", line 390, in command
+    await send(hz)
+  File "./tests/features_plan.py", line 1658, in _rb_boom
+    raise RuntimeError("number.set_value failed")
+RuntimeError: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2027-01-02T12:37:28.690124+00:00: the optimizer stops actuating the pump until it clears
+Error publishing ECL110 direct displace MQTT command: device timeout (injected once)
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/heat_curve.py", line 287, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "./tests/features_plan.py", line 1751, in flaky
+    raise RuntimeError("device timeout (injected once)")
+RuntimeError: device timeout (injected once)
+Heat-curve entity number.hc_offset write failed: device timeout (injected once)
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+process worker gave no reply within 12 s; keeping the last plan, a fresh worker starts next cycle
+Optimization failed: process worker gave no reply within 12 s; the last plan stays in effect
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 1642, in _await_optimize
+    result = await _await_process(hass, optimize_in_process, optimizer, inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 1489, in _await_process
+    return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 363, in _in_line
+    return fn(*args)
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 1448, in _run_in_process
+    status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
+                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/worker_pipe.py", line 177, in read_reply
+    raise SolveDeadline(
+        f"process worker gave no reply within {timeout_s:g} s"
+    )
+heatpump_optimizer.worker_pipe.SolveDeadline: process worker gave no reply within 12 s
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 1651, in _await_optimize
+    _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout",
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         f"{err}; the last plan stays in effect", err,
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         **({} if killed else {"minutes": f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}"}))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: process worker gave no reply within 12 s; the last plan stays in effect
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 422, in _answers
+    mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 422, in _answers
+    mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+No electricity price data available; skipping optimization until prices can be fetched
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 452, in _dies
+    mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.ProcessWorkerTimeout: stalled
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: solver
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 332, in _played
+    raise ValueError("solver")
+ValueError: solver
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.ProcessWorkerTimeout: stalled
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+Optimization failed: killed
+heatpump_optimizer.worker_pipe.SolveDeadline: slow
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./tests/worker_deadlines.py", line 330, in _played
+    mod._raise_update_failed("process_worker_timeout", "killed", cause, minutes="30")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 8213, in _raise_update_failed
+    raise UpdateFailed(
+    ...<4 lines>...
+    ) from cause
+homeassistant.helpers.update_coordinator.UpdateFailed: killed
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No homes found in Tibber data; planning on the last published prices
+Tibber API errors: x; planning on the last published prices
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (partial_coverage)
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (partial_coverage)
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (partial_coverage)
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (partial_coverage)
+PV forecast sensor(s) sensor.fc fell back to modelled PV on uncovered steps (partial_coverage)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 2 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Dropped 1 price row(s) exceeding 1000 per kWh (largest magnitude 1e+300)
+Optimization failed: cannot reshape array of size 0 into shape (0,newaxis)
+Traceback (most recent call last):
+  File "./custom_components/heatpump_optimizer/solve_pipeline.py", line 130, in run_solve
+    self.effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "./custom_components/heatpump_optimizer/coordinator.py", line 4118, in <lambda>
+    announce=lambda: self.async_update_listeners(),
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "./tests/features_plan.py", line 9095, in _update
+    raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+
+[TIMEOUT after 3600s]
