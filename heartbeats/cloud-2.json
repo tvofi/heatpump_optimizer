@@ -1,13 +1,15 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2027-01-02T11:58:02Z",
+  "updated_at": "2027-01-02T11:58:24Z",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 2,
+  "free_slots": 0,
   "active_jobs": [
+    "r13-g11-d3-lot5",
+    "r13-g11-d3-lot6",
     "r13-g11-d3-lot7"
   ],
-  "load_avg": 2.62,
-  "mem_free_mb": 14172,
-  "note": "claimed r13-g11-d3-lot7; 1/3 active"
+  "load_avg": 2.52,
+  "mem_free_mb": 13976,
+  "note": "running G11 D3 lot5, lot6, lot7 (3/3 active)"
 }
