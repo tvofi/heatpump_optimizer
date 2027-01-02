@@ -2798,6 +2798,9 @@
             "title": "Set the pump to {target} °C",
             "description": "The pump's DHW set-point on {entity} is below {target} °C. This writes {target} °C to that entity: the disinfection or minimum temperature already configured, on the entity's own step and within its maximum."
           }
+        },
+        "abort": {
+          "not_written": "{entity} is unavailable or cannot take {target} °C, so nothing was written. Press Fix again once it can."
         }
       }
     },

@@ -2798,6 +2798,9 @@
             "title": "Sæt pumpen til {target} °C",
             "description": "Pumpens DHW-setpunkt på {entity} er under {target} °C. Dette skriver {target} °C til den entitet: den desinfektions- eller minimumstemperatur, der allerede er konfigureret, på entitetens eget trin og inden for dens maksimum."
           }
+        },
+        "abort": {
+          "not_written": "{entity} er utilgængelig eller kan ikke tage imod {target} °C, så intet blev skrevet. Prøv rettelsen igen, når den kan."
         }
       }
     },

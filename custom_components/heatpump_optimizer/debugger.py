@@ -76,7 +76,7 @@ from .issued_forecasts import TRACE_GAP
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 from .store import QuarantiningStore, load_mapping, quarantines, save_held
-from .store_schema import DOMAINS, admitted, off_domain
+from .store_schema import DOMAINS, admitted, off_domain, store_name
 
 DEBUG_STORE_VERSION = 1
 BUNDLE_SCHEMA = "hpo-debug/3"
@@ -125,6 +125,8 @@ _HEALTH = ("problem_inputs", "input_ages_minutes", "learners_frozen")
 #: collector holds no reference back, or the entry would never be freed.
 _COLLECTORS: WeakKeyDictionary[Any, DebugCollector] = WeakKeyDictionary()
 
+#: Stores the self-test judges and no bundle carries: two weeks of running and hot-water times tell when someone is home.
+WITHHELD = frozenset({"day_record"})
 _IDLE = {"active": False, "final": False, "rows": 0, "bytes": 0, "started_at": None}
 
 
@@ -1023,7 +1025,7 @@ class DebugCollector:
             "lifecycle": list(self.lifecycle),
             "cycle_rows": list(self.rows),
             "payload_snapshots": [{**s, "data": _parsed(s["data"])} for s in self.snapshots],
-            "stores": {key: data for key, (_v, data) in stores.items()},
+            "stores": {key: data for key, (_v, data) in stores.items() if store_name(key) not in WITHHELD},
             "diagnostics": diagnostics,
         }
         if entry is None:

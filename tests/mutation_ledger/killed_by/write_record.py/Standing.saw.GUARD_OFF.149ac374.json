@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing.saw GUARD_OFF 149ac374",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        elif _near(after, tolerance, self.written):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

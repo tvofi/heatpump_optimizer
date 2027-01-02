@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_disarm_unwatched GUARD_OFF bc4d2eb8",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:",
-  "reason": "Measured by running tests/features_actuation.py on a clone at 4312b86e91 with the line replaced by the ledger's own GUARD_OFF mutant (`if False:`): rc=0 failed=0 to rc=1 failed=2."
-}

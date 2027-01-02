@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/number_restore.py:command_valve CMP_BOUND bd891ee5",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    log_held(entry, \"valve_not_held\", valve.standing.misses >= 2,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`log_held(entry, \"valve_not_held\", valve.standing.misses > 2,`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

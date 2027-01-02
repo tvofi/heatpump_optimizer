@@ -134,10 +134,10 @@ They bound both the plan and every override, including the peak guard's.
 ## Sensors
 
 Two sensors report the displace, whichever way it goes out. Both follow the MQTT topics and the entity: with none stored they are
-**unavailable and disabled by default**. Because heat-curve settings live only
-on the **Heat curve control** options page (not during initial setup), both
-start disabled on every new install until you enable them from the
-integration's device page. Both are **diagnostic**, so they sit with the other advisories there.
+**unavailable and disabled by default**. Setting one up on the **Heat curve
+control** options page turns them on, unless you turned them off yourself or
+switched off *Enable newly added entities* for the integration. With only a state
+topic, the effective displace alone shows: what the controller reports. Both are **diagnostic**, so they sit with the other advisories there.
 
 | Sensor | Unit | What it shows |
 |---|---|---|
@@ -221,7 +221,8 @@ once the optimizer has published to them, off and unload publish displace 0
 to each configured topic, retained when retain is on. While off, nothing
 else is written.
 A write made before a crash or a Home Assistant stop is restored at the first
-off or unload after the next start. A write back that fails is logged and kept
+off or unload after the next start, or once no new plan has come for three
+update intervals, 90 minutes at least. A write back that fails is logged and kept
 for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,

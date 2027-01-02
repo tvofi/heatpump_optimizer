@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:_shown RETURN_DEL bd68b9bb",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return {\"on\": 1.0, \"off\": 0.0}.get(str(getattr(state, \"state\", \"\")))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

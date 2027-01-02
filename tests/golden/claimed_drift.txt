@@ -67,19 +67,24 @@
 #
 # claims-for: 12.0.0
 #
-# v12.0.0: Round 12. The stamp empties the list; the
-# next branch restates its own footprint, claims included.
+# R13-SEAM-ENTITIES: each unavailable sensor's recorded attributes gain
+# `waiting_for`, the reason it names (#5130; Home Assistant publishes none of an
+# unavailable entity's), and the heat curve's read-back is null where no topic is set
+# (#5129). These six are captured with no plan made, so what only a plan can tell is null
+# or absent (#5141): the hot-water cost, the projected peak, the solar self-use and the
+# wood comparison. On flat prices no step's reason is cheap_price (#5127). No other number moves.
 #
 # R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
 # the two assistant pages are gone and both menus that offered them are one
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
+coord_all_features  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+coord_dhw  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+coord_grid_fee  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+coord_minimal  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+coord_pv_forecast_sensor  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+coord_two_zone  # waiting_for added; no plan's facts; dhw_heating_plan drops two attributes
+valve_storage_flat_prices  # space_reasons: cheap_price -> later_floor or scheduled
 config_flow  # the assistant pages and their two menu entries are removed
-coord_all_features  # dhw_heating_plan drops setup_topology and sensor_advisor
-coord_dhw  # dhw_heating_plan drops setup_topology and sensor_advisor
-coord_grid_fee  # dhw_heating_plan drops setup_topology and sensor_advisor
-coord_minimal  # dhw_heating_plan drops setup_topology and sensor_advisor
-coord_pv_forecast_sensor  # dhw_heating_plan drops setup_topology and sensor_advisor
-coord_two_zone  # dhw_heating_plan drops setup_topology and sensor_advisor
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
