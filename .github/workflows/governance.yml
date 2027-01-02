@@ -1686,6 +1686,11 @@ jobs:
           python3 -I tools/ci/shards.py --self-test | tee "$RUNNER_TEMP/shards-self-test.txt"
           grep -Eq '^shards self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/shards-self-test.txt"
 
+      - name: Show the held-run approver refusing its fixtures
+        id: small-controls
+        if: ${{ !cancelled() && steps.scope.outputs.small-controls == 'true' }}
+        run: bash tools/pr/approve_bot_runs.sh --self-test
+
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate
         if: ${{ !cancelled() && steps.scope.outputs.gate-predicate == 'true' }}
@@ -2368,7 +2373,7 @@ jobs:
                 SINCE=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || echo "$SINCE")
               fi ;;
           esac
-          if [ -z "$SINCE" ]; then SINCE=$(git rev-list --max-parents=0 HEAD | tail -1); fi
+          if [ -z "$SINCE" ]; then SINCE=$(set -o pipefail; git rev-list --max-parents=0 HEAD | tail -1); fi
           echo "since=$SINCE" >> "$GITHUB_OUTPUT"
           echo "report=$REPORT" >> "$GITHUB_OUTPUT"
           echo "weekly=$WEEKLY" >> "$GITHUB_OUTPUT"

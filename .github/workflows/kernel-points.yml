@@ -102,6 +102,7 @@ jobs:
         env:
           CORE: ${{ matrix.coretype }}
         run: |
+          set -o pipefail
           if [ "$CORE" != native ]; then export OPENBLAS_CORETYPE="$CORE"; fi
           PYTHONPATH=tests/hastub python3 dev/audit/harnesses/k1725_blas_kernel_gap.py | tee kernel-points.log
           {

@@ -4,7 +4,7 @@
     python3 tools/ci/nightly_gate.py decide --record PATH --sha SHA \
         --ha VERSION [--forced] [--github-output PATH]
     python3 tools/ci/nightly_gate.py record --record PATH --out PATH \
-        --sha SHA --ha VERSION --run RUN_ID --ran LANE...
+        --sha SHA --ha VERSION --run RUN_ID --decided true|false --ran LANE...
 
 The nightly runs a lane only when something it can break on has moved since
 the last green run of that lane. Two keys describe a night: origin/main's sha
@@ -411,10 +411,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sha", required=True)
     r.add_argument("--ha", default="")
     r.add_argument("--run", required=True)
+    r.add_argument("--decided", required=True, help="one lane's decision, as the gate job published it")
     r.add_argument("--ran", nargs="*", default=[])
     args = ap.parse_args(argv)
     record = read_json(args.record)
     if args.cmd == "record":
+        # skipped lanes prove nothing unless this gate skipped them: with no decision, no lane's `if:` held (#5339)
+        if args.decided not in ("true", "false"):
+            print("NIGHTLY RECORD REFUSED: the gate published no decision, so its skipped lanes prove nothing", file=sys.stderr)
+            return 1
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(new_record(
             record, args.sha, args.ha, args.run, args.ran),

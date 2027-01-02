@@ -60,11 +60,14 @@ import argparse
 import copy
 import difflib
 import hashlib
+import contextlib
+import io
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest import mock
 
 REPO = "tvofi/heatpump_optimizer"
 RULESET_ID = 23698884
@@ -996,6 +999,21 @@ def self_test() -> int:
         rc, out = run(f, ["--rollback", rb])
         check("rollback: GitHub's reordered read-back is the copy", rc == 0 and "ROLLBACK READBACK OK" in out, out)
 
+    # disable()'s own read-back (#5352): a PUT the server answers 200 and does not apply
+    def disabled(applies: bool) -> str:
+        live = {"name": "r", "enforcement": "active", "rules": [{"type": "required_status_checks"}]}
+        puts = []
+        stubs = dict(save_rollback=lambda g, p: live, call=lambda g, a: {"rules": []} if puts and applies else live,
+                     six=lambda x: x, same=lambda a, b: a == b, diff=lambda *a: "",
+                     window_off=lambda r: {"rules": []}, preconditions=lambda *a: [("x", True, "")], reds_at_head=lambda *a: (True, ""),
+                     main_ratchet_green=lambda g: (True, ""))
+        with mock.patch.multiple(sys.modules[__name__], **stubs), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                return f"rc {disable(lambda a, b: (puts.append(b), (0, ''))[1], 'copy', {}, 'h', 1)}"
+            except Refuse as e:
+                return str(e).splitlines()[0]
+    check("disable: a PUT that changed nothing is refused at the read-back; one that did is not (null)",
+          [disabled(False), disabled(True)] == ["DISABLE READBACK FAILED", "rc 0"], [disabled(False), disabled(True)])
     print(f"ruleset_cutover self-test: {checks} checks, {failed} failed")
     return 1 if failed else 0
 

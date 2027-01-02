@@ -2095,7 +2095,11 @@ jobs:
           # on a pull request, the branch head on a dispatch -- so a branch
           # that moves under this run cannot key a proof off a diff the lanes
           # never judged.
-          DIFF=$(git diff "$MB"..."$GITHUB_SHA" | git hash-object --stdin)
+          # pipefail: a diff git could not make would key the hash of nothing (#5339)
+          DIFF=$(set -o pipefail; git diff "$MB"..."$GITHUB_SHA" | git hash-object --stdin) || {
+            echo "git could not make the diff; lanes run"
+            exit 0
+          }
           {
             echo "branch=$BRANCH"
             echo "base=$MB"
@@ -2841,6 +2845,9 @@ jobs:
           # The report runs after `pull --rebase --autostash`, which can leave
           # the pull request's copy in the tree; it runs this copy instead.
           install -D -m 0444 tests/closure.py "$RUNNER_TEMP/pinned/closure.py"
+          for f in approve_bot_runs.sh app_mint.sh; do
+            ! git cat-file -e "$PINNED:tools/pr/$f" 2>/dev/null || git show "$PINNED:tools/pr/$f" > "$RUNNER_TEMP/pinned/$f"
+          done
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -2919,18 +2926,10 @@ jobs:
           echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # CI-1 (owner 2026-11-21): one full run per pushed head. A GITHUB_TOKEN
-      # push's pull_request runs wait action_required (#1276); this step
-      # approves them as a dedicated Actions-only App -- HPO_RUNS_PEM /
-      # HPO_RUNS_APPID, Actions: write alone -- minting the token with the
-      # RS256 flow tools/pr/app_approve.sh uses, ported inline because a
-      # workflow cannot read the orchestrator box's key files, after a bounded
-      # poll for the pushed SHA's runs (#1283). It outputs approved_head=true
-      # once it approved a `CI` run at that SHA; the next step dispatches the
-      # umbrella only without it, so the approved run is the head's one full
-      # run, and absent secrets, a refused approval or no held run in the
-      # window still get one. Fail-soft throughout: an error warns rather than
-      # reddening a job whose push already happened (red means "no bot
-      # commit", #523).
+      # push's pull_request runs wait action_required (#1276);
+      # tools/pr/approve_bot_runs.sh, the base's copy, approves them as the
+      # Actions-only App and is fail-soft. approved_head=true says a `CI` run at
+      # the pushed SHA was approved; the next step dispatches only without it.
       - name: Approve the runs the push left holding
         id: approve
         if: steps.push.outputs.token_push == 'true'
@@ -2941,112 +2940,11 @@ jobs:
           RUNS_PEM: ${{ secrets.HPO_RUNS_PEM }}
           RUNS_APPID: ${{ secrets.HPO_RUNS_APPID }}
         run: |
-          { set +x; } 2>/dev/null  # the PEM, JWT and token are never traced
-          if [ -z "$RUNS_PEM" ]; then
-            echo "::notice::HPO_RUNS_PEM is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          if [ -z "$RUNS_APPID" ]; then
-            echo "::warning::HPO_RUNS_APPID is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          umask 077
-          API=https://api.github.com
-          ACCEPT='Accept: application/vnd.github+json'
-          key="$RUNNER_TEMP/hpo-runs.pem"
-          jwt_h="$RUNNER_TEMP/hpo-runs-jwt.h"
-          tok_h="$RUNNER_TEMP/hpo-runs-token.h"
-          cleanup() {
-            if [ -s "$tok_h" ]; then
-              curl -fsS -X DELETE -H @"$tok_h" -H "$ACCEPT" "$API/installation/token" >/dev/null 2>&1 \
-                || echo "::warning::revoking the run-approver App token failed; it expires within the hour"
-            fi
-            rm -f "$key" "$jwt_h" "$tok_h"
-          }
-          trap cleanup EXIT
-          # So the EXIT trap (token revoke + file removal) also fires when the
-          # job is cancelled -- app_approve.sh's bounded-gap line.
-          trap 'exit 130' INT TERM HUP
-          printf '%s\n' "$RUNS_PEM" > "$key"
-          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-          now=$(date +%s)
-          h=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
-          p=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$RUNS_APPID" | b64)
-          s=$(printf '%s.%s' "$h" "$p" | openssl dgst -sha256 -sign "$key" -binary | b64) && [ -n "$s" ] || {
-            echo "::warning::signing the run-approver App JWT failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          printf 'Authorization: Bearer %s.%s.%s\n' "$h" "$p" "$s" > "$jwt_h"
-          inst=$(curl -fsS -H @"$jwt_h" -H "$ACCEPT" "$API/repos/$REPO/installation" \
-            | python3 -I -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') || {
-            echo "::warning::the run-approver App has no installation on $REPO, or its JWT was refused; nothing approved (fail-soft)"
-            exit 0
-          }
-          curl -fsS -X POST -H @"$jwt_h" -H "$ACCEPT" "$API/app/installations/$inst/access_tokens" \
-            | python3 -I -c 'import sys,json
-          t = json.load(sys.stdin)["token"]
-          open(sys.argv[1], "w").write("Authorization: Bearer %s\n" % t)' "$tok_h" && [ -s "$tok_h" ] || {
-            echo "::warning::minting the run-approver App installation token failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          # The pushed SHA's pull_request runs are created asynchronously,
-          # so a listing fired the instant the push step ends can precede
-          # every run and approve nothing while they appear moments later
-          # (#1283). Bounded poll first: re-list every 5s for up to 60s
-          # until one action_required run sits at the pushed SHA the push
-          # step exported. An expired window stays fail-soft -- the flow
-          # below prints the after-state it always printed, plus one
-          # notice naming the timeout, because a genuinely run-less push
-          # is legitimate (nothing-staged paths exit before token_push).
-          sha_held() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              if r["head_sha"] == sys.argv[1]:
-                  print(r["id"])' "$PUSH_SHA"
-          }
-          waited=0
-          hits=$(sha_held)
-          while [ -z "$hits" ] && [ "$waited" -lt 60 ]; do
-            sleep 5
-            waited=$((waited + 5))
-            hits=$(sha_held)
-          done
-          [ -n "$hits" ] || echo "::notice::no action_required run at $PUSH_SHA appeared within ${waited}s of the push; printing the after-state (fail-soft)"
-          held_ids() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              print(r["id"], r["name"])'
-          }
-          held=$(held_ids) || {
-            echo "::warning::listing action_required runs on $HEAD_REF failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          approved=0
-          while read -r id name; do
-            [ -n "$id" ] || continue
-            if curl -fsS -X POST -H @"$tok_h" -H "$ACCEPT" "$API/repos/$REPO/actions/runs/$id/approve"; then
-              echo "approved run $id ($name)"
-              approved=$((approved + 1))
-              if [ "$name" = CI ] && grep -qxF "$id" <<< "$hits"; then
-                echo "approved_head=true" >> "$GITHUB_OUTPUT"
-              fi
-            else
-              echo "::warning::approving run $id ($name) was refused; it stays action_required (fail-soft)"
-            fi
-          done <<< "$held"
-          {
-            echo "### closures-autofix: approve held runs"
-            echo
-            echo '```'
-            echo "$approved run(s) on $HEAD_REF approved by the Actions-only App"
-            echo "after-state: $(held_ids | wc -l | tr -d ' ') run(s) still action_required"
-            held_ids | sed 's/^/  still held: /'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          tool="$RUNNER_TEMP/pinned/approve_bot_runs.sh"
+          test -s "$tool" || { echo "::notice::the base commit has no approve_bot_runs.sh; the next step dispatches"; exit 0; }
+          : > "$RUNNER_TEMP/approved.txt"
+          printf '%s %s\n' "$HEAD_REF" "$PUSH_SHA" | bash "$tool" "$RUNNER_TEMP/approved.txt"
+          if test -s "$RUNNER_TEMP/approved.txt"; then echo "approved_head=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Dispatch the umbrella when no held run was approved
         if: ${{ !cancelled() && steps.push.outputs.token_push == 'true' && steps.approve.outputs.approved_head != 'true' }}
@@ -3112,6 +3010,9 @@ jobs:
           # The report runs after `pull --rebase --autostash`, which can leave
           # the pull request's copy in the tree; it runs this copy instead.
           install -D -m 0444 tests/closure.py "$RUNNER_TEMP/pinned/closure.py"
+          for f in approve_bot_runs.sh app_mint.sh; do
+            ! git cat-file -e "$PINNED:tools/pr/$f" 2>/dev/null || git show "$PINNED:tools/pr/$f" > "$RUNNER_TEMP/pinned/$f"
+          done
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -3198,112 +3099,11 @@ jobs:
           RUNS_PEM: ${{ secrets.HPO_RUNS_PEM }}
           RUNS_APPID: ${{ secrets.HPO_RUNS_APPID }}
         run: |
-          { set +x; } 2>/dev/null  # the PEM, JWT and token are never traced
-          if [ -z "$RUNS_PEM" ]; then
-            echo "::notice::HPO_RUNS_PEM is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          if [ -z "$RUNS_APPID" ]; then
-            echo "::warning::HPO_RUNS_APPID is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          umask 077
-          API=https://api.github.com
-          ACCEPT='Accept: application/vnd.github+json'
-          key="$RUNNER_TEMP/hpo-runs.pem"
-          jwt_h="$RUNNER_TEMP/hpo-runs-jwt.h"
-          tok_h="$RUNNER_TEMP/hpo-runs-token.h"
-          cleanup() {
-            if [ -s "$tok_h" ]; then
-              curl -fsS -X DELETE -H @"$tok_h" -H "$ACCEPT" "$API/installation/token" >/dev/null 2>&1 \
-                || echo "::warning::revoking the run-approver App token failed; it expires within the hour"
-            fi
-            rm -f "$key" "$jwt_h" "$tok_h"
-          }
-          trap cleanup EXIT
-          # So the EXIT trap (token revoke + file removal) also fires when the
-          # job is cancelled -- app_approve.sh's bounded-gap line.
-          trap 'exit 130' INT TERM HUP
-          printf '%s\n' "$RUNS_PEM" > "$key"
-          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-          now=$(date +%s)
-          h=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
-          p=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$RUNS_APPID" | b64)
-          s=$(printf '%s.%s' "$h" "$p" | openssl dgst -sha256 -sign "$key" -binary | b64) && [ -n "$s" ] || {
-            echo "::warning::signing the run-approver App JWT failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          printf 'Authorization: Bearer %s.%s.%s\n' "$h" "$p" "$s" > "$jwt_h"
-          inst=$(curl -fsS -H @"$jwt_h" -H "$ACCEPT" "$API/repos/$REPO/installation" \
-            | python3 -I -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') || {
-            echo "::warning::the run-approver App has no installation on $REPO, or its JWT was refused; nothing approved (fail-soft)"
-            exit 0
-          }
-          curl -fsS -X POST -H @"$jwt_h" -H "$ACCEPT" "$API/app/installations/$inst/access_tokens" \
-            | python3 -I -c 'import sys,json
-          t = json.load(sys.stdin)["token"]
-          open(sys.argv[1], "w").write("Authorization: Bearer %s\n" % t)' "$tok_h" && [ -s "$tok_h" ] || {
-            echo "::warning::minting the run-approver App installation token failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          # The pushed SHA's pull_request runs are created asynchronously,
-          # so a listing fired the instant the push step ends can precede
-          # every run and approve nothing while they appear moments later
-          # (#1283). Bounded poll first: re-list every 5s for up to 60s
-          # until one action_required run sits at the pushed SHA the push
-          # step exported. An expired window stays fail-soft -- the flow
-          # below prints the after-state it always printed, plus one
-          # notice naming the timeout, because a genuinely run-less push
-          # is legitimate (nothing-staged paths exit before token_push).
-          sha_held() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              if r["head_sha"] == sys.argv[1]:
-                  print(r["id"])' "$PUSH_SHA"
-          }
-          waited=0
-          hits=$(sha_held)
-          while [ -z "$hits" ] && [ "$waited" -lt 60 ]; do
-            sleep 5
-            waited=$((waited + 5))
-            hits=$(sha_held)
-          done
-          [ -n "$hits" ] || echo "::notice::no action_required run at $PUSH_SHA appeared within ${waited}s of the push; printing the after-state (fail-soft)"
-          held_ids() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              print(r["id"], r["name"])'
-          }
-          held=$(held_ids) || {
-            echo "::warning::listing action_required runs on $HEAD_REF failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          approved=0
-          while read -r id name; do
-            [ -n "$id" ] || continue
-            if curl -fsS -X POST -H @"$tok_h" -H "$ACCEPT" "$API/repos/$REPO/actions/runs/$id/approve"; then
-              echo "approved run $id ($name)"
-              approved=$((approved + 1))
-              if [ "$name" = CI ] && grep -qxF "$id" <<< "$hits"; then
-                echo "approved_head=true" >> "$GITHUB_OUTPUT"
-              fi
-            else
-              echo "::warning::approving run $id ($name) was refused; it stays action_required (fail-soft)"
-            fi
-          done <<< "$held"
-          {
-            echo "### claims-autofix: approve held runs"
-            echo
-            echo '```'
-            echo "$approved run(s) on $HEAD_REF approved by the Actions-only App"
-            echo "after-state: $(held_ids | wc -l | tr -d ' ') run(s) still action_required"
-            held_ids | sed 's/^/  still held: /'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          tool="$RUNNER_TEMP/pinned/approve_bot_runs.sh"
+          test -s "$tool" || { echo "::notice::the base commit has no approve_bot_runs.sh; the next step dispatches"; exit 0; }
+          : > "$RUNNER_TEMP/approved.txt"
+          printf '%s %s\n' "$HEAD_REF" "$PUSH_SHA" | bash "$tool" "$RUNNER_TEMP/approved.txt"
+          if test -s "$RUNNER_TEMP/approved.txt"; then echo "approved_head=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Dispatch the umbrella when no held run was approved
         if: ${{ !cancelled() && steps.push.outputs.token_push == 'true' && steps.approve.outputs.approved_head != 'true' }}
@@ -3371,6 +3171,9 @@ jobs:
           # The report runs after `pull --rebase --autostash`, which can leave
           # the pull request's copy in the tree; it runs this copy instead.
           install -D -m 0444 tests/closure.py "$RUNNER_TEMP/pinned/closure.py"
+          for f in approve_bot_runs.sh app_mint.sh; do
+            ! git cat-file -e "$PINNED:tools/pr/$f" 2>/dev/null || git show "$PINNED:tools/pr/$f" > "$RUNNER_TEMP/pinned/$f"
+          done
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -3486,112 +3289,11 @@ jobs:
           RUNS_PEM: ${{ secrets.HPO_RUNS_PEM }}
           RUNS_APPID: ${{ secrets.HPO_RUNS_APPID }}
         run: |
-          { set +x; } 2>/dev/null  # the PEM, JWT and token are never traced
-          if [ -z "$RUNS_PEM" ]; then
-            echo "::notice::HPO_RUNS_PEM is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          if [ -z "$RUNS_APPID" ]; then
-            echo "::warning::HPO_RUNS_APPID is not set; leaving action_required runs for a human (fail-soft)"
-            exit 0
-          fi
-          umask 077
-          API=https://api.github.com
-          ACCEPT='Accept: application/vnd.github+json'
-          key="$RUNNER_TEMP/hpo-runs.pem"
-          jwt_h="$RUNNER_TEMP/hpo-runs-jwt.h"
-          tok_h="$RUNNER_TEMP/hpo-runs-token.h"
-          cleanup() {
-            if [ -s "$tok_h" ]; then
-              curl -fsS -X DELETE -H @"$tok_h" -H "$ACCEPT" "$API/installation/token" >/dev/null 2>&1 \
-                || echo "::warning::revoking the run-approver App token failed; it expires within the hour"
-            fi
-            rm -f "$key" "$jwt_h" "$tok_h"
-          }
-          trap cleanup EXIT
-          # So the EXIT trap (token revoke + file removal) also fires when the
-          # job is cancelled -- app_approve.sh's bounded-gap line.
-          trap 'exit 130' INT TERM HUP
-          printf '%s\n' "$RUNS_PEM" > "$key"
-          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-          now=$(date +%s)
-          h=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
-          p=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $((now - 60)) $((now + 540)) "$RUNS_APPID" | b64)
-          s=$(printf '%s.%s' "$h" "$p" | openssl dgst -sha256 -sign "$key" -binary | b64) && [ -n "$s" ] || {
-            echo "::warning::signing the run-approver App JWT failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          printf 'Authorization: Bearer %s.%s.%s\n' "$h" "$p" "$s" > "$jwt_h"
-          inst=$(curl -fsS -H @"$jwt_h" -H "$ACCEPT" "$API/repos/$REPO/installation" \
-            | python3 -I -c 'import sys,json; print(int(json.load(sys.stdin)["id"]))') || {
-            echo "::warning::the run-approver App has no installation on $REPO, or its JWT was refused; nothing approved (fail-soft)"
-            exit 0
-          }
-          curl -fsS -X POST -H @"$jwt_h" -H "$ACCEPT" "$API/app/installations/$inst/access_tokens" \
-            | python3 -I -c 'import sys,json
-          t = json.load(sys.stdin)["token"]
-          open(sys.argv[1], "w").write("Authorization: Bearer %s\n" % t)' "$tok_h" && [ -s "$tok_h" ] || {
-            echo "::warning::minting the run-approver App installation token failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          # The pushed SHA's pull_request runs are created asynchronously,
-          # so a listing fired the instant the push step ends can precede
-          # every run and approve nothing while they appear moments later
-          # (#1283). Bounded poll first: re-list every 5s for up to 60s
-          # until one action_required run sits at the pushed SHA the push
-          # step exported. An expired window stays fail-soft -- the flow
-          # below prints the after-state it always printed, plus one
-          # notice naming the timeout, because a genuinely run-less push
-          # is legitimate (nothing-staged paths exit before token_push).
-          sha_held() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              if r["head_sha"] == sys.argv[1]:
-                  print(r["id"])' "$PUSH_SHA"
-          }
-          waited=0
-          hits=$(sha_held)
-          while [ -z "$hits" ] && [ "$waited" -lt 60 ]; do
-            sleep 5
-            waited=$((waited + 5))
-            hits=$(sha_held)
-          done
-          [ -n "$hits" ] || echo "::notice::no action_required run at $PUSH_SHA appeared within ${waited}s of the push; printing the after-state (fail-soft)"
-          held_ids() {
-            curl -fsS -H @"$tok_h" -H "$ACCEPT" \
-              "$API/repos/$REPO/actions/runs?branch=$HEAD_REF&status=action_required&per_page=100" \
-              | python3 -I -c 'import sys,json
-          for r in json.load(sys.stdin).get("workflow_runs", []):
-              print(r["id"], r["name"])'
-          }
-          held=$(held_ids) || {
-            echo "::warning::listing action_required runs on $HEAD_REF failed; nothing approved (fail-soft)"
-            exit 0
-          }
-          approved=0
-          while read -r id name; do
-            [ -n "$id" ] || continue
-            if curl -fsS -X POST -H @"$tok_h" -H "$ACCEPT" "$API/repos/$REPO/actions/runs/$id/approve"; then
-              echo "approved run $id ($name)"
-              approved=$((approved + 1))
-              if [ "$name" = CI ] && grep -qxF "$id" <<< "$hits"; then
-                echo "approved_head=true" >> "$GITHUB_OUTPUT"
-              fi
-            else
-              echo "::warning::approving run $id ($name) was refused; it stays action_required (fail-soft)"
-            fi
-          done <<< "$held"
-          {
-            echo "### mutation-autofix: approve held runs"
-            echo
-            echo '```'
-            echo "$approved run(s) on $HEAD_REF approved by the Actions-only App"
-            echo "after-state: $(held_ids | wc -l | tr -d ' ') run(s) still action_required"
-            held_ids | sed 's/^/  still held: /'
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          tool="$RUNNER_TEMP/pinned/approve_bot_runs.sh"
+          test -s "$tool" || { echo "::notice::the base commit has no approve_bot_runs.sh; the next step dispatches"; exit 0; }
+          : > "$RUNNER_TEMP/approved.txt"
+          printf '%s %s\n' "$HEAD_REF" "$PUSH_SHA" | bash "$tool" "$RUNNER_TEMP/approved.txt"
+          if test -s "$RUNNER_TEMP/approved.txt"; then echo "approved_head=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Dispatch the umbrella when no held run was approved
         if: ${{ !cancelled() && steps.push.outputs.token_push == 'true' && steps.approve.outputs.approved_head != 'true' }}

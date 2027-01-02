@@ -63,9 +63,8 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     **The head's runs are not the range's** (#1144). The body check prints
     `record`/`skip red-history` for the range; `skip`: every earlier head UNCHECKED.
 
-    **A GREEN `mutation` may have evaluated nothing**: on `--scope changed` a red
-    baseline prints `MUTATION TABLE INCONCLUSIVE` and exits 0 (#1120), and a diff
-    writing no production code line draws no mutant (`changed_lines`). Where the answer turns on it, read the lane's log.
+    **A GREEN `mutation` may have drawn no mutant**: a diff writing no production
+    code line has none (`changed_lines`). Where the answer turns on it, read the lane's log.
 
     **Cite CI's heavy runs** (tvofi, 2026-09-30): never re-run the gate or the
     mutation table. Cheap checks (seconds: a lint, one test, claims) and your

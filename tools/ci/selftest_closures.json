@@ -18709,6 +18709,26 @@
    "objects": false,
    "git": []
   },
+  "small-controls": {
+   "run_sha": "7bf468aaa79932568e1a5e3145800f3c8a0557d77b7b1e79b03abe23ca4693db",
+   "files": [
+    "tests/ci_ratchet.py",
+    "tests/host_probe.py",
+    "tools/audit/seat/autofix_statuses.sh",
+    "tools/audit/seat/nightly_ha_local.sh",
+    "tools/ci/selftest_step.sh",
+    "tools/pr/app_mint.sh",
+    "tools/pr/approve_bot_runs.sh"
+   ],
+   "probes": [],
+   "dirs": [
+    ".",
+    "tests"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "stamp-round-close-mutation": {
    "run_sha": "cbebd8930d74d0d4b42e51386b58cf9d8cef34662c52b45463b62d5588a7da88",
    "files": [
