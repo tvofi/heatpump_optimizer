@@ -1919,7 +1919,7 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
             return sent
     except Exception as err:  # noqa: BLE001 -- the next tick writes again
         log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
-        return write_door.owed(hass, entity_id)
+        return Sent.HELD if switch_reads(hass, entity_id) is bool(on) else write_door.owed(hass, entity_id)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
