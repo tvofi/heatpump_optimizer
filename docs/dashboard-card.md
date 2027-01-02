@@ -85,6 +85,19 @@ reports. The tiles sit two across at every width, so a narrow dashboard
 column never breaks a unit mid-word, and the same tiles head the enlarged
 view's Plan page.
 
+### The room row
+
+Above the boost row: **Too cold** and **Too warm**, each a degree past what the
+room has and what the thermostat shows. In a house with zone groups there is one
+pair per heated room, and a request for the whole house has a row of its own.
+
+After a press, or a turn of the thermostat anywhere, the row says what was asked
+and until when. Its buttons move that end to the night, to the next morning or to
+**Always**; **Follow the schedule** ends the request. Below it stand the time from
+which the plan has the room there, what the request costs against a plan without
+it, and where a room stays short, which valve or which other room stops it. See
+[Asking for a room temperature](configuration.md#asking-for-a-room-temperature).
+
 ### The boost row
 
 Under the tiles, and again on the enlarged view's Plan page after the away
