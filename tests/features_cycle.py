@@ -1488,7 +1488,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         loads.append(1)
         return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     if verdict is not None:
         c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if blocked:
@@ -1723,7 +1723,7 @@ R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
     _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
-                    "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
+                    "solve_record": {"const", "draw_range", "entry_config", "payload", "quiet_windows", "rooms", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
 )
@@ -2450,11 +2450,508 @@ def _ek_cycle(state):
     seen, observe = [], _ek_el.EmitterLearner.observe
     with _ek_mock.patch.object(_ek_el.EmitterLearner, "observe", lambda self, p, s: seen.append(not s.water_moves[0]) or observe(self, p, s)):
         _asyncio.run(coord._update_current_state())
-    return coord._thermal_model.params.still_fans, coord._solve_hubs(4, banded=False)[1].still_fans, seen
+    return coord._thermal_model.params.still_fans, coord._solve_hubs(4)[1].still_fans, seen
 
 
 _ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
 R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
         _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
+
+
+R.section("R13-SOLVE-INPUTS: the plan and every what-if are bounded by one set of readings")
+import asyncio as _osb_aio  # noqa: E402
+import dataclasses as _osb_dc  # noqa: E402
+from datetime import datetime as _osb_dt, timedelta as _osb_td  # noqa: E402
+from unittest import mock as _osb_mock  # noqa: E402
+
+from harness import FakeEntry as _OsbEntry, FakeHass as _OsbHass, FakeState as _OsbState  # noqa: E402
+from homeassistant.util import dt as _osb_clock  # noqa: E402
+from plants import _LC_DATA as _OSB_DATA  # noqa: E402
+
+from heatpump_optimizer import coordinator as _osb_cm  # noqa: E402
+
+
+def _osb_coord(extra={}):
+    """A house at 21 °C in and -5 °C out with a day of published prices from ``_OSB_T0``."""
+    hass = _OsbHass()
+    hass.states.set("sensor.indoor", _OsbState("21.0"))
+    hass.states.set("sensor.outdoor", _OsbState("-5.0"))
+    coord = _osb_cm.HeatPumpOptimizerCoordinator(hass, _OsbEntry(data={
+        **_OSB_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}))
+    coord._prices = [{"starts_at": (_OSB_T0 + _osb_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)} for h in range(24)]
+    coord._ctx.publish(coord, _osb_cm.replace(_osb_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    return coord
+
+
+# One builder: an ask that changes nothing is solved from the plan's own inputs, in every kind of house.
+def _osb_diff(a, b, path=""):
+    """The dotted names of the fields in which two solves' records differ."""
+    if _osb_dc.is_dataclass(a) and _osb_dc.is_dataclass(b):
+        return [x for f in _osb_dc.fields(a) if not f.name.endswith("_cache")
+                for x in _osb_diff(getattr(a, f.name), getattr(b, f.name), f"{path}.{f.name}")]
+    if isinstance(a, np.ndarray) and isinstance(b, np.ndarray):
+        return [] if a.shape == b.shape and repr(a.tolist()) == repr(b.tolist()) else [path]
+    same = a.__dict__ if hasattr(a, "__dict__") else a, b.__dict__ if hasattr(b, "__dict__") else b
+    return [] if repr(same[0]) == repr(same[1]) else [path]
+
+
+def _osb_pins(c):
+    from heatpump_optimizer.manual_plan import build_override
+    at = [(_OSB_T0 + _osb_td(hours=h)).isoformat() for h in (2, 5)]
+    c._manual_override = build_override(dhw_slots=None, space_slots=[dict(zip(("start", "end"), at))],
+                                        expires_at=_OSB_T0 + _osb_td(hours=12), now=_OSB_T0)
+
+
+def _osb_free_heat(c):
+    c._external_heat_forecast = lambda n: np.r_[np.full(8, 1.5), np.zeros(n - 8)]
+
+
+def _osb_away(hours):
+    from heatpump_optimizer.away import AwayState
+    return lambda c: setattr(c, "_away_state", AwayState(
+        active=True, setback_temperature=16.0, target_temperature=16.0, hours_until_return=hours,
+        return_time=None if hours is None else _OSB_T0 + _osb_td(hours=hours)))
+
+
+_OSB_T0 = _osb_dt(2026, 12, 15, 12, 0, tzinfo=_osb_clock.DEFAULT_TIME_ZONE)
+_OSB_ROOM = {"room": False}
+_OSB_FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 16}
+#: House: its options, what its live state holds, and the record field that state puts in the plan (None: a plain house).
+_OSB_HOUSES = {
+    "one zone": ({}, None, None),
+    "two zones, hot water": ({"two_zone_mode": "on", "dhw_tank_volume": 200.0}, None, None),
+    "buffer tank, manual valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}, None, None),
+    "buffer tank, smart valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_read"}, None, None),
+    "manual pins": ({}, _osb_pins, "space_pins"),
+    "fuse guard": (_OSB_FUSE, lambda c: setattr(c, "_measured_house_power", 8.0), "power_caps_extra"),
+    "learned capacity": ({"capacity_curve_enabled": True},
+                         lambda c: c._learned.capacity_envelope.update({b: [4.0, 500] for b in range(-6, 6)}), "power_caps_extra"),
+    "free heat": ({}, _osb_free_heat, "external_heat_kw"),
+    "room source": ({}, lambda c: _OSB_ROOM.update(room=True), "room_heat_kw"),
+    "economy": ({}, lambda c: setattr(c, "_mode", _osb_cm.MODE_ECONOMY), "unwidened_min_temp"),
+    "away": ({"dhw_tank_volume": 200.0}, _osb_away(None), "away_floor_drop_c"),
+    "away, back in 6 h": ({"dhw_tank_volume": 200.0}, _osb_away(6.0), "away_floor_drop_c"),
+}
+
+
+async def _osb_jobs(extra, state, asks, based=(False, True)):
+    """The live record of one house, and the job each ask hands the solver: the card's, then the background's."""
+    coord, jobs = _osb_coord(extra), []
+    _OSB_ROOM["room"] = False
+    if state is not None:
+        state(coord)
+    room = _osb_cm.room_source.forecast
+
+    async def _keep(_hass, optimizer, inputs):
+        jobs.append((optimizer.config, optimizer.model.params, inputs))
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(
+            _osb_cm.room_source, "forecast", lambda *a, **k: np.full((a[3], 1), 0.4) if _OSB_ROOM["room"] else room(*a, **k)), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        for base in based:
+            for ask in asks(record):
+                await (coord._simulate_against(ask, base=record) if base else coord.async_simulate(ask, limited=False))
+    return coord, record, jobs
+
+
+def _osb_run(*args, **kwargs):
+    _osb_clock.freeze(_OSB_T0)
+    try:
+        return _osb_aio.run(_osb_jobs(*args, **kwargs))
+    finally:
+        _osb_clock.freeze(None)
+
+
+def _osb_same(record):
+    return [{"comfort_weight": record.config.comfort_weight}]  # restated, so a background ask is solved too
+
+
+_osb_wrong, _osb_idle = {}, []
+for _osb_name, (_osb_extra, _osb_state, _osb_field) in _OSB_HOUSES.items():
+    _, _osb_rec, _osb_got = _osb_run(_osb_extra, _osb_state, _osb_same)
+    _osb_live = (_osb_rec.config, _osb_rec.params, _osb_rec.inputs)
+    _osb_wrong[_osb_name] = [_osb_diff(live, job) for got in _osb_got for live, job in zip(_osb_live, got)]
+    if _osb_field is not None and all(getattr(o, _osb_field, None) is None for o in (
+            _osb_rec.config, _osb_rec.inputs.limits, _osb_rec.inputs.forecast)):
+        _osb_idle.append(_osb_name)
+R.check(
+    "an ask that changes nothing is solved from the plan's own configuration, house and inputs, for the card and for a "
+    "background ask, in every kind of house; each house with a limit of its own has it in the plan (precondition)",
+    not _osb_idle and all(len(w) == 6 and not any(w) for w in _osb_wrong.values()),
+    f"no limit in the plan: {_osb_idle}; differing: { {k: w for k, w in _osb_wrong.items() if any(w) or len(w) != 6} }",
+)
+
+# An ask tightens or moves a limit the plan has; it never starts from empty.
+_, _osb_rec, ((_, _, _osb_low), (_, _, _osb_high)) = _osb_run(
+    _OSB_FUSE, lambda c: setattr(c, "_measured_house_power", 8.0), lambda _r: [{"power_cap_kw": 1.0}, {"power_cap_kw": 5.0}], (False,))
+_osb_fuse = _osb_rec.inputs.limits.power_caps_extra
+_osb_wood = {"wood_slots": [{"start": (_OSB_T0 + _osb_td(hours=1)).isoformat(), "end": (_OSB_T0 + _osb_td(hours=2)).isoformat(),
+                             "liters": 40.0}],
+             "wood_type": "birch", "wood_packing": "packed", "wood_price_sek_m3": 700.0, "wood_furnace_efficiency": 70.0}
+_osb_burn = [_osb_run({}, state, lambda _r: [_osb_wood], (False,))[2] for state in (None, _osb_free_heat)]
+_osb_heat = [None if not got else got[0][2].forecast.external_heat_kw for got in _osb_burn]
+R.check(
+    "an asked power cap under the fuse's ceiling takes its place and one over it changes nothing; asked firewood is "
+    "added to the heat already forecast",
+    1.0 < float(np.min(_osb_fuse)) < 5.0 and np.array_equal(_osb_low.limits.power_caps_extra, np.minimum(_osb_fuse, 1.0))
+    and np.array_equal(_osb_high.limits.power_caps_extra, _osb_fuse)
+    and all(h is not None for h in _osb_heat) and float(np.max(_osb_heat[0])) > 0.0
+    and np.allclose(_osb_heat[1] - _osb_heat[0], np.r_[np.full(8, 1.5), np.zeros(len(_osb_heat[0]) - 8)]),
+    f"fuse {_osb_fuse[:1]} low {_osb_low.limits.power_caps_extra[:1]} high {_osb_high.limits.power_caps_extra[:1]} "
+    f"wood {[None if h is None else h[:10].round(2).tolist() for h in _osb_heat]}",
+)
+
+# A floor asked for is the one a house configured with it plans, whatever floor the 15 °C limit has already cut.
+def _osb_modes(*modes):
+    def state(c):
+        if "economy" in modes:
+            c._mode = _osb_cm.MODE_ECONOMY
+        c._learned.vent_cusum.tripped = "window" in modes
+    return state
+
+
+_osb_floor = []
+for _osb_mode in ((), ("economy",), ("window",), ("economy", "window")):
+    _osb_as = {v: _osb_run({"min_temperature": v, "open_window_relax_enabled": True}, _osb_modes(*_osb_mode), lambda _r: [
+        {"min_temp": a} for a in (16.0, 17.0, 20.0)]) for v in (16.0, 17.0, 20.0)}
+    _osb_floor += [(_osb_mode, had, ask, (job[0].min_temp, job[0].unwidened_min_temp), (_osb_as[ask][1].config.min_temp, _osb_as[ask][1].config.unwidened_min_temp))
+                   for had, (_, _, jobs) in _osb_as.items() for ask, job in zip((16.0, 17.0, 20.0) * 2, jobs)]
+R.check(
+    "a minimum temperature asked for is widened by economy and an open window as the same figure configured is, from any floor in force, for the card and for a background ask; with neither it is the one asked for (null)",
+    len(_osb_floor) == 72 and all(got == want for *_, got, want in _osb_floor)
+    and {got for mode, _, ask, got, _ in _osb_floor if ask == 20.0} == {(20.0, None), (18.5, 20.0), (19.0, 20.0), (17.5, 20.0)},
+    f"{[row for row in _osb_floor if row[3] != row[4]]} {sorted({row[3][0] for row in _osb_floor if row[2] == 20.0})}",
+)
+
+
+# A month's figure is solved without what ends within the horizon, whatever the house does this minute; the horizon's own is solved with it.
+async def _osb_months(state, asks):
+    coord = _osb_coord({"dhw_tank_volume": 200.0, "fuse_guard_enabled": True, "main_fuse_amperes": 16, "main_fuse_phases": 3})
+    coord._measured_house_power = 0.5
+    if state is not None:
+        state(coord)
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    def _solved(*job):
+        solves.append(1)
+        return plan_of(*job)
+
+    async def _solve(_hass, *job):
+        return _solved(*job)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    plan_of, out = _osb_cm.optimize_in_process, {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here, optimize_in_process=_solved), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)):
+        for name, ask in asks.items():
+            solves.clear()
+            got = await coord.async_simulate(ask, limited=False, steady=True)
+            out[name] = (got[_osb_cm.whatif.STEADY_KEY], got.get(_osb_cm.price_tiles.SHIFTED_KEY)), got["cost_delta"], len(solves)
+    return out
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_month = {name: _osb_aio.run(_osb_months(state, {"floor": {"min_temp": 18.0}, "cap": {"power_cap_kw": 3.0}, "schedule": {"target_temp": 22.0, "comfort_temp_day": 22.0}}))
+                  for name, state in {"quiet": None, "a car on charge": lambda c: setattr(c, "_measured_house_power", 9.0),
+                                      "manual plan": _osb_pins, "a fire": _osb_free_heat}.items()}
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the month's figure of a floor, of a cap and of a schedule, both ends of its range, is the same with a car on charge, a manual plan or a fire as in a quiet house, and the plan's own difference is not (null)",
+    all({ask: got[0] for ask, got in house.items()} == {ask: got[0] for ask, got in _osb_month["quiet"].items()} for house in _osb_month.values())
+    and None not in _osb_month["quiet"]["schedule"][0] and all(got[0][0] for got in _osb_month["quiet"].values())
+    and all(any(got[1] != _osb_month["quiet"][ask][1] for ask, got in house.items()) for name, house in _osb_month.items() if name != "quiet"),
+    repr(_osb_month),
+)
+R.check(
+    "the far end of a schedule's range takes a solve of its own only where something that ends today bounds the plan",
+    {name: house["schedule"][2] for name, house in _osb_month.items()} == {"quiet": 1, "a car on charge": 2, "manual plan": 2, "a fire": 2},
+    repr({name: house["schedule"][2] for name, house in _osb_month.items()}),
+)
+
+
+# The pins of an ask stand on the grid its solve starts on, though a quarter turns while the ask is read.
+def _osb_turned():
+    coord = _osb_coord()
+    _osb_pins(coord)
+    horizon = coord._forecast_arrays(_OSB_T0)
+    want = coord._manual_pins(_OSB_T0, len(horizon.prices))[0]
+    _osb_clock.freeze(_OSB_T0 + _osb_td(minutes=15))
+    return np.array_equal(want, _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0).space_pins, equal_nan=True)
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_grid = _osb_turned()
+finally:
+    _osb_clock.freeze(None)
+R.check("an ask's pins stand on the grid of the solve's start when a quarter turns meanwhile", _osb_grid, repr(_osb_grid))
+
+
+# A manual plan that has expired pins no ask, and an ask leaves it for the next solve to drop.
+def _osb_expired(c):
+    _osb_pins(c)
+    c._manual_override.expires_at = _OSB_T0 - _osb_td(minutes=1)
+
+
+async def _osb_late(state):
+    coord = _osb_coord()
+    state(coord)
+    horizon = coord._forecast_arrays(_OSB_T0)
+    got = _osb_cm._capture_whatif(coord, horizon, _osb_cm._ctx_of(coord)._thermal_params, _OSB_T0)
+    return got.space_pins is not None, coord._manual_override is not None
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_kept = [_osb_aio.run(_osb_late(s)) for s in (_osb_expired, _osb_pins)]
+finally:
+    _osb_clock.freeze(None)
+R.check("an expired manual plan pins no what-if and is not dropped by one; one in force pins it (null)",
+        _osb_kept == [(False, True), (True, True)], repr(_osb_kept))
+
+
+# D1-s3-82: the slot a failed ask spent holds its failure, never the answer before it.
+async def _osb_fail(limited):
+    coord = _osb_coord()
+    held = _osb_cm.whatif.state_for(coord)
+    held.answer = {"cost_delta": -1.0}
+
+    async def _boom(*_a, **_k):
+        raise RuntimeError("worker exploded")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _boom), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        first = await coord.async_simulate({}, limited=limited)
+        if not limited:
+            return first, held.answer
+        return first, await coord.async_simulate({}, limited=True)
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_user, _osb_back = (_osb_aio.run(_osb_fail(limited)) for limited in (True, False))
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "D1-s3-82: the call after a failed what-if answers that failure, rate-limited; a background ask's failure leaves the card's answer (null)",
+    _osb_user == ({"error": "worker exploded", "rate_limited": False}, {"error": "worker exploded", "rate_limited": True})
+    and _osb_back == ({"error": "worker exploded", "rate_limited": False}, {"cost_delta": -1.0}),
+    repr((_osb_user, _osb_back)),
+)
+
+
+# A refused ask starts no solve, so it spends no slot and leaves the answer held; a background ask hands its answer back.
+async def _osb_edges():
+    coord = _osb_coord()
+    held = _osb_cm.whatif.state_for(coord)
+    held.answer = {"cost_delta": -1.0}
+
+    async def _boom(*_a, **_k):
+        raise RuntimeError("worker exploded")
+
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    unplanned = await coord._simulate_against({"power_cap_kw": 1.0}, base=record)
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _boom), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        refused = await coord.async_simulate({"dhw_windows": "nonsense"})
+        kept = held.last_at, dict(held.answer)
+        failed = await coord._simulate_against({"power_cap_kw": 1.0}, base=record)
+    return unplanned.get("error"), "error" in refused, kept, failed.get("error")
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_edge = _osb_aio.run(_osb_edges())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "a refused what-if spends no slot and leaves the held answer; a background ask answers no_plan before a plan and its failure after",
+    _osb_edge == ("no_plan", True, (None, {"cost_delta": -1.0}), "worker exploded"),
+    repr(_osb_edge),
+)
+
+
+# The card's ask is refused without a plan and without prices, and one that a newer ask overtook solves nothing.
+async def _osb_queue():
+    unplanned, unpriced, coord = _osb_coord(), _osb_coord(), _osb_coord()
+    held, solved, release = _osb_cm.whatif.state_for(coord), [], _osb_aio.Event()
+
+    async def _slow(_hass, optimizer, _inputs):
+        solved.append(optimizer.config.target_temp)
+        await release.wait()
+        raise RuntimeError("worker exploded")
+
+    unpriced._prices = []
+    release.set()  # only the overlapping asks wait
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _slow), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda c: None if c is unplanned else object())):
+        errors = [(await c.async_simulate({})).get("error") for c in (unplanned, unpriced)]
+        release.clear()
+        asks = []
+        for target in (20.0, 20.5, 22.0):
+            held.last_at = None  # a solve longer than the limiter's interval reopens the slot
+            asks.append(_osb_aio.ensure_future(coord.async_simulate({"target_temp": target})))
+            for _ in range(5):  # to where it waits
+                await _osb_aio.sleep(0)
+        release.set()
+        return errors, [(await a)["rate_limited"] for a in asks], solved
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_queued = _osb_aio.run(_osb_queue())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the card's what-if answers no_plan before a plan and no_prices without prices; of three overlapping asks the one in the middle is overtaken and solves nothing",
+    _osb_queued == (["no_plan", "no_prices"], [False, True, False], [20.0, 22.0]),
+    repr(_osb_queued),
+)
+
+
+# What a background ask answers: a paced degree tile the thermostat's side alone, another the whole figure, the month's only when asked.
+async def _osb_answers():
+    coord = _osb_coord()
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    async def _solve(_hass, optimizer, inputs):
+        solves.append(1)
+        return _osb_cm.optimize_in_process(optimizer, inputs)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    out = {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)), \
+            _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()):
+        for name, paced, steady in (("paced", True, False), ("whole", False, False), ("month", False, True)):
+            with _osb_mock.patch.object(_osb_cm.solve_gate, "turn_for", lambda *_a, paced=paced: _osb_cm.solve_gate.Turn(paced=paced)):
+                solves.clear()
+                got = await coord._simulate_against({"power_cap_kw": 2.0}, base=record, steady=steady) or {}
+                out[name] = (len(solves), "monthly_held_cost_delta" in got, "cost_delta" in got, _osb_cm.whatif.STEADY_KEY in got)
+    return out
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_answer = _osb_aio.run(_osb_answers())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "a paced background ask solves nothing and answers the thermostat's figure alone; an unpaced one solves and answers all but the month's figure, which only a steady ask adds",
+    _osb_answer == {"paced": (0, True, False, False), "whole": (1, True, True, False), "month": (1, True, True, True)},
+    repr(_osb_answer),
+)
+
+
+# The live plan reads the silent-mode sensors as it always did: a slot an older release stored as a list is unset, and hass remembers who polls.
+_OSB_SILENT = {"quiet_silent_windows": "13:00-20:00", "silent_mode_power_fraction": 0.9}
+from heatpump_optimizer.inputs import source_polls as _osb_polls  # noqa: E402
+
+_OSB_SLOTS = ("heat_pump_capacity_limited_entity", "heat_pump_power_entity", "compressor_freq_entity", "compressor_freq_sensor")
+
+
+def _osb_cap(extra, state=None):
+    record = _osb_run({**_OSB_SILENT, **extra}, state, lambda _r: [])[1]
+    caps = record.inputs.limits.power_caps_extra
+    return None if caps is None else caps.tolist()
+
+
+def _osb_died(polled):
+    """A pump drawing 4.2 kW whose silent flag went quiet on ``on`` 7 h ago; ``polled``: its source had been seen polling."""
+    def state(c):
+        for eid, value, hours, unit in (("switch.silent", "on", 7, None), ("sensor.kw", "4.2", 0, "kW")):
+            at = _OSB_T0 - _osb_td(hours=hours)
+            c.hass.states.set(eid, _OsbState(value, last_updated=at, last_reported=at, unit=unit))
+        if polled:
+            _osb_polls(c.hass, "switch.silent", _OsbState("on", last_updated=_OSB_T0 - _osb_td(hours=8), last_reported=_OSB_T0 - _osb_td(hours=7)))
+    return state
+
+
+_osb_flag = {"heat_pump_capacity_limited_entity": "switch.silent"}
+_osb_unset = _osb_cap(_osb_flag)
+_osb_listed = {(slot, type(bad).__name__): _osb_cap({**_osb_flag, slot: bad}) == (_osb_cap({}) if slot in _osb_flag else _osb_unset)
+               for slot in _OSB_SLOTS for bad in (["sensor.x"], {"entity": "sensor.x"})}
+_osb_ceiling = {polled: min(_osb_cap({**_osb_flag, "heat_pump_power_entity": "sensor.kw"}, _osb_died(polled))) for polled in (True, False)}
+R.check(
+    "a silent-mode slot stored as a list or a dict plans as one not set; the draw under a silent flag whose polling source died is no ceiling, and under one pushed on change it is (null)",
+    len(_osb_listed) == 8 and all(_osb_listed.values()) and min(_osb_unset) < 5.0 and _osb_ceiling == {True: min(_osb_unset), False: 4.2},
+    f"{[k for k, same in _osb_listed.items() if not same]} unset {min(_osb_unset)} {_osb_ceiling}",
+)
+
+
+# An integration that repeats an unchanged state moves ``last_reported`` on the same State object, here between the plan's solve and the ask.
+async def _osb_repeated():
+    coord, jobs = _osb_coord({**_OSB_SILENT, **_osb_flag, "heat_pump_power_entity": "sensor.kw"}), []
+    _osb_died(False)(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.append(inputs.limits.power_caps_extra)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        _osb_clock.freeze(_OSB_T0 + _osb_td(seconds=40))
+        for eid in ("switch.silent", "sensor.kw"):
+            coord.hass.states.get(eid).last_reported = _OSB_T0 + _osb_td(seconds=40)
+        await coord._simulate_against({"comfort_weight": record.config.comfort_weight}, base=record)
+    return [None if caps is None else float(min(caps)) for caps in (record.inputs.limits.power_caps_extra, *jobs)]
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_repeat = _osb_aio.run(_osb_repeated())
+finally:
+    _osb_clock.freeze(None)
+R.check("a background ask keeps the plan's silent ceiling when the sensors repeat their state after the plan's solve",
+        _osb_repeat == [4.2, 4.2], repr(_osb_repeat))
+
+
+# The fuse advice is about the house and stands for a week: a stove warm today is not in its ask, and it is in a tile's.
+async def _osb_advice():
+    coord, jobs = _osb_coord({"fuse_guard_enabled": True, "main_fuse_amperes": 20, "main_fuse_phases": 1}), {}
+    coord._measured_house_power = 2.0
+    _osb_pins(coord)
+    _osb_free_heat(coord)
+
+    async def _keep(_hass, _optimizer, inputs):
+        jobs.setdefault(asker, inputs)
+        raise RuntimeError("the job is the measurement")
+
+    with _osb_mock.patch.object(_osb_cm, "_await_optimize", _keep), _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()), \
+            _osb_mock.patch.object(_osb_cm.room_source, "forecast", lambda *a, **k: np.full((a[3], 1), 0.4)), \
+            _osb_mock.patch.object(_osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: object())):
+        record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+        for asker, ask in (("advice", lambda: coord._maybe_run_fuse_advisor(record)),
+                           ("tile", lambda: coord._simulate_against({"target_temp": 20.0}, base=record))):
+            _osb_cm.solve_gate.gate_for(coord).background_taken = False
+            await ask()
+    return {name: (*(v is not None for v in (job.limits.space_pins, job.forecast.external_heat_kw, job.forecast.room_heat_kw)),
+                   round(float(np.min(job.limits.power_caps_extra)), 2)) for name, job in jobs.items()}
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_advised = _osb_aio.run(_osb_advice())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "the fuse advice is solved without the manual plan, the fire and the stove's heat, under the smaller fuse alone; a tile's ask has all three and the plan's own ceiling (null)",
+    _osb_advised == {"advice": (False, False, False, 1.68), "tile": (True, True, True, 2.6)},
+    repr(_osb_advised),
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

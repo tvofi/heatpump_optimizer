@@ -2229,7 +2229,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
     from homeassistant.core import callback
 
     cls = module.HeatPumpOptimizerCoordinator
-    real_solve, real_simulate = module._await_optimize, cls.async_simulate
+    real_solve, real_simulate = module._await_optimize, cls._price_ask
     extra = contextvars.ContextVar("hpo_pub_extra", default=False)
     events: list[tuple[float, str, int]] = []
     state = {"n": 0, "flying": 0, "requests": 0}
@@ -2301,7 +2301,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
 
     await _async_settle(hass)
     stop = hass.bus.async_listen(EVENT_STATE_CHANGED, shown)
-    module._await_optimize, cls.async_simulate = solve, simulate
+    module._await_optimize, cls._price_ask = solve, simulate
     quiet, busy = [], []
     try:
         quiet = await arm(entry.runtime_data.async_refresh, 1, 0)
@@ -2309,7 +2309,7 @@ async def _async_check_pub(checks: Checks, hass, entry) -> None:
     except Exception as err:  # noqa: BLE001 - judged below on what was seen
         print(f"  ..   pub: {type(err).__name__}: {err}", flush=True)
     finally:
-        module._await_optimize, cls.async_simulate = real_solve, real_simulate
+        module._await_optimize, cls._price_ask = real_solve, real_simulate
         stop()
     await _async_settle(hass)
     check_pub(checks, quiet, busy)

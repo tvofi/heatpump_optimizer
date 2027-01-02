@@ -2560,8 +2560,8 @@ def test_silent_ceiling_level(R: Results) -> None:
         }, entry_id=f"silent_{modulation}"))
         from heatpump_optimizer.coordinator import _capture_whatif
         record = c._solve_record(t0, horizon)
-        config, params, state = c._solve_hubs(4, banded=False)
-        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon))[1]
+        config, params, state = c._solve_hubs(4)
+        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False, _capture_whatif(c, horizon, params, t0))[1]
         caps = [x.limits.power_caps_extra for x in (record.inputs, whatif)]
         return [None if v is None else round(float(v[0]), 6) for v in caps]
 

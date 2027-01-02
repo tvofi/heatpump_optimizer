@@ -497,7 +497,7 @@ def silent_cap_kw(
     get_state: Callable[[str], Any] | None,
     p_max: float,
     *,
-    reader: InputReader | None = None,
+    measure: Callable[[], float | None] | None = None,
 ) -> float | None:
     """The in-window electrical ceiling a silent step carries, in kW.
 
@@ -511,7 +511,7 @@ def silent_cap_kw(
     """
     if p_max <= 0.0:
         return None
-    measured = measured_ceiling_kw(config, get_state, p_max, reader=reader)
+    measured = measured_ceiling_kw(config, get_state, p_max) if measure is None else measure()
     if measured is not None:
         return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))
     fraction = EntryConfig.from_mapping(config).silent_mode_power_fraction
@@ -551,7 +551,7 @@ def compose(
     p_max: float,
     *,
     optimizer_active: bool = True,
-    reader: InputReader | None = None,
+    measure: Callable[[], float | None] | None = None,
     cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The caller's ceiling tightened by the configured quiet windows.
@@ -591,7 +591,7 @@ def compose(
     caps, reasons = caps_extra, cap_reasons
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
-        cap = silent_cap_kw(config, get_state, p_max, reader=reader)
+        cap = silent_cap_kw(config, get_state, p_max, measure=measure)
         if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
@@ -615,7 +615,7 @@ def compose_with_silent(
     p_max: float,
     *,
     optimizer_active: bool = True,
-    reader: InputReader | None = None,
+    measure: Callable[[], float | None] | None = None,
     cap_reasons: np.ndarray | None = None,
 ) -> QuietCompose:
     """The pump's silent-mode schedule, then the user's quiet windows.
@@ -623,7 +623,8 @@ def compose_with_silent(
     Silent rows of either source cap through ``power_caps_extra``. Off rows
     come back as ``off_steps``. Nothing is planned for a window while the
     optimizer is off, and a silent quiet-window row needs a control that
-    can be held. Hass state is read here, on the loop (#1067, #1910).
+    can be held. ``measure`` hands over a ceiling judged
+    before; without it hass state is read here, on the loop (#1067, #1910).
     """
     from .payload import REASON_IDLE_SILENT_MODE
 
@@ -635,7 +636,7 @@ def compose_with_silent(
     )
     return compose(
         caps, config, get_state, start_time, n_steps, dt_hours, p_max,
-        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader,
+        optimizer_active=optimizer_active, cap_reasons=reasons, measure=measure,
     )
 
 
@@ -700,16 +701,9 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
 
 
 def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, Any]:
-    """Capture every entity state read by ``compose_with_silent`` (#4479)."""
-    ids: set[str] = {
-        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
-                        CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
-        if (eid := config.get(key))
-    }
+    """Every entity state ``compose_with_silent`` reads beside the measured ceiling (#4479)."""
     prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
-    if prefix:
-        ids.update(night_mode_write_ids(prefix).values())
-    return {eid: get_state(eid) for eid in sorted(ids)}
+    return {eid: get_state(eid) for eid in sorted(night_mode_write_ids(prefix).values())} if prefix else {}
 
 
 def _parse_spec_pair(

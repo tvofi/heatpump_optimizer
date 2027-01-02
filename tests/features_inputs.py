@@ -4480,12 +4480,12 @@ try:
     _qw_kw_f = _qw_mod._power_entity_kw("sensor.hp_power", _qw_h_fresh.states.get, reader=_qw_r_fresh)
     _qw_mc_s = _qw_mod.measured_ceiling_kw(_qw_cfg, _qw_h_stale.states.get, 5.0, reader=_qw_r_stale)
     _qw_mc_f = _qw_mod.measured_ceiling_kw(_qw_cfg, _qw_h_fresh.states.get, 5.0, reader=_qw_r_fresh)
-    _qw_sc_s = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_stale.states.get, 5.0, reader=_qw_r_stale)
-    _qw_sc_f = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_fresh.states.get, 5.0, reader=_qw_r_fresh)
-    _qw_co_s = _qw_mod.compose(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_stale)
-    _qw_co_f = _qw_mod.compose(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_fresh)
-    _qw_cs_s = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_stale)
-    _qw_cs_f = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_fresh)
+    _qw_sc_s = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_stale.states.get, 5.0, measure=lambda: _qw_mc_s)
+    _qw_sc_f = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_fresh.states.get, 5.0, measure=lambda: _qw_mc_f)
+    _qw_co_s = _qw_mod.compose(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, measure=lambda: _qw_mc_s)
+    _qw_co_f = _qw_mod.compose(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, measure=lambda: _qw_mc_f)
+    _qw_cs_s = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, measure=lambda: _qw_mc_s)
+    _qw_cs_f = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, measure=lambda: _qw_mc_f)
     _rs_s_fn = _rs_mod.source(_qw_h_stale, _gf_EC.from_mapping(_qw_cfg), lambda: 0.5, lambda kw: False)[1]
     _rs_f_fn = _rs_mod.source(_qw_h_fresh, _gf_EC.from_mapping(_qw_cfg), lambda: 0.5, lambda kw: False)[1]
     _rs_s_cls = _w_mod.compressor_running(*_rs_s_fn())
@@ -4514,8 +4514,8 @@ try:
         _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state, **_qw_on}), _SlEntry(data={
             "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
         _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
-        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
-        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz))[1]
+        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4)
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False, _nh_cm._capture_whatif(_qs_c, _qs_hz, _qs_params, _FR_NOW))[1]
         _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
                             for x in (_qs_rec.inputs, _qs_what)]
 finally:
@@ -5918,7 +5918,8 @@ def _ff_cap(kw, flag="on", age=1.0, config=_FF_SILENT, polled=False):
     """The silent cap of a 4 kW pump, its draw ``kw`` (or Hz) and its silent flag ``flag`` stamped ``age`` min ago."""
     hass = FakeHass({"sensor.kw": _ff_at(str(kw), unit="kW"), "sensor.hz": _ff_at(str(kw), unit="Hz"),
                      **({} if flag is None else {"switch.silent": _ff_at(flag, age, polled)})})
-    return round(_qw_mod.silent_cap_kw(config, hass.states.get, 4.0, reader=_InReader(hass, config, now=lambda: _FR_NOW)), 6)
+    reader = _InReader(hass, config, now=lambda: _FR_NOW)
+    return round(_qw_mod.silent_cap_kw(config, hass.states.get, 4.0, measure=lambda: _qw_mod.measured_ceiling_kw(config, hass.states.get, 4.0, reader=reader)), 6)
 
 
 _ff_caps = {
@@ -5936,8 +5937,10 @@ R.check(
     _ff_caps == {"not silent": [3.6] * 4, "flag unread": [3.6] * 4, "flag pushed on once": [2.6, 2.6, 3.6], "silent, standby": [3.6] * 2,
                  "silent, running": [2.6, 2.4, 4.0], "at 0.6 kW, half the minimum, and under it": [2.4, 3.6], "by frequency": [2.8, 3.6, 3.6]}, repr(_ff_caps),
 )
-_ff_snap = _qw_mod.state_snapshot(_FF_SILENT, FakeHass({"switch.silent": FakeState("on")}).states.get)
-R.check("the what-if's snapshot carries the silent flag the ceiling reads", "switch.silent" in _ff_snap, repr(sorted(_ff_snap)))
+_ff_snap = {repr(flag): sorted(_qw_mod.state_snapshot({**_FF_SILENT, _in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: flag}, {}.get))
+            for flag in ("switch.silent", "binary_sensor.hp_night_mode_frequency_reduction_active", ["switch.silent"], {"a": 1}, None)}
+R.check("the what-if's snapshot carries the four night-mode registers of the package's own flag; another flag, and one stored as a list or a dict, has none",
+        [len(v) for v in _ff_snap.values()] == [0, 4, 0, 0, 0], repr(_ff_snap))
 
 # --- actuation-feedback r2: with no measurement the pump is not known to be off
 

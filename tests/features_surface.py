@@ -15941,7 +15941,7 @@ _w4931_audited = {
     "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
     "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
     "_async_update_data", "_pipeline", "async_diagnose_interval",
-    "async_simulate", "_held_solve",
+    "_price_ask", "_held_solve",
 }
 _w4931_run_wi_calls = [
     n for n in _w4931_ast.walk(_w4931_tree)
@@ -15964,7 +15964,7 @@ _w4931_be_ok = bool(_w4931_be_worker_calls) and all(
 )
 _w4931_sim_fn = next(
     n for n in _w4931_ast.walk(_w4931_tree)
-    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "async_simulate"
+    if isinstance(n, _w4931_ast.AsyncFunctionDef) and n.name == "_price_ask"
 )
 _w4931_sim_warns_raw = any(
     isinstance(n, _w4931_ast.Call) and isinstance(n.func, _w4931_ast.Attribute) and n.func.attr == "warning"

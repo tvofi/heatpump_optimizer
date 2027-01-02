@@ -556,7 +556,9 @@ sounds about right" into an informed decision.
 
 Each answer is a real optimization solve on the Home Assistant host. Both temperature sliders are debounced in the card on one shared timer, so two drags cannot race and report a stale price. The solve is also rate-limited in the integration, so dragging cannot trigger one per pixel. It
 runs against a *copy* of your configuration, so an exploratory drag never
-disturbs actual operation.
+disturbs actual operation. The copy is held to everything the plan itself is held
+to: a manual plan, the main fuse, the pump's learned capacity, free heat and a
+fired stove. An answer with nothing changed therefore costs the same as the plan.
 
 The overlay is a native `<dialog>` shown with `showModal()`, so it renders in
 the browser's top layer and cannot be clipped by a dashboard column or hidden

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:SolveReadings.passing CLAMP_DROP 206e7c36",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        now, always = (np.minimum(p_max if caps is None else caps, p_max) for caps in (self.caps, self.lasting_caps[0]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`now, always = ((p_max if caps is None else caps) for caps in (self.caps, self.lasting_caps[0]))`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

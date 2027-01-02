@@ -19841,7 +19841,7 @@ _adv_calls = []
 def _advisor_coord(payload_extra=None, **cfg):
     c = _t2_coord(main_fuse_amperes=20.0, main_fuse_phases=3, **cfg)
 
-    async def _fake_simulate(overrides, limited=True, base=None, steady=False):
+    async def _fake_simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         _adv_calls.append(overrides)
         return {
             "overrides": overrides,
@@ -19856,7 +19856,7 @@ def _advisor_coord(payload_extra=None, **cfg):
             **(payload_extra or {}),
         }
 
-    c.async_simulate = _fake_simulate
+    c._simulate_against = _fake_simulate
     return c
 
 _adv_calls.clear()
@@ -21700,7 +21700,7 @@ R.check(
 )
 # Wiring, pinned at the source level like the learner-ordering checks:
 # the relax must be gated on its flag, and the widenings reach a solve only
-# through its banded hubs.
+# through its hubs.
 _run_src = inspect.getsource(_Coord._floor_widening)
 _hubs_src = inspect.getsource(_Coord._solve_hubs)
 R.check(
@@ -21709,7 +21709,7 @@ R.check(
     < _run_src.find("open_window_relax_enabled")
     < _run_src.find("OPEN_WINDOW_RELAX_C")
     and "_learned.vent_cusum.tripped" in _run_src
-    and 0 < _hubs_src.find("if banded:") < _hubs_src.find("self._floor_widening()"),
+    and 0 < _hubs_src.find("away_mode.solve_bands(") < _hubs_src.find("self._floor_widening()"),
     "dropping the config gate or applying the relax outside a solve's bands "
     "must fail here, not in a February install",
 )
@@ -23589,7 +23589,7 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    all(s in inspect.getsource(_Coord._solve_record) for s in ("quiet_windows.tighten_caps(", "self._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
     and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
@@ -26614,7 +26614,7 @@ async def _fake_sim(overrides, limited=True, base=None, steady=False):
     }
 
 
-_ctile.async_simulate = _fake_sim
+_ctile._simulate_against = _fake_sim
 _next_main_solve(_ctile)
 _asyncio.run(_ctile._maybe_refresh_price_tile(_solve_record_now(_ctile)))
 R.check(
@@ -26622,7 +26622,7 @@ R.check(
     not price_tiles.book(_ctile),
 )
 _ctile2 = _t2_coord(price_tiles_enabled=True)
-_ctile2.async_simulate = _fake_sim
+_ctile2._simulate_against = _fake_sim
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
@@ -26642,17 +26642,17 @@ _ctile2_limited_seen = {}
 
 
 async def _fake_sim_route(overrides, limited=True, base=None, steady=False):
-    _ctile2_limited_seen["limited"] = limited
+    _ctile2_limited_seen["base"] = base is not None
     return {"rate_limited": False}
 
 
-_ctile2.async_simulate = _fake_sim_route
+_ctile2._simulate_against = _fake_sim_route
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
     "#1753: the tile solves through the user-limit-free path, so its turn "
     "is always spent",
-    _ctile2_limited_seen.get("limited") is False
+    _ctile2_limited_seen.get("base") is True
     and price_tiles.rotation(_ctile2).cursor == 2,
     str(_ctile2_limited_seen),
 )
@@ -26836,7 +26836,7 @@ _ctile3_route = {}
 
 
 async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, steady=False):
-    _ctile3_route["limited"] = limited
+    _ctile3_route["base"] = base is not None
     return {
         "monthly_cost_delta": -1.0,
         "monthly_held_cost_delta": -1.0,
@@ -26845,12 +26845,12 @@ async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, stead
     }
 
 
-_ctile3.async_simulate = _fake_sim_poison
+_ctile3._simulate_against = _fake_sim_poison
 _next_main_solve(_ctile3)
 _asyncio.run(_ctile3._maybe_refresh_price_tile(_solve_record_now(_ctile3)))
 R.check(
-    "#1753: the tile takes the limited=False path -- no borrow to restore",
-    _ctile3_route.get("limited") is False
+    "#1753: the tile asks against its record -- no borrow to restore",
+    _ctile3_route.get("base") is True
     and _coord_mod.whatif.state_for(_ctile3).answer is _marker3
     and _coord_mod.whatif.state_for(_ctile3).last_at == _stamp3
     and price_tiles.book(_ctile3),
@@ -26877,7 +26877,7 @@ async def _fake_sim_err(overrides, limited=True, base=None, steady=False):
     return {"error": "boom", "rate_limited": False}
 
 
-_ctile4.async_simulate = _fake_sim_err
+_ctile4._simulate_against = _fake_sim_err
 _next_main_solve(_ctile4)
 _asyncio.run(_ctile4._maybe_refresh_price_tile(_solve_record_now(_ctile4)))
 R.check(
@@ -28150,7 +28150,7 @@ def _dd_pushed(overrides):
     coord._prices = list(_svc_crash_coord._prices)
 
     coord._opt_config.peak_distinct_days = None
-    solved = coord._solve_hubs(4, banded=True)[0].peak_distinct_days
+    solved = coord._solve_hubs(4)[0].peak_distinct_days
     return solved, coord._opt_config.peak_distinct_days
 
 
@@ -28173,9 +28173,9 @@ def _dsp_pushed(learner):
     _asyncio.run(_ha_setup_entry(_integ, hass, entry))
     coord = entry.runtime_data
     coord._prices = list(_svc_crash_coord._prices)
-    never = coord._solve_hubs(4, banded=True)[0]
+    never = coord._solve_hubs(4)[0]
     _dsp_push_ds.record_for(coord).learner = learner
-    return never, coord._solve_hubs(4, banded=True)[0], coord._opt_config
+    return never, coord._solve_hubs(4)[0], coord._opt_config
 
 
 _dsp_push_d = _dsp_push_ds.Direction
@@ -32265,19 +32265,19 @@ async def _st_failures():
         out["fuse_failed"] = dict(coord._fuse_advisor)
     # And healthy: the fuse advisor's money is the answer's steady key.
     answers = []
-    real = coord.async_simulate
+    real = coord._simulate_against
 
     async def _spy(overrides, **kwargs):
         answers.append((kwargs, await real(overrides, **kwargs)))
         return answers[-1][1]
 
-    coord.async_simulate = _spy
+    coord._simulate_against = _spy
     try:
         coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
     finally:
-        del coord.async_simulate
+        del coord._simulate_against
     out["fuse_ok"] = (dict(coord._fuse_advisor), answers)
     return out
 
@@ -32313,7 +32313,7 @@ R.check(
     "the fuse advisor asks for the steady figure on the background path and "
     "publishes it as its money",
     len(_st_fuse_answers) == 1
-    and _st_fuse_answers[0][0].get("steady") is True and _st_fuse_answers[0][0].get("limited") is False
+    and _st_fuse_answers[0][0].get("steady") is True
     and isinstance(_st_fuse_answers[0][1].get(_ST_KEY), float)
     and _st_fuse.get("cost_delta_sek_month") == _st_fuse_answers[0][1][_ST_KEY],
     repr((_st_fuse, [(k, a.get(_ST_KEY), a.get("monthly_settled_cost_delta")) for k, a in _st_fuse_answers])),
@@ -32361,6 +32361,7 @@ async def _st_tiles():
         for label, age in (("same_instant", timedelta(0)), ("inside", clock - timedelta(seconds=1)),
                            ("at", clock)):
             _st_dt.freeze(start + age)
+            record = _solve_record_now(coord)
             before, stamp = seams.counts(), price_tiles.book(coord)["power_cap_75"]["computed_at"]
             for _ in names:
                 _next_main_solve(coord)
@@ -32668,24 +32669,21 @@ R.check(
 
 
 async def _st_user_band():
-    """The ``banded`` each ``_solve_hubs`` call of one user what-if was handed."""
-    coord = await _st_coord()
-    handed, real = [], coord._solve_hubs
-
-    def _spy(n_steps, *, banded, band=None):
-        handed.append(banded)
-        return real(n_steps, banded=banded, band=band)
-
-    coord._solve_hubs = _spy
-    answer = await _st_ask(coord, {"min_temp": 18.5})
-    return handed, "error" in answer
+    """The floor an empty user what-if solves under in economy, at home and in the plan's own record."""
+    floors, real = [], _st_cmod.whatif.scratch_copies
+    with _r9f13_mock.patch.object(_st_cmod.whatif, "scratch_copies", lambda *a: (got := real(*a), floors.append(got[0].min_temp))[0]):
+        for mode in (_st_cmod.MODE_ECONOMY, None):
+            coord = await _st_coord()
+            coord._mode = mode or coord._mode
+            floors.append(_solve_record_now(coord).config.min_temp)
+            await _st_ask(coord, {})
+    return floors
 
 
 _st_user_band_seen = _asyncio.run(_st_user_band())
 R.check(
-    "#1795: the card's what-if on a house that is not away reads the hubs "
-    "unbanded: economy's and an open window's widened floor are not in its price",
-    _st_user_band_seen[0] == [False] and not _st_user_band_seen[1],
+    "the card's what-if in economy solves under the plan's widened floor; null: at home both keep the configured one",
+    _st_user_band_seen[0] == _st_user_band_seen[1] < _st_user_band_seen[2] == _st_user_band_seen[3],
     repr(_st_user_band_seen),
 )
 # The weekday. With weekend temperatures a schedule holds other setpoints from
@@ -35787,7 +35785,7 @@ _G4_FUSE = {
     _g4_const.CONF_MAIN_FUSE_A: 16,
     _g4_const.CONF_MAIN_FUSE_PHASES: 1,
 }
-_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 4.2})
+_g4_c, _g4_runs = _g4_plan({**_G4_SILENT, **_G4_FUSE}, simulate={"power_cap_kw": 3.3})
 _g4_pmax = float(_g4_c._thermal_params.max_electrical_power)
 _g4_in = (
     _g4_window_steps(_g4_runs[0][1], len(_g4_runs[0][0]))
@@ -35811,10 +35809,10 @@ R.check(
 _g4_sim_caps = _g4_runs[1][0] if len(_g4_runs) > 1 else None
 _g4_sim_in = _g4_window_steps(_g4_runs[1][1], len(_g4_sim_caps)) if _g4_sim_caps is not None else []
 R.check(
-    "the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it",
+    "the what-if's caps: the derate in the window, the simulated 3.3 kW cap outside it",
     _g4_sim_caps is not None and 0 < len(_g4_sim_in) < len(_g4_sim_caps)
     and all(abs(float(_g4_sim_caps[i]) - 0.6 * _g4_pmax) < 1e-9 for i in _g4_sim_in)
-    and all(abs(float(_g4_sim_caps[i]) - 4.2) < 1e-9
+    and all(abs(float(_g4_sim_caps[i]) - 3.3) < 1e-9
             for i in range(len(_g4_sim_caps)) if i not in _g4_sim_in),
     f"{None if _g4_sim_caps is None else sorted(set(np.round(_g4_sim_caps, 4).tolist()))}",
 )
@@ -35832,15 +35830,13 @@ R.check(
     f"{[None if c is None else len(_g4_capped(c, _g4_pmax)) for c, _ in _g4_runs2]}",
 )
 # The null: the same window at fraction 1.0 hands both solves exactly what
-# an install without the options does -- the fuse cap, and no cap at all.
+# an install without the options does: the fuse cap.
 _g4_c3, _g4_runs3 = _g4_plan({_G4_WIN: "00:00-06:00", _G4_FRAC: 1.0, **_G4_FUSE},
                              simulate={"target_temp": 20.5})
 R.check(
-    "at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None",
+    "at fraction 1.0 the plan and the what-if get the bare fuse cap",
     len(_g4_runs3) == 2
-    and _g4_runs3[0][0] is not None
-    and {round(float(v), 9) for v in _g4_runs3[0][0]} == {3.68}
-    and _g4_runs3[1][0] is None,
+    and all(c is not None and {round(float(v), 9) for v in c} == {3.68} for c, _ in _g4_runs3),
     f"{[None if c is None else sorted(set(np.round(c, 4).tolist())) for c, _ in _g4_runs3]}",
 )
 
@@ -39442,10 +39438,10 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
+_wf_src = inspect.getsource(inspect.getmodule(_Coord).solve_record.limits_for) + inspect.getsource(inspect.getmodule(_Coord)._solve_readings)
 R.check(
     "the shadow solve inherits the block from the call snapshot, like every other live input",
-    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+    all(f"{b}=r.{b}" in _wf_src and f"{b}=signals.{b}" in _wf_src
         for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
@@ -40339,8 +40335,8 @@ async def _pt_degree_at_seam(room):
     out = {}
     for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
         # As the tile rotation asks: the steady figure for the cap alone.
-        answer = await coord.async_simulate(
-            dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides)
+        answer = await coord._simulate_against(
+            dict(overrides), base=record, steady="power_cap_kw" in overrides)
         out[name] = (price_tiles.monthly_figure(overrides, answer), answer.get("monthly_cost_delta"))
     return out
 
@@ -45875,18 +45871,16 @@ from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
 _g3_run = inspect.getsource(Coord._pipeline.func)
-_g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
+_g3_sim = inspect.getsource(Coord._price_ask) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
     "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
-    "async_simulate submits a picklable job, not a lambda",
+    "a what-if submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
-    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a))
-    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
-            for b in ("space_blocked", "dhw_blocked")),
+    and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a)),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -54429,12 +54423,12 @@ def _t3_tile(answer, **config):
     """Run one tile refresh against a stubbed simulation."""
     c = _t3_coord(price_tiles_enabled=True, **config)
 
-    async def simulate(overrides, limited=True, base=None, steady=False):
+    async def simulate(overrides, limited=True, base=None, steady=False, lasting=False):
         if isinstance(answer, Exception):
             raise answer
         return answer
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     return _t3_drive(c, "_maybe_refresh_price_tile", _solve_record_now(c))
 
 
@@ -75152,7 +75146,7 @@ for _r9egb1_iso_n, _r9egb1_iso_h in (
     for _i, _p in _r9egb1_mutables(_r9egb1_iso_h).items():
         _r9egb1_iso_live.setdefault(_i, f"{_r9egb1_iso_n}{_p[4:]}")
 _r9egb1_iso_rec = _solve_record_now(_r9egb1_iso)
-_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4, banded=False)
+_r9egb1_iso_base = _r9egb1_iso._solve_hubs(4)
 _r9egb1_iso_side = {}
 for _r9egb1_iso_n, _r9egb1_iso_o in (
         ("record.config", _r9egb1_iso_rec.config),
@@ -75387,9 +75381,9 @@ R.check(
 _r9egb1_v = _solve_coord()
 with_config(_r9egb1_v, {_r9egb1_const.CONF_PEAK_TARIFF_ENABLED: True})
 _r9egb1_v_now = dt_util.now()
-_r9egb1_v_off = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_off = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 _r9egb1_v._outage_recovery_until = _r9egb1_v_now + timedelta(hours=2)
-_r9egb1_v_on = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v_on = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
 R.check(
     "#1736 post-outage recovery prices a month with no peak reference from "
     "zero; outside recovery the term stays off (an infinite threshold)",
@@ -75794,9 +75788,7 @@ R.check(
     str((_ux5_occ, _ux5_plain_evt, _ux5_ok)),
 )
 _ux5_home = _r9egb1_coord()
-_ux5_home_cfg = _ux5_home._solve_hubs(
-    8, banded=_r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-)[0]
+_ux5_home_cfg = _ux5_home._solve_hubs(8)[0]
 _ux5_away = _r9egb1_coord(away=True)
 # The update resolves away before it publishes; a payload read before that
 # still shows the configured floor, which is the defect's own shape.
@@ -75806,8 +75798,7 @@ _ux5_away_view = _ux5_away._build_data_dict()
 _ux5_home_view = _ux5_home._build_data_dict()
 R.check(
     "UX-5 without a setback the what-if band and the published floor stay configured",
-    not _r9egb1_cmod._whatif_banded(_ux5_home._away_state)
-    and _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
+    _ux5_home_cfg.target_temp == _ux5_home._opt_config.target_temp
     and _ux5_home_cfg.min_temp == _ux5_home._opt_config.min_temp
     and _ux5_home_view["min_temperature"] == _ux5_home._opt_config.min_temp
     and "configured_min_temperature" not in _ux5_home_view,
@@ -75816,8 +75807,7 @@ R.check(
 R.check(
     "UX-5 during a setback the thermal view publishes the floor the plan uses "
     "and names the configured one beside it",
-    _r9egb1_cmod._whatif_banded(_ux5_away._away_state)
-    and _ux5_away_view["min_temperature"] == min(
+    _ux5_away_view["min_temperature"] == min(
         _ux5_away._opt_config.min_temp, _ux5_away._away_state.target_temperature)
     and _ux5_away_view["configured_min_temperature"] == _ux5_away._opt_config.min_temp
     and _ux5_away_view["min_temperature"] != _ux5_away_view["configured_min_temperature"],
@@ -86096,7 +86086,7 @@ def _al_coord(hass, **kwargs):
 
 def _al_bands(coord):
     """The comfort day band and floor the solve plans with, and away_active."""
-    cfg = coord._solve_hubs(8, banded=True)[0].in_force_at(dt_util.now())
+    cfg = coord._solve_hubs(8)[0].in_force_at(dt_util.now())
     return cfg.comfort_temp_day, cfg.min_temp, coord._away_state.active
 
 
@@ -86229,7 +86219,7 @@ async def _ls_tile_cancel():
             raise _ls_aio.CancelledError
         return {"monthly_held_cost_delta": -1.0, "min_room_temperature": 20.0}
 
-    coord.async_simulate = _sim
+    coord._simulate_against = _sim
     try:
         _next_main_solve(coord)
         await coord._maybe_refresh_price_tile(record)
@@ -93355,10 +93345,10 @@ _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
 _cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
+_cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
 _cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
-_cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
+_cpd_params_11 = _cpd_c._solve_hubs(8, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
     "top in the solve copy and never in the hub; eleven leave the copy on the hub's figures",
@@ -99056,13 +99046,19 @@ R.check(
 )
 import inspect as _hsr_inspect  # noqa: E402
 
+_hsrk_kept = []
+for _hsrk_then, _hsrk_now in (({"power": 3.0}, {}), ({}, {"power": 3.0})):
+    _hsr_record_reading(_hsrk_then)
+    _hsr_live._current_action = _hsrk_now
+    _hsrk_horizon = _hsr_live._forecast_arrays(_hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsr_ds.record_for(_hsr_live).solved_charge = bool(_hsrk_then)
+    _hsrk_got = sys.modules[Coord.__module__]._capture_whatif(_hsr_live, _hsrk_horizon, _hsr_live._thermal_params, _hsr_pss(datetime(2026, 1, 10, 12, 0, tzinfo=UTC)))
+    _hsrk_kept.append((_hsrk_got.solved_running, _hsrk_got.solved_charge))
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
-    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
-    "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
-    in _hsr_inspect.getsource(Coord._solve_record),
+    _hsrk_kept == [(True, True), (False, False)],
+    f"{_hsrk_kept}",
 )
 # The same reading tells the planner whether a hot-water charge runs now
 # (pump_signals.with_dhw_under_way): the scheduled solve's state carries it.
@@ -100337,7 +100333,7 @@ _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
 _mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
-_mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
+_mf_copy = _mf_c._solve_hubs(8, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
@@ -101209,8 +101205,8 @@ def _rl_whatif(c, overrides, field="min_temp_margins"):
     dt_util.freeze(_T5_NOW)
     try:
         horizon = c._forecast_arrays(_T5_NOW)
-        config, params, state = c._solve_hubs(len(horizon.prices), banded=False)
-        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon))[1].limits, field)
+        config, params, state = c._solve_hubs(len(horizon.prices))
+        return getattr(c._whatif_solve(overrides, config, params, state, horizon, _T5_NOW, False, _p8_coord._capture_whatif(c, horizon, params, _T5_NOW))[1].limits, field)
     finally:
         dt_util.freeze(None)
 
