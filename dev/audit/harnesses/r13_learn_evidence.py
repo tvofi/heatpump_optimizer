@@ -7,7 +7,7 @@ COMMAND (either tree's root): PYTHONPATH=tests/hastub python3 dev/audit/harnesse
 ARMS: houses, the null control: no event, every kind of house; marks, one state in every third interval; flaps, the online flag
   dropping between every two reads; duty, a duty sensor whose word changes inside every interval, and how many of them are seen; window, an opening of 8 h in a settled house (loss times 1.75).
 EXPECT: houses equal on both trees, but for the scales that are still moving after they have settled; marks folds fall by the
-  intervals a state was inside; flaps folds fall by the first three hours and no more; duty folds equal, with more intervals seen.
+  intervals a state was inside (offline: for three hours, then it flaps); flaps folds fall by the first three hours and no more; duty folds equal, with more intervals seen.
 BASELINE 4989674191b5; Linux x86_64, 4 vCPU.
 """
 import os

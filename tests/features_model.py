@@ -17744,6 +17744,8 @@ _le_marks = {name: _le_stood(*case) for name, case in {
     "flaps three hours": ("pump_offline", 8, 180, range(25, 400, 30)), "flaps for longer": ("pump_offline", 9, 210, range(25, 400, 30)),
     "flaps, and stood at the opening read": ("pump_offline", 10, 240, range(25, 400, 30), (240,)),
     "flaps every second hour": ("pump_offline", 9, 210, (25, 145, 235)), "flapping that began over three hours after the last": ("pump_offline", 17, 450, (25, 206, 475)),
+    "flaps every third hour": ("pump_offline", 14, 360, (25, 205, 385)), "a fault every hour": ("pump_fault", 10, 240, (25, 85, 145, 205, 265)),
+    "a fault every second hour": ("pump_fault", 10, 240, (25, 145, 265)), "flaps, and a read found it inside the three hours": ("pump_offline", 9, 210, range(25, 400, 30), (90,)),
     "90 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.5), "100 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.7),
     "100 s of four hours": ("pump_offline", 9, 0, (20,), (), 30, 1.7), "five times 3 min of four hours": ("pump_offline", 9, 0, (20, 25, 30, 35, 40), (), 30, 3),
     "a minute of it in the sample": ("pump_offline", 3, 30, (31,)), "a defrost of 20 s": ("defrosting", 2, 0, (20,), (), 30, 0.3), "no known beginning": ("pump_offline", 2, 0, (20,), (), 30, None),
@@ -17754,6 +17756,7 @@ R.check("D7-s2-03: a state a read found since the sample opened refuses it, and 
         "flapping for three hours counts by its reads alone, a defrost counts however short, does not flap, and is looked for 30 minutes back",
         _le_marks == {"ended inside": True, "ended before it opened": False, "stood at its opening": True, "stood at the read before": False, "stands now": True,
                       "flaps three hours": True, "flaps for longer": False, "flaps, and stood at the opening read": True, "flaps every second hour": False, "flapping that began over three hours after the last": True,
+                      "flaps every third hour": False, "a fault every hour": False, "a fault every second hour": True, "flaps, and a read found it inside the three hours": True,
                       "90 s of a half hour": False, "100 s of a half hour": True, "100 s of four hours": False, "five times 3 min of four hours": True,
                       "a minute of it in the sample": False, "a defrost of 20 s": True, "no known beginning": True,
                       "a defrost in every interval": True, "a defrost 29 minutes ago": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")

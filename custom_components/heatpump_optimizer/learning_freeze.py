@@ -31,6 +31,7 @@ REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
 #: The one of ``Facts.signals`` that says nothing against the sensors.
 REASON_COOLING = "pump_cooling"
+REASON_OFFLINE = "pump_offline"
 REASON_VENTILATION = "ventilation"
 REASON_AWAY = "away"
 REASON_AWAY_RECOVERY = "away_recovery"
@@ -240,8 +241,10 @@ def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
 DEFROST_RECOVERY = timedelta(minutes=30)
 #: Of a sample's own length, what a state seen only between reads may have stood in it: the sample is not further off than that.
 STOOD_SHARE = 0.05
-#: A state that keeps passing between reads, never this long apart, for longer than this, is a signal that flaps.
+#: A state that keeps passing between reads for longer than this, hours, is a signal that flaps.
 FLAP_BLIND_H = 3.0
+#: ... where it passes at least this often, hours. Offline is the connection's word and not the pump's, so it may come seldom.
+FLAP_GAP_H, OFFLINE_GAP_H = 1.0, 3.0
 
 
 class Stood:
@@ -275,7 +278,7 @@ class Stood:
         A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
         self._at, stands = now, dict.fromkeys(standing, now)
         self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
-        back = {why: [(min(began, now), min(ended, now)) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]
+        back = {why: [(began, min(ended, now)) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]
                 for why, spans in self._passed.items()}
         self._passed = {why: spans for why, spans in back.items() if spans and why not in stands}
 
@@ -302,9 +305,9 @@ class Stood:
         stood = sum(max(0.0, utc_elapsed_seconds(ended, max(began, opened, key=utc_instant))) for began, ended in spans)
         if stood <= STOOD_SHARE * utc_elapsed_seconds(now, opened):
             return False
-        run = began = spans[-1][1]
+        run, gap = (began := spans[-1][1]), OFFLINE_GAP_H if why == REASON_OFFLINE else FLAP_GAP_H
         for _, ended in reversed(spans):
-            if utc_elapsed_seconds(began, ended) > FLAP_BLIND_H * 3600.0:
+            if utc_elapsed_seconds(began, ended) > gap * 3600.0:
                 break
             began = ended
         return utc_elapsed_seconds(run, began) <= FLAP_BLIND_H * 3600.0

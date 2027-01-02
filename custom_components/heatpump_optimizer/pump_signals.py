@@ -95,7 +95,7 @@ from .const import (
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
 )
 from .entry_config import EntryConfig
-from .learning_freeze import REASON_COOLING, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
+from .learning_freeze import REASON_COOLING, REASON_OFFLINE, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
 from .payload import (
     LINE_BACKUP_HEATER,
     LINE_DHW_BOOSTER,
@@ -113,7 +113,7 @@ _LOGGER = logging.getLogger(__name__)
 #: Freeze reasons this module can return, in the order they are tested.
 #: Reported through ``_learning_frozen`` and published in the diagnostics, so
 #: a starved learner names its cause instead of just going quiet.
-FREEZE_OFFLINE = "pump_offline"
+FREEZE_OFFLINE = REASON_OFFLINE
 FREEZE_FAULT = "pump_fault"
 FREEZE_COOLING = REASON_COOLING
 FREEZE_REASONS = (FREEZE_OFFLINE, FREEZE_FAULT, FREEZE_COOLING)
