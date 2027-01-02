@@ -20,13 +20,14 @@ Should be: no write while the duty served is not the plan's, as in v12.0.0, or t
 
 **N1, minor, heals itself; by reading. The first hours after the update, loop-reading (#5176).**
 A house with a slab only upstairs, radiators downstairs and a floor-return sensor starts from the slab temperature v12.0.0 took from the radiators' return, up to about 13 K over the room (slab_seed.py `recorded`, `kept`). The plan counts on that heat upstairs until the slab's own time constant has taken it away, some 6 to 12 hours. v12.0.0 does so all the time.
-The house loss v12.0.0 learned against that slab comes along; it moves 2 % per dark interval (fabric_learning.py 77), so it is right again after two or three winter nights.
+The house loss v12.0.0 learned against that slab comes along, and is then too high: heat that was never there had to be lost. It moves 2 % of the way per dark interval (fabric_learning.py 77), two an hour at the default cycle, so the error about halves each winter night. Until then the plan books more heat than the house needs; each new plan starts from the room as measured, so the room itself stays near its floor.
 
 **N2, low; proven by a probe with 75 stored records each way. Only v12.0.1 -> v12.0.0 -> v12.0.1.**
 v12.0.0 refuses an emitter record whose start lies outside 0.1 to 5.0 and learns that house afresh, without an error; what v12.0.1 had learned of the emitters is then gone (every house tried but the leaky one). Where the record survives, the second update reads it within 11 % at one sample and 5 % from three.
 
 **Smaller still, by reading; none needs a change now.**
 - Only where a solve takes a minute or more: one that lands early can end a charge the minimum leg carries through an idle step, as `solve_lead.held_kw` does not see that charge; and in the autumn night's first 02:45 quarter it reads the next held step one hour off (wall-clock addition).
+- The duty step sensor can file a step as `dhw-instead` though the optimizer itself kept the charge: duty_ledger.py `observe` takes a new plan object for a new plan, `duty_switch.carried` makes one on every pass, and once the leg is over the plan in hand says idle again. No notice reads it.
 - A mode chosen while a slow Off restore still runs wins, but the older restore can write a baseline value once over it; the next tick puts it right.
 - A heating block in force at the update is judged at once by the new, higher floor (#5108's purpose), so it can end at that moment.
 
