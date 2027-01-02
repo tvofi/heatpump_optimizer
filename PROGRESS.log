@@ -48,3 +48,4 @@
 1798864540 HB waits for done-cut
 1798864621 CKPT final tree pushed to wip; scoped gate running snapshot 051fc092d353
 1798864629 HB alive
+1798864661 HB waits for done-gate
