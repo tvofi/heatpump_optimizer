@@ -1,5 +1,6 @@
-Done
+INCOMPLETE
 Design review: revise 05ec43724dbec5442b00df608f9b541544ac77cc architecture-unsound
+The head moved to 5db77edc06e84f1dcd16341f2890698149be8fb7 when my time was up. That difference is not read, so this verdict is on 05ec43724d only. By a search, not a reading: the new note names `solve_lead` or `held_record` on 0 lines, the one judged here on none.
 
 # Design review of the power loop, round 2, made beside the designer
 One point sends it back: one line of code, one test, one line of the harness. ADR-R13-002 allows no third review, so it can as well be the builder's first failing test (`decision: orchestrator`). The rest are carries. Full text with the same letters: FOUND.md.
@@ -35,3 +36,5 @@ One point sends it back: one line of code, one test, one line of the harness. AD
 
 ## Unread
 The newest heads of the write door and the hold ledger against what the note needs of them; honest saving, day record, quick solve, the what-if page; the spike's asks script beyond its figures.
+
+Left: read 05ec43724d to 5db77edc06 against point 1 and give the verdict on that head; then the parts under Unread.
