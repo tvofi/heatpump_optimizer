@@ -1604,11 +1604,11 @@ def _with_group_continuation(
         return cands
     law = partial(pair[1])
     batch = partial(lambda *a, **k: law.func(*a, **k), *law.args, **law.keywords)
-    opt._floor_l1_scale = 1.0 / len(zone_table(params))
+    opt._floor_l1_scale, opt._source_eased = 1.0 / len(zone_table(params)), opt._source_limited
     try:
         best = _multi_start_minimize(pair[0], cands, bounds, args, maxiter, batch, free_batch=partial(batch, held=False))
     finally:
-        opt._floor_l1_scale = 1.0
+        opt._floor_l1_scale, opt._source_eased = 1.0, False
     return [np.asarray(best.x, dtype=float), cands[first]]
 
 

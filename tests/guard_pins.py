@@ -15524,6 +15524,14 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         NS(model=NS(params=NS(several_zones=True)), _source_limited=limited, _breach_width_k=0.0, _source_eased=False), flat[2], flat[1], flat[0], 5, width=0.0)]]
         for limited in (False, True))
     out["optimizer _with_continuation: a width of zero moves starts for a limited source alone"] = (still, moves) == ([False], [True])
+    eases = []
+    for limited in (False, True):
+        seen, grouped = set(), NS(model=NS(params=NS(several_zones=True)), _source_limited=limited, _source_eased=False, _floor_l1_scale=1.0)
+        law = (lambda x: seen.add(grouped._source_eased) or float(np.sum(x)), lambda rows, held=True: np.sum(rows, axis=1))
+        with mock.patch.object(om, "zone_table", lambda p: (0, 1)):
+            om._with_group_continuation(grouped, 0, law, flat[1], flat[0], 5)
+        eases.append((seen, grouped._source_eased))
+    out["optimizer _with_group_continuation: eases a limited source alone, and only while it searches"] = eases == [({False}, False), ({True}, False)]
 
     # valve_store:833, 835, 837 (nzone_flow_set emitter_evidence & FLOOR_FLOW_MAX_C clamp)
     zl = np.array([[0.2]])
