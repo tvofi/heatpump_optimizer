@@ -1,0 +1,7 @@
+PLAN SHA=04b1515cfc1898970e51d47c228030ee41f2e3e3 MB=4a56951fdb79024aee6ab0f2222a0be2eccc716f workers=2 fast=27 card=3 heavy=14 tail=2
+[12:49:00] tests/env_drift.py --claims-only rc=0 1s | claims hygiene: 4a56951fdb79024aee6ab0f2222a0be2eccc716f ok
+[12:49:36] tests/closure.py selftest rc=0 38s | ALL 188 closure shrink pins PASSED
+[12:51:50] tests/assistant.py rc=0 171s | ALL 217 assistant checks PASSED
+[12:54:34] tests/block_duty.py rc=0 163s | ALL 286 BLOCK DUTY CHECKS PASSED
+[12:54:39] tests/boost_duration.py rc=0 6s | ALL 75 BOOST DURATION CHECKS PASSED
+[13:00:34] tests/backtest.py rc=0 658s | ALL 25 BACKTEST CHECKS PASSED

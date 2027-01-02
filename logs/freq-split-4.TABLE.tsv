@@ -1,0 +1,7 @@
+script	exit_code	count_line	seconds	machine
+tests/env_drift.py --claims-only	0	claims hygiene: 463533c559bff0b71d7bbfaf04ce4f56f1624565 ok	1	hpo-burst3
+tests/closure.py selftest	0	ALL 188 closure shrink pins PASSED	11	hpo-burst3
+tests/backtest.py	0	ALL 25 BACKTEST CHECKS PASSED	115	hpo-burst3
+tests/block_duty.py	0	ALL 286 BLOCK DUTY CHECKS PASSED	24	hpo-burst3
+tests/boost_duration.py	0	ALL 75 BOOST DURATION CHECKS PASSED	1	hpo-burst3
+tests/class_ratchet.py	0	RESULT classes=27 controls_run=25 void=1 failed=0	112	hpo-burst3

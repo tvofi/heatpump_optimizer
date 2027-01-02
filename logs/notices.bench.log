@@ -1,0 +1,11 @@
+PLAN SHA=6a407a5f0d3ff32e03dae940ebb25a958358d17a MB=4a56951fdb79024aee6ab0f2222a0be2eccc716f workers=4 fast=26 card=3 heavy=14 tail=2
+[12:48:06] tests/env_drift.py --claims-only rc=0 2s | claims hygiene: 4a56951fdb79024aee6ab0f2222a0be2eccc716f ok
+[12:48:28] tests/closure.py selftest rc=0 24s | ALL 188 closure shrink pins PASSED
+[12:48:43] tests/boost_duration.py rc=0 15s | ALL 75 BOOST DURATION CHECKS PASSED
+[12:50:29] tests/assistant.py rc=0 145s | ALL 217 assistant checks PASSED
+[12:51:31] tests/block_duty.py rc=0 205s | ALL 286 BLOCK DUTY CHECKS PASSED
+[12:58:41] tests/config_flow_steps.py rc=0 492s | ALL 1451 checks PASSED
+[12:58:55] tests/debug_collect.py rc=0 14s | ALL 238 DEBUG COLLECT CHECKS PASSED
+[12:59:15] tests/deployment_shape.py rc=0 20s | ALL DEPLOYMENT SHAPE CHECKS PASSED
+[12:59:42] tests/class_ratchet.py rc=0 659s | RESULT classes=27 controls_run=25 void=1 failed=0
+[13:00:11] tests/backtest.py rc=0 727s | ALL 25 BACKTEST CHECKS PASSED
