@@ -13,4 +13,4 @@ The brief's points
 - 117 pins: not a block, as briefed. Carry: dismissed: another seat's ledger files
 
 Docs: what an added or removed sensor or meter resets | replac, adding, removing, meter, flow sensor, return, reset, restart | docs/how-it-works.md:1296, docs/configuration.md:2152
-Runs at the exact head, whole: features.py did not finish here (no failure in the checks it printed); features_model.py 1331, entities.py 3529, doc_claims.py 493, structure.py passed, exit 0 each. Not run: gate, prepr; red history not read.
+Runs at the exact head, whole: features.py 6456 checks, features_model.py 1331, entities.py 3529, doc_claims.py 493, structure.py passed, exit 0 each. Not run: gate, prepr; red history not read.
