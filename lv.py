@@ -30,3 +30,40 @@ class NoNetwork:
         C.pull_prices, K._fetch_tibber_prices = down, REAL_PRICES
     def __exit__(self, *a):
         C.pull_prices, K._fetch_tibber_prices = self.pull, self.fetch
+
+import contextlib, copy, pickle
+CACHE = Path(os.environ.get("LV_CACHE", "/srv/ci/fix/lv-life-work/cache"))
+
+def canned(kind):
+    """Every solve after the first answers with that first plan: what a probe of saves and awaits needs of one."""
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / f"{ROOT.name}-{kind}.pkl"
+    real = C._await_optimize
+    async def solve(hass, optimizer, inputs):
+        await asyncio.sleep(SOLVE_S[0])
+        if not f.exists():
+            plan = await real(hass, optimizer, inputs)
+            tmp = f.with_suffix(f".{os.getpid()}")
+            tmp.write_bytes(pickle.dumps(plan)); tmp.replace(f)
+        return pickle.loads(f.read_bytes())
+    C._await_optimize = solve
+SOLVE_S = [0.0]
+
+@contextlib.contextmanager
+def no_refresh():
+    """Set-up with the refreshes it asks for left out: no solve at all."""
+    real = K.async_request_refresh
+    async def nothing(self, *a, **k):
+        return None
+    K.async_request_refresh = nothing
+    try:
+        yield
+    finally:
+        K.async_request_refresh = real
+
+def inline_model_work():
+    """Model work runs in this process: the worker's own start is not what a probe of the books needs."""
+    async def inline(hass, fn, *a):
+        await asyncio.sleep(0)
+        return fn(*a)
+    C._await_off_loop = inline

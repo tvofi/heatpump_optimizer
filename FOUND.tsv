@@ -1,2 +1,3 @@
 time_utc	head	finding	kind	settled_by	how_checked
 2027-01-02T00:45Z	c0ea6fb6b4	L1: a failed set-up writes the outage heartbeat (last_tick) as now, so the retry after a power cut opens no staggered recovery and no hot-water hold	blocking		p1_outage.py
+2027-01-02T01:00Z	c0ea6fb6b4	L2: the interval booked at a run's end has no replayed hybrid fuel, so one reload or stop makes the month's saving not counted on a hybrid-source house	blocking		p2_hybrid.py
