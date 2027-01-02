@@ -4,11 +4,11 @@ Closes #5761
 
 ## Head
 
-(not final)
+71d1e76df450a3cf8c709635dac18858122c1b5d
 
 ## Mutation proof
 
-Main's production code under this head's tests/features_surface.py: six checks fail ("card reads zones, which the plan sensor does not publish", the five zone-row checks) and the script then stops at the missing `rooms.zones_published`. Pins: see the mutation ledger rows in this diff.
+Main's production code under this head's tests/features_surface.py: six checks fail ("card reads zones, which the plan sensor does not publish", the five zone-row checks) and the script then stops at the missing `rooms.zones_published`. Mutation pins for 13 new sites are not yet judged (PINS.txt on the result ref).
 
 ## Null control
 

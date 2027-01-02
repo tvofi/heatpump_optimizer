@@ -1,0 +1,17 @@
+Unjudged mutation sites at handoff-wip/r13-nzone-publish 71d1e76df450a3cf8c709635dac18858122c1b5d, against 4989674191b5ee3234660bd0163b33c0d2ca9c96.
+Judged: 0 of 13. Command: python3 tests/mutation_table.py --scope changed --base 4989674191b5ee3234660bd0163b33c0d2ca9c96 --pin-killed --jobs 2, then --max 0.
+
+custom_components/heatpump_optimizer/away.py:floor_widening BOOLOP cf3c6b68 | line 523 | relax = window_open and config.open_window_relax_enabled
+custom_components/heatpump_optimizer/away.py:held_at RETURN_DEL e7b35871 | line 536 | return replace(opt_config, holiday_dates=holidays, **fields).in_force_at(now)
+custom_components/heatpump_optimizer/inputs.py:read_room RETURN_DEL a9ab53c4 | line 1536 | return RoomReading(entity_id, value, target, calling, mode, reading.problem, reading.age_minutes)
+custom_components/heatpump_optimizer/inputs.py:read_groups GUARD_OFF 9ba046dd | line 1555 | if group.sensor_entity:
+custom_components/heatpump_optimizer/inputs.py:read_groups GUARD_OFF dc2027e9 | line 1558 | elif not i:
+custom_components/heatpump_optimizer/inputs.py:read_groups RETURN_DEL 437e5149 | line 1564 | return seen
+custom_components/heatpump_optimizer/published_plan.py:_zone_columns GUARD_OFF ea31f47e | line 96 | if not result.zone_temps:
+custom_components/heatpump_optimizer/rooms.py:zones_published GUARD_OFF 04bb0e90 | line 150 | if not groups:
+custom_components/heatpump_optimizer/rooms.py:zones_published CMP_BOUND 1e7533c7 | line 157 | read_c, age, problem = seen[i] if i < len(seen) else (None, None, None)
+custom_components/heatpump_optimizer/rooms.py:zones_published CMP_BOUND 0f641a77 | line 168 | "heated": group.emitter_share > 0.0,
+custom_components/heatpump_optimizer/rooms.py:zones_published RETURN_DEL 228d2de5 | line 176 | return {"zones": rows}
+custom_components/heatpump_optimizer/sensor.py:_zone_attributes GUARD_OFF 1aaf1594 | line 1511 | if plan_key != "space_plan" or not (rows := data.get("zones")):
+custom_components/heatpump_optimizer/sensor.py:_zone_attributes RETURN_DEL ee36ce57 | line 1514 | return {"zones": rows, **({"zone_forecast": series} if series else {})}
+total 13
