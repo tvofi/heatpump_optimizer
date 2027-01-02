@@ -12582,9 +12582,9 @@
    "hot_files": [],
    "brief": "A mixing valve's outlet thermometer that reads low moves the learned curve shift down, so the plan gets dearer and the rooms colder; this came with v12.0.0. The builder's state and harnesses are on probe/pre-t-fix-r13-outlet-offset and its code on handoff-wip/r13-outlet-offset. It joins the seam readings and the learner laws without a second owner of one fact.",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "",
-    "commit": null,
+    "commit": "8e8e37da242ca624f510ee9381482187c02f72ae",
     "last_step": "",
     "next_step": "approved at 729488a8b6c9; pull request being opened",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-FIX-TWO-FLOOR-VALVE, R13-EMITTER-KNOWN): a released fault with a builder already at work and no group",
