@@ -35,3 +35,4 @@
 1798851232 CKPT H1 of the live review repaired at 13a949ad93; final gate and pins running snapshot c9ce9875fed6
 1798851270 HB alive
 1798851533 HB waits for done-pinA
+1798851806 HB waits for done-matrix
