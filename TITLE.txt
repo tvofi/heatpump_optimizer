@@ -1,0 +1,1 @@
+fix: one owner each for prices, weather and the event detectors; no plan stands on an invented 5 degrees
