@@ -61,6 +61,7 @@ from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_POWER_LIMIT_ENTITY,
     CONF_POWER_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES,
@@ -387,6 +388,12 @@ def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
     return entity_id in known
 
 
+#: Keys a person's own automation writes, and the domains it writes them in. Writing a helper's value again is how
+#: it is renewed, which :func:`source_polls` would read as a source that polls.
+HELPER_WRITTEN_KEYS: frozenset[str] = frozenset({CONF_POWER_LIMIT_ENTITY})
+HELPER_DOMAINS: frozenset[str] = frozenset({"input_number", "number"})
+
+
 def age_limit_for(
     owner: Any, key: str, entity_id: str, state: Any, scale: float = 1.0
 ) -> float | None:
@@ -397,7 +404,7 @@ def age_limit_for(
     :data:`~.const.INPUT_ON_CHANGE_MAX_AGE_MINUTES`, because its age measures
     how still the value is rather than whether the source is alive.
     """
-    on_change = not source_polls(owner, entity_id, state)
+    on_change = key in HELPER_WRITTEN_KEYS and entity_id.split(".")[0] in HELPER_DOMAINS or not source_polls(owner, entity_id, state)
     return max_age_for(key, scale, on_change=on_change)
 
 
