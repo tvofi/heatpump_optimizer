@@ -93141,7 +93141,7 @@ R.check(
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "carried", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "carried", "detach",
-                     "drop_run", "heating_level_kw", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "drop_run", "heating_level_kw", "learned_payload", "note_asked", "note_charge", "note_mode_write", "note_pass", "planner_fields",
                      "record_for", "restore_learned", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
