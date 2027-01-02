@@ -244,6 +244,7 @@ from heatpump_optimizer import climate as _climate_platform
 from heatpump_optimizer import entity as _entity_base
 from heatpump_optimizer import datetime as datetime_mod
 from heatpump_optimizer import switch as _switch_platform
+from heatpump_optimizer import calendar as _calendar_platform
 
 for _module, _expected in (
     (sensor, 0),
@@ -252,6 +253,7 @@ for _module, _expected in (
     (_climate_platform, 1),
     (_switch_platform, 1),
     (datetime_mod, 1),
+    (_calendar_platform, 0),
 ):
     _platform_name = _module.__name__.rsplit(".", 1)[-1]
     R.check(
@@ -1422,14 +1424,14 @@ for _plat in ("switch", "binary_sensor"):
 
 _arch_diagram = _re.search(
     r"(\d+) entities<br/>(\d+) sensors, (\d+) binary sensors,<br/>"
-    r"(\d+) buttons, (\d+) switches,<br/>(\d+) climate, (\d+) datetime",
+    r"(\d+) buttons, (\d+) switches,<br/>(\d+) climate, (\d+) datetime, (\d+) calendar",
     _arch,
 )
 _arch_diagram_want = [
     _total_entities,
     *(
         _platform_counts[p]
-        for p in ("sensor", "binary_sensor", "button", "switch", "climate", "datetime")
+        for p in ("sensor", "binary_sensor", "button", "switch", "climate", "datetime", "calendar")
     ),
 ]
 R.check(
@@ -4176,7 +4178,7 @@ def _p2_registry(sources):
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
                 # R13: the what-if's snapshot copies both stamps for state_stamp to read.
-                "quiet_windows.py::_held":
+                "quiet_windows.py::_copied_state":
                     "copies a State's stamps into plain data a paced turn can "
                     "keep; it decides no age, and the readers of the copy go "
                     "through state_stamp as they do on a live state",
@@ -7481,7 +7483,7 @@ for _coord in (_healthy, _broken):
 # entity nobody thought to name cannot sit this sweep out either.
 _dead_when_healthy = []
 _alive_when_broken = []
-for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod):
+for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod, _calendar_platform):
     for _entity in collect(_module, coordinator=_healthy):
         if not _entity.available:
             if type(_entity).__name__ == "MonthlySavingsSensor":
@@ -14587,14 +14589,14 @@ _ACT_EXEMPT = {
 }
 _ACT_NAMES = set(_ACT_ROWS) | set(_ACT_EXEMPT) | {"async_toggle"}
 _act_platforms = {m.__name__.rsplit(".", 1)[-1] for m in (
-    sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod)}
+    sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod, _calendar_platform)}
 R.check(
     "the action sweep reaches every platform the integration forwards",
     _act_platforms == set(platform_list),
     f"swept={sorted(_act_platforms)} forwarded={sorted(platform_list)}",
 )
 _act_lag, _act_unrowed, _act_ran = [], [], 0
-for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod):
+for _module in (sensor, binary_sensor, button, _climate_platform, _switch_platform, datetime_mod, _calendar_platform):
     for _proto in collect(_module):
         _cls = type(_proto)
         _own = {
@@ -16511,6 +16513,7 @@ _named_entities = (
     + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
+    + [("calendar", c) for c in collect(_calendar_platform)]
 )
 
 # Every entity resolves its display name through the translation files. The
@@ -16918,6 +16921,9 @@ _PINNED_OBJECT_IDS = {
         learning_finalize_debug learning_measure_power_response learning_reset_comfort_weight
         learning_reset_heat_loss learning_run_system_identification optimize_now
         prediction_diagnose_last_interval
+    """,
+    "calendar": """
+        heating_plan
     """,
     "datetime": """
         away_return

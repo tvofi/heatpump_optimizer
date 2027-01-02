@@ -705,7 +705,7 @@ class HeldState:
     last_reported: datetime | None
 
 
-def _held(entity_id: str, live: Any) -> HeldState | None:
+def _copied_state(entity_id: str, live: Any) -> HeldState | None:
     return None if live is None else HeldState(
         entity_id, live.state, dict(live.attributes), getattr(live, "last_updated", None), getattr(live, "last_reported", None))
 
@@ -720,7 +720,7 @@ def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -
     prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))
     if prefix:
         ids.update(night_mode_write_ids(prefix).values())
-    return {eid: _held(eid, get_state(eid)) for eid in sorted(ids)}
+    return {eid: _copied_state(eid, get_state(eid)) for eid in sorted(ids)}
 
 
 def _parse_spec_pair(
