@@ -697,9 +697,9 @@ def _room_over(
     house that cools faster than the model says, so the walk is in weather that much colder."""
     floors = np.atleast_2d(h.temp_min_bounds)
     h = replace(h, outdoor_temps=h.outdoor_temps - _RUN_UP_LOSS * np.maximum(np.min(floors, axis=0) - h.outdoor_temps, 0.0))
-    walk_of, *scored, _ = opt._solve_objectives(h)
-    headroom = _space_scope(
-        opt, h, None, np.zeros(h.n_steps) if tank is None else tank, opt.model.params.max_electrical_power, *scored)[0]
+    walk_of, objective, objective_batch, _ = opt._solve_objectives(h)
+    beside = np.zeros(h.n_steps) if tank is None else tank
+    headroom = _space_scope(opt, h, None, beside, opt.model.params.max_electrical_power, objective, objective_batch)[0]
     heat = _shipped_and_received(opt, np.where(freed, headroom, space), tank, None)[2]
     over: np.ndarray = np.min(walk_of(heat, tank)["zone_air"][0, :len(floors), 1:] - floors, axis=0) - _HELD_AT_FLOOR_K
     return over

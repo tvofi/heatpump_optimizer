@@ -78,7 +78,8 @@ def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray]
     stretch with none is not the pins' doing and frees nothing. Where the first of them is at most ``run_on`` steps
     ahead, the off steps before it go too: a pump that runs now runs on into its run-up.
     """
-    off, freed = pinned_off(pins), np.zeros(len(pins), dtype=bool)
+    off: np.ndarray = pinned_off(pins)
+    freed = np.zeros(len(pins), dtype=bool)
     edges, steps = np.flatnonzero(np.diff(short, prepend=False, append=False)), np.arange(len(pins))
     for first, end in zip(edges[::2], edges[1::2]):
         inside, before = off & (steps >= first) & (steps < end), np.flatnonzero(off[:first])[::-1]
