@@ -13,14 +13,20 @@ L1 to L9 of the first review are not repeated. Main means the merge base 4989674
 - **It reaches the home with the loss learner too.** Eight clear April days at 50 N (unseen 4 60 8 50 c learn), head: -1.64 -0.82 -0.71 -0.66 -0.60 -0.61 -0.59 -0.57 C, alarm after day 5, rollback to the snapshot of 3 April, while the scale bends to 0.71. Merge base, same run: -0.11 falling to -0.07, no alarm, the same scales. So five clear days in a row are enough in any home without a solar source.
 - C1 is in the inbox of the builder since about 01:45Z.
 
+**C2, BLOCKING: coming and going on workdays raises the drift alarm on a right model in a light house.**
+- Who: a commuter whose away indicator is a person (docs/configuration.md:674), no return time given, in a house with half the default heat capacity (room 5, slab 2.5 kWh/K), in the dark season, or all year where the sun is unknown (C1).
+- Where: leaving moves the solve to the away target at once (away.py, _setback_target and solve_bands). Nothing voids the promises filed before (void_pending is called at coordinator.py:4179 and 7192 only, neither for away), and away is no reason to refuse a room sample (learning_freeze.py:80, 159-160, off_plan at 203). _file_lead_predictions files promises while away as at any other time (it does not name away).
+- What happens (probe c3_commuter.py work 1 10 59 o 0.5: real solver, right model, perfect forecast, away 08 to 17 Monday to Friday, January, 59 N, overcast): 12-hour error per day Sun nothing, Mon -0.15, Tue -0.61, Wed -0.64, Thu -0.61, Fri -0.67, Sat -0.59 C, 1-hour error 0.00 throughout. Alarm: Sun 17: ALARM; automatic rollback takes the snapshot of 2027-01-03T12:00:00+00:00. The sign fits promises filed while away: they expect the house to go on cooling and meet a warm evening.
+- Compare: the default house in the same week reads -0.02 on Monday, then -0.16 to -0.17, no alarm. Not run: the same week at home as the null control, and the merge base in January. The merge base judges the one-step error, which is 0.00 here, so by reading it does not alarm.
+- What should happen: a change of the away state voids the open room promises, as a change to a mode that does not solve already does.
+
 ## Sibling places, untouched and also on main
 - S1, thermal_learning.py:988: the gate of the house loss learner takes an unknown sun as dark in the same way. Effect shown on the head by the two 12-day c2 runs: the learned scale falls to 0.79 and 0.71 in a house whose true scale is 1.00. That main has the same gate is by reading.
 - S2, tariff.py:277 (PeakTracker): any change of month closes the month. A clock set back over midnight on the 1st closes the new, almost empty month on top of the billed peaks of the old one. This is D14-s1-75 in its month form. By reading; rare.
 - S3, dhw_draws.py:74-83 (DrawStats.fold): any change of label or date closes the open occurrence, so a demand window over midnight is counted again when the clock flaps. By reading; very rare.
 
-## Suspicions, followed up; none blocks
+## Suspicion, followed up; does not block
 - U1, draw_range.py:781 _idle_raise_kw: the idle raise is now capped at the entered minimum, 0.5 kW with none entered, so a stand at or above the cap reads as running. Probe c4_idle_cap.py (the learned standby is given to it, not learned): minimum 0.3 kW and standby 0.35 kW gives 0.35 on the head and 0 on the merge base; none entered and 0.6 kW gives 0.6 and 0. Only a home that commands the flow set-point can learn such a standby: is_idle_reading has no upper limit, is_plan_idle_reading refuses a reading near the minimum. The comment at the function names the trade. Not followed: whether space_served drops the stand before it is booked as heat.
-- U2, a commuter whose away indicator is a person (docs/configuration.md:674): not confirmed. Away is no reason to refuse a room sample (learning_freeze.py:80, 159-160) and nothing voids the promises filed before leaving, so the watch does judge them. Probe c3_commuter.py, right model, away 08 to 17 on five workdays. January, 59 N, overcast, default house: -0.02 on Monday, then -0.16 to -0.17 C a day, no alarm; the errors of leaving and of coming home cancel. March, clear, Monday and Tuesday only: 4 long promises a day count, so the day says nothing. Half the heat capacity, January, rows so far, put in by a script: Sun nothing, Mon -0.15, Tue -0.61, Wed -0.64.
 
 ## Followed and found right, all by reading
 - Day change: the snapshot is taken before the day is judged and carries the last judged day; the health used is that of the closed day.
@@ -39,4 +45,4 @@ L1 to L9 of the first review are not repeated. Main means the merge base 4989674
 ## Homes
 - Walked: the default home with and without the loss learner, and the commuter (probe); a restart, the first day after v12.0.0 and one own change of the target (reading).
 - Not walked: a fixed-speed pump whose range is entered too wide, a tank with a 1 C sensor and daily draws, a buffer with 0.5 C steps or a throttling valve, two zones with one unheated, a home where nothing is written.
-LEFT: the 11 checks read in full and tried without their fix; U1 past running_kw; the rest of the light commuter house; the homes not walked.
+LEFT: C2 on the merge base and in the null week, and C2 as a note to the builder (only C1 was sent); the 11 checks read in full and tried without their fix; U1 past running_kw; the homes not walked.
