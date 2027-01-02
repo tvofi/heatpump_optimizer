@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g25",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-SEAM-NOTICES-join",
+  "pr": null,
+  "head": "6a407a5f0d3ff32e03dae940ebb25a958358d17a",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g25.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-notices-joined"
+  ],
+  "created_at": "2027-01-02T13:20:34Z"
+}
