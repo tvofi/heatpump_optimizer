@@ -24,6 +24,7 @@ feedback that the press landed rather than inviting a second one.
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import EntityCategory
@@ -41,7 +42,10 @@ from .coordinator import (
 )
 from .services import not_run_error
 from .solve_gate import async_optimize_now
-from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, off_the_action, publish_then_refresh
+from . import thermostat
+from .wishes import HOUSE
+from .zone_groups import zone_place
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -71,6 +75,8 @@ async def async_setup_entry(
         DiagnoseIntervalButton(coordinator, entry),
     ]
     buttons.append(DebugFinalizeButton(coordinator, entry))
+    groups = [zone_place(z.group_id) for z in coordinator.comfort_now().zones if z.heated]
+    buttons += [FeelButton(coordinator, entry, warmer, place) for place in groups or [HOUSE] for warmer in (True, False)]
     async_add_entities(buttons)
 
 
@@ -256,6 +262,25 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
                 translation_key="diagnose_interval_failed",
                 translation_placeholders={"entry_ids": self._entry.entry_id},
             ) from err
+
+
+class FeelButton(_OptimizerButtonBase):
+    """Too cold, or too warm: a degree on, for the rest of the day or the night (``thermostat.pressed_c``)."""
+
+    def __init__(
+        self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry, warmer: bool, place: str
+    ) -> None:
+        key = "too_cold" if warmer else "too_warm"
+        super().__init__(coordinator, entry, key if place == HOUSE else f"{key}_{place}", key if place == HOUSE else f"{key}_zone")
+        self._warmer, self._place = warmer, place
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return thermostat.view(self.coordinator, self._place)
+
+    async def async_press(self) -> None:
+        if await thermostat.press(self.coordinator, self._warmer, self._place):
+            publish_then_refresh(self)
 
 
 class DebugFinalizeButton(_OptimizerButtonBase):

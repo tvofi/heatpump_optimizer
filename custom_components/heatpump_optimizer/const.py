@@ -1894,6 +1894,7 @@ SERVICE_RUN_OPTIMIZATION: Final = "run_optimization"
 SERVICE_SET_MODE: Final = "set_mode"
 SERVICE_SET_THERMAL_PARAMS: Final = "set_thermal_parameters"
 SERVICE_SET_AWAY: Final = "set_away"
+SERVICE_SET_ROOM_TEMPERATURE: Final = "set_room_temperature"
 SERVICE_SET_BOOST: Final = "set_boost"
 
 # The buffer tank key is defined after the staleness table above, so its age

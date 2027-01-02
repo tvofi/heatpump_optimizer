@@ -7,18 +7,78 @@ steps that the room lift's share of that floor holds, and #5066 what raised it.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import NamedTuple
+import math
+from collections.abc import Callable, Sequence
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
 from .payload import (
-    RAISED_BY_FORECAST_MARGIN, RAISED_BY_MOLD_GUARD, RAISED_BY_NOTHING, RAISED_BY_ROOM_LIFT,
+    RAISED_BY_FORECAST_MARGIN, RAISED_BY_MOLD_GUARD, RAISED_BY_NOTHING, RAISED_BY_ROOM_LIFT, RAISED_BY_WISH,
     REASON_COMFORT_FLOOR, REASON_ROOM_FLOOR,
 )
 
+if TYPE_CHECKING:
+    from .optimizer import OptimizationConfig
+
 #: How far under its ceiling a floor is held, °C, so that a band never closes.
 BAND_GAP_C = 0.5
+#: Whose wish it is when it names no zone group.
+HOUSE = "house"
+
+
+class Asked(NamedTuple):
+    """What a person asked a room to be, °C, the instant it ends (None: when it is taken back), and how far
+    they turned it from the schedule of that moment. A turn down warms no hour, a turn up cools none."""
+
+    value: float
+    until: datetime | None
+    turned: float = 0.0
+
+    def moved_as(self, own: tuple[float, float], house: tuple[float, float]) -> float:
+        """What a wish for the house asks of a group; each of the two is (the step's scheduled figure, the day's).
+        The group moves as far as the house does in that step: upwards to no more than its own day, moved alike."""
+        there, by_day = (mine + self.value - its for mine, its in zip(own, house))
+        return there if self.turned < 0.0 else min(there, by_day)
+
+    def over(self, scheduled: float) -> float:
+        """The target of a step whose schedule says ``scheduled``."""
+        return min(scheduled, self.value) if self.turned < 0.0 else max(scheduled, self.value)
+
+    def floor(self, low: float, gap: float) -> float:
+        """The floor of a step: just under what was asked, else ``low``, the lowest temperature a person set."""
+        return low if self.turned < 0.0 else max(low, self.value - gap)
+
+
+class LoopTops(NamedTuple):
+    """How warm the one water loop makes each room by the end of a wish, °C, where its heat stops as the first room is at its own warmest (``zone_solver.with_loop``)."""
+
+    top_c: tuple[float, ...]
+    first: int = 0  # whose warmest it is
+
+    def of(self, rows: Sequence[int] | None) -> float:
+        """Of one room, or of a figure that stands for all: the one the heat reaches least."""
+        return min((self.top_c[k] for k in (range(len(self.top_c)) if rows is None else rows)), default=math.inf)
+
+
+def wanted(own: OptimizationConfig, when: datetime | None, says: Callable[[Any], tuple[float, float]]) -> Asked | None:
+    """What was asked of the room ``own`` at ``when``, inside its band: its own wish, else the house's moved to it (``Asked.moved_as``)."""
+    wish = next((w for name in own.asked_as if (w := own.asked.get(name)) is not None), None)
+    if wish is None or (wish.until is not None and (when is None or when.timestamp() >= wish.until.timestamp())):
+        return None
+    value = wish.value
+    if own.house is not None and own.asked_as[0] not in own.asked:
+        value = wish.moved_as(says(own), says(own.house.in_force_at(when)))
+    return wish._replace(value=min(max(value, own.min_temp), own.max_temp))
+
+
+def asked_of_step(own: OptimizationConfig, when: datetime | None, says: Callable[[Any], tuple[float, float]]) -> Asked | None:
+    """What a plan aims at of it: no more than the valve lets through, and than keeps every other room under its own warmest."""
+    wish = wanted(own, when, says)
+    if wish is None or wish.turned < 0.0:
+        return wish
+    return wish._replace(value=min(wish.value, own.asked_top_c, math.inf if own.asked_loop is None else own.asked_loop.of(own.asked_row)))
 
 
 def raised_floor(
@@ -59,6 +119,7 @@ class FloorRaise(NamedTuple):
     configured: np.ndarray  # °C, the band's own floor before any raise
     raised_by: np.ndarray  # ``payload.RAISED_BY_*``
     room_lifts: np.ndarray | None  # °C of the floor the room lift alone raised (#3616); None without a lift
+    unasked: np.ndarray  # °C, the floor the same solve would hold without a wish: what judges its plan reads
 
     def at(self, row: int, step: int) -> tuple[float, str]:
         """The configured floor and its raise at ``step``, of group ``row`` where each has its own."""
@@ -83,21 +144,23 @@ def raised_by(
 
 def solve_floor(
     low: np.ndarray, high: np.ndarray, margins: np.ndarray | None, unlifted: np.ndarray | None,
-    floors: np.ndarray | None, n_steps: int,
+    floors: np.ndarray | None, n_steps: int, scheduled: np.ndarray,
 ) -> tuple[np.ndarray, FloorRaise]:
     """:func:`raised_floor`'s floor and the record of its raise. ``unlifted`` is
-    ``margins`` less the room lift they carry, None without a lift."""
+    ``margins`` less the room lift they carry, None without a lift; ``scheduled`` is ``low`` less a wish."""
     held, comfort, mold = raised_floor(low, high, margins, floors, n_steps)
     lifts = None
     if unlifted is not None:  # >= 0: each step is monotone in the margins
         lifts = held - raised_floor(low, high, unlifted, floors, n_steps)[0]
-    return held, FloorRaise(low, raised_by(low, held, comfort, mold, margins if unlifted is None else unlifted), lifts)
+    by = raised_by(low, held, comfort, mold, margins if unlifted is None else unlifted)
+    by = np.where((low > scheduled) & (by != RAISED_BY_MOLD_GUARD), RAISED_BY_WISH, by)
+    return held, FloorRaise(scheduled, by, lifts, raised_floor(scheduled, high, margins, floors, n_steps)[0])
 
 
 def stacked_raises(raises: Sequence[FloorRaise]) -> FloorRaise:
     """The zone groups' raises as one, a row per group; all have a lift or none has."""
-    configured, by, lifts = zip(*raises)
-    return FloorRaise(np.array(configured), np.array(by), None if lifts[0] is None else np.array(lifts))
+    configured, by, lifts, unasked = zip(*raises)
+    return FloorRaise(np.array(configured), np.array(by), None if lifts[0] is None else np.array(lifts), np.array(unasked))
 
 
 def mark_room_floor(

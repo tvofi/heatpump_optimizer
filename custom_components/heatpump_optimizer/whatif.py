@@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
     ("comfort_weight", float),
     ("day_start_hour", int),
     ("day_end_hour", int),
+    ("asked", dict),  # the wish's own price: the plan without it
     ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
 )
 OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
@@ -258,8 +259,9 @@ def reference_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[Any, An
 
     Each side is an unsolved optimizer and its inputs, built at one instant
     from one set of arrays. Model work, shipped off the loop (P10, D9-s1-04).
+    Nothing but the schedule: a wish is no part of a month.
     """
-    return tuple(o.reference_day(i) for o, i in (live, sim))
+    return tuple((type(o)(o.model, replace(o.config, asked={})) if o.config.asked else o).reference_day(i) for o, i in (live, sim))
 
 
 def schedule_days(live: tuple[Any, Any], sim: tuple[Any, Any]) -> tuple[float, float] | None:

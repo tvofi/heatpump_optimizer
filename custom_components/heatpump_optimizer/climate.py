@@ -22,6 +22,7 @@ from homeassistant.components.climate import (
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     MODE_AUTO,
@@ -35,6 +36,7 @@ from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, comman
 from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin
 from .entry_config import EntryConfig
+from . import thermostat
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -162,15 +164,14 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
 
     @property
     def native_target_temperature(self) -> float | None:
-        """Return the comfort target the user asked for.
+        """What a person asked for while that lasts, else the schedule's: theirs either way, never a solve's set-back.
 
         The optimizer's own per-step setpoint is deliberately not reported
         here: it moves every 15 minutes, so showing it made the thermostat
         card drift away from whatever the user had just dialled in. It stays
         available as the "Optimal Setpoint" sensor and the attribute below.
         """
-        target: float | None = self.coordinator.target_temperature
-        return target
+        return thermostat.shown_c(self.coordinator.comfort_now(), dt_util.now(), self.coordinator.plan_mode)
 
     @property
     def hvac_mode(self) -> HVACMode:
@@ -240,6 +241,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "solar_radiation_wm2": data.get("solar_radiation"),
             "dhw_setpoint": dhw_setpoint(data),
             **zone_setpoint_attributes(action),
+            **thermostat.view(self.coordinator),
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
@@ -280,11 +282,11 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     async def async_set_temperature(self, **kwargs: Any) -> None:
         temp = kwargs.get(ATTR_TEMPERATURE)
         if temp is not None:
-            _LOGGER.info("Target temperature set to %.1f°C", temp)
-            # Persisting the option reloads the entry, which re-optimizes and
-            # re-applies the plan. The comfort band runs first, and the
-            # thermostat override is recorded and saved before the write (#4457).
-            await self.coordinator.async_set_target_temperature(float(temp), override=True)
+            thermostat.refuse_outside(float(temp), self.coordinator.comfort_now())
+            if await thermostat.turn(self.coordinator, float(temp), dial=True) is not None:
+                publish_then_refresh(self)
+            else:  # what the app drew goes back to what is shown
+                self.async_write_ha_state()
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         mode_map = {

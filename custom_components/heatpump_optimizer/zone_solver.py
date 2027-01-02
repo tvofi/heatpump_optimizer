@@ -21,16 +21,17 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .batchmath import rounded_hinge, row_sums
-from .comfort_floor import BAND_GAP_C, FloorRaise
+from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise, LoopTops
 from .const import ECONOMY_ABSOLUTE_FLOOR
+from .drift import utc_elapsed_seconds
 from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
-from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
+from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_place, zone_temperatures
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig, _Horizon
@@ -232,11 +233,54 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
     held to, a mode and an override included; ``()`` on a house without groups.
     Where the plan reaches a return, each also has its own set-back fields for
     the steps before it (``away_band``)."""
-    own = tuple(replace(config, **_zone_fields(config, entry)) for entry in _entries(config))
+    # Its own wish, else the house's. The neighbours would pay for a zone without an emitter: it reads none.
+    own = tuple(replace(config, **_zone_fields(config, entry), house=config, asked_row=(k,), asked_as=(zone_place(zone.group_id), HOUSE) if zone.heated else ())
+                for k, (zone, entry) in enumerate(zip(config.zones, _entries(config))))
     if (gone := _until_return(config)) is config:
         return own
     return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
                  for after, entry in zip(own, _entries(gone)))
+
+
+def with_loop(
+    config: OptimizationConfig, p: ThermalParameters, state: ThermalState, outdoor: Sequence[float], now: datetime,
+) -> OptimizationConfig:
+    """``config`` with where the one loop ends a warmer wish (``comfort_floor.LoopTops``): what even heat from now to the
+    first end asked for makes of each room, and no more of it than brings the first one to its own warmest. Each room's
+    temperature is linear in that heat. Itself where nothing is asked, or one room is all there is."""
+    groups, rows = p.zone_groups or legacy_zone_groups(p), zone_table(p)
+    if len(rows) < 2 or not config.asked:
+        return config
+    lasts = min([config.horizon_hours, *(utc_elapsed_seconds(w.until, now) / 3600.0 for w in config.asked.values() if w.until is not None)])
+    mass, flow, steady, push = _even_heat(rows, zone_arrays(groups).emitter_share, p, float(np.mean(outdoor)))
+    n, per_step = len(rows), mass / config.dt_hours
+    step = np.linalg.inv(np.diag(per_step) + flow)
+    unheated, per_kw = np.concatenate(zone_state(p, state)), np.zeros(2 * n)
+    for _ in range(max(1, math.ceil(lasts / config.dt_hours))):
+        unheated, per_kw = step @ (per_step * unheated + steady), step @ (per_step * per_kw + push)
+    warmest = np.array([own.max_temp for own in zone_configs(config)] or [config.max_temp] * n)
+    heat = (warmest - unheated[:n]) / np.maximum(per_kw[:n], 1e-9)
+    return replace(config, asked_loop=LoopTops(tuple((unheated + max(heat.min(), 0.0) * per_kw)[:n].tolist()), int(heat.argmin())))
+
+
+def _even_heat(
+    rows: Sequence[Zone], share: np.ndarray, p: ThermalParameters, out_mean: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Every air, then every slab: mass, kWh/K, exchange, kW/K, what the weather and the gains give, and where 1 kW of the
+    loop goes, kW. A row without a slab has one that nothing feeds."""
+    n = len(rows)
+    mass = np.array([row.air_mass for row in rows] + [row.slab_mass if row.slab else 1.0 for row in rows])
+    flow, steady, push = np.zeros((2 * n, 2 * n)), np.zeros(2 * n), np.zeros(2 * n)
+    for k, row in enumerate(rows):
+        lost = row.ua * p.house_heat_loss_scale
+        steady[k], push[k + n if row.slab else k] = lost * out_mean + p.internal_gains * row.gain_share, share[k]
+        slab_kw = row.slab_transfer if row.slab else 0.0
+        flow[k, k] = lost + slab_kw + sum(kw for _, kw in row.neighbours)
+        flow[k, k + n] = flow[k + n, k] = -slab_kw
+        flow[k + n, k + n] = slab_kw
+        for j, kw in row.neighbours:
+            flow[k, j] = -kw
+    return mass, flow, steady, push
 
 
 def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> list[np.ndarray | None]:
@@ -406,6 +450,10 @@ def comfort_terms(
             np.multiply(b, b, out=b)
             near[start:stop] += w_q * row_sums(b)
     return weight * quadratic + weight * linear * breach_price, pull * weight * near
+
+
+def warmer_target(one: Target, other: Target) -> Target:
+    return tuple(map(max, one, other)) if isinstance(one, tuple) and isinstance(other, tuple) else max(one, other)  # type: ignore[type-var]
 
 
 def stores(zones: Sequence[Zone]) -> list[tuple[float, str, str]]:
@@ -607,4 +655,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
         temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
         floor_raise=None if h.floor_raise is None else FloorRaise(
-            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts)))
+            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts),
+            bound(h.floor_raise.unasked)))
