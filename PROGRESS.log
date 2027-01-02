@@ -47,3 +47,4 @@
 1798903478 CKPT clean series of six commits; suites and goldens running snapshot 8a331a6cfeef
 1798903497 HB waits for done-gold
 1798903856 HB alive
+1798903936 HB waits for done-gold
