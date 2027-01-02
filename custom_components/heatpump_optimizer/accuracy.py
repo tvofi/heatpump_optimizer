@@ -63,7 +63,7 @@ from .draw_range import (
 from .drift import stored_instant, utc_shift
 from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
 from .payload import Accuracy
-from .plan_echo import PlanEcho, take_restore
+from .plan_echo import PlanEcho
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1404,7 +1404,8 @@ class MeasuredCop:
         one where a watch owes it, and the probe starts over. A frozen or unread cycle since the last
         one (``refusal``) read no interval, nor does this one where not ``read`` (an experiment's: the
         step the last row earned is not taken inside it)."""
-        self.probe.restore_due |= take_restore(self.echo, self.echo_hot)
+        if self.echo.restore_due or self.echo_hot.restore_due:
+            self.echo.restore_due, self.echo_hot.restore_due, self.probe.restore_due = False, False, True
         return self.probe.owed_scale(
             configured, now, read and self.refusal not in (COP_REFUSED_FROZEN, COP_REFUSED_NO_POWER))
 

@@ -47,14 +47,6 @@ ECHO_EDGE = 0.01
 _LOW, _HIGH = math.log(COP_SCALE_MIN), math.log(COP_SCALE_MAX)
 
 
-def take_restore(*watches: PlanEcho) -> bool:
-    """Whether one of ``watches`` owes the configured scale; paid by this answer."""
-    owed = any(watch.restore_due for watch in watches)
-    for watch in watches:
-        watch.restore_due = False
-    return owed
-
-
 @dataclass
 class PlanEcho:
     """The watch: where the walk began, the running means, and what it found."""
