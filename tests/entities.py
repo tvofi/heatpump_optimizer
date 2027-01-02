@@ -49058,7 +49058,11 @@ R.check(
 # that seam is closed in price_model and pinned by tests/features.py.
 # D7-s2-61 emptied it: the two coordinator power reads now parse through
 # inputs.state_power_kw, so their float() is inputs.py's.
-_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {}
+_P8_ALLOWED: dict[tuple[str, str, str], tuple[str | None, str]] = {
+    ("off_restore.py", "shown", "float(on)"): (None, "a switch's flag as 1.0 or 0.0, which has no unit"),
+    ("write_door.py", "shows", "finite_float(getattr(state, 'attributes', {}).get(attribute, getattr(state, 'state', None)))"): (
+        None, "compared with the value just sent to the same entity, in the unit that entity takes"),
+}
 
 
 def _p8_state_obj(n, objs):
