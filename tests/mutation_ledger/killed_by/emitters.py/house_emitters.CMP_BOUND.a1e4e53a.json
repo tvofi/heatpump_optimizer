@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitters.py:house_emitters CMP_BOUND a1e4e53a",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    written = p.valve_flow_written and (p.emitter_evidence > 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`written = p.valve_flow_written and (p.emitter_evidence >= 0.0 or bool(p.emitter_output)) and evidence_stay(p) is None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
