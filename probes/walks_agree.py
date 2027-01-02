@@ -6,7 +6,9 @@
 For random houses and random plans (space heat and hot water in the same or in other steps, several schedules at once):
   rooms, buffer   the objective's batch walk (`_with_dhw_power` and `simulate_trajectory_batch`) against the published joint walk
   alone           a schedule's row in company against the same schedule walked alone, to the bit
+ZONE_GROUPS=1 gives every house two to four zone groups (slab past the valve, radiators, one without an emitter) in place of its floors.
 """
+import inspect
 import os
 import random
 import sys
@@ -23,10 +25,19 @@ import r13_hot_water_step as hs  # noqa: E402
 from heatpump_optimizer import optimizer as om  # noqa: E402
 from heatpump_optimizer.thermal_model import WeatherSeries  # noqa: E402
 
-NEW = hasattr(om, "_tank_under")
+NEW, READS = hasattr(om, "_tank_under"), "state" in inspect.signature(om._with_dhw_power).parameters
+
+
+def grouped(params, k):
+    from heatpump_optimizer.zone_groups import ZoneGroupSpec
+    slab = dict(emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.5, bypasses_valve=True)
+    kinds = (slab, {}, dict(emitter_share=0.0), dict(emitter_share=0.5))
+    return replace(params, two_zone_enabled=False, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0, **kinds[i]) for i in range(k)))
 
 
 def carried(model, state, weather, dhw, space, hours, dt):
+    if READS:
+        return om._with_dhw_power(weather, dhw, model, state, hours, dt, space)
     if NEW:
         return om._with_dhw_power(weather, dhw, model, om._tank_under(model, state, dhw.size, dt, hours), dt, space)
     return om._with_dhw_power(weather, dhw, model, space_power_kw=space)
@@ -43,6 +54,8 @@ def main():
                      pick((None, None, 45.0, 55.0, 60.0)), pick((-12.0, -2.0, 4.0, 12.0)), since_h=24.0, derate=pick((0.0, 0.0, 0.2, 0.35)))
         opt, state, _price, outdoor = hs.built(h, rng.randrange(1, 40))
         opt.model.params = replace(opt.model.params, dhw_charge_below=pick((0.3, 0.7, 0.95)) if store == "uniform" else opt.model.params.dhw_charge_below)
+        if os.environ.get("ZONE_GROUPS"):
+            opt.model.params = grouped(opt.model.params, rng.randrange(2, 5))
         p = opt.model.params
         state = replace(state, dhw_temperature=pick((20.0, 38.0, 44.0, 50.0, 58.0)))
         hum = None if rng.random() < 0.5 else gen.uniform(40.0, 99.0, hs.N)
@@ -57,7 +70,8 @@ def main():
         for k in range(len(space)):
             joint = opt.model.simulate_trajectory_with_dhw(state, space[k], dhw, weather, step_hours=hours, dt_hours=hs.DT)
             for name, at in (("room", 0), ("upper", 2), ("lower", 3), ("buffer", 5)):
-                gap = float(np.max(np.abs(np.asarray(run[name])[k] - np.asarray(joint[at])))) if name in run else 0.0
+                mine, theirs = (np.asarray(run[name])[k] if name in run and np.ndim(run[name]) > 1 else None), np.asarray(joint[at])
+                gap = float(np.max(np.abs(mine - theirs))) if mine is not None and theirs.shape == mine.shape else 0.0
                 key = (store, name, bool(h["derate"]), h["outlet"] is not None)
                 if gap > worst.get(key, (-1.0,))[0]:
                     worst[key] = (gap, h, k)

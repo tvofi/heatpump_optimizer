@@ -133,11 +133,14 @@ def dhwdp(cells):
 def h72(_cells):
     if NEW:
         params = list(inspect.signature(POWER).parameters)
-        if "tank" in params:  # the head's own callers hand the tank's start and draws; the finder's two days start at 58, 35 and 59.5 C
+        if "tank" in params or "state" in params:  # the head's own callers hand the tank's start and draws; the finder's two days start at 58, 35 and 59.5 C
             def power(weather, dhw, model, space=None):
                 from profiles import DT
                 start, draws = TANK[len(dhw)]
-                return POWER(weather, dhw, model, (start, draws), DT, space)
+                if "tank" in params:
+                    return POWER(weather, dhw, model, (start, draws), DT, space)
+                with mock.patch.object(tm.ThermalModel, "dhw_draw_rates", lambda _self, _hours: np.asarray(draws)):
+                    return POWER(weather, dhw, model, types.SimpleNamespace(dhw_temperature=start), np.arange(len(dhw)) * DT % 24, DT, space)
             TANK = {96: (58.0, np.full(96, 0.2))}
             real._with_dhw_power = power
             batch = tm.ThermalModel.simulate_trajectory_batch
