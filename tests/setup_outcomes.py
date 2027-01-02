@@ -2173,7 +2173,8 @@ def run_house(
             "changed_writes": ([c[2] for c in base_res["cycles"]] != [c[2] for c in t_res["cycles"]]),
             "twin_res": t_res,
         }
-    out["outcome_sig"] = outcome_signature(out)
+    # A house idle in its own climate is told from the next by its cold rerun.
+    out["outcome_sig"] = outcome_signature(out.get("cold_rerun", out))
     return out
 
 
