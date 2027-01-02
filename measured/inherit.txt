@@ -1,0 +1,6 @@
+12:07 22.5 until 22:00                   in force auto  chosen auto  room 22.5 waits None reached 18:30 | book ['room'] | next wake 22:00
+12:08 a pause of 2 h, hot water by 19:00 in force off   chosen auto  room 22.5 waits pause reached  | book ['hot_water_by', 'pause', 'room'] | next wake 14:07
+   stored {'wishes': {'room': {'house': {'until': 1768428000.0, 'value': 22.5, 'turned': 1.5}}, 'pause': {'house': {'until': 1768399620.0}}, 'hot_water_by': {'dhw': {'until': 1768417200.0, 'value': 48.0}}}}
+12:09 restarted                          in force off   chosen auto  room 22.5 waits pause reached  | book ['hot_water_by', 'pause', 'room'] | next wake 14:07
+14:14 past the pause                     in force auto  chosen auto  room 22.5 waits None reached 20:30 | book ['hot_water_by', 'room'] | next wake 18:00
+19:14 past the hot water's hour          in force auto  chosen auto  room 22.5 waits None reached 21:45 | book ['room'] | next wake 22:00

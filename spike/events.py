@@ -20,6 +20,9 @@ if not hasattr(CoordinatorEntity, "_handle_coordinator_update"):  # Home Assista
     CoordinatorEntity._handle_coordinator_update = lambda self: None
 BASE = {"comfort_temp_day": 21.0, "comfort_temp_night": 19.5, "target_temperature": 21.0, "min_temperature": 18.0, "max_temperature": 25.0}
 NEW = thermostat is not None
+view_ = lambda c, *a: thermostat.view(c, *a)
+turn_ = lambda c, *a, **k: thermostat.turn(c, *a, **k)
+press_ = lambda c, w, z="house": thermostat.press(c, w, z)
 
 
 def cfg(c):
@@ -40,13 +43,13 @@ def room(r, hour):
 def line(r, what):
     e = r.ents["climate.climate"]
     (getattr(e, "_note_move", None) or e._handle_coordinator_update)()
-    a = r.c.asked_view() if NEW else {}
+    a = view_(r.c) if NEW else {}
     hm = lambda s: "-" if not s else datetime.fromisoformat(s).strftime("%a %H:%M")
     say = (f"{a['asked_temperature']:g} {a['asked_of']} until {hm(a['asked_until'])}"
            + (f", waits for {a['asked_waits_for']}" if a["asked_waits_for"] else "") + (", calculating" if a["asked_calculating"] else "")
-           + (f", there {hm(a['asked_reached_at'])}" if "asked_reached_at" in a else "" if a["asked_calculating"] or a["asked_waits_for"] else ", no plan")
+           + (f", there {hm(a['asked_reached_at'])}{' LATE' if a.get('asked_late') else ''}" if "asked_reached_at" in a else "" if a["asked_calculating"] or a["asked_waits_for"] else ", no plan")
            + (f", costs {a['asked_cost']:.1f}" if a.get("asked_cost") is not None else "")) if a else "-"
-    kept = next((json.loads(d).get("room") for k, d in storage._DISK.items() if "boost" in k), None)
+    kept = next(({k2: v2 for k2, v2 in (json.loads(d) if isinstance(d, str) else d).items() if k2 in ("wishes", "feel_days")} for k, d in storage._DISK.items() if "boost" in k), None)
     print(f"  {r.now:%a %H:%M} | {what} | shows {e.native_target_temperature:g} | {say} | plan 15h {room(r, 15):.1f} 21h {room(r, 21):.1f} 03h {room(r, 3):.1f}"
           f" | target option {r.cfg().get('target_temperature')} | store {kept}", flush=True)
 
@@ -75,7 +78,7 @@ async def turn(r, v, why="turned to"):
 async def until(r, v, hour, zone="house"):
     end = r.now.replace(hour=hour, minute=0)
     end += timedelta(days=1) if end <= r.now else timedelta()
-    await r.c.async_turn(v, zone, until=end)
+    await turn_(r.c, v, zone, until=end)
     line(r, f"card: {v} until {hour}:00, at once")
     await r.settle()
     line(r, "after the solve")
@@ -232,13 +235,13 @@ async def press():
     """The buttons too cold and too warm: twice, then another person the other way; and late at night."""
     r = await start()
     for warmer, who in ((True, "too cold"), (True, "too cold again"), (False, "another person: too warm")):
-        await r.c.async_press(warmer)
+        await press_(r.c, warmer)
         line(r, f"{who}, at once")
         r.now += timedelta(seconds=20); r.touch()
     await r.settle()
     line(r, "after the solve")
     r = await start(T0.replace(hour=23, minute=37))
-    await r.c.async_press(True)
+    await press_(r.c, True)
     await r.settle()
     line(r, "too cold at 23:37, after the solve")
 
@@ -264,7 +267,7 @@ async def action():
             continue
         await r.settle()
         line(r, f"{data}, after the solve")
-    await next(e for k, e in r.ents.items() if k.startswith("button") and "cold" in k).async_press()
+    await next(e for k, e in r.ents.items() if k.startswith("button") and "too_cold" in k).async_press()
     await r.settle()
     line(r, "the button too cold, after the solve")
 
@@ -278,7 +281,7 @@ async def habit():
             await r.restart(1)
         await next(e for k, e in r.ents.items() if k.startswith("button") and "too_cold" in k).async_press()
         await r.settle()
-        a = r.c.asked_view()
+        a = view_(r.c)
         print("   ", f"{r.now:%a %H:%M}", "offers to keep it:", a.get("asked_again"), "| ends", a.get("asked_ends"), "| options", r.cfg().get("target_temperature"), r.cfg().get("comfort_temp_day"))
 
 
@@ -329,7 +332,7 @@ async def down():
     await r.restart(1)
     line(r, "restarted after a minute")
     r = await start(T0.replace(hour=21, minute=40))
-    await r.c.async_press(False)
+    await press_(r.c, False)
     await r.settle()
     line(r, "too warm at 21:40, after the solve")
 

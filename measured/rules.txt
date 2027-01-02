@@ -1,0 +1,35 @@
+F1 21 until 22 at a shown 21: 15h (21.0, 20.5) | 22:00 (19.5, 17.5)
+F1 21 for good at night: 23h (21.0, 20.5) | next 14h (21.0, 20.5)
+F9 down to 20.5 by day: 14h shown 20.5 (20.5, 18.0) | 03h shown 19.5 (19.5, 17.5) comfort mode 20.5
+   then 20.5 dialled at 03h: [20.5] shown 20.5
+F10 tonight at 12:00 2026-01-14 22:00:00+00:00 | at 22:30 2026-01-15 07:00:00+00:00 | tomorrow at 22:30 2026-01-15 07:00:00+00:00 | at 02:00 2026-01-14 07:00:00+00:00
+F2 echo 20 at 19.5 True | 21.5 at 21 False | 20 at 21 False | late False
+F13 23 asked, hand valve at 21: 15h (21.0, 20.5) | 03h (21.0, 20.5)
+   valve manual False 21.0 -> 21.0
+   valve smart_read False 21.0 -> 21.0
+   valve smart_write True 21.0 -> inf
+   valve smart_write False 21.0 -> 21.0
+   valve manual False 0.0 -> inf
+   valve none False 21.0 -> inf
+(group_id: 'str', rooms: 'tuple[str, ...]' = (), day_c: 'float | None' = None, night_c: 'float | None' = None, min_c: 'float | None' = None, max_c: 'float | None' = None, heated: 'bool' = True, from_house: 'bool' = False) -> None
+F6 house 21/19.5; rooms living 21/19.5, office 21/17, bath 22/22, bedroom 18/17, hall without emitter 20/20
+  nothing                03h [(19.5, 17.5), (17.0, 15.5), (22.0, 17.5), (17.0, 14.5), (20.0, 14.5)]
+                         15h [(21.0, 18.0), (21.0, 16.0), (22.0, 18.0), (18.0, 15.0), (20.0, 15.0)] lasting [21.0, 21.0, 22.0, 18.0, 20.0]
+  up to 20.5 at 02h      03h [(20.5, 20.0), (18.0, 17.5), (22.0, 21.0), (17.5, 17.0), (20.0, 14.5)]
+                         15h [(21.0, 20.0), (21.0, 20.0), (22.0, 21.0), (18.0, 17.0), (20.0, 15.0)] lasting [21.0, 21.0, 22.0, 18.0, 20.0]
+  down to 18.5 at 02h    03h [(18.5, 17.5), (16.0, 15.5), (21.0, 17.5), (16.0, 14.5), (20.0, 14.5)]
+                         15h [(18.5, 18.0), (18.5, 16.0), (19.5, 18.0), (15.5, 15.0), (20.0, 15.0)] lasting [18.5, 18.5, 19.5, 15.5, 20.0]
+  up to 23 by day        03h [(23.0, 22.5), (20.5, 20.0), (24.0, 23.5), (20.0, 19.5), (20.0, 14.5)]
+                         15h [(23.0, 22.5), (23.0, 22.5), (24.0, 23.5), (20.0, 19.5), (20.0, 15.0)] lasting [23.0, 23.0, 24.0, 20.0, 20.0]
+  21 by day, no step up  03h [(21.0, 20.5), (18.5, 18.0), (22.0, 21.5), (18.0, 17.5), (20.0, 14.5)]
+                         15h [(21.0, 20.5), (21.0, 20.5), (22.0, 21.5), (18.0, 17.5), (20.0, 15.0)] lasting [21.0, 21.0, 22.0, 18.0, 20.0]
+  down to 20 by day      03h [(19.5, 17.5), (17.0, 15.5), (22.0, 17.5), (17.0, 14.5), (20.0, 14.5)]
+                         15h [(20.0, 18.0), (20.0, 16.0), (21.0, 18.0), (17.0, 15.0), (20.0, 15.0)] lasting [20.0, 20.0, 21.0, 17.0, 20.0]
+  house 23, then office 20: [(23.0, 22.5), (20.0, 16.0), (24.0, 23.5), (20.0, 19.5), (20.0, 15.0)]
+  house again 22 takes ['house', 'zone_office']
+habit (1, 2, 3) [(False, {'house': (1, 739617)}), (False, {'house': (2, 739618)}), (True, {})]
+habit (1, 8, 15) [(False, {'house': (1, 739617)}), (False, {'house': (2, 739624)}), (True, {})]
+habit (1, 9, 10) [(False, {'house': (1, 739617)}), (False, {'house': (1, 739625)}), (False, {'house': (2, 739626)})]
+habit (1, 1, 1, 2) [(False, {'house': (1, 739617)}), (False, {'house': (1, 739617)}), (False, {'house': (1, 739617)}), (False, {'house': (2, 739618)})]
+habit mixed [False, False, False, False, False, True] {}
+rest of the day pressed 12:07: 2026-01-14 22:00:00+00:00 | 21:33: 2026-01-14 23:45:00+00:00

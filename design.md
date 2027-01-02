@@ -1,172 +1,152 @@
-# R13-THERMOSTAT: a turn of the thermostat is what the plan aims at, until it ends
+# R13-THERMOSTAT: a turn of the thermostat is a row of the timed wish (round 2)
 
-Finding #5168 (D17-s3-07); ADR-R13-003, -004, -007; ideas `thermostat` and `feel-buttons`. Size L. No predecessor is merged: measured on main `4989674191b5` joined with R13-TIMED-WISH `bccde33e9013`, R13-SEAM-SOLVE-RECORD `e6ede157b43f`, R13-SOLVE-INPUTS `390f304b2c45` and the write door `ef20ecc172e2`; R13-HONEST-SAVING read from its design `891bd3afc2ad`. Since then the solve record went to `7e852f6f08f0` and the write door to `e36625c8885d`: both merge cleanly with the prototype. Once they are merged the fixer reads again: `Wish`, `boost._adopt_stored`, `_comfort_bounds`, `_settle_horizon`, `_command_valve_target`. Prototype: `prototype.patch` beside this note, on that join, 18 files, +777 -97. It never merges.
-
-**(F1) to (F14)** mark what a live review changed (`FOUND.md` at `2df7820160` on `probe/pre-t-par-e-thermostat`, answered below). The prototype still has the form before it; every figure under "Measured" is of a case both forms treat alike, unless it says otherwise.
+Finding #5168 (D17-s3-07); ADR-R13-003, -004, -007. Size L, two pull requests. Written on the built timed wish (`handoff-wip/r13-timed-wish` `b4f0b04e7c44`, design `1bbc86ef015c`) joined with the other three groups this one waits for: R13-SOLVE-INPUTS `d5d752131fcc`, R13-SEAM-SOLVE-RECORD `393ba9020ca8`, R13-HONEST-SAVING `8a39e42e0e38`. `spike/join.sh` makes that base, `spike/prototype.patch` goes on it (20 files, +680 -100) and never merges; `spike/RESULTS.md` has the commands. Round 1 is `46aa9b6b19bf`. **Every rule below is in the prototype**, also the seven that round 1 had only on paper. Files without a folder are in `custom_components/heatpump_optimizer/`.
 
 ## Owners
 
 | fact | owner | who answered before |
 |---|---|---|
-| what was asked of a room, which, until when | `wishes.py`: kind `room`, fields `value` and `turned` | the option `target_temperature`, and a reload per turn |
-| what it means for a step of a plan, and what is aimed at now | `OptimizationConfig.asked_at(when)`, inside `get_comfort_temp` and `get_temp_bounds`; the field `asked` is a copy, written by `publish_asked` alone | nobody: the plan never read it |
+| what was asked of the house or a room, until when | the book of `wishes.py`, kind `room`: `value` and `turned` | the option `target_temperature`, and a reload per turn |
+| when it ends, what it waits for, how it is stored and read | the timed wish: `begin_cycle`, `waits_for`, `read_record`, its one timer. Nothing here | |
+| what it means for one zone in one step | `OptimizationConfig.asked_at(hour, when)`, read by `get_comfort_temp` and `get_temp_bounds`; the field `asked` is a copy `publish_asked` alone writes | nobody: the plan never read it |
 | what the house is judged by | `OptimizationConfig.scheduled_bounds` | the plan's floor |
-| what a call changes, for which rooms, the answer | new `thermostat.py` | `climate.py`, `coordinator.py` |
+| what a turn changes, and the answer | `thermostat.py` (new): `turn`, `press`, `settle`, `view` | `climate.py`, `coordinator.py` |
 
 ```
-thermostat, button, card, voice, automation -> coordinator.async_turn -> thermostat.settle -> wishes.book_of
-  -> OptimizationConfig.asked -> store -> refresh -> solve: target and floor per step, [n] or [zone, n]; its comparison reads the same
-  -> thermostat.note_plan (there at) -> one background solve without the wish (its cost) -> entity, action's answer, card
-wishes.EndTimer -> lapse -> refresh
+thermostat, button, card, voice, automation -> thermostat.turn -> settle -> book.put / held.finish
+  -> publish_asked -> arm_end -> persist -> refresh -> solve: target and floor per zone and step -> note_plan (from when) -> one solve without the wish (its cost)
+the end: the timer -> cycle -> begin_cycle takes it out -> publish_asked -> solve
 ```
 
 ## Shape
 
-**1. The plan.** *A turn up cools no hour, a turn down warms none.* Up: a step's target is the warmer of wish and schedule, its floor 0.5 K under the wish (`BAND_GAP_C`, the gap the band's own rules keep) in every step the wish lasts, also where the schedule asks as much (F1). Down: the target is the cooler of the two; the floor stays, it is the lowest temperature a person set. How far it was turned from the schedule of that moment is kept with the wish, in degrees (`turned`; the prototype keeps only its sign, `cooler`): below zero it is a turn down. Warmest temperature, fuse, quiet hours, mold guard and margins stay above it; what the pump cannot meet is a priced shortfall. An open window, where its option is on, lowers a wish's floor by its 1 K; Economy does not.
-**2. Groups and valves.** A turn of the house moves every heated group's own schedule by what was turned, in each step by no more than the house itself moves there, inside the group's own band (F6). At 02:00, house 19.5 to 20.5: an office set back to 17 goes to 18, a bath of 22 to 23; by day all are as scheduled. House to 23 by day, for good: at night 23, the office 19, the bath 24. A room's own turn replaces its part, a turn of the house all of them; a group without an emitter is never asked. A mixing valve *the integration writes* gets the wish where that is warmer than its set room, by the hold schedule's road (`valve_targets`); one set by hand stops the wish at its own figure (F13).
-**3. What judges the house** reads the schedule's own floor: both learners, the "too cold" notice, the release of a person's own off-hours. A room on its way to a wish has missed nothing.
-**4. Order.** Off, away, the wish, the schedule. A boost or block acts on the action and the wish waits behind it. `asked_waits_for` names it; R13-PAUSE, whose pause reads as Off, adds its word there.
-**5. The thermostat** shows what the plan aims at now, never a set-back (#1683 stays pinned): the warmer or cooler of wish and schedule, in Comfort mode of wish and stored target (F9); the card's row says what was asked. Its call carries no end: within 0.3 K of what is shown it changes nothing, so a repeat keeps a running end; at the schedule's own value it is the way back; else it is a new turn and stays until changed. For a minute after the thermostat moved by itself, a whole degree beside a shown half, at most half a degree off, is the echo of a mirror of whole degrees (F2): dropped, logged, the state written again.
-**6. An end** is a time of day, never a length. `tonight` is the schedule's next night, or the end of the night that already runs (F10); `tomorrow_morning` its next day. New action `set_room_temperature`, for everyone at home: `temperature` or `active: false`, `until`, `zone`, `entry_id`; it answers what the card shows. `apply_schedule` with a day temperature states the schedule and ends the wishes; its lone target is a turn.
-**7. Too cold, too warm.** Two buttons, a pair per heated group: a degree past both target and room, until the end of the day or the night, two hours at least. Pressed twice, 21 is 23 until tonight (S12). On the card, which takes those of its own heat pump only (F14), they are the thermostat; after a turn from anywhere the row asks how long, by the clock, and offers the way back. The third press the same way within an hour of the same time on three days of 14, none the other way: the row says so, and that *Always* keeps it. Nothing lasting changes unasked.
-**8. Answer and money.** The plan says from when every asked room is, and stays, within half a degree, also where that is after the wish has ended: "not before 05:00, after it ends" (F4). One more solve, without the wish and after the plan is out, gives its cost (`_simulate_against`, the price tiles' road). For a wish without an end that is the first day's: the row says so, and each day's first plan prices it again (F12). The comparison holds the same targets; stored heat counts up to the target in force at that end of the plan. Until the room is there the row adds that today's saving includes warming the house up (F3). A wish never touches the comfort weight. The comfort learner, where it is on, still hears a turn, but only how far the room stood from what was shown (F5). A month's what-if figures leave wishes out.
-**9. Store.** `_boost` gets `room: {house | zone: {until, value, turned}}` and `presses` (20 at most), format unchanged, limits in `store_schema.py`. Ended while down, unreadable, or of a group that is gone: left out at load.
+**1. The row.** `room`: lies on the plan, may have no end, waits for off, pause, away, block, boost, figures `value` and `turned`. With it comes the word `ON_PLAN`. Targets: `house`, or `zone_place(id)` of a heated zone group. No second store, no second clock. `turned` is how far the figure lies from the schedule of that moment; below zero it is a turn down.
 
-**Removed.** `async_set_target_temperature`, the option write and the reload per turn, and the accuracy save only that reload needed; the learner's own reading of the same turn.
+**2. One zone, one step.** *A turn up cools no hour, a turn down warms none.* Up: target the warmer of wish and schedule, floor 0.5 K under the wish in every step it lasts, also where the schedule asks as much. Down: target the cooler of the two, the floor stays. Inside the zone's own band. Warmest temperature, fuse, quiet hours, mold guard and margins stay above it. An open window, where its option is on, lowers a wish's floor by its 1 K; Economy does not.
 
-## A person's view
+**3. A wish for the house, in a room.** The room moves as far as the house moves in that step; upwards no further than its own day figure moved the same way. Nothing else is stored for it. Round 1's bound ("no more than was turned") is dropped: "21 until tomorrow morning", said by day at a shown 21, moved no room at night.
 
-Finder's rig: day 21, night 19.5, warmest 25, -3 °C, Wednesday 12:07 (`events.py`). "Row" is the card's.
+**4. A valve nobody here writes** (set by hand, or read) stops a wish at its own figure, as the band does; 0 lets it through. One this integration writes follows the wish and goes back at its end.
 
-| someone | shown at once | what the pump does, and when | the wish ends | who says so |
-|---|---|---|---|---|
-| turns to 23 in an app | 23 | solves at once; there 19:45 | when changed | row: when, cost, how long it should stay |
-| says it by voice, or an automation does | 23 | the same | when changed, or the action's `until` | the action's answer |
-| in a heavy house, 16:00, 22.5 until 22:00 | 22.5 | 20.9 in the evening, 22 at 05:00 | 22:00 | row: not before 05:00, after it ends, and the cost (F4) |
-| turns half a degree down, for good | 20.5, at night 19.5 (F9) | less by day; the night as before | when changed | row: 20.5 asked, what it saves |
-| has a wall thermostat of whole degrees mirror it past 22:00 | 19.5 | nothing: its echo 20 is dropped | | |
-| and another person: 23, then within a minute 20 | 20 | the last one | its own | row; the same 23 twice keeps the first end |
-| is away until tomorrow noon | 23 | keeps away's 16, heats for the return to 23, there 20:00 | its own, also while away | row: waits until you are home |
-| has it Off or paused; a 2 h boost; a 2 h block | 23 | that first; then there 19:45; 19:45; 19:30 | its own | row: waits for it |
-| asks for 12, 35 or not a number | unchanged | nothing | | a translated refusal |
-| turns to 70 °F; 73 °F | 21; 22.8 | nothing; there 19:00 | when changed | row |
-| and Home Assistant restarts a minute later | 23 | the same | the same; passed while down: 19.5 | row |
-| and the solve is cut short; fails | 23 | the cut plan is there 19:45; the old plan runs, the next solve answers | | row: calculating |
-| has a room without heating | no buttons | the house's wish asks nothing of it | | the action refuses it and names the rooms it has |
-| updates from v12.0.0 with 24 stored | 21, the schedule's | nothing moves | | release notes |
-| does so in Comfort mode | 24 | 24 as before; a turn moves the set-point at once | when changed | row, without a time |
+**5. What judges the house** (learners, the "too cold" notice, the release of a person's own off-hours) reads the schedule's floor: a room on its way to a wish has missed nothing.
+
+**6. The thermostat** shows what the plan aims at now, in Comfort mode against its stored target. Its call has no end: within 0.3 K of what is shown it changes nothing; at the schedule's figure it is the way back; else a wish that stays. A whole degree beside a half this thermostat went to by itself less than a minute ago is a mirror's echo: dropped, logged, the state written again.
+
+**7. The action** `set_room_temperature`: `temperature`, `until`, `zone`, `active: false`, `entry_id`. `until` alone moves the end of the wish in force. `tonight` is the start of the night, or its end where it already runs. The answer is what the card shows, and `replaced`: what the new ask took the place of. `apply_schedule` with a day temperature ends the wishes; its lone target is a turn.
+
+**8. Too cold, too warm.** Two buttons, a pair per heated zone group: a degree past both target and room, to the end of the day or the night, two hours at least, on a quarter of an hour.
+**What is kept of presses:** one pair of numbers per room, on how many days it was pressed the same way, and the last of them. The third day, each within a week of the one before, makes the offer *Always*, and the pair is gone; a press the other way starts anew. Round 1 kept 20 presses with their times, to ask whether they fell in one hour; but *Always* holds day and night, so the hour decided nothing. The pair is in the `_boost` file (`feel_days`), because a reload, which every saved option makes, would forget it.
+**Not in the diagnostics download:** `feel_days` is redacted there, and an end on a quarter tells no minute. Limit: a week of debug collection, which a person starts, lists every cycle with its time, and a press makes one.
+
+**9. The answer.** From when every asked room is, and stays, within half a degree; `asked_late` where that is only after the end. Its cost is one more solve, without the wish, after the plan is out; for a wish without an end that is today's, and each day's first plan prices it again. Until a plan has answered: calculating. The comparison holds the same targets. The comfort weight is not touched; the comfort learner, where it is on, hears only how far the room stood from what was shown.
+
+Removed: `async_set_target_temperature`, its option write and reload; `presses`, `cooler`, `_stored_room`, `asked_waits_for`'s own list, the payload key `asked`.
+
+## What R13-PAUSE and R13-HOT-WATER-WISH inherit
+
+Both were added to the prototype as their row alone, beside a room's wish (`spike/inherit.py`): a pause of two hours, hot water by 19:00 and 22.5 C until 22:00 were stored, came back from a restart and ended, each at its own time; the room said "waits for pause" and was worked for again at the first cycle after it.
+
+| from here | R13-PAUSE (`c170d75e55b1`) | R13-HOT-WATER-WISH (`6183ae2ae68b`) |
+|---|---|---|
+| `ON_PLAN`, `value`, the store rows | not needed | there; its row names `value` alone. `turned` stays empty |
+| the order of a press in `thermostat.turn`: restore awaited, `put` or `finish`, `arm_end`, `persist`, then the refresh | the same, with the hand-back after `persist` | the same |
+| `put`'s return as `replaced` in the answer | a second pause names the first | replaces its own sentence on naming |
+| `next_end`, `end_of` | `tonight`, `tomorrow_morning` as ends of a pause | `by` uses `end_of` for a date and time, and adds the bare time |
+| `view`'s shape: figure, end, waits for, calculating, from when, late | figure and "from when" fall away | "from when" is its expected temperature |
+| the word `away` in `standing` now means *set back now*, not *away switched on* | no reader | no reader: it acts under Away |
+| to drop from its note | its line on adding a word to `waits_for` | its `lapse` rule, its timer, its `value`, its own Away rule |
+
+Neither touches `thermostat.py`; the three rows do not touch each other.
 
 ## Measured
 
-| question | without | with |
+Real coordinator, every entity; `spike/matrix.py`. Houses: one zone, two zones, three rooms (21/19.5; 21/17; 22/22); no valve, set by hand to 21, written; with and without tank; with and without second source: 36.
+
+**Null control, nothing asked.** Plan, temperatures, action and notices the same to the byte in 36 of 36; with v12.0.0's option `target_temperature` 24 and its boost file on the disk, 36 of 36. The control, base against base, 36 of 36. The solver has a fixed budget there, the product's least. With none, the 18 houses without a second source are alike too, but one house with one (rooms, written valve, tank) gives three plans in three runs of the *base* alone: no statement either way, and no reader may use an unlimited solve for a null. Golden, whole work: 56 of 56 scenarios in every number. 56 houses of the D8 finder's, two cycles, every entity: as above, and the solver's milliseconds. What a home sees: two buttons, a pair per room, and the thermostat's own figure.
+**Update from v12.0.0.** Ten disks written by v12.0.0 itself (Auto and Comfort; nothing, boost, block, Away with and without an end; thermostat at 24), started 5 and 240 min later, 40 readings: plan, pump, holds and notices the same in 40. The thermostat shows 21, the schedule's, for the 24 that no plan followed; in Comfort mode it keeps 24. Control: the one notice these homes have is seen by the script in both trees.
+
+**With a wish**, asked at 16:00 until 22:00 (room at 19 to 22 h; cost on the day's):
+
+| house | nothing asked | 22.5 C asked | cost | 21 C asked, shown at 21 | cost |
+|---|---|---|---|---|---|
+| one zone | 19.7 | 21.1 | +9.2 to +9.7 on 21 to 24 | 20.5 | +0.6 to +2.2 |
+| one zone, hand valve at 21 | 19.7 | 20.4 | +5.3 to +6.0 on 16 to 20 | 20.4 | the same |
+| one zone, written valve | 19.7 | 20.5 | +7.6 to +8.9 on 16 to 20 | 20.4 | +4.0 to +5.1 |
+| two zones, lower / upper | 18.9 / 20.1 | 23.5 / 21.7 | +8.1 to +8.3 on 17 to 21 | 20.8 / 20.8 | +2.6 to +3.0 |
+| two zones, hand valve; written | 19.0 / 20.1 | 20.8 / 20.6; 21.6 / 20.8 | +2.2 to +7.2 on 14 to 17 | 20.8 / 20.6 | +1.6 to +3.1 |
+| rooms of even radiators, wish shifted | 19.6, 19.4, 19.4 | 23.2, 23.0, 23.0 | +7.8 on 18 | 21.7, 21.6, 21.6 | +2.5 |
+| rooms, bath radiator small | 19.0, 18.6, 18.5 | 26.3, 23.0, 21.5 | +3.9 to +4.2 on 23 to 26 | 25.5, 22.5, 21.1 | +3.6 to +3.9 |
+| the same, hand valve; written | 18.8, 18.6, 18.5 | 22.1, 21.0, 20.3; 24.0, 22.4, 21.3 | +2.0 to +3.6 on 18 to 21 | 22.1, 21.0, 20.3; 22.9, 21.6, 20.7 | +2.0 to +3.2 |
+| a valve and a second source | 20.5 to 22.2 | +0.0 hand valve; +0.2 to +2.0 K written | -1.8 to +1.9 on 23 to 34 | +0.0 to +0.9 K | -1.5 to +1.6 |
+
+Tank and second source without a valve change none of these by more than 0.4 K; the coldest tank water moves by 0.00 K in all 36.
+
+Turned 1.5 K down: 0.0 K in most, at most 0.33 K cooler, cost -0.2 to +0.3: these plans already ride under the target by evening.
+
+| question | round 1 | now |
 |---|---|---|
-| F7 of the finder (`D17/s3/h_findings.py` at `45451cf66e4`): planned day room, thermostat 19.5 against 22.5 (`--perturb`; control) | 0.003 K (1.58; 1.58) | 1.60 K (1.58; 1.58) |
-| 1.5 K more, 16 to 22 h, room at 19 to 22 h: target alone, or the schedule's floor moved / target and floor | +0.00 K | +1.4 to +3.7 K |
-| half a degree down for good, cost of the day: a turn judged by its figure alone / by its way | +31 on 31, +29 on 23 | 0, 0 |
-| 21 asked where 21 is shown, a heavy house: a call with an end, held at 20.5 (F1) / the thermostat itself, 0.3 K rule | +45 on 31 | 0 |
-| a mirror of whole degrees at 22:00, echo rule out / in | 20 for good | 19.5 |
-| shortfall reported in a quiet window the person set; own off-hours taken back, of 12: judged by the plan's floor / the schedule's | 1.42 K; 12 | 0; 0 |
-| three groups by day, house to 22.5: what a bedroom of 18 is held at, one figure for all / its own | 20.5 | 19.0 |
-| written valve set to 21, 22.5 asked, room at 19 to 22 h: valve stays / follows | 20.75 | 21.35 |
-| first-day saving shown, 1.5 K until tonight, heavy house (68 without): stored heat up to the configured target / the one in force | 12 | 24 |
-| the same saving with the wish kept (F3): heavy with tank, without, mild, power tariff | 68, 63, 40, 65 | -1, -10, -19, -2 |
-| 21 until tonight at a shown 21, evening in three houses: the prototype's floor / the floor of 1 (F1, the reviewer's run) | 18.64, 19.51, 20.55 | 20.59, 20.52, 20.81 |
-| half a degree up for good, added on days 1, 2, 3 (F12, the reviewer's run): heavy with tank; without; everything on | 31, 68, 83; 23, 47, 55; 58, 80, 80 | +76, +25, +9; +73, +30, +17; +68, +26, +25 |
+| 21 until 22:00 at a shown 21 | floor the lowest temperature | 20.5 |
+| 21 asked at night for good, next day's floor | the lowest temperature | 20.5 |
+| 20.5 asked by day for good, shown at 03:00 | 20.5, the plan aimed at 19.5 | 19.5 |
+| house to 20.5 at 02:00: living, office, bath | 20.5, 18, 23 (on paper) | 20.5, 18, 22 |
+| house 21 until morning, asked by day: living, office at night | 19.5, 17: nothing | 21, 18.5 |
+| `tonight` at 22:30 | tomorrow 22:00 | 07:00 |
+| 21.5 from an automation as the schedule goes to 21 | dropped | taken |
+| 22.5 asked, hand valve at 21 | paid for, not met | stops at 21, the answer names the valve |
+| a heavy evening reached only at 22:30 | "not quite there" | 22:30, late |
 
-1.5 K more from 16 to 22 h (`plans-last.tsv`; rows with a star from `plans-ends.tsv`, an earlier edit with the same rule for a turn up):
+**F7**, the finder's own harness (planned day room, thermostat at 19.5 against 22.5): base 0.003 K, prototype 1.595 K; with `--perturb` 1.58 and 1.58; its control 1.58 in all four.
+**Kept for good** (round 1's figures, same rule for one house): half a degree up costs a heavy house +76, +25, +9 on its first three winter days, of 31, 68, 83.
 
-| house | room at 19 to 22 h | there after | cost on the day's |
-|---|---|---|---|
-| heavy, one zone, with tank / without | 19.5 to 20.9 / 21.0 | 13 h / 10 h | +70 on 31 / +77 on 23 |
-| the same under a power tariff | 19.5 to 20.9 | not before 22 h | +56 on 32 |
-| two zones, direct slab * | 19.3 to 21.9 | 6 h | +55 on 38 |
-| everything on * | 18.6 to 22.3 | 5 h | +44 on 58 |
-| mild, wind and rain | 19.9 to 21.9 | 5 h | +49 on 24 |
-| two zones, shoulder season | 20.6 to 22.2 | 2 h | +3 on 8 |
+**Refused, measured: a wish for the house without floors in the rooms.** 1.5 K more then moves the rooms 0.0 to 0.2 K in the evening, which is the finding again.
 
-**Null control, nothing asked.** Golden: 56 of 56 scenarios alike in every number. 56 of the D8 finder's 168 houses (6 topologies by 28 setups: buffer, valves, two tanks, wood, hybrid, hot water on and off, each mode, sensors missing), two cycles, every entity (`wish_cells.py`): action, energy and entities alike but the thermostat's own figure (21.0, now 19.5 at night), the solver's milliseconds and the two buttons. **1.5 K more in the same 56:** every thermostat shows it, no error; 44 plans turn warmer, by up to 3.4 K; 12 do not: 6 wait (off, away, boost), 2 are in Comfort mode, where the set-point follows, 2 pumps heat only water, 2 hybrid houses have a hand valve at 21.
-**Architecture score** at both ends: one figure moves, the coordinator's footprint, 2067 to 2106, dS -0.027.
-**Structure budgets.** The join alone breaks two (module excess +2, seam cut +3). The prototype adds: two complexity counts, both `handle_apply_schedule` (20 to 28; its turn becomes a helper); two unread imports, which go; the coordinator's class 30 lines longer, 22 past its budget (`async_press` and the body of `async_turn` go to `thermostat.py`, as `boost.py` keeps its own); 16 lines of inherited and 85 of module excess. These payments are not measured; what is left of the last two goes to the owner before the push.
+**Architecture score** dS -0.019: `coord_footprint` 2113 to 2141 is the only rise, for the new functions handed the coordinator; the pull request names it. **Structure**, after the payments (turn and press in `thermostat.py`, `apply_schedule`'s turn a helper, dead names gone): over by `class_excess_loc` 22, `max_class_loc` 5, `module_excess_loc` 59, `inherited_excess_loc` 19, `name_kept_members` 1. `seam_cut_total` +3 is the join's. Next payments, not measured: `_asked` and `lasting_target` as functions of `comfort_floor.py`; the echo's memory out of the climate class.
 
-## The live review, point by point
+## Attacked
 
-| | answer |
-|---|---|
-| F1 wish at the schedule's own figure | taken: the floor follows the wish, not the comparison; "there" means it stays there |
-| F2 echo rule eats automations | taken: only a whole degree beside a shown half, logged, state written back. Refused: that a start is no move. A mirror repeats its figure after a restart too, and its 20 at a shown 19.5 would stay for good |
-| F3 first-day saving of a wish that stays | taken: the row above, and the sentence in 8 |
-| F4 warm after the end | taken: the instant is given, the row and the action say it is after the end |
-| F5 learner and weight | the exception stays, named in 8. Without a turn the learner hears only that nobody complained, and the weight could only fall |
-| F6 distance of the groups | taken, with a bound: a group moves with the house in each step, but by no more than was turned. Without it a 23 kept over the night asks a bath of 22 for 25.5. At 02:00 and by day both give the review's table |
-| F7 `wishes.py` in three shapes | see Neighbours |
-| F8 updating | taken, with the review's corrected figures: first line of the release note; question 4 |
-| F9 shown against aimed at | taken: `shown_c` gives the plan's own aim |
-| F10 `tonight` at 22:30 | taken: the end of the running night, as `rest_of` |
-| F11 budgets | taken: question 5 |
-| F12 the first day's cost stays on the card | taken: 8, the row under Measured, weak point 1, question 4 |
-| F13 valve set by hand; slow machine | the valve taken: this note's figure was wrong, "Houses" has the measured one, and the wish stops there. The times it quotes are of an earlier edit (`plans-ends.tsv`); "Houses" has the last one's |
-| F14 another heat pump's rooms on the card | taken: the groups' pairs are found through `planTwin`, as the house's own is |
-
-## Houses
-
-| setup | behaviour |
-|---|---|
-| one or two zones, buffer, tank | the table above; coldest tank water within 0.01 K in 25 houses with a wish until tonight |
-| mixing valve written by the integration | follows the wish |
-| valve set by hand or read | set to 21, the evening is 20.75 whatever is asked, 21.04 at most, and the prototype pays +29 to +52 on 39 for it (F13, the reviewer's run). So the wish stops at the valve's figure as at the band's end: the thermostat shows 21, the row "23 asked, the mixing valve is set to 21"; 0, the recommended setting, lets the wish through |
-| a boiler or a stove that keeps more already | nothing to add, no cost |
-| pump on hot water only; summer | accepted, "not quite there"; nothing runs for it |
-| three groups, one without emitter | house to 22.5 by day: 19.2, 18.0, 17.8 to 22.0, 21.3, 19.4; the third is not asked, its neighbours warm it |
-| room list | a listed room's shortfall counts against the house's own, so a wish is not counted twice |
-| no room thermometer | the thermostat is unavailable, as today; buttons and action work |
-| any currency | two figures; nothing shown under a hundredth of the plan's cost |
-| slow machine | the plan's own solve: 48 s with a wish against 47 without, over 5 houses by 4 wishes, the worst 0.82 against 0.14 (`plans-last.tsv`); one more per turn, and per day of a wish without an end, after the plan; the work budget bounds each |
+- **A restart, a reload**: the wish comes back with its end and way; ended while down it goes at the first cycle; the plan from before is republished, the answer says calculating. **Two people**: the later stands, `replaced` names the other; a turn of the house takes the rooms' wishes, a room's after it stands.
+- **No price, a failing solver at the end**: the wish ends, the plan made for it stands until the next (the timed wish's rule; not run again here). **A solve that fails**: old plan, "calculating".
+- **A room that is gone, or has no emitter**: its wish stays unread and costs no solve; a turn of the house clears it. **No room thermometer**: thermostat unavailable, as today; the action works. **Hot water only, summer**: accepted, nothing runs.
+- **12, 35, not a number**: refused in words. **Fahrenheit** 70: 21.1 is within 0.3 K of 21.
 
 ## Refused
 
-- *A higher comfort weight*: the effect follows the price level. *An option write*: no end, and it teaches the learner something false.
-- *A dated band* as away has: one band per end and zone, and overlapping wishes multiply them.
-- *An array in `SolveLimits`*: the runtime readers of the comfort target would need a second road.
-- *A ceiling for a turn down*: moves the room 0.03 K at most. *A comparison that warms up too*: counts the warm-up twice in the month.
-- *A length in the action*: a second spelling of an end. *Raising the schedule after three presses*: moves the plan 0.1 K.
-- *A thermostat per zone here*: R13-NZONE-ACTUATION gives the room's own one the same wish through `async_turn`.
+*A higher comfort weight*: its effect follows the price level. *An option write*: no end, and it teaches something false. *A dated band per wish*: one band per end and zone. *A length in the action*: a second spelling of an end. *Presses in memory alone*: see 8. *Raising the schedule after the third day*: moves the plan 0.1 K.
 
 ## Commits
 
-First the text, its own small pull request: `apply_schedule`'s `target_temperature` ("Indoor temperature the plan holds") and the option's help say what is true today. Pull request 1, frees R13-PAUSE and R13-NZONE-ACTUATION: 1 `value`, `cooler`, the store; 2 the schedule's own floor and its judges, nothing moved; 3 `asked` in the plan, groups, valve; 4 `thermostat.py`, the climate entity, the option write gone; 5 the action and `apply_schedule`; 6 answer and cost; 7 the buttons; 8 documentation. Pull request 2, frees R13-FAMILY-VIEW: the card's row (`pictures/`: light and dark, phone and desktop).
+First, alone: the texts of `apply_schedule`'s target and the option say what is true today. Pull request 1, frees R13-PAUSE, R13-HOT-WATER-WISH and R13-NZONE-ACTUATION: 1 the row, `ON_PLAN`, `turned`; 2 `scheduled_bounds` and its judges, nothing moved; 3 `asked` in the plan, rooms, valves; 4 `thermostat.py`, the climate entity, the option write gone; 5 the action, `apply_schedule`; 6 answer and cost; 7 buttons, `feel_days`, the redaction; 8 documentation. Pull request 2: the card's row, whose hunk and pictures are round 1's. Three things change in it: an end is chosen with `until` alone, `asked_late` and `asked_stopped_at` get their sentence, and a card shows the rooms of its own heat pump only (through `planTwin`).
 
 ## Tests
 
-Failing first. `tests/features_plan.py`: F7 as a fixture, at least 1 K; 23 until 22:00 (S12): floor 22.5 to the last step before 22:00, the schedule's after; 21 until 22:00 at a shown 21: floor 20.5; 21 asked at 22:30 for good: 20.5 by day too; half a degree down for good leaves every floor and every night target alone; a turn up at night leaves the day's target; four rooms (21/19.5, 21/17, 22/22, 18/17): at 02:00, house up and down a degree, each moves one; house to 23 by day for good, at night 23, 19, 24, 19; the one without emitter unmoved; a wish past a hand valve's figure stops there; the written valve's series. `tests/features_surface.py`: the thermostat over a day: shown, repeat, way back, Fahrenheit, Comfort, a turn down by day read at night; echo 20 at a shown 19.5 dropped, 21.5 at 07:00 and after a start kept; `tonight` at 22:30 ends 07:00. `tests/boost_duration.py`: the `room` row over a restart: kept, ended while down, no readable end (dropped, never endless), a group gone. `tests/features_actuation.py`: the valve gets the wish, then its set room again. `tests/features.py`: quiet window and off-hours; the learner's evidence; the cost's solve after the plan, and again the next day for a wish without an end. `tests/entities.py`: the action, its refusals, the buttons. `tests/card.mjs`: the row's states, "the first day", and two heat pumps, each card with its own rooms.
-Mutate: both ends of `Asked.over`; `asked_floor`'s way test and gap; `asked_at`'s end and its clip to the band; each group's figure, its bound by the house's own move, the `heated` test; the hand valve's stop; `settle`'s two nearness tests and the kept `turned`; the price's day; the echo's time, size and whole-degree test; `rest_of`'s two hours; each condition of `note_press`; `_stored_room`'s missing end; `unasked` at both judges; `lasting_target`; the valve's mode test.
-Checks that change: `tests/entities.py`, `tests/features_actuation.py` and `tests/features_surface.py` stop where they call `async_set_target_temperature` or a stand-in coordinator has no `comfort_now`, `tests/guard_pins.py` where one has no `_window_relax_c`; the list of entry writers in `tests/config_flow_steps.py` loses the removed write; the list of the platform's buttons grows by two; callers of `solve_floor` and `FloorRaise` get the new argument; `tests/seam_map.json` gets seven methods for one. Up to those stops every other failing check fails on the join alone too: 33 of 53 in `tests/boost_duration.py`, 17 in `tests/features_actuation.py`, 3 in `tests/guard_pins.py`, 1 in `tests/features_surface.py`, and `tests/features_plan.py` stops after the same 69 checks (line 1494), so the new ones there need the predecessors' repair first. `tests/finite_boundary.py` stops at `apply_override_payload`, whose signature the timed wish changed (not run on the join). `tests/manual_plan.py` and `tests/features_cycle.py` pass (`measured/suite.txt`).
-Claims: none, no golden float moves with nothing asked. Closures: `thermostat.py` must be recorded.
-Siblings: `grep -nE 'get_comfort_temp|get_temp_bounds|in_force_at|target_temp\b' custom_components/heatpump_optimizer/*.py`. `scenario_savings.py` stays on the schedule (a month); the away rails, circulation and the early cutoff read the lowest temperature or the target in force and need no edit; the mold cap, the flow curve and the price tiles keep the configured target.
+Failing first, `tests/features_plan.py`: F7 at least 1 K; each row of the table above; the three rooms at 02:00 and by day, up and down. `tests/boost_duration.py`: the row over a restart, without an end, with a lost one. `tests/features_surface.py`: shown, repeat, way back, echo, Comfort, `until` alone, `replaced`, and a download after a press: no `feel_days`, no minute. `tests/features.py`: quiet window, off-hours, the learner's evidence, the price again next day. `tests/features_actuation.py`: the written valve follows and goes back. `tests/entities.py`: action, refusals, buttons. `spike/matrix.py` becomes the harness in `dev/audit/harnesses/`.
+Mutate: the row's each column; both arms of `beside`, its day bound; `over`, `floor` and their sign; the end and the clip in `_asked`; `wish_top_c`'s three modes; the three ways of `settle`; `is_echo`'s four tests; `note_press`'s week, way and third day; `next_end`; `rest_of`'s rounding; the late half of `_reached_at`; the price's day; `unasked` at each judge.
+Checks that change: `tests/features_surface.py` and `tests/features_actuation.py` stop where they call `async_set_target_temperature` (221 and 236 checks pass before it), the second also counts the platform's buttons; `tests/guard_pins.py` stops where a stand-in lacks `_window_relax_c`; `tests/entities.py` and `tests/finite_boundary.py` were not run. Unmodified and green: `boost_duration`, `manual_plan`, `block_duty`. `features_cycle`: the same 6 of 154 fail on the base, a fault of the join. `features_plan`: no failure in the first 398 checks, where the 20 min limit ended it (base: 400).
+Goldens: none moves, no claim. Closures: `thermostat.py` must be recorded. Siblings: `grep -nE 'get_comfort_temp|get_temp_bounds|scheduled_temp|target_temp\b' custom_components/heatpump_optimizer/*.py`; `scenario_savings.py`, the mold cap, the flow curve and the price tiles keep the schedule or the configured target.
 
 ## On updating
 
-An old stored value stays quiet, except in Comfort mode, which keeps it; the option remains as that mode's target. First line of the release note (F8): *look through the automations that set this thermostat before you update*. One that sets it at fixed hours moved the plan 0.003 K and now steers it; one that never takes its value back holds it day and night, and in a heavy house half a degree more costs +73 on 23 (+76 on 31 with a tank) on the first winter day, +17 on 55 (+9 on 83) on the third. Seen by a home: the thermostat follows the schedule, 19.5 at night where it said 21 all day. `docs/configuration.md` (the option, the actions), `docs/automations.md`, `docs/architecture.md` and `README.md` (entity counts) say so.
+No notice, no changed plan. First line of the release note: *look through the automations that set this thermostat*: they moved the plan 0.003 K and now steer it. The thermostat follows the schedule, 19.5 at night where it said 21. Back to v12.0: it does not know the wish, drops it at its next save, and its thermostat shows the stored option again.
 
 ## Neighbours
 
-The roster's `solve_record.py`, `rooms.py` and `comfort_learning.py` need no edit. It lacks: `optimizer.py` and `coordinator.py` (right after R13-SEAM-SOLVE-RECORD and R13-TIMED-WISH), `wishes.py`, `boost.py`, `store_schema.py` (after R13-TIMED-WISH, before R13-PAUSE), `away.py`, `comfort_floor.py`, `whatif.py`, `price_tiles.py`, `services.py`, `services.yaml`, `payload.py`, `const.py`, `thermostat.py`, the card (after R13-HONEST-SAVING, before R13-FAMILY-VIEW). Trial merges: R13-SEAM-OBJECTIVE's draft changes the line beside mine in `_settle_horizon`; R13-PAUSE's the same rows of `wishes.py`, `boost.py`, `store_schema.py`; R13-CAPS-AND-FLOORS' and R13-HONEST-SAVING's code none of mine.
-**`wishes.py` (F7).** This group adds `value` (or finds it, if R13-HOT-WATER-WISH was first), `turned` and `presses`, and changes no signature. `lapse`: as main has it; R13-PAUSE, which follows, adds `kinds` and names `room` in it; were it first, this group passes the kind. The timer: as main has it; with R13-HOT-WATER-WISH's `next_end(now)` a room's end is found there, being in the book. `HOUSE` stays in `wishes.py`; the prototype's move is undone.
-Carries out: R13-QUICK-SOLVE, the answer moves to it; R13-PAUSE, its word in `waits_for`; R13-NZONE-ACTUATION, a room thermostat's own turn calls `async_turn` with `rest_of` as its end; R13-FAMILY-VIEW, `asked_view`.
+Serial: after the four groups named above; `wishes.py`, `boost.py`, `store_schema.py` before R13-PAUSE and R13-HOT-WATER-WISH. The roster's file list lacks `away.py`, `boost.py`, `comfort_floor.py`, `const.py`, `coordinator.py`, `diagnostics.py`, `mixing_valve.py`, `optimizer.py`, `payload.py`, `price_tiles.py`, `services.py`, `services.yaml`, `store_schema.py`, `thermostat.py`, `whatif.py`, `wishes.py`; `solve_record.py`, `rooms.py` and `comfort_learning.py` need no edit. `HOUSE` moves to `comfort_floor.py`, which the solver's process can load without Home Assistant; `wishes.HOUSE` stays its name.
+**R13-NZONE-ACTUATION** can start on this: a room's own thermostat calls `thermostat.turn(coord, value, zone_place(id), until=rest_of(config, now))`. The book keeps the figure as asked, 12 included; the cut to the band is one line in `_asked`, and whether a room's own 12 is read uncut is that group's change, with its floor. A later turn of the house takes the room's wish, by the timed wish's rule 4.
+R13-QUICK-SOLVE owes nothing here: the answer comes with the whole solve.
 
 ## Weak points
 
-1. In a heavy winter house an evening 1.4 K warmer adds twice the day's whole cost (+70 on 31), and its warmth peaks at night: the plan rode 1.5 K under the shown target, and a wish ends that. Kept for good, the climb is paid once: 1.5 K costs +94, then +21 and +12 (F12). The price is told after the turn, not before.
-2. *Always* holds day and night; a rule for one hour needs a repeating wish.
-3. Zones share one water loop: a wish for one room warms the others, and the cost is the house's.
-4. A mirror slower than a minute makes a wish of its echo. An automation that sets a whole degree in the minute in which the schedule moves to a half is dropped, with a log line.
-5. The thermostat follows a schedule's switch at the next cycle, up to 30 min late. Home Assistant's own dialog can show a figure and no sentence.
+1. **One water loop.** A wish for one room warms the others: 1.5 K more in the living room of an even house gives 2.7 K in all three. Where one room's radiator is small for it, the others pay: with a bath of a third the living room's share, 22.5 for the house puts the living room at 26.3, over its 25. That house reaches 25.9 with nothing asked. Only per-room control cures it.
+2. A heavy house: an evening 1.4 K warmer adds twice the day's cost (round 1: +70 on 31), and the price is told after the turn.
+3. An automation that sets a whole degree in the very minute the schedule moves to a half is dropped, with a log line.
+4. The thermostat follows the schedule's switch at the next cycle, up to 30 min late.
 
-**Open, not measured.** The rules as F2, F4, F6, F9, F10, F12 and F13 now have them (F1's floor is, by the reviewer): the fixer runs `events.py`, `wish_groups.py`, the four rooms and the hand valve on them before commit 3. The scripts of the suite not named above, and what comes after a stop; the payments for the structure budgets; the two rows with a star on the last edit; integration strings and four of the card's languages; renamed buttons on the card.
+Not run: a real Home Assistant, mypy, the card on the new attributes, `tests/entities.py`, a 23 h or 25 h day, a Pi.
 
-## For the owner
+## Decided in the owner's place
 
-1. *The thermostat shows what the plan aims at, 19.5 at night, not one fixed 21.* Recommended: yes. Else a turn "from 21 to 22" at night asks for 2.5 K without saying so.
-2. *A turn while Away is on waits until Away ends.* Recommended: yes. The other way, a turn that ends Away, lets a clock's automation end it too.
-3. *After the third press the row offers to keep the warmth for good, day and night.* Recommended for a start; for that hour alone a repeating wish is needed, a group of its own.
-4. *A turn in an app, which can give no end, stays for good.* Half a degree up costs a heavy house +73 to +76 on the first winter day (of 23 and 31), +17 and +9 on the third (of 55 and 83). Recommended: yes, it is today's meaning of such a call; the row names the first day's price and offers an end.
-5. *Two structure budgets may have to rise: inherited excess (the prototype: 16 lines) and module excess (85), less what the payments take.* Recommended: decide on what is left, before the push; nothing changes at home.
+- The thermostat shows what the plan aims at, 19.5 at night. Else "from 21 to 22" at night asks for 2.5 K unsaid.
+- A turn while Away is on waits until Away ends, else a clock's automation would end Away.
+- A turn in an app, which can give no end, stays; the row names today's price and offers an end.
+
+For the owner: what is left of the five structure rows after the next payments, before the push.
