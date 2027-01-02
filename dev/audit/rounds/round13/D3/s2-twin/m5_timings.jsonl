@@ -23,3 +23,5 @@
 {"script": "tests/env_drift.py (cold)", "rc": 0, "wall_s": 999.0, "load1": 5.45, "stdout_tail": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes", "stderr_tail": ""}
 {"script": "tests/env_drift.py (warm)", "rc": 0, "wall_s": 423.0, "load1": 5.45, "stdout_tail": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes", "stderr_tail": ""}
 {"script": "tests/card_drift.mjs (synthetic_commit)", "rc": 1, "wall_s": 0.13, "load1": 4.62, "stdout_tail": "", "stderr_tail": "FAIL: plan payload /tmp/plandata-9a86a619bd6d.json not found -- run tests/plan_view.py first"}
+{"script": "tests/card_drift.mjs (after plan_view.py)", "rc": 0, "wall_s": 19.05, "load1": 5.0, "stdout_tail": "card_drift: identical in all 50 states", "stderr_tail": ""}
+{"script": "tests/plan_view.py (warm-up for card_drift.mjs)", "rc": 0, "wall_s": 9.84, "load1": 5.0, "stdout_tail": "plan reason codes, price provenance and slot energy OK", "stderr_tail": ""}
