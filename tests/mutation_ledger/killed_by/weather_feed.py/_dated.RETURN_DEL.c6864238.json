@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:_dated RETURN_DEL c6864238",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return sorted(((at, row) for row in rows if (at := _row_start(row, now)) is not None), key=itemgetter(0))",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

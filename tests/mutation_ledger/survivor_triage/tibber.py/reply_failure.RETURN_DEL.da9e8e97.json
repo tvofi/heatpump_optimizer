@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:reply_failure RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement is reply_failure's last, reached only when no failure was found, so deleting it lets the function fall off its own end and return None, the same value on every input. tests/features_cycle.py reaches it with a good reply (`null control: a good reply still gives its rows`) and passes in both trees.",
+  "verdict": "equivalent"
+}

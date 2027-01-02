@@ -37,8 +37,6 @@ import aiohttp
 import numpy as np
 
 from .const import (
-    CONF_PRICE_ENTITY,
-    CONF_TIBBER_TOKEN,
     PRICE_SOURCE_ENTITY,
 )
 from .const import finite_float
@@ -48,7 +46,7 @@ from .entry_config import EntryConfig
 from .inputs import normalize_price_per_kwh
 from .log_latch import log_held
 from .payload import PricePrior
-from .plan_step import covering_index, plan_step_start
+from .plan_step import covering_index
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -364,7 +362,7 @@ class PriceShapeModel:
         return float(level * min(factors))
 
     def sigma(self, when: datetime, level: float) -> float:
-        """One-sigma dispersion of the prior's guess at ``when``, in SEK/kWh.
+        """One-sigma dispersion of the prior's guess at ``when``, in SEK/kWh, never negative: a level below zero spreads as widely.
 
         Damped by the shape's own confidence: a young model has both a vague
         mean and a vague variance, and a risk premium built on the latter
@@ -374,7 +372,7 @@ class PriceShapeModel:
         var = float(self.residual_var[idx][when.hour % HOURS_PER_DAY])
         if var <= 0.0:
             return 0.0
-        return float(level * np.sqrt(var) * self.confidence(when))
+        return float(abs(level) * np.sqrt(var) * self.confidence(when))
 
     # -- persistence --------------------------------------------------------
 
@@ -679,63 +677,6 @@ def quarters_from_entries(
     return complete
 
 
-TIBBER_API_URL = "https://api.tibber.com/v1-beta/gql"
-TIBBER_PRICE_QUERY = """
-{
-  viewer {
-    homes {
-      currentSubscription {
-        priceInfo {
-          current {
-            total
-            startsAt
-            level
-          }
-          today {
-            total
-            startsAt
-            level
-          }
-          tomorrow {
-            total
-            startsAt
-            level
-          }
-        }
-      }
-    }
-  }
-}
-"""
-TIBBER_PRICE_QUERY_QUARTER = """
-{
-  viewer {
-    homes {
-      currentSubscription {
-        priceInfo(resolution: QUARTER_HOURLY) {
-          current {
-            total
-            startsAt
-            level
-          }
-          today {
-            total
-            startsAt
-            level
-          }
-          tomorrow {
-            total
-            startsAt
-            level
-          }
-        }
-      }
-    }
-  }
-}
-"""
-
-
 #: The failure classes a translated message names in its own sentence; any
 #: other failure is ``RAW``, its English text shown as technical detail (#3798).
 NO_TOKEN, HTTP_STATUS, AUTH, NO_PRICES, NO_HOMES = (
@@ -780,15 +721,7 @@ def fetch_error(err: BaseException, detail: str) -> PriceFailure:
     return PriceFailure(detail, NETWORK if network else RAW)
 
 
-def tibber_query_body(query: str) -> str:
-    return (
-        '{"query": "'
-        + query.replace("\n", " ").replace('"', '\\"')
-        + '"}'
-    )
-
-
-def _keep_plausible_rows(
+def keep_plausible_rows(
     rows: list[dict[str, Any]],
     bound: float,
     *,
@@ -838,77 +771,6 @@ def known_prices_for(
     return known
 
 
-def covers_now(
-    entries: list[dict[str, Any]], now: datetime, local_fn: Any = None
-) -> bool:
-    """True when ``entries`` cover the plan step containing ``now`` (#4489)."""
-    return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
-
-
-def _tibber_subscription(data: dict[str, Any]) -> Any:
-    """The first home's subscription, else the only one any home holds (#5188).
-
-    Prices differ by area, so several others are named by position, never guessed.
-    """
-    homes = ((data.get("data") or {}).get("viewer") or {}).get("homes")
-    if not homes:
-        return PriceFailure("No homes found in Tibber data", NO_HOMES)
-    held = {
-        n: s for n, home in enumerate(homes, 1)
-        if isinstance(home, dict) and (s := home.get("currentSubscription"))
-    }
-    if 1 not in held and len(held) > 1:
-        seen = ", ".join(map(str, held))
-        return PriceFailure(
-            f"Tibber homes {seen} of the account have a subscription and "
-            "the first has none; no home was chosen",
-            SEVERAL_HOMES, homes=seen,
-        )
-    return next(iter(held.values()), None)
-
-
-def prices_from_tibber_payload(
-    data: dict[str, Any] | None,
-    currency: Any = None,
-    *,
-    owner: Any = None,
-    latch_key: str = "implausible_price_rows",
-) -> list[dict[str, Any]] | PriceFailure:
-    """Tibber JSON to `{total, starts_at, level}` rows, or a failure reason."""
-    if not isinstance(data, dict):
-        return PriceFailure("Tibber API returned no data", NO_PRICES)
-    if "errors" in data:
-        return PriceFailure(f"Tibber API errors: {data['errors']}")
-    subscription = _tibber_subscription(data)
-    if isinstance(subscription, PriceFailure):
-        return subscription
-    if not subscription:
-        # The API answered and the account holds no contract: a successful
-        # fetch of nothing, not an API error (pinned in tests/features.py).
-        return []
-    price_info = subscription.get("priceInfo") or {}
-    # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
-    # own validators (#1090's drop-whole shape). A total that is not
-    # a finite float, or a start that is not a timestamp, drops the
-    # row: a startless row was placed by list position, 95 of 96
-    # quarters in the wrong slot. One rule for both ingress paths.
-    prices = [
-        {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
-        for period in ("today", "tomorrow")
-        for row in price_info.get(period) or []
-        if isinstance(row, dict)
-        and (total := _raw_value(row)) is not None
-        and (start := _raw_start(row)) is not None
-    ]
-    prices = _keep_plausible_rows(
-        prices, price_bound(currency), owner=owner, latch_key=latch_key
-    )
-    # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
-    # fetch, never an empty success -- an HTTP 200 with empty days used to
-    # replace a good series.
-    return prices or PriceFailure("Tibber returned no usable price rows", NO_PRICES)
-
-
 def _raw_start(item: dict[str, Any]) -> str | None:
     """A row's start as ISO text, or None when it is absent or no timestamp."""
     start = item.get("start") or item.get("starts_at") or item.get("startsAt")
@@ -951,28 +813,30 @@ def apply_price_adjustments(
         if not np.isfinite(total):
             continue
         out.append({**entry, "total": total})
-    return _keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
+    return keep_plausible_rows(out, price_bound(currency), owner=owner, latch_key=latch_key)
+
+
+def price_rows(block: Any, scale: float = 1.0) -> list[dict[str, Any]]:
+    """One day's list as ``{total, starts_at, level}`` rows, each total times ``scale``; no list is no row.
+
+    The one row rule of every price source (R5-D1-06 #1297, R10 D1-s3-02
+    #2236): a total that is not a finite float, or a start that is not a
+    timestamp, drops the row. A startless row was once placed by list
+    position, 95 of 96 quarters in the wrong slot.
+    """
+    return [
+        {"total": value * scale, "starts_at": start, "level": item.get("level", "NORMAL")}
+        for item in (block if isinstance(block, list) else ())
+        if isinstance(item, dict)
+        and (value := _raw_value(item)) is not None
+        and (start := _raw_start(item)) is not None
+    ]
 
 
 def entity_rows(attrs: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The published series in whole currency units per kWh, before any adjustment or bound."""
     scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
-    rows: list[dict[str, Any]] = []
-    for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
-        block = attrs.get(key)
-        if not isinstance(block, list):
-            continue
-        for item in block:
-            if not isinstance(item, dict):
-                continue
-            start = _raw_start(item)
-            value = _raw_value(item)
-            if start is None or value is None:
-                continue
-            rows.append(
-                {"total": value * scale, "starts_at": start, "level": "NORMAL"}
-            )
-    return rows
+    return [row for key in ("raw_today", "raw_tomorrow", "today", "tomorrow") for row in price_rows(attrs.get(key), scale)]
 
 
 def prices_from_entity_attributes(
@@ -1029,22 +893,6 @@ def series_error(state: Any, owner: Any) -> str | None:
     return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
 
 
-async def _tibber_post(session: Any, token: str, body: str) -> tuple[int, Any]:
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-    }
-    async with session.post(
-        TIBBER_API_URL,
-        data=body,
-        headers=headers,
-        timeout=aiohttp.ClientTimeout(total=15),
-    ) as resp:
-        if resp.status != 200:
-            return resp.status, None
-        return resp.status, await resp.json()
-
-
 def entity_priced(config: Mapping[str, Any]) -> bool:
     """Whether a Home Assistant price entity, not Tibber, prices the plan."""
     return EntryConfig.from_mapping(config).price_source == PRICE_SOURCE_ENTITY
@@ -1054,58 +902,3 @@ def price_feed(config: Mapping[str, Any]) -> str | None:
     """The price entity whose numbers the plan is priced in, if one is."""
     cfg = EntryConfig.from_mapping(config)
     return (cfg.price_entity or None) if entity_priced(cfg) else None
-
-
-async def pull_prices(
-    session: Any,
-    config: Mapping[str, Any],
-    entity_state: Any = None,
-    currency: Any = None,
-    *,
-    owner: Any = None,
-) -> tuple[str, Any]:
-    """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
-    if entity_priced(config):
-        if not config.get(CONF_PRICE_ENTITY):
-            return "fail", PriceFailure("Price entity is empty", ENTITY_EMPTY)
-        cfg = EntryConfig.from_mapping(config)
-        parsed = prices_from_entity_state(entity_state, cfg.price_vat, cfg.price_surcharge, currency, owner=owner)
-        if isinstance(parsed, str):
-            return "fail", parsed
-        return "ok", parsed
-
-    token = config.get(CONF_TIBBER_TOKEN)
-    if not token:
-        return "fail", PriceFailure("No Tibber token configured", NO_TOKEN)
-    status, payload = await _tibber_post(
-        session, token, tibber_query_body(TIBBER_PRICE_QUERY_QUARTER)
-    )
-    if status in (401, 403):
-        return "reauth", PriceFailure(
-            f"Tibber refused the token (HTTP {status}); reauthentication started",
-            AUTH, status,
-        )
-    if status != 200:
-        return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
-    parsed = prices_from_tibber_payload(
-        payload, currency, owner=owner, latch_key="implausible_price_rows_quarter"
-    )
-    if isinstance(parsed, str):
-        status, payload = await _tibber_post(
-            session, token, tibber_query_body(TIBBER_PRICE_QUERY)
-        )
-        if status in (401, 403):
-            return "reauth", PriceFailure(
-                f"Tibber refused the token (HTTP {status}); "
-                "reauthentication started",
-                AUTH, status,
-            )
-        if status != 200:
-            # The first query's reason stays the text; the class is the status.
-            return "fail", PriceFailure(parsed, HTTP_STATUS, status)
-        parsed = prices_from_tibber_payload(payload, currency, owner=owner)
-        if isinstance(parsed, str):
-            return "fail", parsed
-    else:
-        log_held(owner, "implausible_price_rows", False)
-    return "ok", parsed

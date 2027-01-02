@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_step.py:read_instants CLAMP_DROP 65e069c4",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return [utc_shift(step, timedelta(days=-max(0.0, utc_elapsed_seconds(step, end) // 86400.0 + 1))) for step in steps]",
+  "reason": "Driven on this branch in a copy of the tree: CLAMP_DROP (`return [utc_shift(step, timedelta(days=-(0.0))) for step in steps]`) took tests/features_inputs.py from rc=0 to rc=1."
+}

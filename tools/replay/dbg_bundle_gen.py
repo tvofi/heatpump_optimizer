@@ -194,7 +194,7 @@ def build_bundle(days: int, drop: set[str] | None = None,
             "solve_wall_ms": wall_ms,
             "payload_solve_time_ms": data.get("solve_time_ms"),
             "solve_failures": getattr(self, "_solve_failures", None),
-            "prices_rows": len(getattr(self, "_prices", ()) or ()),
+            "prices_rows": len(self._price_feed.rows),
             "weather_stale_h": data.get("weather_forecast_stale_hours"),
             "indoor_temp": data.get("indoor_temperature"),
             "outdoor_temp": data.get("outdoor_temperature"),
@@ -322,7 +322,8 @@ class _StandIn:
 
     def __init__(self) -> None:
         from harness import FakeEntry, FakeHass
-        self.hass, self.entry = FakeHass(), FakeEntry()
+        from heatpump_optimizer.price_feed import PriceFeed
+        self.hass, self.entry, self._price_feed = FakeHass(), FakeEntry(), PriceFeed()
 
 
 def _built_bundle(*argv: str) -> dict:

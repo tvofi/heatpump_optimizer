@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/tibber.py:fetch_prices BOOLOP d0808bee",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if failure is not None and (status != 200 or failure.kind == AUTH):",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if failure is not None or (status != 200 or failure.kind == AUTH):`) took tests/features_inputs.py from rc=0 to rc=1."
+}

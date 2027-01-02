@@ -87,7 +87,7 @@ def _r9f13_make(entry_id: str, extra: dict | None = None):
         entry_id=entry_id,
     )
     coord = Coord(hass, entry)
-    coord._prices = [
+    coord._price_feed.rows = [
         {
             "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
             "starts_at": (_R9F13_NOW + timedelta(hours=h - 2)).isoformat(),
@@ -95,7 +95,7 @@ def _r9f13_make(entry_id: str, extra: dict | None = None):
         }
         for h in range(50)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {
             "datetime": (_R9F13_NOW + timedelta(hours=h)).isoformat(),
             "temperature": -5.0,

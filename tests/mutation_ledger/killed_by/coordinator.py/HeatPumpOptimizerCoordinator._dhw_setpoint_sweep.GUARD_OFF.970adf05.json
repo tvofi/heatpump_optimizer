@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_setpoint_sweep GUARD_OFF 970adf05",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not params.dhw_enabled or params.one_store or not self._price_feed.rows:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 to rc=1."
+}

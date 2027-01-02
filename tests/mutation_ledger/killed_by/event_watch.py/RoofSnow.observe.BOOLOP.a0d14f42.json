@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:RoofSnow.observe BOOLOP a0d14f42",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return self.heavy_at is not None and utc_elapsed_seconds(now, self.heavy_at) < SNOW_ROOF_DAYS * 86400.0",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`return self.heavy_at is not None or utc_elapsed_seconds(now, self.heavy_at) < SNOW_ROOF_DAYS * 86400.0`) took tests/features_inputs.py from rc=0 to rc=1."
+}

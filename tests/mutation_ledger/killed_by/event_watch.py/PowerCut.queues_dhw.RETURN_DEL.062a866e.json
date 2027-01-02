@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:PowerCut.queues_dhw RETURN_DEL 062a866e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return self.dhw_until is not None and utc_elapsed_seconds(self.dhw_until, now) > 0",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

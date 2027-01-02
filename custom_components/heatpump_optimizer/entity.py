@@ -149,7 +149,7 @@ def effective_outdoor(data: Any) -> tuple[float | None, str | None]:
     * the outdoor thermometer, while it reads;
     * otherwise the **forecast's current step** -- the number the plan beside
       it was actually solved on. `ThermalState.outdoor_temperature`'s 5.0
-      constructor default is never overwritten without a thermometer, so an
+      constructor default was once never overwritten without a thermometer, so an
       install with a -5 °C forecast published "5.0 °C outdoors" with a
       `TEMPERATURE` device class and long-term statistics behind it, and the
       Estimated COP that reads it followed (3.32 against a real 2.62);

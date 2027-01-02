@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/__init__.py:async_update_options BOOLOP 9c95df03",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if coordinator is not None and same_settings(coordinator.effective_config, new_config):",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if coordinator is not None or same_settings(coordinator.effective_config, new_config):`) took tests/features_inputs.py from rc=0 to rc=1."
+}

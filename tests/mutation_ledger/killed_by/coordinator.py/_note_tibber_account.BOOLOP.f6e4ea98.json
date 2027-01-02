@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_note_tibber_account BOOLOP f6e4ea98",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if account is not None and coord.entry.data.get(CONF_TIBBER_ACCOUNT) != account:",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if account is not None or coord.entry.data.get(CONF_TIBBER_ACCOUNT) != account:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

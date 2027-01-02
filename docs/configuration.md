@@ -369,7 +369,9 @@ solved within one optimization interval.
 
 When Tibber refuses the stored token, Home Assistant asks you to
 re-authenticate the integration under **Settings → Devices & services**, which
-opens this screen. Enter a valid token and price updates resume.
+opens this screen. Enter a valid token of the same Tibber account and price
+updates resume. A token of another account is refused here: its prices belong to
+another home. To move to another account, use **Reconfigure**.
 
 | Setting | Default | What it means |
 |---|---|---|

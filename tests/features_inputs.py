@@ -180,7 +180,7 @@ R.check(
 
 def _nh_solve(c):
     midnight = _NH_NOW.replace(hour=0)
-    c._prices = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
+    c._price_feed.rows = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
                   "starts_at": (midnight + timedelta(hours=h)).isoformat()} for h in range(48)]
     _nh_await(c, "async_run_optimization")
     r = c._optimization_result
@@ -1940,7 +1940,7 @@ R.check(
 def _uf_wired(sees_dhw, immersion=False):
     c = _t2_coord(**{_rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat", _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw})
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
-    c._immersion_active = immersion
+    c._immersion.active = immersion
     hass = FakeHass({})
     reader = _RcReader(hass, {_rc_const.CONF_DHW_TEMP_ENTITY: "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat"}, now=lambda: _RC_NOW)
     for i, temp in enumerate((50.0, 53.0)):
@@ -4342,7 +4342,7 @@ try:
     def _gf_coord(state, mode="entity"):
         cfg = {**_GF_CFG, "grid_fee_mode": mode}
         c = _SlCoord(FakeHass({"sensor.fee": state}), _SlEntry(data=cfg))
-        c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+        c._price_feed.rows = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
         _sl_asyncio.run(c._update_current_state())
         return c
 
@@ -4604,7 +4604,7 @@ def _sm_cell(setup, mode):
     }
     c = _SlCoord(FakeHass(states), _SlEntry(data={
         "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
-    c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+    c._price_feed.rows = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
     _sl_asyncio.run(c._update_current_state())
     data = c._build_data_dict()
     booked = data["current_grid_fee"]
@@ -4853,33 +4853,33 @@ def _b_run():
     for _ in range(3):
         _b_fire(c.hass, _B_ENTITY, "off", "on")
         _b_fire(c.hass, _B_ENTITY, "on", "off")
-    between = len(c._immersion_events)
+    between = len(c._immersion.events)
     # Spanning run: off->on fired by listener, then cycle sees dhw_booster_started=True; still books 1.
     _b_fire(c.hass, _B_ENTITY, "off", "on")
     c._measured_power = 0.0
     c._current_action = {"power": 0.0}
     c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=True, dhw_booster_started=True))
     c._detect_immersion()
-    after_span = len(c._immersion_events) - between
+    after_span = len(c._immersion.events) - between
     # Missed-event fallback: on->off clears the listener latch, then cycle rising edge still books 1.
     _b_fire(c.hass, _B_ENTITY, "on", "off")
     c._detect_immersion()
-    after_fallback = len(c._immersion_events) - between - after_span
+    after_fallback = len(c._immersion.events) - between - after_span
     # Missed off event: the listener books a run and its off never arrives; a cycle that reads the
     # booster off clears the latch, so the next run, seen by the cycle alone, books 1.
     _b_fire(c.hass, _B_ENTITY, "off", "on")
     _b_on = c._pump_signals
     c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=False))
     c._detect_immersion()
-    before_unseen = len(c._immersion_events)
+    before_unseen = len(c._immersion.events)
     c._pump_signals = _b_on
     c._detect_immersion()
-    after_missed_off = len(c._immersion_events) - before_unseen
+    after_missed_off = len(c._immersion.events) - before_unseen
     # Release unsubscribes so a later transition books nothing.
     c._release_registrations()
-    before_release = len(c._immersion_events)
+    before_release = len(c._immersion.events)
     _b_fire(c.hass, _B_ENTITY, "off", "on")
-    after_release = len(c._immersion_events) - before_release
+    after_release = len(c._immersion.events) - before_release
     # Null control: no booster configured registers no booster listener.
     c0 = _t2_coord(dhw_tank_volume=200.0)
     unwatched = [e for e, _ in getattr(c0.hass, "state_listeners", []) if _B_ENTITY in e]
@@ -5658,9 +5658,8 @@ def _fx_plan(ends_h, sensor, rows=48, shape=lambda at: (4.0, 6.0, 0.5, 100.0, 80
     c = _ff_coord({_in_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"} if sensor else {}, {"sensor.out": _ff_at("-12", 1, False, "°C")})
     now = _FR_NOW + timedelta(hours=2)
     end, keys = now - timedelta(hours=ends_h), ("temperature", "wind_speed", "precipitation", "solar_irradiance", "humidity")
-    c._weather_forecast = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
+    c._weather.rows = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
                            for at in (end - timedelta(hours=wide * h) for h in range(rows, 0, -1))]
-    c._solar_radiation_forecast = []
     midnight = now.replace(hour=0)
     return [list(col) for col in c._weather_series(96, midnight, 56)]
 
@@ -5693,8 +5692,8 @@ R.check("a forecast shorter than a day has no last day: its last row holds; one 
         _fx_short == [[v] * 96 for v in _fx_hour(9)] and _fx_fits == _fx_want, str([col[::24] for col in _fx_short]))
 R.check("the last day of 6-hour rows ends with the last row's six hours; a lone row holds",
         _fx_wide == [float((i // 4 - (24 if i < 80 else 48) + 4) // 6 * 6 - 4) for i in range(96)] and _fx_one == [-5.0] * 96, str((_fx_wide[::4], _fx_one[::48])))
-R.check("null: a forecast that ends inside the plan is read hour by hour, then its last row holds, and no day repeats",
-        all(got == [float(min(i // 4, h - 1)) for i in range(96)] for h, got in _fx_within.items()), str({h: got[::4] for h, got in _fx_within.items()}))
+R.check("a forecast that ends inside the plan is read hour by hour, then its last day repeats as an ended one's does (R13-SEAM-FEEDS)",
+        all(got == [float(i // 4 - 24 * (i // 4 >= h)) for i in range(96)] for h, got in _fx_within.items()), str({h: got[::4] for h, got in _fx_within.items()}))
 R.check("null: a forecast that still covers the plan's start is planned on, the thermometer fading into it",
         all(got[0][0] == -12.0 and got[0][-1] > 3.0 and got[1:] == _fx_flat[1:] for got in (_fx_live, _fx_last)), str((_fx_live[0][::24], _fx_last[0][::24])))
 
@@ -6006,7 +6005,7 @@ R.check(
 def _ff_forecast(client):
     """The horizon with ``client`` as Open-Meteo, and the step-time walks the overlay asked for."""
     c = _SlCoord(FakeHass({}), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
-    c._prices = [{"starts_at": (_FR_NOW + _sl_td(hours=h)).isoformat(), "total": 1.0} for h in range(24)]
+    c._price_feed.rows = [{"starts_at": (_FR_NOW + _sl_td(hours=h)).isoformat(), "total": 1.0} for h in range(24)]
     c._open_meteo = client
     walks, real = [], _ff_om.utc_step_starts
     _ff_om.utc_step_starts = lambda *a: walks.append(a[1]) or real(*a)
@@ -6135,7 +6134,7 @@ def _al_logged(run):
 
 
 def _al_fees(coord):
-    coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
+    coord._price_feed.rows, coord._price_feed.known_for = [1], lambda starts: [1.0] * len(starts)
     prices = coord._price_series(8, _AL_T0, 0)[0]
     return prices.tolist(), sorted(i[1] for i in getattr(coord.hass, "issues", []) if i[1].startswith("grid_fee"))
 
@@ -6533,8 +6532,8 @@ for _cd_name, _cd_draw, _cd_kw, _cd_latched in (
         ("beside its flag", lambda m: _cd_rests(m) + (6.0 if 5 <= m % 30 < 10 else 0.0), _CD_FLAG, False)):
     _cd_got, _cd_was = _cd_solved(_cd_draw, solve=False, asked=2.0, **_cd_kw)
     R.check(f"matrix, an element on the pump's meter {_cd_name}: the settled draw is the cycle's mean",
-            _cd_near(_cd_got.drawn, _cd_minutes(_cd_draw, 2)) and _cd_got.coord._immersion_active is _cd_latched,
-            f"{_cd_got.drawn} {_cd_got.coord._immersion_active}")
+            _cd_near(_cd_got.drawn, _cd_minutes(_cd_draw, 2)) and _cd_got.coord._immersion.active is _cd_latched,
+            f"{_cd_got.drawn} {_cd_got.coord._immersion.active}")
     if _cd_latched or _cd_kw:
         R.check(f"matrix, an element {_cd_name} is no heat of the pump's: the slab is the closing reading's bit for bit",
                 _cd_got.slabs == _cd_was.slabs, f"{_cd_got.slabs} {_cd_was.slabs}")
@@ -6909,7 +6908,7 @@ R.check("one dark interval on plain ports, no coordinator, folds the scale a coo
 
 R.section("N-missing-unit-scale barrier: table-driven normaliser checks")
 import math as _mus_math  # noqa: E402
-from heatpump_optimizer import coordinator as _mus_cm  # noqa: E402
+from heatpump_optimizer import coordinator as _mus_cm, weather_feed as _mus_wf  # noqa: E402
 from heatpump_optimizer.inputs import (  # noqa: E402
     normalize_energy_kwh as _mus_energy_kwh,
     normalize_flow_kg_s as _mus_flow_kg_s,
@@ -6935,8 +6934,8 @@ _mus_power_tbl = _in_const.POWER_UNIT_TO_KW
 _mus_flow_tbl = _in_const.FLOW_UNIT_TO_KG_S
 _mus_temp_tbl = _in_const.TEMPERATURE_UNIT_TO_C
 _mus_energy_tbl = _in_const.ENERGY_UNIT_TO_KWH
-_mus_wind_tbl = _mus_cm._WIND_UNIT_TO_MS
-_mus_rain_tbl = _mus_cm._PRECIPITATION_UNIT_TO_MM
+_mus_wind_tbl = _mus_wf._WIND_UNIT_TO_MS
+_mus_rain_tbl = _mus_wf._PRECIPITATION_UNIT_TO_MM
 
 R.check(
     "N-missing-unit-scale precondition: every declared unit table is non-empty, "
@@ -7077,7 +7076,7 @@ R.check(
 
 _mus_fc_bad = []
 for _mus_u, (_mus_off, _mus_f) in _mus_temp_tbl.items():
-    _mus_row = _mus_cm._forecast_in_model_units(
+    _mus_row = _mus_wf._forecast_in_model_units(
         FakeState("cloudy", attributes={"temperature_unit": _mus_u}),
         [{"temperature": _mus_temp}],
     )[0]
@@ -7088,7 +7087,7 @@ for _mus_attr, _mus_field, _mus_tbl in (
     ("precipitation_unit", "precipitation", _mus_rain_tbl),
 ):
     for _mus_u, _mus_f in _mus_tbl.items():
-        _mus_row = _mus_cm._forecast_in_model_units(
+        _mus_row = _mus_wf._forecast_in_model_units(
             FakeState("cloudy", attributes={_mus_attr: _mus_u}),
             [{_mus_field: _mus_val}],
         )[0]
@@ -7347,5 +7346,828 @@ R.check(
     [_pw_read(_in_const.CONF_THERMAL_POWER_ENTITY, "100", "kW")[:2],
      _pw_read(_in_const.CONF_POWER_ENTITY, "60", "kW")[:2]] == [(100.0, None), (60.0, None)],
 )
+
+R.section("One owner per feed: prices, weather and the event detectors (R13-SEAM-FEEDS)")
+import ast as _sp_ast  # noqa: E402
+import asyncio as _asyncio  # noqa: E402
+import inspect as _sp_inspect  # noqa: E402
+import logging as _sf_logging  # noqa: E402
+import random as _sf_random  # noqa: E402
+from datetime import timezone as _ff_tz  # noqa: E402
+from pathlib import Path as _sp_Path  # noqa: E402
+from unittest import mock as _ek_mock  # noqa: E402
+
+import numpy as _br_np  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError as _FF_HAError  # noqa: E402
+from homeassistant.util import dt as _fh_dt  # noqa: E402
+
+from heatpump_optimizer import const as _ff_const, coordinator as _br_co  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FF_Coord  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    circulation as _sf_circ, config_flow as _sf_flow, event_watch as _sf_ew,
+    inputs as _sf_inputs, open_meteo as _sf_om, plan_step as _sf_step, price_feed as _sf_pf, price_model as _sf_pm,
+    tibber as _sf_tib, weather_feed as _sf_wf)
+
+_SF_T0 = datetime(2026, 1, 15, 6, 0, tzinfo=_ff_tz.utc)
+_SF_WX = "weather.home"
+
+
+class _SfWarnings(_sf_logging.Handler):
+    """Every WARNING or worse the package logs while it is attached."""
+
+    def __init__(self):
+        super().__init__(_sf_logging.WARNING)
+        self.texts = []
+
+    def emit(self, record):
+        self.texts.append(record.getMessage())
+
+    def __enter__(self):
+        _sf_logging.getLogger("heatpump_optimizer").addHandler(self)
+        return self.texts
+
+    def __exit__(self, *_exc):
+        _sf_logging.getLogger("heatpump_optimizer").removeHandler(self)
+
+
+def _sf_rows(temps, start=_SF_T0, **more):
+    return [{"datetime": (start + timedelta(hours=h)).isoformat(), "temperature": t, "wind_speed": 3.0,
+             "precipitation": 0.0, **more} for h, t in enumerate(temps)]
+
+
+def _sf_weather(replies, live, hours=None, config=None):
+    """A coordinator after one weather fetch per reply (``"raise"`` raises), at ``hours`` after _SF_T0; the entity
+    shows ``live`` (one value per fetch). Returns it with the clock left at the last fetch."""
+    hass = FakeHass()
+    coord = _FF_Coord(hass, FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _SF_WX, **(config or {})}))
+
+    async def call(*_a, **_k):
+        if reply == "raise":
+            raise _FF_HAError("provider down")
+        return None if reply is None else {_SF_WX: {"forecast": reply}}
+
+    hass.services.async_call = call
+    for i, reply in enumerate(replies):
+        _fh_dt.freeze(_SF_T0 + timedelta(hours=hours[i] if hours else i))
+        shown = live[i] if isinstance(live, list) else live
+        hass.states.set(_SF_WX, FakeState("cloudy", attributes={} if shown is None else {"temperature": shown, "temperature_unit": "°C"}))
+        _asyncio.run(coord._fetch_weather_forecast())
+    return coord
+
+
+def _sf_outdoor(coord, steps=96):
+    now = _fh_dt.now()
+    offset = int((now - now.replace(hour=0, minute=0)).total_seconds() // 900)
+    return coord._weather_series(steps, now.replace(hour=0, minute=0, second=0, microsecond=0), offset)[0]
+
+
+def _sf_notice(coord, notice):
+    return [row for row in getattr(coord.hass, "issues", None) or [] if row[1].startswith(notice)]
+
+
+try:
+    # D1-s2-01: whatever way the first fetch fails, the plan stands on what the weather entity shows now.
+    _sf_first = {name: _sf_weather([reply], -15.0) for name, reply in (("raise", "raise"), ("empty", []), ("none", None))}
+    _sf_got = {name: (set(_sf_outdoor(c)), c._weather.outdoor_now(_fh_dt.now()), c._weather.stale_hours()) for name, c in _sf_first.items()}
+    R.check("a first forecast that raises, is empty or is missing plans on the weather entity's own temperature, marked stale (D1-s2-01)",
+            _sf_got == dict.fromkeys(("raise", "empty", "none"), ({-15.0}, -15.0, 0.0)), f"{_sf_got}")
+    _sf_moved = _sf_weather(["raise", [], None], [-15.0, -9.0, None])
+    with _SfWarnings() as _sf_said:
+        _sf_weather([None], -15.0)
+    R.check("a reply without the entity says so", [t.split(".")[0] + t.split(".")[1][:5] for t in _sf_said if "No forecast" in t] == ["No forecast data returned for weatherhome"], f"{_sf_said}")
+    R.check("the stand-in follows the entity at every failed fetch, and stays where the entity shows nothing",
+            set(_sf_outdoor(_sf_moved)) == {-9.0} and _sf_moved._weather.fabricated, f"{set(_sf_outdoor(_sf_moved))}")
+    _sf_dark = _sf_weather(["raise"], None)
+    _sf_dark._ctx._current_state.outdoor_temperature = -7.0
+    R.check("with no forecast and nothing shown, the house's own last outdoor temperature stands in",
+            set(_sf_outdoor(_sf_dark)) == {-7.0} and _sf_dark._weather.outdoor_now(_fh_dt.now()) is None)
+
+    # Before the first fetch of a start, and where nothing answers at all, no reader of the state stands on 5 degrees.
+    def _sf_start(live, samples=(), thermometer=None, cycles=1, hours=0.0):
+        """What the state's outdoor temperature is after ``cycles`` reads of a new instance that has fetched nothing."""
+        _fh_dt.freeze(_SF_T0 + timedelta(hours=hours))
+        hass = FakeHass({_SF_WX: FakeState("cloudy", attributes={} if live is None else {"temperature": live, "temperature_unit": "°C"}),
+                         **({} if thermometer is None else {"sensor.out": FakeState(str(thermometer), unit="°C")})})
+        coord = _FF_Coord(hass, FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _SF_WX, "outdoor_temp_entity": "sensor.out"}))
+        for age_h, outdoor in samples:
+            coord._accuracy.record(_br_co.AccuracySample(when=_fh_dt.now() - timedelta(hours=age_h), outdoor_temp=outdoor))
+        for _ in range(cycles):
+            _asyncio.run(coord._update_current_state())
+        return coord._ctx._current_state.outdoor_temperature
+
+    _sf_starts = {
+        "the weather entity answers": _sf_start(-15.0, [(1, 3.0)]), "silent, a stored interval": _sf_start(None, [(30, -2.0), (5, -15.0), (4, None)], cycles=3),
+        "silent, a week old": _sf_start(None, [(168, -15.0)]), "silent, older": _sf_start(None, [(168.1, -15.0)]),
+        "silent, ahead of the clock": _sf_start(None, [(-1, -15.0)]), "a thermometer": _sf_start(-15.0, [(1, 3.0)], thermometer=-8.0)}
+    R.check("a start stands on what the weather entity shows before it has asked for a forecast, and where that is silent on the newest "
+            "settled interval of the last week; only a house that never knew one has the model's default (D1-s2-01)",
+            _sf_starts == {"the weather entity answers": -15.0, "silent, a stored interval": -15.0, "silent, a week old": -15.0, "silent, older": 5.0,
+                           "silent, ahead of the clock": 5.0, "a thermometer": -8.0}, f"{_sf_starts}")
+    with _SfWarnings() as _sf_said:
+        _sf_texts = [_sf_notice(_sf_weather([reply, [], []], live, [0, 1, 8]), "weather_feed_stale")[0][2]["translation_key"] for reply, live in (
+            (_sf_rows([-4.0] * 48), -5.0), ([], -5.0), ([], None))]
+    R.check("the log and the notice say a last forecast is planned on only where one is held",
+            _sf_texts == ["weather_feed_stale", "weather_feed_stale_no_forecast", "weather_feed_stale_no_forecast"]
+            and [t.split("continue on ")[1] for t in _sf_said if "continue on" in t] == [f"{x}, marked stale." for x in (
+                "the last forecast", "the weather entity's current temperature", "the model's default outdoor temperature")], f"{_sf_texts} {_sf_said}")
+
+    # One answer for the state and the plan, at every rank (the live review's F4 to F9).
+    _sf_rank = _sf_weather([_sf_rows([-4.0] * 48)], 11.0)
+    _sf_rank._weather.look(_sf_rank.hass.states.get(_SF_WX))
+    _sf_rank_got = (_sf_rank._weather.outdoor_now(_fh_dt.now()), _sf_outdoor(_sf_rank)[0])
+    _sf_rank._weather.look(None)
+    R.check("a forecast that covers now outranks what the entity shows, and an entity that went silent shows nothing",
+            _sf_rank_got == (-4.0, -4.0) and _sf_rank._weather.live is None, f"{_sf_rank_got}")
+    _sf_out_of = _sf_weather([_sf_rows([-9.0 if h % 24 < 12 else -1.0 for h in range(48)]), []], [-9.0, None], [0, 50])
+    _sf_out_pair = [(_fh_dt.freeze(_SF_T0 + timedelta(hours=h)), _sf_out_of._weather.outdoor_now(_fh_dt.now()), _sf_outdoor(_sf_out_of)[0])[1:] for h in (50, 62)]
+    _sf_brief = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0]))
+    R.check("past a forecast's end with a silent entity the state and the plan read the same hour of its last day, a short one's last row",
+            _sf_out_pair == [(-9.0, -9.0), (-1.0, -1.0)] and _sf_brief.outdoor_now(_SF_T0 + timedelta(hours=5)) == 2.0, f"{_sf_out_pair}")
+    _fh_dt.freeze(_SF_T0 + timedelta(hours=40))
+    _sf_tail = _sf_outdoor(_sf_out_of)
+    R.check("the hours past the end of a forecast that still covers now read its last day too, not its last row",
+            _sf_tail[:32] == [-1.0] * 32 and _sf_tail[32:80] == [-9.0] * 48 and _sf_tail[80:] == [-1.0] * 16, f"{_sf_tail[::4]}")
+    _sf_stamps = [_SF_T0 + timedelta(hours=h) for h in (*range(24), 23)]
+    R.check("and a last stamp that is there twice takes none of that day away",
+            _sf_step.read_instants(_sf_stamps, [_SF_T0 + timedelta(hours=h) for h in (23.5, 24, 49)]) == [_SF_T0 + timedelta(hours=h) for h in (23.5, 0, 1)]
+            and _sf_step.read_instants(_sf_stamps[:1] * 2, [_SF_T0]) == [_SF_T0] and _sf_step.read_instants([], [_SF_T0]) == [_SF_T0])
+    _sf_gusty = _sf_wf.WeatherFeed(_sf_rows([1.0]))
+    _sf_gusty.look(FakeState("x", attributes={"temperature": 1.0, "wind_speed": 36.0, "wind_speed_unit": "km/h"}))
+    R.check("past the forecast's end the wind of now is what the entity shows", _sf_gusty.wind_and_rain(_SF_T0 + timedelta(hours=9)) == (10.0, 0.0)
+            and _sf_gusty.wind_and_rain(_SF_T0) == (3.0, 0.0))
+    R.check("a unit that is no text reads as the metric default",
+            _sf_wf._forecast_in_model_units(FakeState("x", attributes={"wind_speed_unit": ["km/h"], "precipitation_unit": {}}), _sf_si_rows := [{"temperature": 1.0}]) is _sf_si_rows)
+
+    # What nobody knew is no sample, so a silent spell neither renews a stored level nor stores the default as one.
+    def _sf_silent(samples):
+        _fh_dt.freeze(_SF_T0)
+        coord = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _SF_WX}))
+        waited = _ek_mock.AsyncMock(side_effect=lambda: [coord._accuracy.record(x) for x in samples])
+        with _ek_mock.patch.object(coord._accuracy_store, "async_wait_for_read", waited):
+            for _ in range(2):
+                _asyncio.run(coord._update_current_state())
+        return coord, waited.await_count
+
+    _sf_kept, _sf_waits = _sf_silent([_br_co.AccuracySample(when=_SF_T0 - timedelta(days=6), outdoor_temp=-12.0)])
+    _sf_never, _ = _sf_silent([])
+    with _SfWarnings() as _sf_said:
+        for _sf_c in (_sf_kept, _sf_never):
+            _asyncio.run(_sf_c._fetch_weather_forecast())
+    R.check("the stored level is read once its store has been, once; it and the default are marked as known by nobody now, and named for what they are",
+            [(c._ctx._current_state.outdoor_temperature, c._weather.level_c, c._weather.level_known) for c in (_sf_kept, _sf_never)] == [
+                (-12.0, -12.0, False), (5.0, None, False)] and _sf_waits == 1
+            and [t.split("continue on ")[1] for t in _sf_said if "continue on" in t] == [
+                "the last known outdoor temperature, marked stale.", "the model's default outdoor temperature, marked stale."]
+            and _sf_rank._weather.level_known, f"{_sf_waits} {_sf_said}")
+
+    for _sf_c in (_sf_kept, _sf_rank):
+        _sf_c._result = SimpleNamespace(predicted_indoor_temps=[20.0, 20.1], predicted_temp_steps=[20.0, 20.1], space_heat_power_steps=[1.0], dhw_power_steps=[0.0], optimal_setpoints=[1.0], step_starts=[_SF_T0, _SF_T0 + timedelta(minutes=30)], predicted_load_power=[0.4])
+        _asyncio.run(_sf_c._update_current_state())
+        _sf_c._record_accuracy()
+    R.check("the learner's next sample has the level of a house that knows it, and none where nobody does",
+            [c._pending_prediction and c._pending_prediction["outdoor"] for c in (_sf_kept, _sf_rank)] == [None, _sf_rank._ctx._current_state.outdoor_temperature], f"{[c._pending_prediction for c in (_sf_kept, _sf_rank)]}")
+
+    # A forecast that has ended: its last day's shape, lifted to the live level; a thermometer still wins.
+    _sf_day = [-10.0 + 4.0 * (h % 24 >= 12) for h in range(24)]
+    _sf_ended = {shown: _sf_weather([_sf_rows(_sf_day), []], [-10.0, shown], [0, 30]) for shown in (1.0, None)}
+    _sf_lift = [round(a - b, 9) for a, b in zip(_sf_outdoor(_sf_ended[1.0]), _sf_outdoor(_sf_ended[None]))]
+    R.check("an ended forecast repeats its last day at the level the entity shows now; null: shown nothing, at the level it had (D1-s2-01)",
+            set(_sf_lift) == {1.0 - _sf_outdoor(_sf_ended[None])[0]} and _sf_outdoor(_sf_ended[1.0])[0] == 1.0
+            and len(set(_sf_outdoor(_sf_ended[1.0]))) == 2 and _sf_ended[1.0]._weather.outdoor_now(_fh_dt.now()) == 1.0, f"{set(_sf_lift)}")
+    _sf_probe = _sf_weather([_sf_rows(_sf_day), []], [-10.0, 1.0], [0, 30])
+    _sf_probe._input_health = SimpleNamespace(live=lambda _slot: -3.0)
+    R.check("an outdoor thermometer outranks the weather entity", _sf_outdoor(_sf_probe)[0] == -3.0, f"{_sf_outdoor(_sf_probe)[0]}")
+
+    # D1-s3-01: a reply without temperatures is no forecast; a gap in one is read off its neighbours.
+    _sf_good = [-12.0 + 0.25 * h for h in range(48)]
+    _sf_kept = {}
+    for _sf_name, _sf_bad in (("none", [None] * 48), ("text", ["cold"] * 48), ("nan", [float("nan")] * 48), ("first row only", [-3.0] + [None] * 47)):
+        _sf_c = _sf_weather([_sf_rows(_sf_good), _sf_rows(_sf_bad)], -12.0, [0, 0.25])
+        _sf_kept[_sf_name] = ([r["temperature"] for r in _sf_c._weather.rows] == _sf_good, _sf_c._weather.stale_hours() == 0.0)
+    R.check("a reply without usable temperatures leaves the held forecast, marked stale (D1-s3-01)",
+            set(_sf_kept.values()) == {(True, True)}, f"{_sf_kept}")
+    _sf_half = {n: _sf_wf.forecast_reply_problem(_sf_rows([-1.0] * n + [None] * (25 - n)), _SF_T0, _SF_WX) for n in (11, 12)}
+    R.check("half of the plan's 24 rows with a temperature are enough, fewer are not",
+            _sf_half == {11: f"Forecast for {_SF_WX} carries too few temperatures", 12: None}, f"{_sf_half}")
+    R.check("only the rows the plan is made on count: temperatures that start after a day are no forecast of it",
+            _sf_wf.forecast_reply_problem(_sf_rows([None] * 24 + [-1.0] * 72), _SF_T0, _SF_WX) is not None
+            and _sf_wf.forecast_reply_problem(_sf_rows([-1.0] * 24 + [None] * 72), _SF_T0, _SF_WX) is None)
+    _sf_gap = [r["temperature"] for r in _sf_weather([_sf_rows([None, -4.0, None, None, 2.0, 3.0, 4.0, None])], 9.0)._weather.rows]
+    R.check("a missing temperature is read between its neighbours, and past either end off the nearest",
+            _sf_gap == [-4.0, -4.0, -2.0, 0.0, 2.0, 3.0, 4.0, 4.0], f"{_sf_gap}")
+    _sf_undated = _sf_wf._with_temperatures([{"temperature": 1.0}, {"temperature": None}, {"temperature": 3.0}], _SF_T0)
+    R.check("undated rows are filled by position", [r["temperature"] for r in _sf_undated] == [1.0, 2.0, 3.0], f"{_sf_undated}")
+    _sf_whole = _sf_rows(_sf_good)
+    R.check("null control: a whole reply is held as it came", _sf_weather([_sf_whole], 0.0)._weather.rows == _sf_rows(_sf_good)
+            and _sf_wf._with_temperatures(_sf_whole, _SF_T0) is _sf_whole)
+    R.check("no reader invents a temperature: a held row without one is left out of the series",
+            _sf_wf.WeatherFeed([{"temperature": None, "wind_speed": 9.0}, {"temperature": 2.0, "wind_speed": 1.0}]).trajectories(
+                [_SF_T0], _SF_T0, 4, None, None)[0] == [2.0] * 4)
+
+    # A dead feed raises a notice: once it has failed six hours, until it answers.
+    _sf_due = {h: len(_sf_notice(_sf_weather([_sf_rows(_sf_good), [], []], -5.0, [0, 1, 1 + h]), "weather_feed_stale")) for h in (5.9, 6.0)}
+    _sf_back = _sf_weather([[], [], _sf_rows(_sf_good)], -5.0, [0, 7, 8])
+    R.check("a weather feed that has failed for six hours raises its repair, which its next forecast clears",
+            _sf_due == {5.9: 0, 6.0: 1} and not _sf_notice(_sf_back, "weather_feed_stale"), f"{_sf_due}")
+    _sf_none = _FF_Coord(FakeHass(), FakeEntry(data={}))
+    for _sf_h in (0, 9):
+        _fh_dt.freeze(_SF_T0 + timedelta(hours=_sf_h))
+        _asyncio.run(_sf_none._fetch_weather_forecast())
+    R.check("a house without a weather entity gets no such repair", not _sf_notice(_sf_none, "weather_feed_stale") and _sf_none._weather.stale_hours() == 9.0)
+    R.check("the recorded forecast says whether it was fabricated",
+            _sf_first["empty"]._weather.fabricated and not _sf_back._weather.fabricated)
+finally:
+    _fh_dt.freeze(None)
+
+# The detectors on their own: each answers from what it is told, and keeps what a restart needs.
+_sf_heavy, _sf_days = _ff_const.SNOW_HEAVY_CM, _ff_const.SNOW_ROOF_DAYS
+
+
+def _sf_snowed(*reads, roof=None):
+    """(damped, centimetres) after each (hours since _SF_T0, cm/h) read."""
+    roof = roof or _sf_ew.RoofSnow()
+    return [(roof.observe(_SF_T0 + timedelta(hours=h), rate), round(roof.accum_cm, 6)) for h, rate in reads]
+
+
+_sf_decay = _br_np.exp(-1 / 24.0)
+_sf_full = _sf_ew.RoofSnow(accum_cm=_sf_heavy, heavy_at=None)
+R.check("roof snow: the first read books nothing, an hour books its fall, a day decays it by 1/e, and a gap books six hours at most, none back in time",
+        [cm for _, cm in _sf_snowed((0, 1.0), (1, 1.0), (25, 0.0))] == [0.0, 1.0, round(float(_br_np.exp(-1)), 6)]
+        and _sf_snowed((0, 1.0), (48, 1.0))[1][1] == 6.0 and _sf_snowed((5, 1.0), (4, 1.0), roof=_sf_ew.RoofSnow(accum_cm=2.0))[1][1] == 2.0)
+R.check("roof snow: the roof is taken as covered from exactly the heavy depth on, until exactly the holding time has passed",
+        _sf_full.observe(_SF_T0, 0.0) is True and _sf_ew.RoofSnow(accum_cm=_sf_heavy - 0.01).observe(_SF_T0, 0.0) is False
+        and [_sf_ew.RoofSnow(heavy_at=_SF_T0).observe(_SF_T0 + timedelta(days=_sf_days, seconds=s), 0.0) for s in (-1, 0)] == [True, False])
+_sf_stored = _sf_ew.RoofSnow(1.23456, _SF_T0, _SF_T0 - timedelta(hours=3)).stored()
+_sf_again = _sf_ew.RoofSnow()
+_sf_again.restore(_sf_stored)
+_sf_bad_snow = _sf_ew.RoofSnow(5.0, _SF_T0, _SF_T0)
+_sf_bad_snow.restore({"snow_accum_cm": -3.0, "snow_accum_last": "never", "last_heavy_snow": None})
+R.check("roof snow survives a restart; a negative depth is none, an unreadable clock is none, and one never stored keeps what there is",
+        (_sf_again.accum_cm, _sf_again.read_at, _sf_again.heavy_at) == (1.235, _SF_T0, _SF_T0 - timedelta(hours=3))
+        and (_sf_bad_snow.accum_cm, _sf_bad_snow.read_at, _sf_bad_snow.heavy_at) == (0.0, None, _SF_T0)
+        and _sf_ew.RoofSnow().stored() == {"snow_accum_cm": 0.0, "snow_accum_last": None, "last_heavy_snow": None}, f"{_sf_stored}")
+
+
+def _sf_heater(overs):
+    watch = _sf_ew.ImmersionWatch()
+    return [(watch.observe(_SF_T0 + timedelta(minutes=i), over, 9.0, 3.0), watch.active) for i, over in enumerate(overs)], watch
+
+
+_sf_latch, _sf_watch = _sf_heater([1, 0, 1, 1, 1, 0, 1, 0, 0, 0])
+R.check("the heater is latched by two samples over in a row and released by two under, each spoken of once",
+        _sf_latch == [(False, False)] * 3 + [(True, True)] + [(False, True)] * 4 + [(False, False)] * 2
+        and _sf_watch.events == [(_SF_T0 + timedelta(minutes=3)).isoformat()] and len(_sf_watch.log.evidence) == 2, f"{_sf_latch}")
+for _sf_i in range(25):
+    _sf_watch.record(_SF_T0 + timedelta(hours=_sf_i))
+_sf_events = list(_sf_watch.events)
+_sf_watch.restore([_SF_T0.isoformat(), "junk", (_SF_T0 - timedelta(seconds=1)).isoformat()])
+R.check("the last 20 rescues are kept, and counted from a given instant on, unreadable ones left out",
+        len(_sf_events) == 20 and _sf_events[-1] == (_SF_T0 + timedelta(hours=24)).isoformat() and _sf_watch.since(_SF_T0) == 1)
+_sf_cut = _sf_ew.PowerCut()
+_sf_cut_before = (_sf_cut.recovering(_SF_T0), _sf_cut.queues_dhw(_SF_T0))
+_sf_cut.begin(_SF_T0)
+_sf_ends = [[ask(_SF_T0 + span + timedelta(seconds=s)) for s in (-1, 0)] for ask, span in (
+    (_sf_cut.recovering, timedelta(hours=_ff_const.OUTAGE_RECOVERY_HOURS)), (_sf_cut.queues_dhw, timedelta(minutes=_ff_const.OUTAGE_DHW_DELAY_MINUTES)))]
+R.check("a power cut opens its two windows, each to its own end", _sf_cut_before == (False, False) and _sf_ends == [[True, False]] * 2, f"{_sf_ends}")
+_sf_gap_min = _ff_const.OUTAGE_GAP_MINUTES
+_sf_gaps = [_sf_ew.outage_reading(None if m is None else (_SF_T0 - timedelta(minutes=m)).isoformat(), _SF_T0, ahead)
+            for m, ahead in ((_sf_gap_min, False), (_sf_gap_min + 1, False), (1, True), (-1, False), (None, True), (0, False))]
+R.check("what reads as a power cut: a gap past the limit, or a heartbeat ahead of the clock; no heartbeat does not",
+        _sf_gaps == [None, f"Update gap of {_sf_gap_min + 1:.0f} minutes", "A heartbeat ahead of the clock", "A heartbeat ahead of the clock", None, None], f"{_sf_gaps}")
+_sf_out = _sf_ew.FeedOutage()
+_sf_ran = [_sf_out.stale_hours(_SF_T0), _sf_out.failed(_SF_T0), _sf_out.failed(_SF_T0 + timedelta(hours=1)), _sf_out.stale_hours(_SF_T0 + timedelta(hours=1)),
+           _sf_out.stale_hours(_SF_T0 - timedelta(hours=1)), _sf_out.failed(_SF_T0 - timedelta(hours=1)), _sf_out.stale_hours(_SF_T0), _sf_out.ask_reauth(),
+           _sf_out.ask_reauth(), _sf_out.recovered(), _sf_out.recovered(), _sf_out.stale_hours(_SF_T0), _sf_out.ask_reauth()]
+R.check("a feed's outage counts its failures from the first, is dated anew where the clock was set back, and asks for a token once",
+        _sf_ran == [None, 1, 2, 1.0, None, 3, 1.0, True, False, 3, 0, None, True], f"{_sf_ran}")
+
+# The coordinator hands its cycle to them.
+_sf_hub = _FF_Coord(FakeHass(), FakeEntry(data={"outage_recovery_enabled": True, "immersion_feedback_enabled": True, "snow_roof_factor_enabled": True,
+                                                "dhw_enabled": True}))
+_sf_plain = _FF_Coord(FakeHass(), FakeEntry(data={"outage_recovery_enabled": False, "immersion_feedback_enabled": False, "snow_roof_factor_enabled": False}))
+_fh_dt.freeze(_SF_T0)
+try:
+    _sf_tick = (_SF_T0 - timedelta(days=1)).isoformat()
+    for _sf_c in (_sf_hub, _sf_plain):
+        _sf_c._ctx._current_state.dhw_temperature = 58.0
+        _sf_c._detect_outage(_sf_tick)
+        for _sf_back_h in (1, 2, 3):
+            _sf_c._immersion.record(_SF_T0 - timedelta(hours=_sf_back_h))
+    _sf_told = [(c._power_cut.recovering(_SF_T0), c._outage_dhw_hold(_SF_T0), c._immersion_dhw_margin(_SF_T0),
+                 c._update_snow_memory(_SF_T0, _br_np.array([0.0])), c._roof_snow.read_at) for c in (_sf_hub, _sf_plain)]
+    _sf_hub._detect_outage(_SF_T0.isoformat())
+    _sf_hub._immersion.restore(_sf_hub._immersion.events[:2])
+    _sf_two = _sf_hub._immersion_dhw_margin(_SF_T0)
+    _sf_hub._roof_snow.accum_cm = 99.0
+    _sf_white = _sf_hub._update_snow_memory(_SF_T0, _br_np.array([]))
+    _sf_hub._weather.rows, _sf_hub._price_feed.rows = _sf_rows([1.0]), [{"total": 0.7, "starts_at": _SF_T0.isoformat()}]
+    _sf_views = (_sf_hub._current_weather(), _sf_hub._current_spot_price(), _sf_hub.weather_stale_hours(), _sf_plain._current_spot_price())
+    _sf_hub._weather._failed("down", None)
+    _sf_views += (_sf_hub.weather_stale_hours(),)
+finally:
+    _fh_dt.freeze(None)
+_sf_meter = _FF_Coord(FakeHass(), FakeEntry(data={"heat_pump_power_entity": "sensor.pump"}))
+_sf_meter._commanded_split = lambda: (2.0, 0.0)
+_sf_space = []
+for _sf_kw, _sf_on in ((2.0, False), (2.0, True), (None, False)):
+    _sf_meter._measured_power, _sf_meter._immersion.active = _sf_kw, _sf_on
+    _sf_space.append(_sf_meter._interval_space_power())
+R.check("an interval whose meter is unread, or shows the heater, has no space figure; null: a plain reading has", _sf_space == [2.0, None, None], f"{_sf_space}")
+_sf_peaks = []
+for _sf_cut_now, _sf_known in ((False, None), (True, None), (True, 3.0)):
+    _sf_meter._power_cut = _sf_ew.PowerCut()
+    if _sf_cut_now:
+        _sf_meter._power_cut.begin(_fh_dt.now())
+    with _ek_mock.patch.object(type(_sf_meter._peak_tracker), "threshold_kw", lambda *_a, kw=_sf_known: float("inf") if kw is None else kw):
+        _sf_peaks.append(next(c.peak_threshold_kw for c in _sf_meter._solve_hubs(4, banded=False) if hasattr(c, "peak_threshold_kw")))
+R.check("after a power cut a month without a peak yet is priced from zero; a known peak, and a month without a cut, are left",
+        _sf_peaks == [float("inf"), 0.0, 3.0], f"{_sf_peaks}")
+R.check("the recovery, the rescues and the roof act only behind their options, and the cycle's views read the feeds",
+        _sf_told == [(True, True, 2.0, False, _SF_T0), (False, False, 0.0, False, None)] and _sf_two == 0.0 and _sf_white is True
+        and _sf_views == ((3.0, 0.0), 0.7, None, None, 0.0), f"{_sf_told} {_sf_two} {_sf_white} {_sf_views}")
+
+# What a provider's rows become: the model's units, inside their physical windows.
+_SF_US = FakeState("x", attributes={"temperature_unit": "°F", "wind_speed_unit": "mph", "precipitation_unit": "in"})
+_SF_SI = FakeState("x", attributes={"temperature_unit": "°C", "wind_speed_unit": "m/s", "precipitation_unit": "mm"})
+_sf_us = _sf_wf._forecast_in_model_units(_SF_US, [{"temperature": 32.0, "wind_speed": 2.236936, "precipitation": 0.1}, {"temperature": "cold"}])
+_sf_si_rows = [{"temperature": 1.0}]
+_sf_mixed = [_sf_wf._forecast_in_model_units(FakeState("x", attributes=a), [{"temperature": 32.0, "wind_speed": 3.6, "precipitation": 1.0}])[0] for a in (
+    {"wind_speed_unit": "km/h"}, {"precipitation_unit": "cm"}, {"temperature_unit": "°F"}, {"wind_speed_unit": "furlongs", "precipitation_unit": "cm"})]
+R.check("rows are converted field by field where the entity's unit is not the model's, and handed back untouched where all are",
+        [round(_sf_us[0][k], 9) for k in ("temperature", "wind_speed", "precipitation")] == [0.0, 1.0, 2.54]
+        and _sf_us[1] == {"temperature": "cold", "wind_speed": 0.0, "precipitation": 0.0}
+        and _sf_wf._forecast_in_model_units(_SF_SI, _sf_si_rows) is _sf_si_rows
+        and [[round(r[k], 9) for k in ("temperature", "wind_speed", "precipitation")] for r in _sf_mixed] == [
+            [32.0, 1.0, 1.0], [32.0, 3.6, 10.0], [0.0, 3.6, 1.0], [32.0, 3.6, 10.0]], f"{_sf_us} {_sf_mixed}")
+_sf_windowed = _sf_wf._plausible_forecast_rows([{"wind_speed": v, "humidity": h} for v, h in ((100.0, 0.0), (100.1, -0.1), (float("inf"), "x"), (True, None))] + ["x"])
+R.check("a value on its window's edge stays, one past it is dropped, and what is no number is left to its reader; a row that is none goes",
+        _sf_wf._plausible_forecast_rows(None) == [] and _sf_windowed == [{"wind_speed": 100.0, "humidity": 0.0}, {"wind_speed": None, "humidity": None}, {"wind_speed": None, "humidity": "x"},
+                         {"wind_speed": True, "humidity": None}] and _sf_wf._plausible_forecast_rows({"a": 1}) == [], f"{_sf_windowed}")
+_sf_two_rows = _sf_rows([1.0, 2.0])
+R.check("the row that covers an instant: the first before its time, each for its hour, none after the last",
+        [_sf_wf.covering_forecast_row(_sf_two_rows, _SF_T0 + timedelta(hours=h)) for h in (-3, 0, 0.9, 1, 1.9, 2)] == [
+            _sf_two_rows[0]] * 3 + [_sf_two_rows[1]] * 2 + [None] and _sf_wf.covering_forecast_row([], _SF_T0) is None)
+R.check("a reply that is empty or has ended says so", [_sf_wf.forecast_reply_problem(r, _SF_T0, _SF_WX) for r in ([], _sf_rows([1.0], _SF_T0 - timedelta(hours=2)))] == [
+    f"Empty forecast returned for {_SF_WX}", f"Forecast for {_SF_WX} ends before now"])
+_sf_air = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0))
+_sf_air.rows[0].update(humidity=40.0, wind_speed=-1.0, precipitation=-1.0)
+_sf_air.rows[1].update(precipitation=0.5)
+R.check("wind and rain are never below zero, and the humidity is the nearest row's, a percentage or nothing",
+        _sf_air.wind_and_rain(_SF_T0) == (0.0, 0.0) and _sf_air.wind_and_rain(_SF_T0 + timedelta(hours=1)) == (3.0, 0.5) and _sf_air.wind_and_rain(
+            _SF_T0 + timedelta(hours=9)) == (0.0, 0.0) and [_sf_air.humidity(_SF_T0 + timedelta(hours=h)) for h in (0.4, 0.6)] == [40.0, 70.0]
+        and [_sf_wf.WeatherFeed([{"humidity": h}] if h is not None else []).humidity(_SF_T0) for h in (0, 100, 101, -1, "wet", None)] == [0.0, 100.0] + [None] * 4)
+_sf_sunny = _sf_wf.WeatherFeed(_sf_rows([1.0, 2.0], humidity=70.0, solar_irradiance=-5.0))
+_sf_sunny.rows[0].update(precipitation=0.4)
+_sf_sunny.rows[1].update(solar_irradiance=None, native_solar_irradiance=300.0, wind_speed=-4.0, precipitation=-2.0, humidity=None)
+_sf_track = _sf_sunny.trajectories([_SF_T0 - timedelta(hours=1), _SF_T0, _SF_T0 + timedelta(hours=1)], _SF_T0, 3, None, None)
+R.check("the trajectories hold the first row before its time, floor wind, rain and sun at zero, and leave a missing humidity open",
+        [list(c) for c in _sf_track[:4]] == [[1.0, 1.0, 2.0], [3.0, 3.0, 0.0], [0.4, 0.4, 0.0], [0.0, 0.0, 300.0]]
+        and _sf_track[4][:2] == [70.0, 70.0] and _sf_track[4][2] != _sf_track[4][2], f"{_sf_track}")
+
+# D1-s3-02: a fault that holds is said once.
+_sf_entry = FakeEntry(data={"vvc_pump_entity": "switch.vvc"})
+
+
+def _sf_pump(fails):
+    hass = FakeHass({"switch.vvc": FakeState("off")})
+
+    async def call(*_a, **_k):
+        if fails:
+            raise RuntimeError("offline")
+    hass.services.async_call = call
+    _sf_circ.commanded(_sf_entry).clear()
+    _asyncio.run(_sf_circ.command(hass, _sf_entry, _sf_entry.data, _sf_circ.DHW, True, "test"))
+
+
+_sf_sent = []
+with _ek_mock.patch.object(_sf_circ.off_restore, "async_arm", _ek_mock.AsyncMock(return_value=True)):
+    for _sf_word_of, _sf_had in (("off", None), ("off", True), ("unavailable", None), (None, None)):
+        _sf_hass = FakeHass({"switch.vvc": FakeState(_sf_word_of)} if _sf_word_of else {})
+        _sf_circ.commanded(_sf_entry).clear()
+        _sf_circ.commanded(_sf_entry).update({} if _sf_had is None else {"switch.vvc": _sf_had})
+        _asyncio.run(_sf_circ.command(_sf_hass, _sf_entry, _sf_entry.data, _sf_circ.DHW, True, "test"))
+        _sf_sent.append(len(_sf_hass.services.calls))
+R.check("a pump is sent a command it has not had, and none where it has it or cannot be reached", _sf_sent == [1, 0, 0, 0], f"{_sf_sent}")
+with _ek_mock.patch.object(_sf_circ.off_restore, "async_arm", _ek_mock.AsyncMock(return_value=True)), _SfWarnings() as _sf_said:
+    for _sf_fails in (True, True, True, False, True):
+        _sf_pump(_sf_fails)
+    _sf_circ.commanded(_sf_entry)["switch.vvc"] = False
+    _asyncio.run(_sf_circ.command(FakeHass({"switch.vvc": FakeState("off")}), _sf_entry, _sf_entry.data, _sf_circ.DHW, False, "withdrawn"))
+    _sf_pump(True)
+R.check("a circulation pump that cannot be switched is named once an outage, and again after it worked or was not wanted in between (D1-s3-02)",
+        [t for t in _sf_said if "Could not command pump" in t] == ["Could not command pump switch.vvc: offline"] * 3, f"{_sf_said}")
+with _SfWarnings() as _sf_said:
+    _sf_fee_c = _FF_Coord(FakeHass(), FakeEntry(data={"grid_fee_mode": "rules", "grid_fee_rules": "garbage"}))
+    for _ in range(3):
+        _asyncio.run(_sf_fee_c._update_current_state())
+import pickle as _sf_pickle  # noqa: E402
+import subprocess as _sf_sub  # noqa: E402
+_sf_worker = _sf_sub.run(
+    [sys.executable, str(_sp_Path(_br_co.__file__).with_name("process_worker.py"))], capture_output=True, timeout=60,
+    input=b"".join(_sf_pickle.dumps((getattr(_sf_logging.getLogger("solve"), word), (word,))) for word in ("warning", "error")))
+R.check("the one-shot solve worker leaves a warning to the process that read the settings, and says an error itself (D1-s3-02)",
+        _sf_worker.stderr == b"error\n" and _sf_worker.stdout.count(b"ok") == 2, f"{_sf_worker}")
+R.check("grid-fee rules that cannot be read are named once, not once a cycle (D1-s3-02)",
+        len([t for t in _sf_said if "Invalid grid fee rules" in t]) == 1, f"{_sf_said}")
+
+# D2-s3-78, D2-s3-72, D2-s3-71: one unit, one sign, one slot.
+R.check("a price in ¢/kWh is a hundredth of the major unit, like one in c/kWh (D2-s3-78)",
+        [_sf_inputs.price_per_kwh(15.0, u) for u in ("¢/kWh", "c/kWh", "$/kWh")] == [0.15, 0.15, 15.0])
+_sf_shape = _sf_pm.PriceShapeModel()
+_sf_shape.days, _sf_shape.residual_var = [30, 30], [[0.04] * 24, [0.04] * 24]
+R.check("the price guess spreads as widely below zero as above (D2-s3-72)",
+        _sf_shape.sigma(_SF_T0, -0.5) == _sf_shape.sigma(_SF_T0, 0.5) > 0.0, f"{_sf_shape.sigma(_SF_T0, -0.5)}")
+_sf_twice = [0.0, 3600.0, 7200.0, 7200.0]
+R.check("a last stamp that is there twice still covers its own width, and no more; null: once (D2-s3-71)",
+        [[_sf_step.covering_index(s, at, 900.0) for at in (7200.0, 10799.0, 10800.0)] for s in (_sf_twice, _sf_twice[:3])] == [[3, 3, None], [2, 2, None]]
+        and _sf_step.covering_index([0.0, 7200.0], 14399.0, 900.0) == 1
+        and _sf_step.covering_index([5.0, 5.0], 904.0, 900.0) == 1 and _sf_step.covering_index([5.0, 5.0], 905.0, 900.0) is None)
+_sf_late = [datetime(2026, 1, 15, h, tzinfo=_ff_tz.utc) for h in (21, 22, 22)]
+R.check("and so for datetimes", _sf_step.covering_index(_sf_late, _sf_late[2] + timedelta(minutes=59), timedelta(hours=1)) == 2
+        and _sf_step.covering_index(_sf_late, _sf_late[2] + timedelta(minutes=60), timedelta(hours=1)) is None)
+
+# D1-s3-78: the controller's state topic is asked for until the broker takes it.
+_sf_mqtt = _FF_Coord(FakeHass(), FakeEntry(data={"ecl110_state_topic": "ecl/state"}))
+_sf_left = []
+_sf_subscribe = _ek_mock.AsyncMock(side_effect=[RuntimeError("no broker"), RuntimeError("no broker"), lambda: _sf_left.append(1)])
+with _ek_mock.patch.object(_br_co.mqtt, "async_subscribe", _sf_subscribe), _SfWarnings() as _sf_said:
+    _sf_mqtt._ecl110_state_topic, _sf_mqtt._unsub_ecl110_state = "ecl/state", None
+    for _ in range(5):
+        _asyncio.run(_sf_mqtt._async_setup_ecl110_state_subscription())
+R.check("a refused ECL110 state subscription is named once and asked again until it lands, then no more (D1-s3-78)",
+        _sf_subscribe.await_count == 3 and _sf_mqtt._unsub_ecl110_state is not None
+        and len([t for t in _sf_said if "ECL110 state topic" in t]) == 1, f"{_sf_subscribe.await_count} {_sf_said}")
+
+
+async def _sf_overlap(*_a, **_k):
+    _sf_mqtt._unsub_ecl110_state = "the other one"
+    return lambda: _sf_left.append("late")
+
+with _ek_mock.patch.object(_br_co.mqtt, "async_subscribe", _sf_overlap):
+    _sf_mqtt._unsub_ecl110_state = None
+    _asyncio.run(_sf_mqtt._async_setup_ecl110_state_subscription())
+R.check("of two subscriptions asked for at once the later one is given back", _sf_left == ["late"] and _sf_mqtt._unsub_ecl110_state == "the other one")
+R.check("every cycle asks", "self._async_setup_ecl110_state_subscription()" in _sp_inspect.getsource(_FF_Coord._async_read_inputs))
+
+# D1-s3-79: each Open-Meteo source has its own outage.
+_sf_sun = _sf_om._parse_block({"time": ["2026-01-15T07:00", "2026-01-15T08:00"], "v": [1.0, 2.0]}, "v")
+
+
+def _sf_solar(*cycles):
+    """What is logged over cycles of (forecast, satellite) answers; a string raises, None is a failed request."""
+    client = _sf_om.OpenMeteoSolar(FakeHass(), 59.0, 18.0)
+
+    async def give(answer):
+        if isinstance(answer, str):
+            raise KeyError(answer)
+        return answer
+    with _SfWarnings() as said, _ek_mock.patch.object(_sf_om, "async_get_clientsession", lambda _h: None):
+        for forecast, satellite in cycles:
+            client._fetch_forecast = lambda _s, a=forecast: give(a)
+            client._fetch_observed = lambda _s, a=satellite: give(a)
+            _asyncio.run(client.async_refresh(_SF_T0, force=True))
+    return [t.split(" from ")[0] for t in said]
+
+
+_sf_arms = {
+    "satellite raises": _sf_solar(*[(_sf_sun, "bad")] * 3), "forecast fails": _sf_solar(*[(None, _sf_sun)] * 3),
+    "comes back and goes": _sf_solar((_sf_sun, None), (_sf_sun, _sf_sun), (_sf_sun, None)),
+    "no satellite over the house": _sf_solar(*[(_sf_sun, _sf_om._EMPTY)] * 3), "both": _sf_solar((None, None), (None, None)), "healthy": _sf_solar((_sf_sun, _sf_sun))}
+R.check("an Open-Meteo source that fails is named once an outage while the other answers; one that answers without data is not (D1-s3-79)",
+        _sf_arms == {"satellite raises": ["Could not fetch the satellite irradiance"], "forecast fails": ["Could not fetch the solar forecast"],
+                     "comes back and goes": ["Could not fetch the satellite irradiance"] * 2, "no satellite over the house": [],
+                     "both": ["Could not fetch solar irradiance"], "healthy": []}, f"{_sf_arms}")
+
+
+# D9-s1-75: the search reads the samples a span touches, and answers as the scan of them all did.
+def _sf_scan(series, start, end):
+    weight = total = 0.0
+    for t, v in zip(series.times, series.values):
+        seconds = (min(end, t) - max(start, t - series.resolution)).total_seconds()
+        if seconds > 0:
+            total, weight = total + v * seconds, weight + seconds
+    return None if weight <= 0 or weight < 0.5 * (end - start).total_seconds() else total / weight
+
+
+def _sf_latest(series, when, age):
+    best = None
+    for t, v in zip(series.times, series.values):
+        if t <= when and (best is None or t > best[0]):
+            best = (t, v)
+    return None if best is None or when - best[0] > age else best[1]
+
+
+_sf_rng, _sf_differ, _sf_asked = _sf_random.Random(75), [], 0
+for _ in range(60):
+    _sf_at = sorted(_SF_T0 + timedelta(minutes=5 * _sf_rng.randrange(300)) for _ in range(_sf_rng.randrange(2, 60)))
+    _sf_series = _sf_om.IrradianceSeries(tuple(_sf_at), tuple(_sf_rng.uniform(0, 900) for _ in _sf_at), timedelta(minutes=_sf_rng.choice((10, 15, 60))))
+    for _ in range(40):
+        _sf_a = _SF_T0 + timedelta(minutes=5 * _sf_rng.randrange(-20, 320))
+        _sf_b = _sf_a + timedelta(minutes=_sf_rng.choice((5, 15, 60, 240)))
+        _sf_asked += 1
+        if _sf_series.mean_over(_sf_a, _sf_b) != _sf_scan(_sf_series, _sf_a, _sf_b) or _sf_series.latest_before(
+                _sf_a, timedelta(minutes=45)) != _sf_latest(_sf_series, _sf_a, timedelta(minutes=45)):
+            _sf_differ.append((_sf_a, _sf_b))
+R.check("the sun over a step is bit for bit what scanning every sample gave, duplicates and gaps included (D9-s1-75)",
+        not _sf_differ and _sf_asked == 2400, f"{len(_sf_differ)} of {_sf_asked}")
+
+
+class _SfCounted(tuple):
+    """A tuple that counts the items read from it."""
+
+    reads = 0
+
+    def __getitem__(self, i):
+        got = super().__getitem__(i)
+        _SfCounted.reads += len(got) if isinstance(i, slice) else 1
+        return got
+
+    def __iter__(self):
+        _SfCounted.reads += len(self)
+        return super().__iter__()
+
+
+_sf_long = [_SF_T0 + timedelta(minutes=15 * i) for i in range(2880)]
+_sf_om.IrradianceSeries(_SfCounted(_sf_long), tuple([1.0] * 2880), timedelta(minutes=15)).mean_over(_sf_long[1400], _sf_long[1404])
+R.check("one step reads a few samples of a long series, not all 2880 (D9-s1-75)", 0 < _SfCounted.reads < 40, f"{_SfCounted.reads}")
+
+
+# D10-s1-02, D1-s3-71, D1-s3-72: one Tibber client reads every reply, for setup and the cycle alike.
+class _SfSession:
+    """Answers each post with the next (status, body); remembers the queries."""
+
+    def __init__(self, *replies):
+        self.replies, self.asked = list(replies), []
+
+    def post(self, _url, data=None, **_k):
+        self.asked.append(data)
+        status, body = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+
+        class _Reply:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *_exc):
+                return False
+
+            async def json(self):
+                if isinstance(body, Exception):
+                    raise body
+                return body
+        _Reply.status = status
+        return _Reply()
+
+
+def _sf_word(status, body, account=None):
+    """What the cycle and the token form each make of one reply."""
+    cycle, _ = _asyncio.run(_sf_pf.pull_prices(_SfSession((status, body)), {"tibber_token": "tok"}))
+    with _ek_mock.patch.object(_sf_flow, "async_get_clientsession", lambda _h: _SfSession((status, body))):
+        return cycle, _asyncio.run(_sf_flow.validate_tibber_token(None, "tok", account))
+
+
+_SF_REFUSED = {"errors": [{"message": "No valid access token in request", "extensions": {"code": "UNAUTHENTICATED"}}], "data": None}
+_sf_refused = {status: _sf_word(status, _SF_REFUSED) for status in (200, 400, 401, 403)}
+R.check("a refused token is refused in all its four shapes, by the cycle and by the form (D10-s1-02)",
+        _sf_refused == dict.fromkeys((200, 400, 401, 403), ("reauth", "invalid_auth")), f"{_sf_refused}")
+_sf_other = {"429": _sf_word(429, None), "503": _sf_word(503, _SF_REFUSED), "400 without a body": _sf_word(400, ValueError("no JSON")),
+             "another error": _sf_word(200, {"errors": [{"message": "boom", "extensions": {"code": "INTERNAL_SERVER_ERROR"}}]}),
+             "no error at all": _sf_word(200, {"errors": [], "data": None}), "odd errors": _sf_word(400, {"errors": ["x", {"extensions": "UNAUTHENTICATED"}, None]})}
+R.check("an error without a code is the token's to the form, which asks for nothing else, and no refusal to the cycle",
+        _sf_word(200, {"errors": [{"message": "bad token"}]}) == ("fail", "invalid_auth"))
+R.check("null control: any other failure asks for no new token and calls none wrong",
+        set(_sf_other.values()) == {("fail", "cannot_connect")}, f"{_sf_other}")
+
+_sf_ok_row = {"total": 1.0, "startsAt": "2026-01-15T06:00:00+00:00", "level": "CHEAP"}
+
+
+def _sf_homes(homes):
+    return {"data": {"viewer": {"userId": "u-1", "homes": homes}}}
+
+
+_sf_shapes = [x for odd in ("x", 7, [1], {"a": 1}, True, None) for x in (
+    odd, {"data": odd}, {"data": {"viewer": odd}}, _sf_homes(odd), _sf_homes([odd]), _sf_homes([{"currentSubscription": odd}]),
+    _sf_homes([{"currentSubscription": {"priceInfo": odd}}]), _sf_homes([{"currentSubscription": {"priceInfo": {"today": odd}}}]),
+    _sf_homes([{"currentSubscription": {"priceInfo": {"today": [odd]}}}]))]
+_sf_read, _sf_raised = [], []
+for _sf_x in _sf_shapes:
+    try:
+        _sf_read.append(_sf_tib.prices_from_tibber_payload(_sf_x))
+    except Exception as err:  # noqa: BLE001 - raising is the defect
+        _sf_raised.append((_sf_x, repr(err)))
+R.check("no shape of a Tibber reply raises: each is a named failure, or an account without a contract (D1-s3-71)",
+        not _sf_raised and all(isinstance(r, _sf_pm.PriceFailure) or r == [] for r in _sf_read) and len(_sf_read) == 54, f"{_sf_raised[:3]}")
+R.check("and what is wrong with it is named", [_sf_tib.prices_from_tibber_payload(x).kind for x in (None, {"errors": ["x"]}, {}, {"errors": [{"extensions": {"code": "UNAUTHENTICATED"}}]})] == [
+    _sf_pm.NO_PRICES, _sf_pm.RAW, _sf_pm.NO_HOMES, _sf_pm.AUTH])
+R.check("null control: a good reply still gives its rows", _sf_tib.prices_from_tibber_payload(
+    _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row], "tomorrow": "x"}}}])) == [
+        {"total": 1.0, "starts_at": "2026-01-15T06:00:00+00:00", "level": "CHEAP"}])
+_sf_bodies = {repr(b): _sf_word(200, b)[1] for b in ([], "ok", "no errors", 5, None, {}, {"data": None}, {"errors": []}, {"data": {"viewer": None}}, {"data": {"viewer": {"name": "H"}}})}
+R.check("only a reply that names a viewer says a token is right (D1-s3-72)",
+        [k for k, v in _sf_bodies.items() if v == "ok"] == ["{'data': {'viewer': {'name': 'H'}}}"]
+        and set(_sf_bodies.values()) == {"ok", "cannot_connect"}, f"{_sf_bodies}")
+_sf_bad_then_good = _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])),
+                               (200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}])))
+_sf_noted = []
+_sf_second = _asyncio.run(_sf_pf.pull_prices(_sf_bad_then_good, {"tibber_token": "tok"}, note_account=_sf_noted.append))
+R.check("quarters without a price fall back to the hours, and the reply's account is told",
+        _sf_second[0] == "ok" and ["QUARTER_HOURLY" in q for q in _sf_bad_then_good.asked] == [True, False]
+        and _sf_noted == [_sf_tib.account_of(_sf_homes([]))] and "u-1" not in _sf_noted[0], f"{_sf_second} {_sf_noted}")
+
+_sf_once = _SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [_sf_ok_row]}}}])))
+R.check("quarters that read are asked for once, and the hours are not", len(_asyncio.run(_sf_tib.fetch_prices(_sf_once, "tok"))) == 1 and len(_sf_once.asked) == 1)
+_sf_latch_owner = _sf_wf.WeatherFeed()
+with _SfWarnings() as _sf_said:
+    for _sf_total in (1e9, 1e9, 1.0, 1e9):
+        _asyncio.run(_sf_tib.fetch_prices(_SfSession((200, _sf_homes([{"currentSubscription": {"priceInfo": {"today": [
+            {**_sf_ok_row, "total": _sf_total}]}}}]))), "tok", owner=_sf_latch_owner))
+R.check("prices past the bound are named once for each query, and again after a good fetch in between",
+        len([t for t in _sf_said if t.startswith("Dropped 1 price row")]) == 4, f"{_sf_said}")
+_sf_unread = _SfSession((503, AssertionError("the body of a fault is not asked for")))
+_sf_read_body = []
+_sf_post_reply = _sf_unread.post("x")
+type(_sf_post_reply).json = lambda self: _sf_read_body.append(1)
+with _ek_mock.patch.object(_sf_unread, "post", lambda *_a, **_k: _sf_post_reply):
+    _sf_fault = _asyncio.run(_sf_tib._ask(_sf_unread, "tok", "q", 1))
+R.check("the body of a fault that says nothing of the token is not read", _sf_fault == (503, None) and not _sf_read_body)
+
+# The price feed: what it holds, what it takes, and the rows every source hands it.
+_sf_feed = _sf_pf.PriceFeed([{"total": 0.4, "starts_at": _SF_T0.isoformat()}, {"total": 0.6, "starts_at": (_SF_T0 + timedelta(hours=1)).isoformat()}])
+_sf_held = list(_sf_feed.rows)
+_sf_taken = [_sf_feed.take([{"total": 9.0, "starts_at": (_SF_T0 - timedelta(hours=h)).isoformat()}], _SF_T0) for h in (5, 0)]
+R.check("the price feed answers for covered instants only, and takes no series that says nothing of now",
+        _sf_pf.PriceFeed(_sf_held).known_for([_SF_T0, _SF_T0 + timedelta(hours=1), _SF_T0 + timedelta(hours=2)]) == [0.4, 0.6]
+        and [_sf_pf.PriceFeed(_sf_held).spot_at(_SF_T0 + timedelta(hours=h)) for h in (-1, 0, 1, 2)] == [None, 0.4, 0.6, None]
+        and _sf_taken == [False, True] and _sf_feed.rows[0]["total"] == 9.0)
+_sf_sources = {
+    "no entity": _asyncio.run(_sf_pf.pull_prices(None, {"price_source": "entity", "tibber_token": "tok"})),
+    "no token": _asyncio.run(_sf_pf.pull_prices(None, {})),
+    "entity": _asyncio.run(_sf_pf.pull_prices(None, {"price_source": "entity", "price_entity": "sensor.p", "price_vat": 1.25}, FakeState(
+        "1", attributes={"unit_of_measurement": "öre/kWh", "raw_today": [{"start": _SF_T0.isoformat(), "value": 80.0}, "x", {"value": 1.0}],
+                         "tomorrow": "x"})))}
+R.check("a price entity is read in its own unit with VAT; without an entity or a token the fetch says which is missing",
+        _sf_sources == {"no entity": ("fail", "Price entity is empty"), "no token": ("fail", "No Tibber token configured"),
+                        "entity": ("ok", [{"total": 1.0, "starts_at": _SF_T0.isoformat(), "level": "NORMAL"}])}
+        and _sf_sources["no entity"][1].kind == _sf_pm.ENTITY_EMPTY, f"{_sf_sources}")
+with _SfWarnings() as _sf_said:
+    _sf_bounded = [[r["total"] for r in _sf_pm.keep_plausible_rows([{"total": t} for t in ts], 10.0, owner=_sf_feed)] for ts in (
+        (10.0, -10.0), (10.5, 30.0, 20.0, 1.0), (1.0,))]
+R.check("a price past the bound is dropped and the largest named; one on the bound stays",
+        _sf_bounded == [[10.0, -10.0], [1.0], [1.0]] and _sf_said == ["Dropped 3 price row(s) exceeding 10 per kWh (largest magnitude 30)"], f"{_sf_bounded} {_sf_said}")
+_sf_sub = {"priceInfo": {"today": [_sf_ok_row]}}
+_sf_home_picks = {name: _sf_tib.prices_from_tibber_payload(_sf_homes([{"currentSubscription": h} for h in homes])) for name, homes in {
+    "first": (_sf_sub, {"priceInfo": {}}), "only the second": (None, _sf_sub), "two others": (None, _sf_sub, _sf_sub), "none": (None, None)}.items()}
+R.check("the first home with a contract, or the only one that has one; several others are named, never guessed (#5188)",
+        len(_sf_home_picks["first"]) == len(_sf_home_picks["only the second"]) == 1 and _sf_home_picks["none"] == []
+        and (_sf_home_picks["two others"].kind, _sf_home_picks["two others"].homes) == (_sf_pm.SEVERAL_HOMES, "2, 3"), f"{_sf_home_picks}")
+_sf_said_why = [(f.kind, f.status, str(f)) for f in (_sf_tib.reply_failure(*a) for a in ((401, None), (502, None), (200, None), (200, {"errors": ["x"]})))]
+R.check("each way a reply fails has its class and its words", _sf_said_why == [
+    (_sf_pm.AUTH, "401", "Tibber refused the token (HTTP 401); reauthentication started"), (_sf_pm.HTTP_STATUS, "502", "Tibber API error: 502"),
+    (_sf_pm.NO_PRICES, "", "Tibber API returned no data"), (_sf_pm.RAW, "", "Tibber API errors: ['x']")]
+    and [_sf_tib.account_of(_sf_homes([]) if u is None else {"data": {"viewer": {"userId": u}}}) is None for u in (None, "", 7)] == [False, True, True], f"{_sf_said_why}")
+_SF_NO_ROWS = _sf_homes([{"currentSubscription": {"priceInfo": {"today": []}}}])
+_sf_twofold = [_asyncio.run(_sf_tib.fetch_prices(_SfSession(*replies), "tok")) for replies in (
+    ((200, _SF_NO_ROWS), (503, None)), ((200, _SF_NO_ROWS), (200, _SF_NO_ROWS)), ((200, _SF_NO_ROWS), (401, None)), ((500, None), (200, _sf_homes([]))))]
+_sf_refused_once = _SfSession((200, _SF_REFUSED))
+_asyncio.run(_sf_tib.fetch_prices(_sf_refused_once, "tok"))
+R.check("a refused token is not asked with twice", len(_sf_refused_once.asked) == 1)
+R.check("where the hours fail too, the first reason stays with the later status; a refusal is its own",
+        [(f.kind, f.status, str(f).split(";")[0]) for f in _sf_twofold] == [
+            (_sf_pm.HTTP_STATUS, "503", "Tibber returned no usable price rows"), (_sf_pm.NO_PRICES, "", "Tibber returned no usable price rows"),
+            (_sf_pm.AUTH, "401", "Tibber refused the token (HTTP 401)"), (_sf_pm.HTTP_STATUS, "500", "Tibber API error: 500")], f"{_sf_twofold}")
+
+# D10-s1-74: reauthentication keeps the account, and a flow never falls back to another house.
+_SF_MINE, _SF_OTHERS = ({"data": {"viewer": {"name": "H", "userId": u}}} for u in ("u-1", "u-2"))
+_sf_account = _sf_tib.account_of(_SF_MINE)
+
+
+def _sf_reauth(stored, reply):
+    entry = FakeEntry(data={"tibber_token": "old", **({"tibber_account": stored} if stored else {})}, entry_id="e1")
+    hass = FakeHass()
+    hass.config_entries.entries.append(entry)
+    flow = _sf_flow.HeatPumpOptimizerConfigFlow()
+    flow.hass, flow.context = hass, {"source": "reauth", "entry_id": "e1"}
+
+    async def drive():
+        await flow.async_step_reauth({})
+        return await flow.async_step_reauth_confirm({"tibber_token": "new"})
+    with _ek_mock.patch.object(_sf_flow, "async_get_clientsession", lambda _h: _SfSession((200, reply))):
+        done = _asyncio.run(drive())
+    return done.get("reason") or done["errors"]["tibber_token"], entry.data["tibber_token"]
+
+
+_sf_reauthed = {"same": _sf_reauth(_sf_account, _SF_MINE), "other": _sf_reauth(_sf_account, _SF_OTHERS),
+                "never noted": _sf_reauth(None, _SF_OTHERS), "reply names none": _sf_reauth(_sf_account, {"data": {"viewer": {"name": "H"}}})}
+R.check("reauthentication takes a new token of the same account and refuses another account's, storing nothing (D10-s1-74)",
+        _sf_reauthed == {"same": ("reauth_successful", "new"), "other": ("tibber_wrong_account", "old"),
+                         "never noted": ("reauth_successful", "new"), "reply names none": ("reauth_successful", "new")}, f"{_sf_reauthed}")
+
+
+def _sf_from_context(context, ids):
+    hass = FakeHass()
+    hass.config_entries.entries.extend(FakeEntry(data={}, entry_id=i) for i in ids)
+    flow = _sf_flow.HeatPumpOptimizerConfigFlow()
+    flow.hass, flow.context = hass, context
+    return getattr(flow._entry_from_context(), "entry_id", None), _asyncio.run(flow.async_step_reauth({})).get("reason"), _asyncio.run(
+        flow.async_step_reconfigure()).get("reason")
+
+
+_sf_picked = [_sf_from_context(c, ids) for c, ids in (({"entry_id": "b"}, "ab"), ({}, "a"), ({}, "ab"), ({"entry_id": "x"}, "a"), ({}, ""))]
+R.check("a flow without an entry id means the only entry, and with several, or an unknown id, none: it ends (D10-s1-74)",
+        _sf_picked == [("b", None, None), ("a", None, None)] + [(None, "entry_not_found", "entry_not_found")] * 3, f"{_sf_picked}")
+_sf_note_c = _FF_Coord(FakeHass(), FakeEntry(data={"tibber_token": "tok"}, entry_id="n1"))
+_sf_reloaded = []
+
+
+async def _sf_reload(entry_id):
+    _sf_reloaded.append(entry_id)
+_sf_note_c.hass.config_entries.async_reload = _sf_reload
+_sf_writes = []
+for _sf_seen in (None, _sf_account, _sf_account):
+    _sf_note_c._price_feed.account = _sf_seen
+    _br_co._note_tibber_account(_sf_note_c)
+    _sf_writes.append((len(_sf_note_c.hass.config_entries.updated), _sf_note_c.entry.data.get("tibber_account")))
+_sf_note_c.entry.runtime_data = _sf_note_c
+import heatpump_optimizer as _sf_pkg  # noqa: E402
+
+_asyncio.run(_sf_pkg.async_update_options(_sf_note_c.hass, _sf_note_c.entry))
+_sf_quiet = list(_sf_reloaded)
+_sf_note_c.entry.options = {"target_temperature": 19.5}
+_asyncio.run(_sf_pkg.async_update_options(_sf_note_c.hass, _sf_note_c.entry))
+R.check("the cycle notes the account once, which reloads nothing; null: a changed setting does",
+        _sf_writes == [(0, None), (1, _sf_account), (1, _sf_account)] and _sf_quiet == [] and _sf_reloaded == ["n1"], f"{_sf_writes} {_sf_quiet} {_sf_reloaded}")
+
+# The coordinator's own part of a fetch: what the feed refuses fails the update, a refused token asks once, a fold is saved.
+_sf_asks = _FF_Coord(FakeHass(), FakeEntry(data={"tibber_token": "tok", "price_prior_enabled": True, "heat_pump_max_power": 3.0}))
+_sf_asks.config_entry = SimpleNamespace(async_start_reauth=_ek_mock.Mock())
+
+
+def _sf_price_fetch(answer):
+    with _ek_mock.patch.object(_br_co, "pull_prices", _ek_mock.AsyncMock(return_value=answer)), _ek_mock.patch.object(
+            _br_co, "async_get_clientsession", lambda _h: None):
+        try:
+            return _asyncio.run(_sf_asks._fetch_tibber_prices())
+        except Exception as err:  # noqa: BLE001 - the class is the reading
+            return type(err).__name__
+
+
+_sf_token = _sf_pm.PriceFailure("refused", _sf_pm.AUTH, 401)
+_fh_dt.freeze(_SF_T0)
+try:
+    _sf_fetched = [_sf_price_fetch(a) for a in (("ok", [{"total": 1.0, "starts_at": (_SF_T0 - timedelta(days=2)).isoformat()}]), ("reauth", _sf_token),
+                                               ("reauth", _sf_token), ("ok", _sf_held), ("reauth", _sf_token))]
+    _sf_asked_for = _sf_asks.config_entry.async_start_reauth.call_count
+    _sf_folds = []
+    for _sf_new in (True, False):
+        with _ek_mock.patch.object(type(_sf_asks._price_learner), "fold", lambda _s, _rows, new=_sf_new: new), _ek_mock.patch.object(
+                _sf_asks, "_async_save_price_model", _ek_mock.AsyncMock()) as _sf_saved:
+            _asyncio.run(_sf_asks._async_learn_price_shape())
+        _sf_folds.append(_sf_saved.await_count)
+    _sf_asks._measured_power = 9.0
+    _sf_asks._commanded_power = lambda: 2.0
+    for _ in range(2):
+        _sf_asks._detect_immersion()
+finally:
+    _fh_dt.freeze(None)
+R.check("prices that say nothing of now fail the update; a refused token asks for a new one once an outage; a new day's shape is saved; the meter latches the heater",
+        _sf_fetched == ["UpdateFailed", "ConfigEntryAuthFailed", "ConfigEntryAuthFailed", 3, "ConfigEntryAuthFailed"] and _sf_asked_for == 2
+        and _sf_folds == [1, 0] and _sf_asks._immersion.active, f"{_sf_fetched} {_sf_asked_for} {_sf_folds} {_sf_asks._immersion.active}")
+
+# D14-s1-02 and the group's own fitness: a rule has one spelling, a detector one writer.
+_sf_trees = {p.name: _sp_ast.parse(p.read_text(encoding="utf-8")) for p in _sp_Path(_sf_ew.__file__).parent.glob("*.py")}
+
+
+def _sf_homes_of(name):
+    return [f for f, tree in _sf_trees.items() for n in tree.body if isinstance(n, _sp_ast.Assign) and any(getattr(t, "id", "") == name for t in n.targets)]
+
+
+_sf_owned = {n: _sf_homes_of(n) for n in ("TIBBER_API_URL", "SCENARIO_LINE_PREFIX", "CHANNEL_DHW", "CHANNEL_SPACE")}
+R.check("the Tibber address, the ledger's scenario prefix and the two channels are each written in one module (D14-s1-02)",
+        _sf_owned == {"TIBBER_API_URL": ["tibber.py"], "SCENARIO_LINE_PREFIX": ["ledger.py"], "CHANNEL_DHW": ["manual_plan.py"], "CHANNEL_SPACE": ["manual_plan.py"]}, f"{_sf_owned}")
+_SF_HELD = {"_price_feed": "price_feed.py", "_weather": "weather_feed.py", "_immersion": "event_watch.py", "_roof_snow": "event_watch.py",
+            "_power_cut": "event_watch.py", "outage": "event_watch.py"}
+
+
+def _sf_outside_writes(trees):
+    """(module, line, owner) of each write to a field of a feed or detector, a list method included, outside its module."""
+    found = []
+    for name, tree in trees.items():
+        for n in _sp_ast.walk(tree):
+            targets = n.targets if isinstance(n, _sp_ast.Assign) else [n.target] if isinstance(n, (_sp_ast.AugAssign, _sp_ast.AnnAssign)) else []
+            if isinstance(n, _sp_ast.Call) and isinstance(n.func, _sp_ast.Attribute) and n.func.attr in ("append", "extend", "clear", "pop", "insert"):
+                targets = [n.func.value]
+            for t in targets:
+                while isinstance(t, (_sp_ast.Attribute, _sp_ast.Subscript)):
+                    t = t.value
+                    owner = getattr(t, "attr", None)
+                    if _SF_HELD.get(owner, name) not in (name, None) and not (owner == "outage" and name in ("price_feed.py", "weather_feed.py")):
+                        found.append((name, n.lineno, owner))
+                        break
+    return found
+
+
+_sf_planted = {"coordinator.py": _sp_ast.parse("self._weather.rows = []\ncoord._immersion.events.append(1)\nself._price_feed.outage.cycles += 1\nself._weather = WeatherFeed()\nx.rows = 1")}
+R.check("no module writes a field of a feed or a detector but its own; the same rule finds each of three planted writes",
+        _sf_outside_writes(_sf_trees) == [] and sorted(line for _n, line, _o in _sf_outside_writes(_sf_planted)) == [1, 2, 3],
+        f"{_sf_outside_writes(_sf_trees)} {_sf_outside_writes(_sf_planted)}")
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

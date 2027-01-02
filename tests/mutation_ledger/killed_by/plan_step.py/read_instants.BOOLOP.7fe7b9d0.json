@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_step.py:read_instants BOOLOP 7fe7b9d0",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    if not (ended and starts[1:]):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (ended or starts[1:]):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}

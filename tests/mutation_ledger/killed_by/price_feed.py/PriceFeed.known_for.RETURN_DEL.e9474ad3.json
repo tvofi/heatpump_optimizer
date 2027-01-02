@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_feed.py:PriceFeed.known_for RETURN_DEL e9474ad3",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return known_prices_for(self.rows, step_starts, dt_util.as_local)",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

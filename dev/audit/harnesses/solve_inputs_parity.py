@@ -157,14 +157,13 @@ def make(name, *, away=False, economy=False, learned=False, dhw=False):
         "outdoor_temp_entity": "sensor.outdoor",
     }, entry_id=f"eg_b1_{name}"))
     coord._skip_solve_once = False
-    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
+    coord._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
                       "starts_at": (t0 + timedelta(hours=h)).isoformat(),
                       "level": "NORMAL"} for h in range(48)]
-    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(),
+    coord._weather.rows = [{"datetime": (t0 + timedelta(hours=h)).isoformat(),
                                 "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0}
                                for h in range(48)]
-    coord._solar_radiation_forecast = [0.0] * 48
     if dhw:
         coord._thermal_params.dhw_enabled = True
         learner = coord._dhw_learner

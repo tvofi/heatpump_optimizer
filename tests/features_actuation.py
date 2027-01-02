@@ -62,6 +62,7 @@ from plants import (  # the shared fixture plants, not local copies
     _t2_coord,
 )
 
+from heatpump_optimizer import event_watch
 from heatpump_optimizer import boost as _ca_boost
 from heatpump_optimizer import pump_arbiter as _ca_pa
 from heatpump_optimizer import pump_mode as _ca_pm
@@ -3969,7 +3970,7 @@ class _OvSavingStore:
 def _ov_saved_at_write(learning, temperature=23.0):
     c = _ov_coord(comfort_learning_enabled=learning)
     c._current_action = {"setpoint": 21.0}
-    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._price_feed.rows = [{"total": 0.0}, {"total": 0.0}]
     c._accuracy_store = _OvSavingStore()
     at_write = []
     _orig_update = c.hass.config_entries.async_update_entry
@@ -3990,7 +3991,7 @@ _ov_off = _ov_saved_at_write(False)
 # A target written by anything but the thermostat is no user override.
 _ov_plain = _ov_coord(comfort_learning_enabled=True)
 _ov_plain._current_action = {"setpoint": 21.0}
-_ov_plain._prices = [{"total": 0.0}, {"total": 0.0}]
+_ov_plain._price_feed.rows = [{"total": 0.0}, {"total": 0.0}]
 _ov_plain._accuracy_store = _OvSavingStore()
 _asyncio.run(_ov_plain.async_set_target_temperature(23.0))
 R.check(
@@ -4014,7 +4015,7 @@ R.check(
 def _ov_nonfinite(value):
     c = _ov_coord(comfort_learning_enabled=True)
     c._current_action = {"setpoint": 21.0}
-    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._price_feed.rows = [{"total": 0.0}, {"total": 0.0}]
     c._accuracy_store = _OvSavingStore()
 
     def _held():
@@ -5549,7 +5550,7 @@ def _as_cold(temp, combi):
         dhw_store=_AsStore(volume_l=200.0, ua_kw_per_c=0.002, capacity_kwh_per_c=0.23, charge_max_temp=60.0,
                            rating_max_temp=60.0, effectiveness=0.8 if combi else 1.0, inlet_c=10.0))
     snap = SimpleNamespace(disinfecting=False, params=params, state=SimpleNamespace(dhw_temperature=temp), plan=None)
-    host = SimpleNamespace(_outage_dhw_until=_R11AR_T0 + timedelta(hours=1), _thermal_params=params, _current_state=snap.state)
+    host = SimpleNamespace(_power_cut=event_watch.PowerCut(dhw_until=_R11AR_T0 + timedelta(hours=1)), _thermal_params=params, _current_state=snap.state)
     return (_as_sh.tank_reason(snap) is not None, _ca_boost._dhw_floor(SimpleNamespace(), snap, _R11AR_T0) is not None,
             not Coord._outage_dhw_hold(host, _R11AR_T0))
 

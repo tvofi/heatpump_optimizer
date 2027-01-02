@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.latest_before GUARD_OFF afc3250b",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if at < 0 or when - self.times[at] > max_age:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

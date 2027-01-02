@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._current_spot_price RETURN_DEL 312798b4",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return self._price_feed.spot_at(dt_util.now())",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

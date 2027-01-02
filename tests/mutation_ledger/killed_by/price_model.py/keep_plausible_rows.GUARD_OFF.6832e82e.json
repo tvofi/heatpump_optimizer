@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:keep_plausible_rows GUARD_OFF 6832e82e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if (mag := abs(entry[\"total\"])) > bound:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

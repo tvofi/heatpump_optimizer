@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._entry_from_context RETURN_DEL 49bd2061",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return next((entry for entry in entries if entry.entry_id == entry_id), None)",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_observe_heat_energy BOOLOP 2154f55e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion.active or coord._pump_signals.electric_heat.resistive_heat),",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`probe_install(ctx._config).heat_sees_dhw or not (coord._immersion.active or coord._pump_signals.electric_heat.resistive_heat),`) took tests/features_inputs.py from rc=0 to rc=1."
+}

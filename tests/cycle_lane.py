@@ -266,10 +266,10 @@ def _measure(label: str, trace: bool) -> dict:
     hass.states.set("sensor.outdoor", FakeState(str(t_out)))
     coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
     hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
-    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
+    coord._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
                       "starts_at": (hour + timedelta(hours=h - 2)).isoformat()}
                      for h in range(50)]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": t_out - 2.0,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
 

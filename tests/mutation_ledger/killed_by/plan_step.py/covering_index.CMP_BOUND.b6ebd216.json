@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_step.py:covering_index CMP_BOUND b6ebd216",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        span = lone_span if before < 0 else start - (starts[before] if key is None else key(starts[before]))",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`span = lone_span if before <= 0 else start - (starts[before] if key is None else key(starts[before]))`) took tests/features_inputs.py from rc=0 to rc=1."
+}

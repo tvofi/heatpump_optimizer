@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_outdoor_level BOOLOP b118c879",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if level is None and feed.level_c is None:",
+  "reason": "Driven on this branch in a copy of the tree: BOOLOP (`if level is None or feed.level_c is None:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

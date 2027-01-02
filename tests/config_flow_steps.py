@@ -6548,6 +6548,14 @@ async def reconfigure_flow():
         f"{result} reloaded={hass.config_entries.reloaded}",
     )
 
+    # Whose token it was is noted beside it, and goes with it (D10-s1-74).
+    for word, kept in (("stale-token", "u-1"), ("tok-fresh", None)):
+        flow, entry, _, _ = rc_setup()
+        entry.data = {**entry.data, const.CONF_TIBBER_ACCOUNT: "u-1"}
+        await submit_reconfigure(flow, {**RC_SAME, const.CONF_TIBBER_TOKEN: word})
+        check("reconfigure", "happy", f"the noted account {'stays with its' if kept else 'goes with a replaced'} token",
+              (entry.data.get(const.CONF_TIBBER_TOKEN), entry.data.get(const.CONF_TIBBER_ACCOUNT)) == (word, kept), str(entry.data))
+
     # A rotated token: a new identity no other entry holds, written through
     # with the rest of the entry's data intact.
     flow, entry, _, hass = rc_setup()
@@ -7545,8 +7553,12 @@ async def ordered_pairs_refuse_inversion():
                      ("options", config_flow.HeatPumpOptimizerOptionsFlow)):
         for step in sorted(n[len("async_step_"):] for n in dir(cls) if n.startswith("async_step_")):
             flow = fresh_flow() if tag == "config" else fresh_options()[0]
+            if (tag, step) == ("config", "reauth"):
+                flow.hass.config_entries.entries.append(FakeEntry())
             try:
                 shown = await getattr(flow, f"async_step_{step}")(None)
+                if shown.get("type") == "abort":
+                    raise AbortFlow(shown["reason"])
             except (AssertionError, AbortFlow, KeyError):
                 unrendered.add((tag, step))
                 continue
@@ -10021,6 +10033,8 @@ async def setup_widgets_are_the_registry_rows():
     for step in steps:
         flow = config_flow.HeatPumpOptimizerConfigFlow()
         flow.hass = FakeHass()
+        if step == "reauth":  # it ends without an entry to sign in again
+            flow.hass.config_entries.entries.append(FakeEntry())
         try:
             schema = (await getattr(flow, f"async_step_{step}")()).get("data_schema")
         except Exception as err:  # noqa: BLE001 -- a step that cannot render is reported
@@ -10361,7 +10375,7 @@ async def seam_config_one_place():
     derived = first - {row.key for row in config_flow._OPTION_FIELDS}
     check("reconfigure", "happy",
           "entry.data stores exactly the first-screen keys no options page edits",
-          entry_config.DATA_ONLY == derived,
+          entry_config.DATA_ONLY == derived | {const.CONF_TIBBER_ACCOUNT},  # no answer: the cycle notes it beside the token
           f"DATA_ONLY={sorted(entry_config.DATA_ONLY)} derived={sorted(derived)}")
 
     # D10-s2-01: a reconfigure after an Entities save prefills the running value
@@ -10795,7 +10809,7 @@ async def helper_boundaries():
           grid == [1.5] * 7 + [1.0, 1.0] and base == [1.5, 1.5, 1.5, 1.25], f"{grid} {base}")
 
     # A sourced flow changes the entry its context names, not the first
-    # one; with no id to go by, the first entry is the fallback.
+    # one; with no id to go by and several entries it changes none (D10-s1-74).
     hass = FakeHass()
     first, second = FakeEntry(entry_id="first"), FakeEntry(entry_id="second")
     hass.config_entries.entries.extend([first, second])
@@ -10804,8 +10818,8 @@ async def helper_boundaries():
     named = flow._entry_from_context()
     flow.context = {}
     unnamed = flow._entry_from_context()
-    check("_helpers", "error", "the context's entry id picks its entry; no id falls back to the first",
-          named is second and unnamed is first,
+    check("_helpers", "error", "the context's entry id picks its entry; no id among several picks none",
+          named is second and unnamed is None,
           f"named={getattr(named, 'entry_id', named)} unnamed={getattr(unnamed, 'entry_id', unnamed)}")
 
     # The building page's wood flag: a furnace on in the merged config is
@@ -11911,6 +11925,7 @@ _ENTRY_WRITERS = {
     ("config_flow.py", "_save_or_menu"): "identity_update",
     ("services.py", "handle_assign_entity"): "identity_update",
     ("__init__.py", "async_migrate_entry"): "the effective mapping keeps its entity slots",
+    ("coordinator.py", "_note_tibber_account"): "writes whose token it is alone",
     ("coordinator.py", "_async_rewrite_entry"): "a factory reset keeps the entity slots and the price source",
     ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
     ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
@@ -11985,15 +12000,15 @@ async def tibber_check_failures_are_logged():
             self.lines.append(record.getMessage() + (record.exc_text or "") + str(record.exc_info or ""))
 
     secret = "tok-secret-4504"
-    logger = logging.getLogger(config_flow.__name__)
+    logger = logging.getLogger("heatpump_optimizer")
     level = logger.level
     for label, reply, verdict, said in (
         ("a network failure", OSError(f"cannot reach {secret}"), "cannot_connect", "OSError"),
         ("a timeout", TimeoutError(), "cannot_connect", "TimeoutError"),
         ("a body that is not JSON", _Reply(200, ValueError(secret)), "cannot_connect", "ValueError"),
-        ("a null body", _Reply(200, None), "cannot_connect", "TypeError"),
+        ("a null body", _Reply(200, None), "cannot_connect", "200"),
         ("a server error", _Reply(503, {}), "cannot_connect", "503"),
-        ("null control, a good token", _Reply(200, {"data": {}}), "ok", None),
+        ("null control, a good token", _Reply(200, {"data": {"viewer": {"name": "H"}}}), "ok", None),
         ("null control, a refused token", _Reply(401, {}), "invalid_auth", None),
     ):
         sink = _Sink()

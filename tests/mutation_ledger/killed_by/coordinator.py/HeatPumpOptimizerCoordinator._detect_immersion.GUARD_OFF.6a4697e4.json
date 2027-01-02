@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._detect_immersion GUARD_OFF 6a4697e4",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if self._immersion.observe(now, immersion_over(measured, params, self._commanded_power()), measured, params.max_electrical_power):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

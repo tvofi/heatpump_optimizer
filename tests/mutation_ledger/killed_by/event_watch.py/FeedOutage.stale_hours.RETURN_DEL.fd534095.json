@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:FeedOutage.stale_hours RETURN_DEL fd534095",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return None if age_s is None or age_s < 0.0 else round(age_s / 3600.0, 1)",
+  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 to rc=1."
+}

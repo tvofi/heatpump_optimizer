@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._tibber_start_reauth GUARD_OFF d8eed8a8",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if entry is None or not hasattr(entry, \"async_start_reauth\") or not self._price_feed.outage.ask_reauth():",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

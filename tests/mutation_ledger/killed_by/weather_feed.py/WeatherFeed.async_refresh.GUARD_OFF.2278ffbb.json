@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.async_refresh GUARD_OFF 2278ffbb",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if problem is None:",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

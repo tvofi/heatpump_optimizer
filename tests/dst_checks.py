@@ -97,7 +97,7 @@ R.check(
 
 # Hourly price entries covering yesterday noon → tomorrow, value = hour of
 # day in SEK so a step's price names the hour it was taken from.
-coord._prices = [
+coord._price_feed.rows = [
     {
         "starts_at": (
             datetime(2026, 8, 25, 12, 0, tzinfo=STHLM) + timedelta(hours=i)
@@ -358,9 +358,8 @@ def _dst_coord(day: datetime) -> HeatPumpOptimizerCoordinator:
                 "humidity": 80.0,
             }
         )
-    built._prices = entries
-    built._weather_forecast = wx
-    built._solar_radiation_forecast = [0.0] * 72
+    built._price_feed.rows = entries
+    built._weather.rows = wx
     return built
 
 
@@ -717,7 +716,7 @@ def _seam_ages(night):
     try:
         dt_util.freeze(start)
         coord._last_optimization = dt_util.now()
-        coord._weather_fetch_failed("simulated outage")
+        coord._weather._failed("simulated outage", None)
         dt_util.freeze(end)
         plan_age = coord._plan_age_minutes()
         plan_stale = coord._plan_is_stale()
@@ -765,23 +764,22 @@ R.check(
 )
 
 # A backward clock step (NTP step, or the fold itself seen from the far
-# side) puts ``now`` before the latch: staleness must clamp at 0, never
-# publish a negative age. The plan-age seam already clamps; this is the
-# weather seam's own arm.
+# side) puts ``now`` before the latch: how long the feed has failed is then
+# unknown, neither 0 nor negative.
 _JMP = datetime(2026, 10, 24, 12, 0, tzinfo=timezone.utc)
 _jc = _age_coord()
 try:
     dt_util.freeze(_JMP)
     _jc._last_optimization = dt_util.now()
-    _jc._weather_fetch_failed("simulated outage")
+    _jc._weather._failed("simulated outage", None)
     dt_util.freeze(_JMP - timedelta(hours=2))
     _jw = _jc.weather_stale_hours()
     _ja = _jc._plan_age_minutes()
 finally:
     dt_util.freeze(None)
 R.check(
-    "a backward clock step publishes 0 h staleness, not a negative age",
-    _jw == 0.0,
+    "a backward clock step makes the staleness unknown, neither 0 h nor a negative age",
+    _jw is None,
     f"weather_stale_hours={_jw}",
 )
 R.check(
@@ -1042,7 +1040,7 @@ def _outage_after(minutes: float):
     dt_util.freeze(_AUG_NOON)
     try:
         coord._detect_outage(stamp.isoformat())
-        return coord._outage_recovery_until
+        return coord._power_cut.recovery_until
     except TypeError as err:
         return err
     finally:
@@ -1067,7 +1065,7 @@ R.check(
 )
 
 _ic = _age_coord({const.CONF_IMMERSION_FEEDBACK_ENABLED: True})
-_ic._immersion_events = [
+_ic._immersion.events = [
     (_AUG_NOON - timedelta(days=d)).replace(tzinfo=None).isoformat()
     for d in (1, 2, 3)
 ]
@@ -1168,7 +1166,7 @@ def _outage_windows():
         coord._detect_outage(last.isoformat())
     finally:
         dt_util.freeze(None)
-    return coord._outage_recovery_until, coord._outage_dhw_until
+    return coord._power_cut.recovery_until, coord._power_cut.dhw_until
 
 
 _rec_until, _dhw_until = _outage_windows()
@@ -1330,7 +1328,7 @@ async def _capturing_update(self):
     if fetch is not None and not getattr(fetch, "_captures", False):
         async def captured():
             await fetch()
-            _walks[_walk_label[0]]["prices"] = [row["starts_at"] for row in self._prices]
+            _walks[_walk_label[0]]["prices"] = [row["starts_at"] for row in self._price_feed.rows]
         captured._captures = True
         self._fetch_tibber_prices = captured
     return await _saved_update(self)
@@ -1808,27 +1806,27 @@ dt_util.freeze(_FOLD_NOW)
 _c = _fold_coord(**{const.CONF_SNOW_ROOF_FACTOR_ENABLED: True})
 # The heavy-snow hold: 2.5 true days after the last heavy fall it has lapsed
 # (SNOW_ROOF_DAYS is 2), though the wall clock reads 1 day 23 h 30 min.
-_c._last_heavy_snow = datetime(2026, 10, 23, 2, 55, tzinfo=STHLM)
-_c._snow_accum_last = None
+_c._roof_snow.heavy_at = datetime(2026, 10, 23, 2, 55, tzinfo=STHLM)
+_c._roof_snow.read_at = None
 _hold_now = datetime(2026, 10, 25, 2, 25, tzinfo=STHLM, fold=1)
 R.check(
     "the roof-snow hold has lapsed 2 days 30 true minutes after the last heavy fall",
     _c._update_snow_memory(_hold_now, np.zeros(4)) is False,
     "",
 )
-_c._last_heavy_snow = datetime(2026, 10, 23, 2, 55, tzinfo=STHLM)
+_c._roof_snow.heavy_at = datetime(2026, 10, 23, 2, 55, tzinfo=STHLM)
 R.check(
     "NULL CONTROL: the same hold is still on a true 1 day 23 h 30 min after",
     _c._update_snow_memory(datetime(2026, 10, 25, 2, 25, tzinfo=STHLM), np.zeros(4)) is True,
     "",
 )
 _c = _fold_coord(**{const.CONF_SNOW_ROOF_FACTOR_ENABLED: True})
-_c._snow_accum_last, _c._snow_accum_cm = _FOLD_LAST, 10.0
+_c._roof_snow.read_at, _c._roof_snow.accum_cm = _FOLD_LAST, 10.0
 _c._update_snow_memory(_FOLD_NOW, np.zeros(4))
 R.check(
     "snow memory decays over the true hour of the fold, not the wall zero",
-    abs(_c._snow_accum_cm - 10.0 * np.exp(-1 / 24)) < 1e-9,
-    f"{_c._snow_accum_cm}",
+    abs(_c._roof_snow.accum_cm - 10.0 * np.exp(-1 / 24)) < 1e-9,
+    f"{_c._roof_snow.accum_cm}",
 )
 
 _c = _fold_coord()
@@ -2189,13 +2187,13 @@ def _outage(at):
 _c = _outage(datetime(2026, 10, 25, 1, 30, tzinfo=STHLM))
 R.check(
     "outage recovery: still active a true 45 minutes before its end across the fold",
-    _c._outage_recovery_active(datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)) is True,
+    _c._power_cut.recovering(datetime(2026, 10, 25, 2, 45, tzinfo=STHLM)) is True,
     "",
 )
 _c = _outage(datetime(2026, 10, 25, 0, 50, tzinfo=STHLM))
 R.check(
     "outage recovery: over once the true end has passed, though the wall clock reads before it",
-    _c._outage_recovery_active(datetime(2026, 10, 25, 2, 20, tzinfo=STHLM, fold=1))
+    _c._power_cut.recovering(datetime(2026, 10, 25, 2, 20, tzinfo=STHLM, fold=1))
     is False,
     "",
 )
@@ -2684,11 +2682,11 @@ from heatpump_optimizer import (  # noqa: E402
     supply_hold as _kt_sup,
     tariff as _kt_tariff,
 )
-from heatpump_optimizer.coordinator import (  # noqa: E402
-    _fabricated_forecast as _kt_fab,
-    _outage_reading as _kt_outage,
-    _stored_isoformat as _kt_stored_iso,
+from heatpump_optimizer.event_watch import (  # noqa: E402
+    _restored_instant as _kt_stored_iso,
+    outage_reading as _kt_outage,
 )
+from heatpump_optimizer.weather_feed import WeatherFeed, _fabricated_forecast as _kt_fab  # noqa: E402
 
 # 1. dhw_approach across spring gap and autumn fold (plus fold ordering of max(supply_at, tank_at)).
 _kt_sp_ep = _kt_app.Episode(
@@ -2924,18 +2922,18 @@ R.check(
     f"index={_kt_ci_mid} conversions={_kt_ci_conv.call_count}",
 )
 
-# 6c3. coordinator._current_humidity picks the nearest row by instant inside the autumn fold.
-_kt_hum = SimpleNamespace(_weather_forecast=[
+# 6c3. WeatherFeed.humidity picks the nearest row by instant inside the autumn fold.
+_kt_hum = WeatherFeed([
     {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=0), "humidity": 40.0},
     {"datetime": datetime(2026, 10, 25, 2, 0, tzinfo=STHLM, fold=1), "humidity": 80.0},
 ])
 dt_util.freeze(datetime(2026, 10, 25, 2, 10, tzinfo=STHLM, fold=1))
 try:
-    _kt_hum_now = HeatPumpOptimizerCoordinator._current_humidity(_kt_hum)
+    _kt_hum_now = _kt_hum.humidity(dt_util.now())
 finally:
     dt_util.freeze(None)
 R.check(
-    "coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold",
+    "WeatherFeed.humidity: the nearest row is nearest in UTC across the autumn fold",
     _kt_hum_now == 80.0,
     f"humidity={_kt_hum_now}",
 )
@@ -2991,13 +2989,13 @@ R.check(
     f"tr_sp={(_kt_tr_sp['gap'], _kt_tr_sp_sum['missing_minutes'])}",
 )
 
-# 7. coordinator._fabricated_forecast steps in UTC across spring DST.
+# 7. weather_feed._fabricated_forecast steps in UTC across spring DST.
 _kt_ff_start = datetime(2026, 3, 29, 0, 0, tzinfo=timezone.utc).astimezone(STHLM)
 with _kt_mock.patch.object(dt_util, "now", return_value=_kt_ff_start):
     _kt_ff_rows = _kt_fab(FakeState("sunny", attributes={"temperature": 5.0, "wind_speed": 2.0}))
 _kt_ff_times = [datetime.fromisoformat(r["datetime"]) for r in _kt_ff_rows]
 R.check(
-    "coordinator._fabricated_forecast: hourly rows walk in UTC across spring DST",
+    "weather_feed._fabricated_forecast: hourly rows walk in UTC across spring DST",
     _kt_ff_times == _kt_drift.utc_step_starts(_kt_ff_start, 48, timedelta(hours=1)),
     f"row2={_kt_ff_times[2].isoformat()}",
 )

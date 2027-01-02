@@ -34,6 +34,7 @@ from .const import (
 )
 from .emitters import unknown_kinds
 from .entry_config import (
+    same_settings,
     EntryConfig, placed, repaired, stored_repairs, warn_refused_zone_groups,
 )
 
@@ -401,7 +402,7 @@ async def async_update_options(
     """
     new_config = {**entry.data, **entry.options}
     coordinator = getattr(entry, "runtime_data", None)
-    if coordinator is not None and coordinator.effective_config == new_config:
+    if coordinator is not None and same_settings(coordinator.effective_config, new_config):
         _LOGGER.debug(
             "Options saved without changes for %s; skipping reload",
             entry.entry_id,

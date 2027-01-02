@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_feed.py:PriceFeed.take GUARD_OFF 9df0fc2a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if not known_prices_for(rows, [plan_step_start(now)], dt_util.as_local):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

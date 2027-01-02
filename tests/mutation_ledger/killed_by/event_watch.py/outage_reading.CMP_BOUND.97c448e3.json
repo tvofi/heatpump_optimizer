@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/event_watch.py:outage_reading CMP_BOUND 97c448e3",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if ahead or gap_minutes < 0.0:",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`if ahead or gap_minutes <= 0.0:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

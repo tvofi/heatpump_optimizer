@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:_plausible_forecast_rows GUARD_OFF d71ffed7",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if not isinstance(entry, dict):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

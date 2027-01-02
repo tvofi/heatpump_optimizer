@@ -478,6 +478,7 @@
     },
     "error": {
       "invalid_tibber_token": "Dieses Tibber-Token wurde nicht akzeptiert. Prüfe es unter developer.tibber.com und versuche es erneut.",
+      "tibber_wrong_account": "Dieses Token gehört zu einem anderen Tibber-Konto. Gib ein Token des Kontos ein, mit dem dieser Eintrag eingerichtet wurde. Um das Konto zu wechseln, verwende stattdessen Neu konfigurieren.",
       "tibber_token_required": "Ein Tibber-Token ist erforderlich, wenn die Preisquelle Tibber ist.",
       "price_entity_required": "Ein Preissensor ist erforderlich, wenn die Preisquelle eine Entität ist.",
       "price_entity_empty": "Dieser Preissensor fehlt oder ist gerade nicht verfügbar. Wähle einen Preissensor mit einem Wert oder prüfe seine Integration.",
@@ -523,7 +524,8 @@
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
       "reauth_successful": "Erneute Authentifizierung erfolgreich; Neuladen mit dem neuen Token.",
-      "reconfigure_successful": "Neukonfiguration erfolgreich; Neuladen mit den neuen Einstellungen."
+      "reconfigure_successful": "Neukonfiguration erfolgreich; Neuladen mit den neuen Einstellungen.",
+      "entry_not_found": "Den Eintrag, für den dieses Formular geöffnet wurde, gibt es nicht mehr."
     }
   },
   "exceptions": {
@@ -2778,6 +2780,14 @@
     "price_feed_stale_entity_no_series": {
       "title": "Strompreise sind veraltet",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "weather_feed_stale": {
+      "title": "Die Wettervorhersage ist ausgefallen",
+      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert. Das Heizen wird mit der letzten Vorhersage weiter geplant. Ist sie abgelaufen, wird ihr letzter Tag wiederholt, verschoben auf die Temperatur, die der Außensensor misst oder die Wetter-Entität anzeigt. Die Pläne sind ungenauer, bis die Vorhersage zurück ist. Prüfe die Wetterintegration und ob die Entität stündliche Vorhersagen bietet: tägliche allein genügen nicht. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
+    },
+    "weather_feed_stale_no_forecast": {
+      "title": "Die Wettervorhersage ist ausgefallen",
+      "description": "{entity} hat seit mindestens sechs Stunden keine brauchbare Vorhersage geliefert, und es liegt keine frühere vor. Das Heizen wird stattdessen mit einer festen Außentemperatur geplant: der, die der Außensensor misst oder die Wetter-Entität anzeigt, sonst der letzten bekannten. Die Pläne können nicht vorausschauen, bis eine Vorhersage zurück ist. Prüfe die Wetterintegration und ob die Entität stündliche Vorhersagen bietet: tägliche allein genügen nicht. Dieser Hinweis verschwindet von selbst, sobald eine Vorhersage eintrifft."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",

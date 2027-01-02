@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_step.py:read_instants CMP_BOUND c37ab9f6",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if utc_elapsed_seconds(steps[-1], end) < 0 or utc_elapsed_seconds(end, starts[0]) < 86400.0:",
+  "reason": "Driven on this branch in a copy of the tree: CMP_BOUND (`if utc_elapsed_seconds(steps[-1], end) < 0 or utc_elapsed_seconds(end, starts[0]) <= 86400.0:`) took tests/features_inputs.py from rc=0 to rc=1."
+}

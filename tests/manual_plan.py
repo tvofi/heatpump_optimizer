@@ -1788,7 +1788,7 @@ def test_first_solve_marker(R: Results) -> None:
         c = _mk_coordinator()
 
         async def _prices() -> None:
-            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+            c._price_feed.rows = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
 
         async def _solve() -> None:
             return None
@@ -1911,7 +1911,7 @@ def test_reads_publish_before_slow_solve(R: Results) -> None:
             hass.states.set("sensor.probe", probe)
 
         async def _prices() -> None:
-            c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+            c._price_feed.rows = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
 
         seen: list = []
         pushes: list = []

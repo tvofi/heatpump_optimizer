@@ -478,6 +478,7 @@
     },
     "error": {
       "invalid_tibber_token": "Tibber-tokenet ble ikke godtatt. Sjekk det på developer.tibber.com og prøv igjen.",
+      "tibber_wrong_account": "Det tokenet tilhører en annen Tibber-konto. Skriv inn et token fra kontoen denne oppføringen ble satt opp med. Velg Konfigurer på nytt hvis du vil bytte konto.",
       "tibber_token_required": "Et Tibber-token kreves når priskilden er Tibber.",
       "price_entity_required": "En prissensor kreves når priskilden er en entitet.",
       "price_entity_empty": "Den prissensoren mangler eller er utilgjengelig akkurat nå. Velg en prissensor som har en verdi, eller sjekk integrasjonen dens.",
@@ -523,7 +524,8 @@
     "abort": {
       "already_configured": "Denne integrasjonen er allerede satt opp.",
       "reauth_successful": "Ny autentisering vellykket; laster på nytt med det nye tokenet.",
-      "reconfigure_successful": "Rekonfigurering vellykket; laster på nytt med de nye innstillingene."
+      "reconfigure_successful": "Rekonfigurering vellykket; laster på nytt med de nye innstillingene.",
+      "entry_not_found": "Oppføringen skjemaet ble åpnet for, finnes ikke lenger."
     }
   },
   "exceptions": {
@@ -2778,6 +2780,14 @@
     "price_feed_stale_entity_no_series": {
       "title": "Strømprisene er utdaterte",
       "description": "Priskilden leverte ikke nye priser: prisentiteten publiserer ingen serie for i dag/i morgen. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
+    },
+    "weather_feed_stale": {
+      "title": "Værvarselet har stoppet",
+      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer. Oppvarmingen planlegges videre på det siste varselet. Når det er slutt, gjentas det siste døgnet i det, flyttet til temperaturen utesensoren måler eller værentiteten viser. Planene er mindre nøyaktige til varselet er tilbake. Kontroller værintegrasjonen, og at entiteten har timevarsler: bare døgnvarsler er ikke nok. Meldingen forsvinner av seg selv så snart et varsel kommer."
+    },
+    "weather_feed_stale_no_forecast": {
+      "title": "Værvarselet har stoppet",
+      "description": "{entity} har ikke levert noe brukbart varsel på minst seks timer, og det finnes ikke noe tidligere varsel. Oppvarmingen planlegges i stedet på én utetemperatur: den utesensoren måler eller værentiteten viser, ellers den siste kjente. Planene kan ikke se framover før et varsel er tilbake. Kontroller værintegrasjonen, og at entiteten har timevarsler: bare døgnvarsler er ikke nok. Meldingen forsvinner av seg selv så snart et varsel kommer."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet har falt",

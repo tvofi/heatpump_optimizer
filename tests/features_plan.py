@@ -175,9 +175,9 @@ _br_table("a half hour's defrosts are taken from a window of a quarter to three 
 
 def _br_outage(minutes):
     coord = _br_coord("outage", {_br_const.CONF_OUTAGE_RECOVERY_ENABLED: True})
-    coord._outage_recovery_until = coord._outage_dhw_until = None
+    coord._power_cut.recovery_until = coord._power_cut.dhw_until = None
     _br_at_noon(lambda: coord._detect_outage(None if minutes is None else _br_min(-minutes).isoformat()))
-    return coord._outage_recovery_until is not None, coord._outage_dhw_until is not None
+    return coord._power_cut.recovery_until is not None, coord._power_cut.dhw_until is not None
 
 
 _br_table("a gap in the heartbeat starts the staggered recovery; a short one, and none told, does not",
@@ -210,7 +210,7 @@ _br_table("away lowers the hot water's floors to the holiday's, and never raises
 
 R.section("Ledgered survivors, plan seam: a price series at its ends, and the wear account's first start")
 
-from heatpump_optimizer import price_model as _sp_pm  # noqa: E402
+from heatpump_optimizer import price_feed as _price_feed_mod, price_model as _sp_pm, tibber as _tibber_mod  # noqa: E402
 from heatpump_optimizer import wear as _sp_wear  # noqa: E402
 
 _SP_T0 = datetime(2026, 1, 7, 0, 0, tzinfo=UTC)
@@ -1514,7 +1514,7 @@ from heatpump_optimizer.inputs import (
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 import ast as _ifr_ast  # noqa: E402
 import asyncio as _ifr_asyncio  # noqa: E402
-from heatpump_optimizer import coordinator as _ifr_cm  # noqa: E402
+from heatpump_optimizer import coordinator as _ifr_cm, weather_feed as _ifr_wf  # noqa: E402
 from heatpump_optimizer import inputs as _ifr_in  # noqa: E402
 
 from harness import FakeEntry as _ifr_entry  # noqa: E402
@@ -1594,9 +1594,9 @@ def _ifr_rows(start_h, n=48):
 
 # D14-s2-02: the row booked as now is the covering one, and none past the end.
 _ifr_wx = _ifr_coord()
-_ifr_wx._weather_forecast = _ifr_rows(-30)
+_ifr_wx._weather.rows = _ifr_rows(-30)
 _ifr_wind_held = _ifr_wx._current_weather()
-_ifr_wx._weather_forecast = _ifr_rows(-60)
+_ifr_wx._weather.rows = _ifr_rows(-60)
 _ifr_wind_past = _ifr_wx._current_weather()
 R.check(
     "a held forecast books the row covering now, and no wind past its last "
@@ -1618,7 +1618,7 @@ def _ifr_fetch(start_h):
 
     c.hass.services.async_call = _call
     _ifr_asyncio.run(c._fetch_weather_forecast())
-    return c._weather_stale_since is not None
+    return c._weather.outage.since is not None
 
 
 _ifr_stuck = {h: _ifr_fetch(h) for h in (-49, -72, -47, 0)}
@@ -1632,7 +1632,7 @@ R.check(
 # The reason the fetch latches names the arm: an empty reply and an all-past
 # one are both failures, but distinct ones; a reply reaching now is none.
 _ifr_reasons = [
-    _ifr_cm.forecast_reply_problem(rows, _ifr_now, "weather.home")
+    _ifr_wf.forecast_reply_problem(rows, _ifr_now, "weather.home")
     for rows in ([], _ifr_rows(-49), _ifr_rows(0))
 ]
 R.check(
@@ -1673,7 +1673,7 @@ R.check(
 # decay_hours=0.0 leaves later hours forecast, and with no live reading the forecast is unchanged.
 def _ifr_outdoor(reading):
     c = _ifr_coord()
-    c._weather_forecast = [dict(r, temperature=-5.0) for r in _ifr_rows(-1)]
+    c._weather.rows = [dict(r, temperature=-5.0) for r in _ifr_rows(-1)]
     if reading is not None:
         rd = InputReader(FakeHass({"sensor.o": FakeState(
             reading, last_updated=_ifr_now, last_reported=_ifr_now)}),
@@ -1709,19 +1709,19 @@ R.check(
 # the first row (row 0), the covering row at zero wind, and the outdoor
 # lookup's own end rule.
 _ifr_fresh = _ifr_rows(1)
-_ifr_wx._weather_forecast = _ifr_rows(0)
+_ifr_wx._weather.rows = _ifr_rows(0)
 _ifr_edges = (
-    _ifr_cm.covering_forecast_row([], _ifr_now),
-    _ifr_cm.covering_forecast_row([{"temperature": 1.0}, {"temperature": 2.0}], _ifr_now),
-    _ifr_cm.covering_forecast_row(_ifr_fresh, _ifr_now) is _ifr_fresh[0],
+    _ifr_wf.covering_forecast_row([], _ifr_now),
+    _ifr_wf.covering_forecast_row([{"temperature": 1.0}, {"temperature": 2.0}], _ifr_now),
+    _ifr_wf.covering_forecast_row(_ifr_fresh, _ifr_now) is _ifr_fresh[0],
     _ifr_wx._current_weather(),
-    _ifr_cm.forecast_outdoor_now(_ifr_rows(-60), _ifr_now),
-    _ifr_cm.forecast_outdoor_now(_ifr_rows(0), _ifr_now),
+    _ifr_wf.WeatherFeed(_ifr_rows(-60)).outdoor_now(_ifr_now),
+    _ifr_wf.WeatherFeed(_ifr_rows(0)).outdoor_now(_ifr_now),
 )
 R.check(
     "the covering row: none for no rows, row 0 untimestamped or before the "
-    "first row, zero wind kept, and no outdoor value past the end",
-    _ifr_edges == (None, {"temperature": 1.0}, True, (0.0, 0.0), None, 0.7),
+    "first row, zero wind kept, and past the end of a short forecast its last row",
+    _ifr_edges == (None, {"temperature": 1.0}, True, (0.0, 0.0), 0.7, 0.7),
     f"{_ifr_edges}",
 )
 
@@ -4436,11 +4436,10 @@ def _uf_coord(flat=False):
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
     coord._skip_solve_once = False
     t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
-    coord._prices = [{"total": 0.8 if flat else round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
+    coord._price_feed.rows = [{"total": 0.8 if flat else round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
                       "level": "NORMAL"} for h in range(48)]
-    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+    coord._weather.rows = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
-    coord._solar_radiation_forecast = [0.0] * 48
 
     async def _none():
         return None
@@ -4781,10 +4780,9 @@ def _cf_coord(modulation):
         _cc_c.CONF_COMPRESSOR_MODULATION: modulation, _cc_c.CONF_HEAT_PUMP_MIN_POWER: _CC_PMIN,
         _cc_c.CONF_HEAT_PUMP_MAX_POWER: _CC_PMAX}))
     t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
-    coord._prices = [{"total": 1.0, "starts_at": (t0 + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
-    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+    coord._price_feed.rows = [{"total": 1.0, "starts_at": (t0 + timedelta(hours=h)).isoformat(), "level": "NORMAL"} for h in range(48)]
+    coord._weather.rows = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
                                 "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
-    coord._solar_radiation_forecast = [0.0] * 48
     learners_of(coord).capacity_envelope = {b: [0.1, 10] for b in range(-20, 20)}
     now = _sa_dt.now()
     return coord._solve_record(_cf_pss(now), coord._forecast_arrays(now)).inputs.limits.power_caps_extra
@@ -5161,7 +5159,7 @@ import aiohttp as _cl_aiohttp  # noqa: E402
 import logging as _cl_logging  # noqa: E402
 from datetime import timezone as _cl_tz  # noqa: E402
 from heatpump_optimizer import comfort_band as _cl_band, const as _cl_const  # noqa: E402
-from heatpump_optimizer import price_model as _cl_pm, pump_arbiter as _cl_pump  # noqa: E402
+from heatpump_optimizer import price_feed as _cl_pf, price_model as _cl_pm, pump_arbiter as _cl_pump  # noqa: E402
 from heatpump_optimizer import solve_gate as _cl_gate, store as _cl_store  # noqa: E402
 from heatpump_optimizer import coordinator as _cl_cmod  # noqa: E402
 
@@ -5238,7 +5236,7 @@ _CL_CASES = (
 )
 _cl_price_bad = []
 for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _cl_text in _CL_CASES:
-    _cl_v, _cl_f = _asyncio.run(_cl_pm.pull_prices(_ClSession(*_cl_replies), _cl_cfg, _cl_state))
+    _cl_v, _cl_f = _asyncio.run(_price_feed_mod.pull_prices(_ClSession(*_cl_replies), _cl_cfg, _cl_state))
     _cl_key = "tibber_auth_failed" if _cl_kind == "auth" else f"tibber_fetch_failed{_cl_f.price_suffix}"
     _cl_got = (_cl_v, _cl_f.kind, _cl_f.price_placeholders(), str(_cl_f))
     _cl_why = [w for w in (
@@ -5279,17 +5277,17 @@ _cl_coord = _cl_entry.runtime_data
 
 def _cl_latch(failure, *, covered, auth=False):
     _cl_ehass.issues = []
-    _cl_coord._tibber_outage_cycles = 0
-    _cl_saved = _cl_coord._known_prices_for
-    _cl_coord._known_prices_for = lambda steps: [1.0] if covered else []
+    _cl_coord._price_feed.outage.cycles = 0
+    _cl_saved = _cl_coord._price_feed.known_for
+    _cl_coord._price_feed.known_for = lambda steps: [1.0] if covered else []
     try:
         _cl_coord._tibber_fetch_failed(failure, auth=auth)
         raised = None
     except Exception as err:  # noqa: BLE001 - the raised error is the reading
         raised = err
     finally:
-        _cl_coord._known_prices_for = _cl_saved
-        _cl_coord._tibber_reauth_started = True  # no reauth flow from the probe
+        _cl_coord._price_feed.known_for = _cl_saved
+        _cl_coord._price_feed.outage.reauth_asked = True  # no reauth flow from the probe
     stale = [i[2] for i in _cl_ehass.issues if i[1] == "price_feed_stale"]
     return (type(raised).__name__ if raised else None, getattr(raised, "translation_key", None),
             dict(getattr(raised, "translation_placeholders", None) or {}), str(raised) if raised else None,
@@ -5349,16 +5347,16 @@ def _cl_latch_async(err):
             dict(getattr(err, "translation_placeholders", None) or {}))
 
 
-_cl_coord._tibber_outage_cycles = 0
-_cl_saved_known = _cl_coord._known_prices_for
-_cl_coord._known_prices_for = lambda steps: []
+_cl_coord._price_feed.outage.cycles = 0
+_cl_saved_known = _cl_coord._price_feed.known_for
+_cl_coord._price_feed.known_for = lambda steps: []
 try:
     _cl_fetched = {name: _asyncio.run(_cl_fetch_raising(err)) for name, err in (
         ("timeout", TimeoutError()), ("client", _cl_aiohttp.ClientConnectionError("refused")),
         ("other", RuntimeError("boom")), ("fail", ("fail", _cl_homes)), ("reauth", ("reauth", _cl_auth)))}
 finally:
-    _cl_coord._known_prices_for = _cl_saved_known
-    _cl_coord._tibber_outage_cycles = 0
+    _cl_coord._price_feed.known_for = _cl_saved_known
+    _cl_coord._price_feed.outage.cycles = 0
 R.check(
     "a timeout or a client error out of the fetch raises the network sentence; another exception the "
     "marked raw text; a failed or refused pull reaches the latch with its class (#3798)",
@@ -5377,8 +5375,8 @@ async def _cl_gated_run(fail):
     """Optimize now on the real coordinator whose refresh is one cycle that raises out of ``fail``."""
     async def _cycle():
         _cl_coord.last_update_success = (await _cl_try(fail())) is None
-    with _BrSwap(_cl_coord, async_refresh=_cycle, _known_prices_for=lambda steps: [], _tibber_start_reauth=lambda: None, _mode=_cl_const.MODE_AUTO,
-                 _tibber_outage_cycles=0, last_update_success=True):
+    with _BrSwap(_cl_coord, async_refresh=_cycle, _price_feed=_cl_pf.PriceFeed(), _tibber_start_reauth=lambda: None, _mode=_cl_const.MODE_AUTO,
+                 last_update_success=True):
         return await _cl_gate.async_optimize_now(_cl_coord)
 
 
@@ -8397,7 +8395,7 @@ def _pvp_coord(states: dict, **cfg_over) -> Coord:
     _sa_dt.freeze(_PVP_T0)
     try:
         c = Coord(hass, entry)
-        c._prices = [
+        c._price_feed.rows = [
             {"total": 1.0, "starts_at": (_PVP_T0 + timedelta(hours=h)).isoformat(), "level": "NORMAL"}
             for h in range(24)
         ]
@@ -8463,13 +8461,14 @@ _pvp_snow_c = _pvp_coord(
     {"sensor.fc": _pvp_partial_st},
     **{_PVP_KEY: ["sensor.fc"], _pvp_const.CONF_SNOW_ROOF_FACTOR_ENABLED: True},
 )
-_pvp_snow_c._weather_forecast = [
+_pvp_snow_c._weather.rows = [
     {"datetime": (_PVP_T0 + timedelta(hours=h)).isoformat(), "temperature": -2.0,
      "wind_speed": 2.0, "precipitation": 0.0, "humidity": 80.0}
     for h in range(12)
 ]
-_pvp_snow_c._solar_radiation_forecast = [1000.0] * 12
-_pvp_snow_c._last_heavy_snow = _PVP_T0 - timedelta(hours=1)
+for _row, _sun in zip(_pvp_snow_c._weather.rows, [1000.0] * 12):
+    _row["solar_irradiance"] = _sun
+_pvp_snow_c._roof_snow.heavy_at = _PVP_T0 - timedelta(hours=1)
 _sa_dt.freeze(_PVP_T0)
 try:
     _pvp_snow_arr = _pvp_snow_c._forecast_arrays(_PVP_T0)
@@ -8514,9 +8513,10 @@ for _pvp_src in ("weather", "open_meteo"):
             _sts["sensor.rad"] = FakeState("950", unit="W/m²", last_updated=_PVP_T0)
             _cfg_s[_pvp_const.CONF_SOLAR_RADIATION_ENTITY] = "sensor.rad"
         _c_s = _pvp_coord(_sts, **_cfg_s)
-        _c_s._weather_forecast = [{"datetime": (_PVP_T0 + timedelta(hours=h)).isoformat(), "temperature": 15.0,
+        _c_s._weather.rows = [{"datetime": (_PVP_T0 + timedelta(hours=h)).isoformat(), "temperature": 15.0,
                                    "wind_speed": 1.0, "precipitation": 0.0, "humidity": 80.0} for h in range(4)]
-        _c_s._solar_radiation_forecast = [200.0] * 4
+        for _row, _sun in zip(_c_s._weather.rows, [200.0] * 4):
+            _row["solar_irradiance"] = _sun
         if _pvp_src == "open_meteo":
             _om_s = _pvp_om.OpenMeteoSolar(_c_s.hass, latitude=59.3, longitude=18.0)
             _om_s._forecast = _pvp_om.IrradianceSeries(
@@ -8810,7 +8810,7 @@ _rmt_e_rows = [{"start": (_rmt_t0 + timedelta(hours=h)).isoformat(), "value": 0.
 _rmt_e_rows[1] = {"start": _rmt_e_rows[1]["start"], "value": 1e300}
 _rmt_e_rows[2] = {"start": _rmt_e_rows[2]["start"], "value": -5.0}
 _rmt_parsed_e = _rmt_pm.prices_from_entity_attributes({"raw_today": _rmt_e_rows}, vat=1.0, surcharge=0.0)
-_rmt_parsed_t = _rmt_pm.prices_from_tibber_payload({
+_rmt_parsed_t = _tibber_mod.prices_from_tibber_payload({
     "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
         {"startsAt": _rmt_t0.isoformat(), "total": 1.2},
         {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 1e300},
@@ -8858,15 +8858,15 @@ _rmt_vnd_payload = {
         {"startsAt": (_rmt_t0 + timedelta(hours=1)).isoformat(), "total": 3000.0},
     ]}}}]}}
 }
-_rmt_pull_tib_q = _rmt_asyncio.run(_rmt_pm.pull_prices(
+_rmt_pull_tib_q = _rmt_asyncio.run(_price_feed_mod.pull_prices(
     _RmtSess([(200, _rmt_vnd_payload)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, currency="VND",
 ))
-_rmt_pull_tib_h = _rmt_asyncio.run(_rmt_pm.pull_prices(
+_rmt_pull_tib_h = _rmt_asyncio.run(_price_feed_mod.pull_prices(
     _RmtSess([(200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": []}}}]}}}), (200, _rmt_vnd_payload)]),
     {_rmt_const.CONF_TIBBER_TOKEN: "tok"},
     currency="VND",
 ))
-_rmt_pull_ent = _rmt_asyncio.run(_rmt_pm.pull_prices(
+_rmt_pull_ent = _rmt_asyncio.run(_price_feed_mod.pull_prices(
     None,
     {_rmt_const.CONF_PRICE_SOURCE: _rmt_const.PRICE_SOURCE_ENTITY, _rmt_const.CONF_PRICE_ENTITY: "sensor.p"},
     _RmtNS(state="2500", attributes={"raw_today": [{"start": _rmt_t0.isoformat(), "value": 2500.0}]}),
@@ -8906,10 +8906,10 @@ _rmt_prev_lvl = _rmt_log.level
 _rmt_log.addHandler(_rmt_cap)
 _rmt_log.setLevel(_rmt_logging.INFO)
 try:
-    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
-    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
-    _rmt_pm._keep_plausible_rows(_rmt_good_rows, 1000.0, owner=_rmt_owner)
-    _rmt_pm._keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm.keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm.keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm.keep_plausible_rows(_rmt_good_rows, 1000.0, owner=_rmt_owner)
+    _rmt_pm.keep_plausible_rows(_rmt_bad_rows, 1000.0, owner=_rmt_owner)
     _rmt_q_bad = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [
         {"startsAt": _rmt_t0.isoformat(), "total": 1e300},
     ]}}}]}}}
@@ -8918,15 +8918,15 @@ try:
     ]}}}]}}}
     _rmt_qh_owner = _RmtOwner()
     _rmt_qh_start = len(_rmt_cap.records)
-    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
-    _rmt_asyncio.run(_rmt_pm.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+    _rmt_asyncio.run(_price_feed_mod.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
+    _rmt_asyncio.run(_price_feed_mod.pull_prices(_RmtSess([(200, _rmt_q_bad), (200, _rmt_h_ok)]), {_rmt_const.CONF_TIBBER_TOKEN: "tok"}, owner=_rmt_qh_owner))
 finally:
     _rmt_log.setLevel(_rmt_prev_lvl)
     _rmt_log.removeHandler(_rmt_cap)
 _rmt_direct_lvls = [lvl for lvl, _ in _rmt_cap.records[:_rmt_qh_start]]
 _rmt_qh_warns = [m for lvl, m in _rmt_cap.records[_rmt_qh_start:] if lvl == _rmt_logging.WARNING]
 R.check(
-    "_keep_plausible_rows latches repeated warnings through log_held and clears on recovery (#4502)",
+    "keep_plausible_rows latches repeated warnings through log_held and clears on recovery (#4502)",
     _rmt_direct_lvls == [_rmt_logging.WARNING, _rmt_logging.INFO, _rmt_logging.WARNING]
     and len(_rmt_qh_warns) == 1,
     f"direct={_rmt_cap.records[:_rmt_qh_start]!r} qh_warns={_rmt_qh_warns!r}",
@@ -9421,7 +9421,7 @@ def _r12sc_coord(now, extra={}, pool=None):
     hass.async_add_executor_job = lambda fn, *a: _r12sc_aio.get_running_loop().run_in_executor(pool, fn, *a)
     coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _r12sc_Entry(data={
         **_r12sc_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}))
-    coord._prices = [
+    coord._price_feed.rows = [
         {"starts_at": (now + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)}
         for h in range(24)
     ]
@@ -9440,7 +9440,7 @@ try:
         return [{"starts_at": (base + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.1 * (h % 3)} for h in range(n_hours)]
 
     _r12sc_c_p = _r12sc_coord(_r12sc_t0)[1]
-    _r12sc_c_p._prices = _r12sc_price_rows(1)  # at :20 -> 3 published quarters, 93 prior-filled
+    _r12sc_c_p._price_feed.rows = _r12sc_price_rows(1)  # at :20 -> 3 published quarters, 93 prior-filled
     _r12sc_fa1 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
     _r12sc_run1 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
     _r12sc_c_p._optimization_result = _r12sc_oip(
@@ -9452,7 +9452,7 @@ try:
     _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
     _r12sc_sim1 = _r12sc_aio.run(_r12sc_c_p.async_simulate({"target_temp": 20.5})).get("error")
 
-    _r12sc_c_p._prices = _r12sc_price_rows(2)  # at :20 -> 7 published quarters
+    _r12sc_c_p._price_feed.rows = _r12sc_price_rows(2)  # at :20 -> 7 published quarters
     _r12sc_fa2 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
     _r12sc_run2 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
     _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
@@ -9497,7 +9497,7 @@ def _r12sc_same(coord):
 _R12SC_MOVES = {
     "seq": lambda c: c.hass.states.set("sensor.rh", FakeState("68", last_updated=_sa_dt.utcnow())),
     "seq_null": lambda c: None,
-    "seq_prices": lambda c: setattr(c, "_prices", [{**r, "total": 1.5 * r["total"]} for r in c._prices]),
+    "seq_prices": lambda c: setattr(c._price_feed, "rows", [{**r, "total": 1.5 * r["total"]} for r in c._price_feed.rows]),
     "seq_ua": lambda c: setattr(_r12sc_cm._ctx_of(c)._thermal_params, "heat_loss_coefficient", 1.3 * _r12sc_cm._ctx_of(c)._thermal_params.heat_loss_coefficient),
 }
 
@@ -9929,12 +9929,12 @@ R.check(
 # 5) #4687: _known_prices_for reads ingress's 'total' key, never private _raw_value fallbacks.
 _r12sc_kp_t0 = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
 _r12sc_kp_coord = _r12sc_coord(_r12sc_kp_t0)[1]
-_r12sc_kp_coord._prices = [
+_r12sc_kp_coord._price_feed.rows = [
     {"starts_at": _r12sc_kp_t0.isoformat(), "total": 1.25},
     {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=1)).isoformat(), "value": 9.99},
     {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=2)).isoformat(), "price": 8.88},
 ]
-_r12sc_kp_got = _r12sc_kp_coord._known_prices_for([_r12sc_kp_t0, _r12sc_kp_t0 + _r12sc_td(hours=1)])
+_r12sc_kp_got = _r12sc_kp_coord._price_feed.known_for([_r12sc_kp_t0, _r12sc_kp_t0 + _r12sc_td(hours=1)])
 R.check(
     "_known_prices_for reads only ingress's 'total' key and drops _raw_value (#4687)",
     _r12sc_kp_got == [1.25] and not hasattr(_r12sc_cm, "_raw_value"),
@@ -10100,7 +10100,7 @@ def _wm_house(state, more={}):
         **_WM_DATA, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
         "indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, "price_tiles_enabled": True,
         "main_fuse_amperes": 20, **more}))
-    c._prices = [{"starts_at": (_MT_T0 + _mt_td(hours=h)).isoformat(), "total": 0.5} for h in range(24)]
+    c._price_feed.rows = [{"starts_at": (_MT_T0 + _mt_td(hours=h)).isoformat(), "total": 0.5} for h in range(24)]
     c._ctx.publish(c, _mt_replace(c._ctx._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
     if state is not None:
         c._away_state = state
@@ -10172,7 +10172,7 @@ from homeassistant.util import dt as _fh_dt  # noqa: E402
 from plants import _ms_at, _ms_close, _ms_coord, _ms_hourly, _ms_mean, _ms_pending, _ms_t  # noqa: E402
 _ms_c = _ms_coord(pv_enabled=True, pv_peak_kw=5.0, pv_export_price=0.5, grid_fee_mode="rules",
                   grid_fee_rules="09:55-23:00 = 0.4")
-_ms_c._prices = [{"total": 1.0, "starts_at": _ms_at(1, 10, h).isoformat()} for h in (10, 11)]
+_ms_c._price_feed.rows = [{"total": 1.0, "starts_at": _ms_at(1, 10, h).isoformat()} for h in (10, 11)]
 _ms_c._pv_surplus = (_ms_at(1, 10, 10, 30), _ms_np.array([9.0, 0.7]))
 _fh_dt.freeze(_ms_t)
 try:
@@ -10303,7 +10303,7 @@ def _mx_config(cell, flat):
 def _mx_published(source, t0, t1, p0, p1):
     rows = [(t0, p0), (t1, p1)]
     if source == "tibber":
-        return _mx_prices.prices_from_tibber_payload({"data": {"viewer": {"homes": [{"currentSubscription": {
+        return _tibber_mod.prices_from_tibber_payload({"data": {"viewer": {"homes": [{"currentSubscription": {
             "priceInfo": {"today": [{"total": v, "startsAt": t.isoformat()} for t, v in rows]}}}]}}})
     return _mx_prices.prices_from_entity_attributes(
         {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": t.isoformat(), "value": v} for t, v in rows]})
@@ -10313,7 +10313,7 @@ def _mx_coord(cell, flat):
     coord = _ms_coord(**_mx_config(cell, flat))
     coord.hass.states.set("sensor.fee", _MxState("0.3", attributes={"unit_of_measurement": "SEK/kWh"}))
     t0 = _MX_T0.replace(minute=0) if not flat else _ms_dt(2026, 1, 10, 10, tzinfo=_ms_tz.utc)
-    coord._prices = _mx_published(cell["source"], t0, t0 + timedelta(hours=1), 1.0, 1.0 if flat else 2.0)
+    coord._price_feed.rows = _mx_published(cell["source"], t0, t0 + timedelta(hours=1), 1.0, 1.0 if flat else 2.0)
     if cell["pv"] != "none" and not flat:
         coord._pv_surplus = (_MX_T0.replace(minute=30), _ms_np.full(16, 0.8 if cell["pv"] == "part" else 10.0))
     coord._current_action = {"power": 1.5, "dhw_power": 0.0 if cell["water"] == "none" else 0.5,
@@ -12820,7 +12820,7 @@ try:
     _sm_new = _SmHouse("sm_new", 540.0, 660.0)
     _sm_only(_sm_new, "power_cap_75")
     _sm_first = _sm_new.run(1)
-    _sm_new.co._prices = [*_sm_new.co._prices, {**_sm_new.co._prices[-1], "starts_at": (_NP_NOW + timedelta(days=4)).isoformat()}]
+    _sm_new.co._price_feed.rows = [*_sm_new.co._price_feed.rows, {**_sm_new.co._price_feed.rows[-1], "starts_at": (_NP_NOW + timedelta(days=4)).isoformat()}]
     _sm_again = _sm_new.run(5)
     R.check("inputs that change under way start the tile over, never mixed: new prices make every tile due and the cap tile takes three solves again",
             _sm_first == [["solve"]] and sorted(map(str, _sm_again)) == sorted(map(str, [["reference"], ["reference"], ["solve"], ["held"], ["held"]]))
@@ -13314,7 +13314,7 @@ async def _sm_payloads(entry_id, extra):
     co._apply_action = act
     for k in range(3):
         _sa_dt.freeze(_NP_NOW + timedelta(minutes=15 * k))
-        co._prices[2] = {**co._prices[2], "total": 1.0 + k}  # the running hour
+        co._price_feed.rows[2] = {**co._price_feed.rows[2], "total": 1.0 + k}  # the running hour
         hass.states.set("sensor.outdoor", FakeState(str(-3.0 + 2 * k)))
         hass.states.set("sensor.dhw", FakeState(str(45.0 + 3 * k)))
         before = co.data

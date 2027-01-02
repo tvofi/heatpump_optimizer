@@ -8,7 +8,6 @@ from collections.abc import Awaitable, Callable, Iterable, Mapping
 from functools import partial
 from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
 
-import aiohttp
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
@@ -38,7 +37,7 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
-    finite_float, same_setting, typed_number, DEFAULT_DEVICE_NAME, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+    finite_float, same_setting, typed_number, DEFAULT_DEVICE_NAME, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN, CONF_TIBBER_ACCOUNT,
     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
     DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
@@ -406,7 +405,7 @@ from .dhw_schedule import (
     spec_problem as dhw_spec_problem,
 )
 from .freq_control import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE
-from . import scenario_offer, setup_page
+from . import scenario_offer, setup_page, tibber
 
 # What the hot-water pages' error text quotes (audit D4-08, #171): the
 # shortest time frame the form accepts, which is one planning step.
@@ -414,50 +413,28 @@ _WINDOW_PLACEHOLDERS: Final = {"min_window_minutes": f"{MIN_WINDOW_MINUTES:g}"}
 
 _LOGGER = logging.getLogger(__name__)
 
-TIBBER_API_URL = "https://api.tibber.com/v1-beta/gql"
-
-
-async def validate_tibber_token(hass: HomeAssistant, token: str) -> str:
-    """Check the Tibber API token: "ok", "invalid_auth" or "cannot_connect".
-
-    The distinction matters at 03:00 with the router rebooting: a network
-    failure must not tell the user their token is wrong — retyping a
-    correct token fixes nothing, and the message sends them to the wrong
-    place. Only Tibber's own verdict (an errors payload, or 401/403) may
-    say "invalid"; everything else is a connectivity answer.
-    """
-    query = '{ "query": "{ viewer { name } }" }'
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-    }
+async def validate_tibber_token(hass: HomeAssistant, token: str, account: str | None = None) -> str:
+    """Tibber's word on the token (``tibber.check_token``); any failure to ask is "cannot_connect"."""
     try:
-        # Home Assistant's shared session — never closed here. A private
+        # Home Assistant's shared session -- never closed here. A private
         # ClientSession per validation attempt leaked its connection pool.
-        session = async_get_clientsession(hass)
-        async with session.post(
-            TIBBER_API_URL, data=query, headers=headers,
-            timeout=aiohttp.ClientTimeout(total=10),
-        ) as resp:
-            if resp.status == 200:
-                data = await resp.json()
-                return "ok" if "errors" not in data else "invalid_auth"
-            if resp.status in (401, 403):
-                return "invalid_auth"
-            _LOGGER.debug("Tibber token check answered HTTP %s", resp.status)
-            return "cannot_connect"
+        return await tibber.check_token(async_get_clientsession(hass), token, account)
     except Exception as err:  # noqa: BLE001 - every failure to ask is one form answer
         # The type alone: the message can quote the request, token included.
         _LOGGER.debug("Tibber token check failed: %s", type(err).__name__)
         return "cannot_connect"
 
 
-async def tibber_token_error(hass: HomeAssistant, token: str | None) -> str | None:
-    """The form error for a Tibber token Tibber refuses or cannot be asked about."""
+#: The form error for each word on a token that is not "ok".
+_TOKEN_ERRORS: Final = {"invalid_auth": "invalid_tibber_token", "wrong_account": "tibber_wrong_account"}
+
+
+async def tibber_token_error(hass: HomeAssistant, token: str | None, account: str | None = None) -> str | None:
+    """The form error for a Tibber token that Tibber refuses, cannot be asked about, or gave to another ``account``."""
     if not token:
         return "tibber_token_required"
-    verdict = await validate_tibber_token(hass, token)
-    return None if verdict == "ok" else "invalid_tibber_token" if verdict == "invalid_auth" else "cannot_connect"
+    verdict = await validate_tibber_token(hass, token, *([account] if account else []))
+    return None if verdict == "ok" else _TOKEN_ERRORS.get(verdict, "cannot_connect")
 
 
 def _reads_price_entity(config: Mapping[str, Any]) -> bool:
@@ -2807,7 +2784,8 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         settings the first screen never asks about.
         """
         self._reconfigure_entry = self._entry_from_context()
-        assert self._reconfigure_entry is not None
+        if self._reconfigure_entry is None:
+            return self.async_abort(reason="entry_not_found")
         return await self.async_step_user(user_input)
 
     async def async_step_user(
@@ -3002,10 +2980,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         entry = self._reconfigure_entry
         assert entry is not None
         effective = _in_force(entry)
-        for key in (
-            str(getattr(marker, "schema", marker))
-            for marker in _first_screen_schema(self.hass).schema
-        ):
+        for key in map(str, _first_screen_schema(self.hass).schema):
             # A first-screen slot the user cleared is a sensor they stopped
             # using; the user step's own description promises exactly that,
             # so the cleared value must not survive the update.
@@ -3013,8 +2988,9 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 effective[key] = user_input[key]
             else:
                 effective.pop(key, None)
-        # Both sides in one write, each key in its one place: an answer
-        # written to data under an options value would be shadowed by it.
+        if effective.get(CONF_TIBBER_TOKEN) != _in_force(entry).get(CONF_TIBBER_TOKEN):
+            effective.pop(CONF_TIBBER_ACCOUNT, None)  # a new token may be another account's: the cycle notes whose
+        # Both sides in one write: an answer written to data under an options value would be shadowed by it.
         data, options = placed(effective)
         self.hass.config_entries.async_update_entry(
             entry,
@@ -3386,38 +3362,44 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """Reauthentication entry point (D10-08).
 
         The coordinator starts this flow when Tibber refuses the token
-        (HTTP 401/403) -- a credential a retry cannot fix. Without it, a
+        (``tibber.reply_failure``) -- a credential a retry cannot fix. Without it, a
         rotated or revoked token meant deleting and recreating the entry;
         with it, Repairs walks the user straight to a single token field.
         """
         getter = getattr(self, "_get_reauth_entry", None)
         self._reauth_entry = getter() if getter else self._entry_from_context()
+        if self._reauth_entry is None:
+            return self.async_abort(reason="entry_not_found")
         return await self.async_step_reauth_confirm()
 
     def _entry_from_context(self) -> HeatPumpOptimizerConfigEntry | None:
         """The entry a sourced flow (reauth, reconfigure) is here to change.
 
-        The manager stamps the entry's id into the flow's context; this
-        resolves it without assuming a manager did, the way the reauth step
-        has had to since D10-08.
+        The manager stamps the entry's id into the flow's context. Without an
+        id the only entry there is is meant; with several, or with an id none
+        of them has, none is: never another house's (D10-s1-74).
         """
         context = getattr(self, "context", None) or {}
         entry_id = context.get("entry_id")
         entries = self.hass.config_entries.async_entries(DOMAIN)
-        for entry in entries:
-            if entry.entry_id == entry_id:
-                return entry
-        return entries[0] if entries else None
+        if entry_id is None and len(entries) == 1:
+            return entries[0]
+        return next((entry for entry in entries if entry.entry_id == entry_id), None)
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the one credential that can have gone bad."""
+        """Ask for the one credential that can have gone bad: a new token of the same account.
+
+        Another account's prices belong to another home, so its token is a form
+        error here; changing the account is what reconfiguring is for.
+        """
         errors: dict[str, str] = {}
         if user_input is not None:
-            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):
-                entry = self._reauth_entry
-                assert entry is not None
+            entry = self._reauth_entry
+            assert entry is not None
+            if not (error := await tibber_token_error(
+                    self.hass, user_input[CONF_TIBBER_TOKEN], entry.data.get(CONF_TIBBER_ACCOUNT))):
                 data, options = placed(
                     {**_in_force(entry), CONF_TIBBER_TOKEN: user_input[CONF_TIBBER_TOKEN]}
                 )

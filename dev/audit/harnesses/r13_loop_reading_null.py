@@ -107,11 +107,10 @@ def lived(config, reading):
             return None
 
         coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = quiet
-        coord._prices = [{"total": 0.5 + (1.5 if h % 24 in (7, 8, 9, 17, 18, 19) else 0.0) + 0.02 * (h % 24), "level": "NORMAL",
+        coord._price_feed.rows = [{"total": 0.5 + (1.5 if h % 24 in (7, 8, 9, 17, 18, 19) else 0.0) + 0.02 * (h % 24), "level": "NORMAL",
                           "starts_at": (start + timedelta(hours=h)).isoformat()} for h in range(48)]
-        coord._weather_forecast = [{"datetime": (start + timedelta(hours=h)).isoformat(), "temperature": -3.0, "wind_speed": 3.0,
+        coord._weather.rows = [{"datetime": (start + timedelta(hours=h)).isoformat(), "temperature": -3.0, "wind_speed": 3.0,
                                     "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
-        coord._solar_radiation_forecast = [0.0] * 48
         for cycle in range(2):
             now = start + timedelta(minutes=30 * cycle)
             dt_util.freeze(now)

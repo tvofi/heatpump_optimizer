@@ -16,12 +16,12 @@ from __future__ import annotations
 
 import math
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any, Final
 
-from .drift import utc_instant
+from .drift import utc_elapsed_seconds, utc_instant, utc_shift
 
 #: Resolution the optimizer plans at, and therefore the resolution every
 #: forecast series is resampled to and the pump arbiter's ledger is keyed on.
@@ -60,8 +60,8 @@ def covering_index(
     """The index of the entry whose ``[start, end)`` covers ``now``, or ``None``.
 
     ``starts`` is sorted. An entry ends where the next begins. The last ends
-    one predecessor's span after its own start (``lone_span`` when it is the
-    only entry). So a series its source stopped extending stops covering now
+    one predecessor's span after its own start (``lone_span`` when no entry
+    starts before it). So a series its source stopped extending stops covering now
     (R10 N-no-expiry, #2229: ``bisect_right(...) - 1`` alone held the last
     entry current forever, and a stale price was published and booked). Before
     the first entry nothing covers ``now`` either; a caller wanting the head
@@ -79,11 +79,13 @@ def covering_index(
         return None
     if i + 1 < len(starts):
         return i
-    previous, start = (s if key is None else key(s) for s in (starts[i - 1], starts[i]))
-    if last_span is not None:
-        span = last_span
-    else:
-        span = start - previous if i > 0 else lone_span
+    start = starts[i] if key is None else key(starts[i])
+    span = last_span
+    if span is None:
+        # The last stamp may be there twice (two lists of one price entity): its
+        # width is its distance to the one before it, never zero (D2-s3-71).
+        before = bisect_left(starts, start, hi=i, key=key) - 1
+        span = lone_span if before < 0 else start - (starts[before] if key is None else key(starts[before]))
     return i if point < start + span else None
 
 
@@ -107,22 +109,23 @@ def planned_value(result: Any, now: datetime, attr: str = "optimal_setpoints") -
     return points[i] if i is not None and i < len(points) else None
 
 
-def read_instants(starts: Sequence[datetime], steps: Sequence[datetime], ended: bool) -> Sequence[datetime]:
+def read_instants(starts: Sequence[datetime], steps: Sequence[datetime]) -> Sequence[datetime]:
     """Where in a forecast starting at ``starts`` to read each of ``steps``.
 
-    At the step itself, or, once the forecast has ``ended`` before the plan
-    starts, in its last whole day, over and over: the same hour of that day
-    tells the weather best, for every column alike. The sun sets, the cold
-    night returns and the wind keeps blowing (#4742). A series shorter than a
-    day has no such hour for every step, so its last row holds.
+    At the step itself and, past the forecast's end, in its last whole day, over
+    and over: the same hour of that day tells the weather best, for every column
+    alike. The sun sets, the cold night returns and the wind keeps blowing
+    (#4742), also in the last hours before a forecast nobody renews has ended. A
+    series shorter than a day has no such hour for every step, so its last row holds.
     """
-    if not (ended and starts[1:]):
+    last = starts.index(starts[-1]) if starts else 0
+    if not last:
         return steps
-    day = timedelta(days=1)
-    end = starts[-1] + (starts[-1] - starts[-2])  # `covering_index`'s width of the last row
-    if end - starts[0] < day:
+    width = utc_elapsed_seconds(starts[last], starts[last - 1])  # `covering_index`'s width of the last row
+    end = utc_shift(starts[last], timedelta(seconds=width))
+    if utc_elapsed_seconds(steps[-1], end) < 0 or utc_elapsed_seconds(end, starts[0]) < 86400.0:
         return steps
-    return [step - day * ((step - end) // day + 1) for step in steps]
+    return [utc_shift(step, timedelta(days=-max(0.0, utc_elapsed_seconds(step, end) // 86400.0 + 1))) for step in steps]
 
 
 OUTDOOR_ANCHOR_TAU_HOURS = 6.0
