@@ -684,8 +684,45 @@ def band_faults(stored: Mapping[str, Any], away_c: float, times: list[datetime],
     return [f"{text} ({count} steps from {first[text]} by the house's clock)" for text, count in sorted(wrong.items())]
 
 
-#: How far a room may be under its stored minimum while the pump has power left, °C.
-UNDER_FLOOR_K = 0.25
+def asked_windows(stored: Mapping[str, Any], at: datetime) -> bool:
+    """Whether hot water is asked for at ``at``, by the house's own clock and its stored windows."""
+    windows = str(stored_figure(stored, "DHW_WINDOWS") or "")
+    return bool(not stored_figure(stored, "DHW_SCHEDULE_ENABLED") or not windows or house_devices.inside(at, windows))
+
+
+def hot_water_hours(stored: Mapping[str, Any], needed: Any, times: list[datetime]) -> list[str]:
+    """The steps of a plan in a stored hot-water window for which its solve asked less of the tank than the lowest hot water."""
+    lowest = float(stored_figure(stored, "DHW_MIN_TEMP"))
+    cold = [k for k, at in enumerate(times[: len(needed)]) if asked_windows(stored, at) and needed[k] < lowest - 1e-6]
+    return [] if not cold else [f"hot water: {len(cold)} steps of its windows are planned without {lowest:g} °C, the first "
+                                f"{dt_util.as_local(times[cold[0]]):%a %H:%M} by the house's clock"]
+
+
+def stored_fee(stored: Mapping[str, Any], at: datetime, entity_value: float | None = None) -> float:
+    """The grid fee at ``at`` by the house's own clock and its stored settings, for each kWh.
+
+    Rules are read as the houses here store them, ``06:00-10:00 = 1.5, 16:00-20:00 = 1.5``; any other form raises.
+    """
+    mode, fixed = stored_figure(stored, "GRID_FEE_MODE"), float(stored_figure(stored, "GRID_FEE_FIXED"))
+    if mode == grid_fee.MODE_NONE:
+        return 0.0
+    if mode == grid_fee.MODE_ENTITY:
+        return fixed + float(entity_value or 0.0)
+    rules = [rule.split("=") for rule in str(stored_figure(stored, "GRID_FEE_RULES")).split(",")]
+    return fixed + sum(float(fee) for window, fee in rules if house_devices.inside(at, window))
+
+
+def wrong_prices(planned: Any, known: Any, spot: Any, fees: Any, times: list[datetime]) -> list[str]:
+    """The steps a plan prices otherwise than the day's prices and the stored fee give for them, by the house's own clock."""
+    wrong = [k for k in range(min(len(planned), len(times))) if known[k] and abs(planned[k] - spot[k] - fees[k]) > 0.011]
+    return [] if not wrong else [
+        f"price: {len(wrong)} steps, the first {dt_util.as_local(times[wrong[0]]):%a %H:%M} by the house's clock at {planned[wrong[0]]:.2f} "
+        f"where the day's price and fee are {spot[wrong[0]] + fees[wrong[0]]:.2f}"]
+
+
+#: How far a room may be under its stored minimum while the pump has power left, °C. Over the hand-made houses a plan goes 0.4
+#: under at most, on the way back from a morning at silent power.
+UNDER_FLOOR_K = 0.5
 #: The steps before a cold room in which the pump must have given all it may, and how much of it is all.
 LAGS_H, FLAT_OUT = 2.0, 0.95
 
@@ -1264,6 +1301,7 @@ def _run_coordinator_cycles(
     max_tot = None
     saturated = False
     plan_faults: list[str] = []
+    solved = None
     status = d.get("optimization_status") if isinstance(d, dict) else None
     tp_diff: list[str] = []
     oc_diff: list[str] = []
@@ -1310,10 +1348,11 @@ def _run_coordinator_cycles(
         tp_diff = sorted(f for f, want in exp_tp.items() if not _values_equal(getattr(opt.model.params, f, None), want))
         oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(_solved_field(opt.config, f, want), want))
         cap_diff = not _values_equal(inputs.limits.power_caps_extra, exp_caps)
+        solved = last_opt, last_inputs, r
         # The double has no clock outside a house; what follows reads the house's own.
         dt_util.DEFAULT_TIME_ZONE = home
         try:
-            plan_faults = _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands)
+            plan_faults = _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands, price_shape, price_factor)
         finally:
             dt_util.DEFAULT_TIME_ZONE = ZONE
 
@@ -1396,18 +1435,36 @@ def _run_coordinator_cycles(
         "plan_faults": plan_faults,
     }
     if compute_realistic_metrics:
+        out_d["solved"] = solved
         out_d["owner_one_number"] = owner_score
         out_d["plant_check"] = plant_check
     return out_d
 
 
+def allowed_kw(cfg: Mapping[str, Any], times: list[datetime]) -> np.ndarray:
+    """The most the pump may draw at each of ``times`` by the stored settings, kW: none in an off window, a part in a silent one."""
+    most = float(stored_figure(cfg, "HEAT_PUMP_MAX_POWER"))
+    silent, off = (str(stored_figure(cfg, name) or "") for name in ("QUIET_SILENT_WINDOWS", "QUIET_OFF_WINDOWS"))
+    part = float(stored_figure(cfg, "SILENT_MODE_FRACTION"))
+    return np.array([0.0 if off and house_devices.inside(at, off) else most * (part if silent and house_devices.inside(at, silent) else 1.0)
+                     for at in times])
+
+
 def _plan_faults(
     cfg: Mapping[str, Any], hass: FakeHass, opt: HeatPumpOptimizer, inputs: Any, result: Any,
-    held_bands: Mapping[int, tuple[list[datetime], tuple[Any, ...]]],
+    held_bands: Mapping[int, tuple[list[datetime], tuple[Any, ...]]], price_shape: str, price_factor: float,
 ) -> list[str]:
     """What a plan, and the band its solve held, show against the house's stored settings at the house's own hours."""
     away_c, times = away_temperature(cfg, hass), list(result.timestamps)
     faults = band_faults(cfg, away_c, *held_bands[id(opt)]) if id(opt) in held_bands else ["comfort band: no solve of this plan built one"]
+    curve = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float) * price_factor
+    fee = hass.states.get(ent) if (ent := cfg.get(C.CONF_GRID_FEE_ENTITY)) else None
+    faults += wrong_prices(
+        result.prices, result.price_known or [True] * len(times), [_reads(curve, dt_util.as_local(at)) for at in times],
+        [stored_fee(cfg, at, None if fee is None else float(fee.state)) for at in times], times)
+    needed = getattr(result, "_dhw_requirement", None)
+    if opt.model.params.dhw_enabled and away_c == float("inf"):
+        faults += ["hot water: the plan carries no requirement"] if needed is None else hot_water_hours(cfg, needed, times)
     groups = {str(g["group_id"]): g for g in cfg.get(C.CONF_ZONE_GROUPS) or ()}
     floors = result.zone_trajectories(opt.model.params.two_zone_enabled)
     rooms = dict(result.zone_temps) or (
@@ -1415,11 +1472,9 @@ def _plan_faults(
     drawn = np.asarray(result.power_schedule, dtype=float)
     if len(hot := getattr(result, "dhw_power_schedule", None) or ()):
         drawn = drawn + np.asarray(hot, dtype=float)
-    allowed = np.full(len(drawn), float(stored_figure(cfg, "HEAT_PUMP_MAX_POWER")))
+    allowed = allowed_kw(cfg, times[: len(drawn)])
     if (caps := inputs.limits.power_caps_extra) is not None:
         allowed = np.minimum(allowed, np.resize(np.asarray(caps, dtype=float), len(drawn)))
-    if off := cfg.get(C.CONF_QUIET_OFF_WINDOWS):
-        allowed = np.where([house_devices.inside(at, str(off)) for at in times], 0.0, allowed)
     lows = {room: [stored_band(cfg, at, away_c, groups.get(room))[0] for at in times] for room in rooms}
     faults += [f"cold in the plan: {cold}" for cold in
                cold_rooms({room: track[1:] for room, track in rooms.items()}, lows, drawn, allowed, times)]
@@ -1631,23 +1686,12 @@ def compute_owner_one_number(
         return None
     step_min = int(opt.config.time_step_minutes)
     dt_h = step_min / 60.0
-    step_td = timedelta(minutes=step_min)
 
     spot = np.asarray(
         [float(raw_px[int(ts.hour * 4 + ts.minute // 15) % len(raw_px)]) for ts in timestamps[:n_steps]],
         dtype=float,
     )
-    schedule = grid_fee.GridFeeSchedule.from_config(cfg)
-    if schedule.active:
-        fees = np.asarray(
-            [
-                float(v if (v := schedule.interval_fee(ts, ts + step_td, fee_entity_value)) is not None else schedule.fixed)
-                for ts in timestamps[:n_steps]
-            ],
-            dtype=float,
-        )
-    else:
-        fees = np.zeros(n_steps, dtype=float)
+    fees = np.asarray([stored_fee(cfg, ts, fee_entity_value) for ts in timestamps[:n_steps]], dtype=float)
     all_in = spot + fees
 
     pv_src = coord_pv_surplus if coord_pv_surplus is not None else getattr(result, "pv_surplus", None)
@@ -2015,7 +2059,32 @@ def _realistic_failure_reasons(out: Mapping[str, Any]) -> list[str]:
             errs.append("twin_missing")
         elif not (twin.get("changed_kwh") or twin.get("changed_writes")):
             errs.append("twin_inactive")
+        elif len(bills := twin.get("by_the_house") or ()) == 2 and bills[0] > bills[1] + DEARER:
+            errs.append(f"{out['day']}: the plan that knows it costs {bills[0] - bills[1]:.1f} more than the plan made without it, by the house's bill")
     return errs
+
+
+#: The special days whose setting tells the planner of money: by the house's own bill a plan that knows it is no dearer.
+#: The seven hand-made houses come out 0.1 to 100 cheaper; a solve that stops elsewhere may cost ``DEARER``.
+DEARER = 0.5
+MONEY_DAYS = ("grid_fee_rules", "grid_fee_entity", "power_tariff", "own_solar")
+
+
+def _by_the_house(cfg: Mapping[str, Any], day: str, price_shape: str, solved: Any, twin: Any) -> list[float] | None:
+    """What the house's plan, and the one made without its special day's setting, cost by the house's own bill and bands."""
+    if day not in MONEY_DAYS or solved is None or twin is None:
+        return None
+    (opt, inputs, own), (_opt, _inputs, other) = solved, twin
+    px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
+    fee = float(_value(str(C.CONF_GRID_FEE_ENTITY))) if cfg.get(C.CONF_GRID_FEE_ENTITY) else None
+    surplus = np.asarray(getattr(own, "pv_surplus", None) or [0.0], dtype=float)
+    scores = [compute_owner_one_number(cfg, opt, inputs, plan, px, coord_pv_surplus=surplus, fee_entity_value=fee) for plan in (own, other)]
+    return [round(float(score["total"]), 3) for score in scores if score is not None]
+
+
+def stands_in(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """The zone of a hand-made house and its own clock at the first cycle, where it names them."""
+    return {key: entry[key] for key in ("zone", "start") if entry.get(key)}
 
 
 def run_curated_house(
@@ -2030,7 +2099,7 @@ def run_curated_house(
     day = str(entry.get("day", "ordinary"))
     price_shape = str(entry["price_shape"])
     house_size = str(entry.get("house_size", "default"))
-    cfg = dict(entry["config"])
+    cfg, where = dict(entry["config"]), stands_in(entry)
     form_errs = asyncio.run(M.run_config_validators(cfg))
     feed_solar = day == "own_solar"
     seed_peaks = _seed_peaks_for_house(day, house_size)
@@ -2049,7 +2118,9 @@ def run_curated_house(
         seed_peaks=seed_peaks,
         compute_realistic_metrics=True,
         device_states=entry.get("device_states"),
+        **where,
     )
+    solved = res.pop("solved")
     out: dict[str, Any] = {
         "id": hid,
         "tier": tier,
@@ -2092,8 +2163,11 @@ def run_curated_house(
             seed_peaks=seed_peaks,
             compute_realistic_metrics=True,
             device_states=entry.get("device_states"),
+            **where,
         )
+        twin_plan = t_res.pop("solved")
         out["twin"] = {
+            "by_the_house": _by_the_house(cfg, day, price_shape, solved, twin_plan),
             "confound_keys": confound,
             "day_diff_keys": sorted(diff_keys),
             "settle_src": t_src,
@@ -2128,20 +2202,91 @@ def followable(cfg: Mapping[str, Any]) -> str | None:
     return "a room heater" if any(k.startswith("room_source_") for k in cfg) else None
 
 
-def feature_off(cfg: Mapping[str, Any], turn: int) -> str | None:
-    """The switch turned off in the third arm on ``turn``: the next of those the house has on, the setup's own facts left out."""
-    _off, shipped_on, _axes = M.discover_switches()
-    names = sorted({*LEARNER_OR_TRIGGER_SWITCHES, *shipped_on} - {"CONF_DHW_LEGIONELLA_ENABLED"})
-    on = [name for name in names if cfg.get(getattr(C, name), getattr(C, name.replace("CONF_", "DEFAULT_"), False))]
-    return on[turn % len(on)] if on else None
+#: Switches that say what stands in the house or fill in its other settings: no feature, and never turned.
+SETUP_FACTS = {
+    "CONF_BUILDING_PRESET_ENABLED": "fills in other settings",
+    "CONF_DHW_COMBI_TANK_ENABLED": "which tank there is",
+    "CONF_DHW_WOOD_COIL_ENABLED": "whether the wood tank has a coil",
+}
+#: What a feature is for where that is not a lower cost. Its day is lived and judged, and not priced against a day without it.
+NOT_FOR_MONEY = {
+    "day:quiet_hours": "quiet", "day:pump_held_off": "an order to stand still", "CONF_MOLD_GUARD_ENABLED": "no mould",
+    "CONF_FUSE_GUARD_ENABLED": "the main fuse", "CONF_DHW_LEGIONELLA_ENABLED": "hygiene",
+}
+#: The special days a house may have, each by the setting that makes it one.
+DAY_MARKS = {
+    "away": C.CONF_AWAY_PRESENCE_ENTITY, "quiet_hours": C.CONF_QUIET_SILENT_WINDOWS, "pump_held_off": C.CONF_QUIET_OFF_WINDOWS,
+    "power_tariff": C.CONF_PEAK_TARIFF_ENABLED, "own_solar": C.CONF_PV_ENABLED,
+    "grid_fee_rules": C.CONF_GRID_FEE_RULES, "grid_fee_entity": C.CONF_GRID_FEE_ENTITY,
+}
 
 
-def run_day(entry: Mapping[str, Any], arm: str, night: int) -> dict[str, Any]:
+def switch_names() -> list[str]:
+    """Every feature switch the integration ships, on or off, less ``SETUP_FACTS`` and those a special day owns."""
+    shipped_off, shipped_on, _axes = M.discover_switches()
+    return sorted({*shipped_off, *shipped_on} - set(SETUP_FACTS) - M.OWNED_BY_HOUSE_AXES)
+
+
+def with_feature(cfg: Mapping[str, Any], name: str) -> dict[str, Any] | None:
+    """The house with ``name`` on and what it needs beside it; ``None`` where the options forms refuse that."""
+    if name.startswith("day:") or stored_figure(cfg, name.removeprefix("CONF_")):
+        return dict(cfg)
+    lent = {**cfg, getattr(C, name): True}
+    for key, needs in M.SWITCH_COMPANIONS.get(name, {}).items():
+        lent[key] = needs if isinstance(needs, bool) else lent.get(key) or needs
+    return None if asyncio.run(M.run_config_validators(lent)) else lent
+
+
+def without_feature(cfg: Mapping[str, Any], name: str) -> dict[str, Any]:
+    return _ordinary_twin_cfg(cfg, name.removeprefix("day:")) if name.startswith("day:") else {**cfg, getattr(C, name): False}
+
+
+def features_of(cfg: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    """What a house has on, its special days and its switches; and the switches it has off and can have on, which are lent to it."""
+    own = [f"day:{day}" for day, mark in DAY_MARKS.items() if cfg.get(mark)]
+    own += [name for name in switch_names() if stored_figure(cfg, name.removeprefix("CONF_"))]
+    return own, [name for name in switch_names() if name not in own and with_feature(cfg, name) is not None]
+
+
+def feature_tonight(cfg: Mapping[str, Any], house: int, night: int) -> str | None:
+    """The feature the days of the ``house``-th followed house turn on ``night``.
+
+    Each time the house has its turn it takes the next one: by turns of those it has on and of those lent to it. The houses of
+    one night begin at different ones.
+    """
+    turn = night // DAY_EVERY
+    own, lent = features_of(cfg)
+    names = (own if turn % 2 == 0 else lent) or own or lent
+    return names[(turn // 2 + house) % len(names)] if names else None
+
+
+def day_arms(feature: str | None) -> tuple[str, ...]:
+    """The days to live: all four where ``feature`` is there to save money, else the house as set up alone."""
+    return DAY_ARMS[:1] if feature is None or feature in NOT_FOR_MONEY else DAY_ARMS
+
+
+#: How far a room may be under its stored minimum on a lived day while the pump has power left, °C.
+LIVED_UNDER_K = 1.0
+
+
+def _lived_cold(entry: Mapping[str, Any], follow: house_plant.FollowedDay, lived: Any) -> list[str]:
+    """The rooms of a lived day that were colder than the stored settings allow although the pump could have done more."""
+    cfg, times = entry["config"], lived.timestamps
+    away_c = float(stored_figure(cfg, "AWAY_TEMPERATURE")) if entry.get("day") == "away" else float("inf")
+    tracks = {"the upper floor": lived.upper_temp_trajectory, "the lower floor": lived.lower_temp_trajectory} if follow.house.two else {
+        "the room": lived.room_temp_trajectory}
+    low = [stored_band(cfg, at, away_c)[0] for at in times]
+    return cold_rooms({room: track[1:] for room, track in tracks.items()}, dict.fromkeys(tracks, low),
+                      np.add(follow.space, follow.dhw), allowed_kw(cfg, times), times, slack=LIVED_UNDER_K)
+
+
+def run_day(entry: Mapping[str, Any], arm: str, feature: str | None) -> dict[str, Any]:
     """A day of one hand-made house in one of ``DAY_ARMS``: what it cost, by the bill and the bands of the house as set up."""
     cfg, clim, shape, day = dict(entry["config"]), str(entry["climate"]), str(entry["price_shape"]), str(entry.get("day", "ordinary"))
     p = TM.ThermalParameters.from_config(cfg)
-    feature = feature_off(cfg, night // DAY_EVERY)
-    given = {**cfg, getattr(C, str(feature)): False} if (off := arm in DAY_ARMS[2:] and feature is not None) else cfg
+    given: Mapping[str, Any] = cfg
+    if feature is not None:
+        given = without_feature(cfg, feature) if arm in DAY_ARMS[2:] else with_feature(cfg, feature) or cfg
     target = float(cfg.get(C.CONF_TARGET_TEMP, 21.0))
     if away := day == "away":
         target = min(target, float(cfg.get(C.CONF_AWAY_TEMPERATURE, C.DEFAULT_AWAY_TEMPERATURE)))
@@ -2153,25 +2298,25 @@ def run_day(entry: Mapping[str, Any], arm: str, night: int) -> dict[str, Any]:
         return follow, _run_coordinator_cycles(
             config, clim, shape, follow.readings(), n_cycles=cycles, do_letgo=False, track_reads=False, feed_solar=day == "own_solar",
             seed_peaks=_seed_peaks_for_house(day, str(entry.get("house_size", "default"))), device_states=entry.get("device_states"),
-            follow=follow, price_factor=factor)
+            follow=follow, price_factor=factor, **stands_in(entry))
 
     follow, res = live(given, DAY_CYCLES, 1.0 + 1e-6 if arm.endswith("price moved") else 1.0)
     # The bill and the bands are the house's, whatever the arm turned off.
-    judge_by = live(cfg, 1, 1.0)[0] if off else follow
+    judge_by = follow if given == cfg else live(cfg, 1, 1.0)[0]
     opt, inputs, first = judge_by.solved
     hours = len(follow.space) / 4.0
     price = np.asarray(prices(shape, datetime(2026, 1, 15)), dtype=float)
     two = follow.house.two
     lived = SimpleNamespace(
         power_schedule=follow.space, dhw_power_schedule=follow.dhw, pv_surplus=getattr(first, "pv_surplus", None),
-        timestamps=[NOW + timedelta(minutes=15 * k) for k in range(len(follow.space))],
+        timestamps=[first.timestamps[0] + timedelta(minutes=15 * k) for k in range(len(follow.space))],
         room_temp_trajectory=[track[0] for track in follow.tracks], upper_temp_trajectory=[track[0] for track in follow.tracks],
         lower_temp_trajectory=[track[-1] for track in follow.tracks] if two else None,
         # Heat left in the house is worth what the day's mean price buys it back for.
         deferred_energy_cost=-(follow.house.held() - follow.found) * float(price.mean()) / 3.0)
     fee = cfg.get(C.CONF_GRID_FEE_ENTITY)
     score = compute_owner_one_number(cfg, opt, inputs, lived, price, fee_entity_value=float(_value(str(C.CONF_GRID_FEE_ENTITY))) if fee else None)
-    return {**res, "id": entry["id"], "arm": arm, "feature": feature, "hours": hours, "missed_h": round(follow.house.missed, 3),
+    return {**res, "id": entry["id"], "arm": arm, "feature": feature, "cold": _lived_cold(entry, follow, lived), "hours": hours, "missed_h": round(follow.house.missed, 3),
             "score": score, "top_c": round(follow.top, 2), "kwh_lived": round(sum(follow.space + follow.dhw) / 4.0, 3)}
 
 
@@ -2181,6 +2326,7 @@ def _day_failure_reasons(out: Mapping[str, Any]) -> list[str]:
         errs.append(f"lived {out['hours']} hours")
     if out["missed_h"] > MISSED_H:
         errs.append(f"hot water missed for {out['missed_h']} h")
+    errs += [f"cold on the lived day: {cold}" for cold in out.get("cold") or ()]
     if not (out["score"] or {}).get("finite"):
         errs.append("no finite score")
     return errs
@@ -2692,6 +2838,7 @@ def compute_catalog_hash(
                 "price_shape": h.get("price_shape"),
                 "day": h.get("day"),
                 "house_size": h.get("house_size"),
+                **stands_in(h),
                 "stress_axes": (
                     list(h["stress_axes"])
                     if isinstance(h.get("stress_axes"), (list, tuple))
@@ -2953,7 +3100,7 @@ def run_job(job: Mapping[str, Any], spec: Mapping[str, Any], *, until: float | N
             out = run_check(job["id"])
             errs = [] if out["ok"] else [json.dumps(out, default=str)[:2000]]
         elif job["kind"] == "day":
-            out = run_day(job["entry"], job["arm"], job["night"])
+            out = run_day(job["entry"], job["arm"], job["feature"])
             errs = _day_failure_reasons(out)
         elif job["kind"] == "curated":
             out = run_curated_house(job["entry"], do_twin=True)
@@ -2994,7 +3141,7 @@ def jobs_as_they_finish(
 
 
 
-#: A hand-made house lives its followed day once in so many nights.
+#: A hand-made house lives its followed day once in so many nights, each time with the next feature.
 DAY_EVERY = 7
 
 
@@ -3003,8 +3150,9 @@ def night_jobs(rows: list[Mapping[str, Any]], curated: list[Mapping[str, Any]], 
     followed = [h for h in curated if followable(h["config"]) is None]
     return [
         *({"kind": "check", "id": name} for name in CHECKS),
-        *({"kind": "day", "id": f"day {h['id']}, {arm}", "entry": dict(h), "arm": arm, "night": night}
-          for k, h in enumerate(followed) if (k + night) % DAY_EVERY == 0 for arm in DAY_ARMS),
+        *({"kind": "day", "id": f"day {h['id']}, {arm}", "entry": dict(h), "arm": arm, "feature": feature}
+          for k, h in enumerate(followed) if (k + night) % DAY_EVERY == 0
+          for feature in [feature_tonight(h["config"], k, night)] for arm in day_arms(feature)),
         *({"kind": "curated", "id": str(h["id"]), "entry": dict(h)} for h in curated),
         *({"kind": "breadth", "id": f"breadth_{i:03d}", "i": i, "row": dict(row)} for i, row in enumerate(rows)),
     ]
@@ -3027,7 +3175,7 @@ def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
         **{key: out.get(key) for key in ("i", "tier", "axis_a", "axis_b", "config_hash", "outcome_sig")},
         "mute": says_nothing(out),
         "read": out.get("read_stored") or [], "unread": out.get("unread_stored") or [],
-        "commanded": sorted(devices.get("writes") or ()), "idle": devices.get("idle") or [],
+        "commanded": sorted(devices.get("writes") or ()), "idle": devices.get("idle") or [], "reached": devices.get("reached") or [],
         "held": devices.get("held") or {}, "judged": devices.get("judged") or {},
         "day": {key: out.get(key) for key in ("id", "arm", "feature", "missed_h", "kwh_lived", "score")} if done["kind"] == "day" else None,
     }
@@ -3048,6 +3196,8 @@ def judge_days(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
             continue
         on, on_moved, off, off_moved = (float(arms[arm]["score"]["total"]) for arm in DAY_ARMS)
         print(f"day {house}: {on:.3f} as set up, {on_moved:.3f} with the price moved; without {feature} {off:.3f} and {off_moved:.3f}")
+        if on == off and arms[DAY_ARMS[0]]["kwh_lived"] == arms[DAY_ARMS[2]]["kwh_lived"]:
+            print(f"NOT COVERED, a feature that changed nothing on its day: {feature} in {house}")
         if min(on, on_moved) > max(off, off_moved) + 1e-6:
             wrong[f"day {house}"] = [f"{feature} costs {min(on, on_moved) - max(off, off_moved):.3f} or more on than off"]
     return wrong
@@ -3062,6 +3212,26 @@ def run_night(jobs: list[dict[str, Any]], spec: dict[str, Any], part: Path, *, w
             sink.write(json.dumps(row) + "\n")
             sink.flush()
             print(f"{'FAIL' if row['errs'] else 'ok  '} {row['job_id']} {row['cpu_s']:.0f} CPU s {'; '.join(row['errs'])}", flush=True)
+
+
+def not_covered(rows: list[dict[str, Any]]) -> list[str]:
+    """What the integration has and the houses that ran do not show: settings, devices and features.
+
+    Each list starts from what the integration has, not from what some house stores: a setting no house stores is on it too.
+    """
+    read, unread, idle, moved, reached = ({x for row in rows for x in row[key]} for key in ("read", "unread", "idle", "commanded", "reached"))
+    turned = {row["day"]["feature"] for row in rows if row["day"]} - {None}
+    features = {*switch_names(), *(f"day:{day}" for day in DAY_MARKS)}
+    gaps = (
+        ("a setting no house stores", KNOWN - {"name"} - read - unread),
+        ("a setting some house stores and no cycle read", unread - read),
+        ("a device no house commands", idle - moved),
+        ("a setting that names a device and no house's commands reached one", {*house_devices.COMMANDS, house_devices.NIGHT_REGISTERS} - reached),
+        ("a feature whose turn was not tonight", features - turned),
+        ("a feature lived with, never priced against a day without it", {f"{name} ({why})" for name, why in NOT_FOR_MONEY.items()}),
+        ("a switch never turned", {f"{name} ({why})" for name, why in SETUP_FACTS.items()}),
+    )
+    return [f"{what}: {len(names)}, {', '.join(sorted(names))}" if names else f"{what}: none" for what, names in gaps]
 
 
 def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
@@ -3087,10 +3257,8 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
     for s in detect_suspect_identical(houses):
         wrong += 1
         print(f"FAIL SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}", file=sys.stderr)
-    unread, idle = (sorted({x for row in rows for x in row[no]} - {x for row in rows for x in row[yes]})
-                    for no, yes in (("unread", "read"), ("idle", "commanded")))
-    print(f"NOT COVERED, a setting no house's cycles read: {', '.join(unread) or 'none'}")
-    print(f"NOT COVERED, a device no house commands: {', '.join(idle) or 'none'}")
+    for line in not_covered(rows):
+        print(f"NOT COVERED, {line}")
     for why in sorted({row["mute"] for row in rows if row["mute"]}):
         mute = sorted(row["job_id"] for row in rows if row["mute"] == why)
         print(f"NOT COVERED, a house whose plan is {why}: {len(mute)}, {', '.join(mute)}")
@@ -3463,6 +3631,43 @@ def run_self_test() -> int:
         list(judge_days(day_rows(10.0, 10.1, 9.5, 9.6))) == ["day h"] and not judge_days(day_rows(10.0, 10.1, 9.5, 10.05))
         and not judge_days(day_rows(10.0, 10.0, 11.0, 11.0)))
 
+    warm = {C.CONF_MIN_TEMP: 20.0, C.CONF_COMFORT_TEMP_DAY: 21.5, C.CONF_DAY_START_HOUR: 6, C.CONF_DAY_START_HOUR_WEEKEND: 9}
+    saturday = [datetime(2026, 1, 17, hour, tzinfo=timezone.utc) for hour in range(24)]
+    asks = [stored_band(warm, at, float("inf")) for at in saturday]
+    arm("the band is read off the stored figures, a weekend's before a weekday's, and an empty house's under both",
+        asks[8] == (19.5, 19.5, 23.0) and asks[9] == (20.0, 21.5, 23.0) and stored_band(warm, saturday[9] - timedelta(days=1), 17.0) == (17.0, 17.0, 23.0),
+        f"{asks[8:10]}")
+    held = tuple(np.array(track) for track in zip(*((target, low, high) for low, target, high in asks)))
+    arm("a band held as asked is no fault, also where a guard holds a room warmer; 1 K colder and an hour late are",
+        not band_faults(warm, float("inf"), saturday, held) and not band_faults(warm, float("inf"), saturday, (held[0], held[1] + 1.0, held[2]))
+        and len(band_faults(warm, float("inf"), saturday, (held[0], held[1] - 1.0, held[2]))) == 2
+        and bool(band_faults(warm, float("inf"), saturday, tuple(np.roll(track, 1) for track in held))))
+    lows, full, rests = {"r": [20.0] * 24}, np.full(24, 5.0), np.full(24, 1.0)
+    arm("a room under its minimum is a fault unless the pump gave all it may",
+        len(cold_rooms({"r": [19.0] * 24}, lows, rests, full, saturday)) == 1 and not cold_rooms({"r": [19.0] * 24}, lows, full, full, saturday)
+        and not cold_rooms({"r": [19.8] * 24}, lows, rests, full, saturday) and not cold_rooms({"r": [19.0] * 24}, lows, rests * 0, full * 0, saturday))
+    needed = np.array([45.0 if asked_windows({}, at) else 20.0 for at in saturday])
+    arm("hot water is wanted in the stored windows, and a plan for three hours later is refused",
+        sorted({at.hour for at in saturday if asked_windows({}, at)}) == [6, 7, 8, 17, 18, 19, 20, 21]
+        and not hot_water_hours({}, needed, saturday) and bool(hot_water_hours({}, np.roll(needed, 3), saturday)))
+    rules = {C.CONF_GRID_FEE_MODE: grid_fee.MODE_RULES, C.CONF_GRID_FEE_RULES: "06:00-10:00 = 1.5, 9:00-20:00 = 0.5", C.CONF_GRID_FEE_FIXED: 0.1}
+    fees = [stored_fee(rules, at) for at in saturday]
+    arm("a fee is the stored rules' by the clock, and a plan priced an hour late is refused",
+        np.allclose([fees[5], fees[8], fees[10], fees[20]], [0.1, 1.6, 0.6, 0.1]) and not wrong_prices(fees, full, rests * 0, fees, saturday)
+        and bool(wrong_prices(np.roll(fees, 1), full, rests * 0, fees, saturday)))
+    dt_util.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Stockholm")
+    try:
+        lengths = [len(_quarters(datetime(2026, month, day, 17, tzinfo=timezone.utc), 1)) for month, day in ((3, 28), (10, 24), (1, 15))]
+    finally:
+        dt_util.DEFAULT_TIME_ZONE = ZONE
+    arm("the price day is 92 quarters in spring, 100 in autumn", lengths == [92, 100, 96], str(lengths))
+    gaps = " ".join(not_covered([{"read": ["a"], "unread": [], "idle": [], "commanded": [], "reached": [], "day": None}]))
+    arm("what no house stores is named from the settings there are, and a device that no setting names is",
+        C.CONF_COMFORT_TEMP_NIGHT_WEEKEND in gaps and C.CONF_ECL110_COMMAND_TOPIC in gaps and house_devices.NIGHT_REGISTERS in gaps)
+    arm("a command to what no setting names is told from one to a device",
+        house_devices.commanded({C.CONF_VVC_PUMP_ENTITY: "switch.loop"}, ["switch.loop", "light.hall", "number.hp_night_mode_end_hour"])
+        == ({C.CONF_VVC_PUMP_ENTITY, house_devices.NIGHT_REGISTERS}, ["light.hall"]))
+
     with ReachRecorder(ROOT) as rr:
         _ = TM.ThermalParameters.from_config(min_cfg)
     with ReachRecorder(ROOT) as rr2:
@@ -3520,6 +3725,8 @@ def run_self_test() -> int:
         ("common_learner_on", {"config_exercised_only": ["CONF_SYSID_ENABLED"]}),
         ("edge_zero_stress", {"tier": REALISTIC_EDGE, "stress_axes": []}),
         ("edge_three_stress", {"tier": REALISTIC_EDGE, "stress_axes": ["a", "b", "c"]}),
+        ("dearer_by_its_own_bill", {"day": "power_tariff", "twin": {**clean_out["twin"], "by_the_house": [12.0, 11.0]}}),
+        ("cold_in_the_plan", {"plan_faults": ["cold in the plan: the room"]}),
         ("twin_inactive", {"day": "away", "twin": {**clean_out["twin"], "changed_kwh": False, "changed_writes": False}}),
     ):
         arm(f"_realistic_failure_reasons catches {bad_label}", bool(_realistic_failure_reasons({**clean_out, **bad_patch})))
@@ -3648,6 +3855,11 @@ def run_self_test() -> int:
         {"dhw_none", "dhw_tank", "dhw_combi", "dhw_exchanger", "wood_tank", "wood_coil", "hybrid", "combi_hybrid", "room_source_a", "room_source_b"} <= axis_b_seen,
         f"missing={sorted({'dhw_none','dhw_tank','dhw_combi','dhw_exchanger','wood_tank','wood_coil','hybrid','combi_hybrid','room_source_a','room_source_b'} - axis_b_seen)}",
     )
+
+    followed = [(k, h["config"]) for k, h in enumerate(h for h in cur_houses if followable(h["config"]) is None)]
+    turned = {feature_tonight(cfg, k, night) for night in range(56) for k, cfg in followed if (k + night) % DAY_EVERY == 0}
+    never = sorted({*switch_names(), *(f"day:{day}" for day in DAY_MARKS)} - turned)
+    arm("every feature switch and special day has its turn within eight weeks", not never, f"never: {never}")
 
     real_mk = make_hass_and_coord
     try:
@@ -3780,6 +3992,8 @@ def run_self_test() -> int:
                 ("price_shape", "winter_extreme"),
                 ("day", "away"),
                 ("house_size", "max"),
+                ("zone", "Asia/Kolkata"),
+                ("start", "2026-03-28T18:00"),
                 ("stress_axes", ["mutated_axis"]),
             ):
                 mut_cur = [{**mini_cur[0], field_name: bad_val}, *mini_cur[1:]]

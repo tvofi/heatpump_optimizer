@@ -20,7 +20,7 @@ import inspect
 import sys
 from bisect import bisect_right
 from collections import Counter
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -47,6 +47,25 @@ SPLIT_MIN_MINUTES = 5.0
 #: A planned draw under this is none, kW.
 DRAWS_KW = 0.01
 COMMANDED = ("switch", "input_boolean", "number", "input_number", "select", "input_select", "climate", "water_heater")
+
+#: The settings that name what the integration commands. A command that reaches nothing named here is a fault, so the list
+#: cannot fall behind the integration in a house that runs.
+COMMANDS = (
+    C.CONF_HEAT_PUMP_SWITCH_ENTITY, C.CONF_HEAT_PUMP_MODE_ENTITY, C.CONF_DHW_SETPOINT_ENTITY, C.CONF_SPACE_SETPOINT_ENTITY,
+    C.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, C.CONF_DHW_DISINFECTION_SWITCH_ENTITY, C.CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    C.CONF_MIXING_VALVE_WRITE_ENTITY, C.CONF_COMPRESSOR_FREQ_ENTITY, C.CONF_VVC_PUMP_ENTITY, C.CONF_SPACE_PUMP_ENTITY,
+    C.CONF_ECL110_DISPLACE_SET_TOPIC, C.CONF_ECL110_COMMAND_TOPIC,
+)
+#: The four numbers of a GCHV pump's night, which no setting names: they stand beside its capacity switch.
+NIGHT_REGISTERS = "the night registers of a GCHV pump"
+NIGHT_NUMBER = "_night_mode_"
+
+
+def commanded(config: Mapping[str, Any], targets: Iterable[str]) -> tuple[set[str], list[str]]:
+    """What of ``COMMANDS`` and ``NIGHT_REGISTERS`` the commands to ``targets`` reached, and the targets that are none of them."""
+    named = {config[key]: key for key in COMMANDS if isinstance(config.get(key), str)}
+    named |= {target: NIGHT_REGISTERS for target in targets if NIGHT_NUMBER in target}
+    return {named[t] for t in targets if t in named}, sorted(t for t in targets if t not in named)
 
 
 def _number(raw: Any) -> float | None:
@@ -568,9 +587,12 @@ class Judge:
         self._say(dt_util.now(), "after the unload", f"still commands {', '.join(late)}" if late else None)
 
     def result(self) -> dict[str, Any]:
+        writes = Counter(target for _, target, _, _ in self.devices.writes)
+        reached, strange = commanded(self.config, list(writes))
         return {
-            "writes": dict(Counter(target for _, target, _, _ in self.devices.writes)),
-            "faults": [f"{text} ({n} min from {self.first[text]})" for text, n in sorted(self.faults.items())],
+            "writes": dict(writes), "reached": sorted(reached),
+            "faults": [f"{text} ({n} min from {self.first[text]})" for text, n in sorted(self.faults.items())]
+            + [f"a command to {target}, which no setting in COMMANDS names" for target in strange],
             "refused": sorted(set(self.devices.refused)),
             "idle": sorted(entity for entity in self.stands if entity not in self.devices.found),
             "held": dict(self.held), "judged": dict(self.judged),

@@ -295,6 +295,7 @@
       "price_shape": "winter_typical",
       "day": "ordinary",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
       "stress_axes": [],
       "devices": [
         "switch",
@@ -332,6 +333,7 @@
       "price_shape": "winter_typical",
       "day": "grid_fee_rules",
       "house_size": "default",
+      "zone": "Europe/Helsinki",
       "stress_axes": [],
       "devices": [
         "switch",
@@ -370,6 +372,8 @@
       "price_shape": "shoulder",
       "day": "grid_fee_entity",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
+      "start": "2026-10-24T18:00",
       "stress_axes": [],
       "devices": [
         "switch"
@@ -444,6 +448,7 @@
       "price_shape": "winter_typical",
       "day": "quiet_hours",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
       "stress_axes": [],
       "devices": [
         "mode",
@@ -521,6 +526,7 @@
       "price_shape": "winter_typical",
       "day": "power_tariff",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
       "stress_axes": [],
       "devices": [
         "curve_offset"
@@ -634,6 +640,7 @@
       "price_shape": "winter_typical",
       "day": "ordinary",
       "house_size": "default",
+      "zone": "Europe/Berlin",
       "stress_axes": [],
       "devices": [
         "switch",
@@ -704,6 +711,8 @@
       "price_shape": "winter_typical",
       "day": "ordinary",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
+      "start": "2026-03-28T18:00",
       "stress_axes": [],
       "devices": [
         "switch",
@@ -731,7 +740,11 @@
         "pump_duty_mode": "off",
         "heat_pump_max_power": 8.0,
         "heat_pump_min_power": 1.0,
-        "house_heat_loss_coefficient": 0.25
+        "house_heat_loss_coefficient": 0.25,
+        "comfort_temp_day_weekend": 21.5,
+        "comfort_temp_night_weekend": 20.0,
+        "day_start_hour_weekend": 8,
+        "day_end_hour_weekend": 23
       }
     },
     {
@@ -1113,6 +1126,7 @@
       "price_shape": "winter_typical",
       "day": "ordinary",
       "house_size": "default",
+      "zone": "America/St_Johns",
       "stress_axes": [],
       "devices": [
         "switch",
@@ -1336,6 +1350,7 @@
       "price_shape": "winter_typical",
       "day": "ordinary",
       "house_size": "default",
+      "zone": "Europe/Stockholm",
       "stress_axes": [],
       "devices": [
         "switch",
