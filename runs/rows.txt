@@ -1,0 +1,345 @@
+# closed loops, one line an arm (read.py)
+two_zone 180 5                          main      over  8.4 of 30.5 cost +0.00 of 38.62 starts 24 gate 0 runs under 1 h 4 shortest run 0.50 pause 0.25 h, cold 17.09 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+two_zone 180 5                          rule      over  8.4 of 30.5 cost +0.00 of 38.62 starts 24 gate 0 runs under 1 h 4 shortest run 0.50 pause 0.25 h, cold 17.09 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_2zone 180 5                         main      over  6.5 of 31.4 cost +0.00 of 37.55 starts  5 gate 0 runs under 1 h 3 shortest run 0.25 pause 0.25 h, cold 17.20 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_2zone 180 5                         rule      over  5.2 of 31.4 cost +0.17 of 37.55 starts  6 gate 0 runs under 1 h 3 shortest run 0.50 pause 0.25 h, cold 17.22 under_h 0.0 tank 0.0 level 7/48 push 0 0.00
+combi 180 5                             main      over  9.6 of 25.5 cost +0.00 of 30.28 starts  7 gate 0 runs under 1 h 7 shortest run 0.25 pause 0.25 h, cold 19.12 under_h 0.0 tank 48.7 level 0/48 push 0 0.00
+combi 180 5                             rule      over  9.1 of 25.4 cost +0.06 of 30.28 starts  7 gate 0 runs under 1 h 7 shortest run 0.25 pause 0.25 h, cold 19.12 under_h 0.0 tank 48.7 level 1/48 push 0 0.00
+buffer_valve 180 5                      main      over  2.2 of 17.0 cost +0.00 of 16.95 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 1.25 h, cold 19.18 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer_valve 180 5                      rule      over  2.3 of 17.6 cost +0.13 of 16.95 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 1.25 h, cold 19.18 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+on_off 180 5                            main      over  0.0 of 16.6 cost +0.00 of 16.98 starts 33 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.50 h, cold 18.73 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+on_off 180 5                            rule      over  0.0 of 16.6 cost +0.00 of 16.98 starts 33 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.50 h, cold 18.73 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_valve 180 5                         main      over  3.8 of 18.5 cost +0.00 of 21.06 starts 13 gate 0 runs under 1 h 8 shortest run 0.25 pause 0.25 h, cold 18.58 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_valve 180 5                         rule      over  2.9 of 17.9 cost -0.07 of 21.06 starts 14 gate 0 runs under 1 h 9 shortest run 0.25 pause 0.25 h, cold 18.50 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+rad_onoff_wrongmin 180 5                main      over  6.2 of 22.2 cost +0.00 of 23.60 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.10 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_onoff_wrongmin 180 5                rule      over  2.0 of 17.8 cost -3.22 of 23.60 starts  3 gate 0 runs under 1 h 0 shortest run 3.25 pause 0.25 h, cold 18.10 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+two_zone 60 10                          main      over  7.4 of 28.9 cost +0.00 of 36.97 starts 27 gate 0 runs under 1 h 5 shortest run 0.25 pause 0.25 h, cold 17.07 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+two_zone 60 10                          rule      over  7.4 of 28.9 cost +0.00 of 36.97 starts 27 gate 0 runs under 1 h 5 shortest run 0.25 pause 0.25 h, cold 17.07 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_2zone 60 10                         main      over  6.9 of 30.7 cost +0.00 of 37.18 starts  8 gate 0 runs under 1 h 4 shortest run 0.25 pause 0.25 h, cold 17.28 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_2zone 60 10                         rule      over  3.3 of 30.4 cost -0.55 of 37.18 starts  8 gate 0 runs under 1 h 3 shortest run 0.25 pause 0.25 h, cold 17.07 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+heavy 0 10               ARMS=rule+pric main      over  3.8 of 20.9 cost +0.00 of 20.50 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.20 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 0 10               ARMS=rule+pric rule      over  0.8 of 19.9 cost +0.05 of 20.50 starts  1 gate 0 runs under 1 h 0 shortest run 4.75 pause 7.25 h, cold 19.20 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+heavy 0 10               ARMS=rule+pric price0.3  over  0.8 of 19.9 cost +0.05 of 20.50 starts  1 gate 0 runs under 1 h 0 shortest run 4.75 pause 7.25 h, cold 19.20 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+heavy 0 10               ARMS=rule+pric price1.0  over  0.8 of 19.9 cost +0.05 of 20.50 starts  1 gate 0 runs under 1 h 0 shortest run 4.75 pause 7.25 h, cold 19.20 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+buffer 0 10              ARMS=rule+pric main      over  6.8 of 20.5 cost +0.00 of 20.77 starts  3 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.70 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer 0 10              ARMS=rule+pric rule      over  4.2 of 21.3 cost -0.15 of 20.77 starts  2 gate 0 runs under 1 h 0 shortest run 2.25 pause 0.25 h, cold 18.70 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+buffer 0 10              ARMS=rule+pric price0.3  over  3.3 of 20.7 cost -0.14 of 20.77 starts  2 gate 0 runs under 1 h 0 shortest run 2.25 pause 0.25 h, cold 18.70 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+buffer 0 10              ARMS=rule+pric price1.0  over  2.3 of 19.5 cost -0.09 of 20.77 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 18.70 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+radiators 0 10           ARMS=rule+pric main      over  2.7 of 18.4 cost +0.00 of 19.76 starts  2 gate 0 runs under 1 h 0 shortest run 1.75 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 0 10           ARMS=rule+pric rule      over  2.7 of 19.1 cost +0.36 of 19.76 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 0 10           ARMS=rule+pric price0.3  over  2.7 of 19.1 cost +0.36 of 19.76 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 0 10           ARMS=rule+pric price1.0  over  1.4 of 19.7 cost +0.78 of 19.76 starts  1 gate 0 runs under 1 h 0 shortest run 7.25 pause 6.75 h, cold 18.12 under_h 0.0 tank 0.0 level 9/48 push 0 0.00
+radiators_dhw 0 10       ARMS=rule+pric main      over 11.0 of 26.8 cost +0.00 of 33.29 starts  3 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.50 h, cold 17.99 under_h 0.0 tank 46.1 level 0/48 push 0 0.00
+radiators_dhw 0 10       ARMS=rule+pric rule      over  9.0 of 30.0 cost +2.26 of 33.29 starts  3 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.50 h, cold 17.99 under_h 0.0 tank 46.1 level 10/48 push 0 0.00
+radiators_dhw 0 10       ARMS=rule+pric price0.3  over  8.6 of 26.6 cost -0.23 of 33.29 starts  3 gate 0 runs under 1 h 3 shortest run 0.75 pause 0.25 h, cold 17.99 under_h 0.0 tank 46.1 level 7/48 push 0 0.00
+radiators_dhw 0 10       ARMS=rule+pric price1.0  over  8.7 of 29.5 cost +0.69 of 33.29 starts  2 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.50 h, cold 17.99 under_h 0.0 tank 46.1 level 8/48 push 0 0.00
+radiators 180 20         ARMS=rule+pric main      over  6.7 of 21.7 cost +0.00 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.50 h, cold 18.12 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 20         ARMS=rule+pric rule      over  3.3 of 18.5 cost -2.49 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 180 20         ARMS=rule+pric price0.3  over  2.8 of 18.2 cost -2.58 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+radiators 180 20         ARMS=rule+pric price1.0  over  2.0 of 19.6 cost -2.50 of 23.24 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.75 h, cold 18.12 under_h 0.0 tank 0.0 level 12/48 push 0 0.00
+buffer 180 20            ARMS=rule+pric main      over  3.9 of 21.2 cost +0.00 of 21.48 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.62 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer 180 20            ARMS=rule+pric rule      over  2.6 of 21.4 cost -0.02 of 21.48 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.62 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+buffer 180 20            ARMS=rule+pric price0.3  over  2.2 of 21.3 cost +0.00 of 21.48 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.62 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+buffer 180 20            ARMS=rule+pric price1.0  over  2.2 of 21.3 cost +0.00 of 21.48 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.62 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+pric main      over  2.2 of 16.0 cost +0.00 of 15.64 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.78 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 180 20             ARMS=rule+pric rule      over  1.2 of 16.6 cost -0.03 of 15.64 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+pric price0.3  over  1.4 of 18.5 cost -0.11 of 15.64 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+pric price1.0  over  1.2 of 15.9 cost -0.00 of 15.64 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.75 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+pric main      over  9.2 of 25.5 cost +0.00 of 31.44 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.7 level 0/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+pric rule      over  8.4 of 26.1 cost +0.62 of 31.44 starts  6 gate 0 runs under 1 h 3 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 7/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+pric price0.3  over  7.3 of 24.8 cost +0.48 of 31.44 starts  6 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 4/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+pric price1.0  over  8.4 of 26.8 cost +2.15 of 31.44 starts  4 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.3 level 8/48 push 0 0.00
+rad_2zone 400 10                        main      over  9.1 of 30.5 cost +0.00 of 35.93 starts  6 gate 0 runs under 1 h 3 shortest run 0.25 pause 0.25 h, cold 17.14 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_2zone 400 10                        rule      over  6.0 of 30.7 cost +0.34 of 35.93 starts  9 gate 0 runs under 1 h 3 shortest run 0.25 pause 0.25 h, cold 17.35 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+buffer_valve 400 10                     main      over  3.4 of 18.2 cost +0.00 of 18.07 starts  3 gate 0 runs under 1 h 0 shortest run 1.00 pause 1.00 h, cold 19.24 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer_valve 400 10                     rule      over  3.3 of 17.7 cost -0.04 of 18.07 starts  3 gate 0 runs under 1 h 0 shortest run 1.00 pause 1.00 h, cold 19.24 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+combi 400 10                            main      over 10.4 of 26.8 cost +0.00 of 31.48 starts  4 gate 0 runs under 1 h 7 shortest run 0.25 pause 0.25 h, cold 19.17 under_h 0.0 tank 48.7 level 0/48 push 0 0.00
+combi 400 10                            rule      over 10.4 of 26.8 cost +0.00 of 31.48 starts  4 gate 0 runs under 1 h 7 shortest run 0.25 pause 0.25 h, cold 19.17 under_h 0.0 tank 48.7 level 0/48 push 0 0.00
+radiators 400 20         ARMS=rule+nore main      over  5.4 of 21.6 cost +0.00 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 400 20         ARMS=rule+nore rule      over  0.9 of 20.4 cost -1.12 of 22.80 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.13 under_h 0.0 tank 0.0 level 11/48 push 0 0.00
+radiators 400 20         ARMS=rule+nore noreach   over  0.9 of 20.4 cost -1.12 of 22.80 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.13 under_h 0.0 tank 0.0 level 11/48 push 0 0.00
+radiators 400 20         ARMS=rule+nore nocount   over  2.5 of 18.2 cost -2.22 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 1.75 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+radiators 400 20         ARMS=rule+nore nomean    over  1.8 of 18.9 cost -2.08 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 2.75 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 8/48 push 1 0.14
+radiators 400 20         ARMS=rule+nore drop      over  5.4 of 21.6 cost +0.00 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 400 20             ARMS=rule+nore main      over  4.9 of 20.8 cost +0.00 of 20.79 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.88 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 400 20             ARMS=rule+nore rule      over  0.9 of 18.3 cost +0.02 of 20.79 starts  2 gate 0 runs under 1 h 0 shortest run 2.00 pause 0.25 h, cold 18.88 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+floor 400 20             ARMS=rule+nore noreach   over  0.9 of 18.3 cost +0.02 of 20.79 starts  2 gate 0 runs under 1 h 0 shortest run 2.00 pause 0.25 h, cold 18.88 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+floor 400 20             ARMS=rule+nore nocount   over  0.7 of 19.0 cost +0.02 of 20.79 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.88 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+floor 400 20             ARMS=rule+nore nomean    over  0.9 of 18.3 cost +0.02 of 20.79 starts  2 gate 0 runs under 1 h 0 shortest run 2.00 pause 0.25 h, cold 18.88 under_h 0.0 tank 0.0 level 2/48 push 1 0.10
+floor 400 20             ARMS=rule+nore drop      over  4.9 of 20.8 cost +0.00 of 20.79 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.88 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 400 20             ARMS=rule+nore main      over  2.7 of 19.4 cost +0.00 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 400 20             ARMS=rule+nore rule      over  1.7 of 19.4 cost +0.00 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+heavy 400 20             ARMS=rule+nore noreach   over  1.7 of 19.4 cost +0.00 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+heavy 400 20             ARMS=rule+nore nocount   over  1.7 of 19.2 cost +0.01 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+heavy 400 20             ARMS=rule+nore nomean    over  1.7 of 19.4 cost +0.00 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 2/48 push 1 0.19
+heavy 400 20             ARMS=rule+nore drop      over  2.7 of 19.4 cost +0.00 of 18.88 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.59 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 5          METER_MIN=10   main      over  7.6 of 22.5 cost +0.00 of 23.41 starts  3 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.33 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 5          METER_MIN=10   rule      over  4.2 of 21.4 cost -0.81 of 23.41 starts  5 gate 0 runs under 1 h 0 shortest run 3.00 pause 0.25 h, cold 18.33 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore main      over 11.2 of 27.8 cost +0.00 of 34.25 starts  2 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 17.83 under_h 0.0 tank 47.4 level 0/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore rule      over  8.0 of 28.3 cost +0.75 of 34.25 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 6/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore noreach   over  8.0 of 28.3 cost +0.75 of 34.25 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 6/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore nocount   over  7.9 of 27.4 cost -0.04 of 34.25 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 7/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore nomean    over  8.0 of 28.3 cost +0.75 of 34.25 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 6/48 push 0 0.00
+radiators_dhw 400 20     ARMS=rule+nore drop      over 11.2 of 27.8 cost +0.00 of 34.25 starts  2 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 17.83 under_h 0.0 tank 47.4 level 0/48 push 0 0.00
+radiators 180 5          METER_MIN=0    main      over  1.3 of 16.6 cost +0.00 of 18.10 starts 18 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.04 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 5          METER_MIN=0    rule      over  1.3 of 16.6 cost +0.00 of 18.10 starts 18 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.04 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 400 10         CAP=4.0        main      over  5.5 of 21.6 cost +0.00 of 23.06 starts  1 gate 0 runs under 1 h 0 shortest run 7.25 pause 7.00 h, cold 18.16 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 400 10         CAP=4.0        rule      over  1.4 of 19.7 cost -1.62 of 23.06 starts  1 gate 0 runs under 1 h 0 shortest run 7.25 pause 7.00 h, cold 18.16 under_h 0.0 tank 0.0 level 8/48 push 0 0.00
+radiators_dhw 400 10     CAP=4.0        main      over 10.1 of 26.2 cost +0.00 of 32.19 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.75 h, cold 18.06 under_h 0.0 tank 47.9 level 0/48 push 0 0.00
+radiators_dhw 400 10     CAP=4.0        rule      over  8.8 of 27.5 cost +0.80 of 32.19 starts  2 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 18.06 under_h 0.0 tank 47.6 level 8/48 push 0 0.00
+rad_onoff_wrongmin 400 10                main      over  2.2 of 18.9 cost +0.00 of 20.37 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.18 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_onoff_wrongmin 400 10                rule      over  1.3 of 19.6 cost +1.00 of 20.37 starts  2 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.18 under_h 0.0 tank 0.0 level 7/48 push 0 0.00
+on_off 400 10                           main      over  0.0 of 15.8 cost +0.00 of 16.56 starts 30 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.52 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+on_off 400 10                           rule      over  0.0 of 15.8 cost +0.00 of 16.56 starts 30 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.52 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+source 400 10                           main      over 13.5 of 30.5 cost +0.00 of 44.79 starts 16 gate 0 runs under 1 h 2 shortest run 0.50 pause 0.25 h, cold 22.06 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+source 400 10                           rule      over 13.5 of 30.5 cost +0.00 of 44.79 starts 16 gate 0 runs under 1 h 2 shortest run 0.50 pause 0.25 h, cold 22.06 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_valve 400 10                        main      over  4.1 of 18.3 cost +0.00 of 20.67 starts 12 gate 0 runs under 1 h 11 shortest run 0.25 pause 0.25 h, cold 18.59 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+rad_valve 400 10                        rule      over  4.1 of 18.3 cost -0.03 of 20.67 starts 11 gate 0 runs under 1 h 7 shortest run 0.25 pause 0.25 h, cold 18.54 under_h 0.0 tank 0.0 level 1/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore main      over  6.7 of 21.7 cost +0.00 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.50 h, cold 18.12 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore rule      over  3.3 of 18.5 cost -2.49 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore noreach   over  3.3 of 18.5 cost -2.49 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore nocount   over  3.6 of 18.1 cost -2.42 of 23.24 starts  6 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore nomean    over  3.3 of 18.5 cost -2.49 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 180 20         ARMS=rule+nore drop      over  6.7 of 21.7 cost +0.00 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.50 h, cold 18.12 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 180 20             ARMS=rule+nore main      over  5.2 of 19.2 cost +0.00 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 180 20             ARMS=rule+nore rule      over  1.5 of 17.3 cost -0.03 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+floor 180 20             ARMS=rule+nore noreach   over  1.5 of 17.3 cost -0.03 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+floor 180 20             ARMS=rule+nore nocount   over  1.5 of 17.3 cost -0.03 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+floor 180 20             ARMS=rule+nore nomean    over  1.6 of 17.7 cost -0.04 of 19.02 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.16 under_h 0.0 tank 0.0 level 2/48 push 1 0.04
+floor 180 20             ARMS=rule+nore drop      over  5.2 of 19.2 cost +0.00 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+nore main      over  9.2 of 25.5 cost +0.00 of 31.44 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.7 level 0/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+nore rule      over  8.4 of 26.1 cost +0.62 of 31.44 starts  6 gate 0 runs under 1 h 3 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 7/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+nore noreach   over  8.4 of 26.1 cost +0.62 of 31.44 starts  6 gate 0 runs under 1 h 3 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 7/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+nore nocount   over  8.9 of 25.4 cost +0.54 of 31.44 starts  5 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 4/48 push 0 0.00
+radiators_dhw 180 20     ARMS=rule+nore nomean    over  8.0 of 25.1 cost +0.57 of 31.44 starts  6 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.7 level 5/48 push 1 0.01
+radiators_dhw 180 20     ARMS=rule+nore drop      over  9.2 of 25.5 cost +0.00 of 31.44 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.7 level 0/48 push 0 0.00
+heavy 180 20             ARMS=rule+nore main      over  2.2 of 16.0 cost +0.00 of 15.64 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.78 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 180 20             ARMS=rule+nore rule      over  1.2 of 16.6 cost -0.03 of 15.64 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+nore noreach   over  1.2 of 16.6 cost -0.03 of 15.64 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+nore nocount   over  1.2 of 16.6 cost -0.03 of 15.64 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+heavy 180 20             ARMS=rule+nore nomean    over  1.2 of 16.6 cost -0.03 of 15.64 starts  3 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 19.78 under_h 0.0 tank 0.0 level 3/48 push 2 1.11
+heavy 180 20             ARMS=rule+nore drop      over  2.2 of 16.0 cost +0.00 of 15.64 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.78 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 0 20           ARMS=rule+pric main      over  7.0 of 21.4 cost +0.00 of 22.95 starts  2 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.50 h, cold 18.10 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 0 20           ARMS=rule+pric rule      over  3.4 of 18.8 cost -1.89 of 22.95 starts  3 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.10 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+radiators 0 20           ARMS=rule+pric price0.3  over  3.4 of 18.8 cost -1.89 of 22.95 starts  3 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.10 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+radiators 0 20           ARMS=rule+pric price1.0  over  2.9 of 20.2 cost -0.44 of 22.95 starts  3 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.10 under_h 0.0 tank 0.0 level 8/48 push 0 0.00
+wood_4way 400 10                        main      over  5.5 of 20.3 cost +0.00 of 22.45 starts 14 gate 0 runs under 1 h 4 shortest run 0.25 pause 0.25 h, cold 18.40 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+wood_4way 400 10                        rule      over  5.5 of 20.3 cost +0.00 of 22.45 starts 14 gate 0 runs under 1 h 4 shortest run 0.25 pause 0.25 h, cold 18.40 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer 0 20              ARMS=rule+pric main      over  3.6 of 19.2 cost +0.00 of 19.05 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.03 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+buffer 0 20              ARMS=rule+pric rule      over  2.0 of 18.2 cost +0.02 of 19.05 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.03 under_h 0.0 tank 0.0 level 1/48 push 0 0.00
+buffer 0 20              ARMS=rule+pric price0.3  over  2.5 of 20.2 cost -0.01 of 19.05 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.03 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+buffer 0 20              ARMS=rule+pric price1.0  over  2.5 of 20.2 cost -0.01 of 19.05 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.03 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+heavy 0 20               ARMS=rule+pric main      over  3.4 of 20.4 cost +0.00 of 19.90 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.48 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+heavy 0 20               ARMS=rule+pric rule      over  0.3 of 20.4 cost +0.00 of 19.90 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.48 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+heavy 0 20               ARMS=rule+pric price0.3  over  0.3 of 18.8 cost +0.07 of 19.90 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.48 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+heavy 0 20               ARMS=rule+pric price1.0  over  0.3 of 19.7 cost +0.03 of 19.90 starts  2 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.48 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+radiators_dhw 0 20       ARMS=rule+pric main      over 10.8 of 27.9 cost +0.00 of 33.78 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.91 under_h 0.0 tank 46.6 level 0/48 push 0 0.00
+radiators_dhw 0 20       ARMS=rule+pric rule      over  8.2 of 25.9 cost -1.93 of 33.78 starts  5 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.25 h, cold 17.91 under_h 0.0 tank 47.0 level 4/48 push 0 0.00
+radiators_dhw 0 20       ARMS=rule+pric price0.3  over  7.7 of 25.5 cost -1.90 of 33.78 starts  7 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 17.91 under_h 0.0 tank 47.0 level 3/48 push 0 0.00
+radiators_dhw 0 20       ARMS=rule+pric price1.0  over  7.5 of 26.8 cost -0.21 of 33.78 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.91 under_h 0.0 tank 46.6 level 6/48 push 0 0.00
+radiators 400 20                        main      over  5.4 of 21.6 cost +0.00 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 1.50 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 400 20                        rule      over  0.9 of 20.4 cost -1.12 of 22.80 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.13 under_h 0.0 tank 0.0 level 11/48 push 0 0.00
+radiators 400 20                        nocount_noreach over  2.5 of 18.2 cost -2.22 of 22.80 starts  3 gate 0 runs under 1 h 0 shortest run 1.75 pause 0.25 h, cold 18.13 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+radiators_dhw 400 20                    main      over 11.2 of 27.8 cost +0.00 of 34.25 starts  2 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 17.83 under_h 0.0 tank 47.4 level 0/48 push 0 0.00
+radiators_dhw 400 20                    rule      over  8.0 of 28.3 cost +0.75 of 34.25 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 6/48 push 0 0.00
+radiators_dhw 400 20                    nocount_noreach over  7.9 of 27.4 cost -0.04 of 34.25 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.83 under_h 0.0 tank 46.8 level 7/48 push 0 0.00
+floor 400 20                            main      over  4.9 of 20.8 cost +0.00 of 20.79 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.88 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 400 20                            rule      over  0.9 of 18.3 cost +0.02 of 20.79 starts  2 gate 0 runs under 1 h 0 shortest run 2.00 pause 0.25 h, cold 18.88 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+floor 400 20                            nocount_noreach over  0.7 of 19.0 cost +0.02 of 20.79 starts  3 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.88 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+radiators 180 20                        main      over  6.7 of 21.7 cost +0.00 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.50 h, cold 18.12 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 20                        rule      over  3.3 of 18.5 cost -2.49 of 23.24 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+radiators 180 20                        nocount_noreach over  3.6 of 18.1 cost -2.42 of 23.24 starts  6 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 18.12 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+floor 180 20                            main      over  5.2 of 19.2 cost +0.00 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 180 20                            rule      over  1.5 of 17.3 cost -0.03 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+floor 180 20                            nocount_noreach over  1.5 of 17.3 cost -0.03 of 19.02 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.16 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+radiators_dhw 180 20                    main      over  9.2 of 25.5 cost +0.00 of 31.44 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.7 level 0/48 push 0 0.00
+radiators_dhw 180 20                    rule      over  8.4 of 26.1 cost +0.62 of 31.44 starts  6 gate 0 runs under 1 h 3 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 7/48 push 0 0.00
+radiators_dhw 180 20                    nocount_noreach over  8.9 of 25.4 cost +0.54 of 31.44 starts  5 gate 0 runs under 1 h 2 shortest run 0.75 pause 0.25 h, cold 18.01 under_h 0.0 tank 46.6 level 4/48 push 0 0.00
+radiators 400 10                        main      over  7.6 of 22.2 cost +0.00 of 23.50 starts  4 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.25 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 400 10                        rule      over  4.0 of 19.3 cost -2.06 of 23.50 starts  5 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.25 under_h 0.0 tank 0.0 level 4/48 push 0 0.00
+radiators 400 10                        nocount_noreach over  3.5 of 18.2 cost -2.60 of 23.50 starts  5 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 18.25 under_h 0.0 tank 0.0 level 5/48 push 0 0.00
+radiators_dhw 400 10                    main      over 13.2 of 29.6 cost +0.00 of 35.53 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.94 under_h 0.0 tank 47.4 level 0/48 push 0 0.00
+radiators_dhw 400 10                    rule      over  7.2 of 25.3 cost -4.22 of 35.53 starts  2 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 17.94 under_h 0.0 tank 47.5 level 9/48 push 0 0.00
+radiators_dhw 400 10                    nocount_noreach over  9.8 of 27.0 cost -2.58 of 35.53 starts  4 gate 0 runs under 1 h 2 shortest run 0.50 pause 0.75 h, cold 17.94 under_h 0.0 tank 47.4 level 3/48 push 0 0.00
+floor 400 10                            main      over  2.2 of 16.6 cost +0.00 of 16.31 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.37 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 400 10                            rule      over  0.7 of 15.3 cost +0.03 of 16.31 starts  2 gate 0 runs under 1 h 1 shortest run 0.25 pause 0.25 h, cold 19.37 under_h 0.0 tank 0.0 level 2/48 push 0 0.00
+floor 400 10                            nocount_noreach over  1.9 of 17.0 cost -0.00 of 16.31 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 19.37 under_h 0.0 tank 0.0 level 1/48 push 0 0.00
+radiators 180 5                         main      over  5.2 of 20.8 cost +0.00 of 22.27 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.03 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+radiators 180 5                         rule      over  2.0 of 19.6 cost -0.91 of 22.27 starts  1 gate 0 runs under 1 h 0 shortest run 7.00 pause 7.00 h, cold 18.03 under_h 0.0 tank 0.0 level 6/48 push 0 0.00
+radiators 180 5                         nocount_noreach over  4.2 of 18.5 cost -1.44 of 22.27 starts  3 gate 0 runs under 1 h 0 shortest run 1.25 pause 0.25 h, cold 18.03 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+radiators_dhw 180 5                     main      over 11.2 of 26.9 cost +0.00 of 32.91 starts  3 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.25 h, cold 17.99 under_h 0.0 tank 47.4 level 0/48 push 0 0.00
+radiators_dhw 180 5                     rule      over 10.0 of 25.3 cost -0.86 of 32.91 starts  6 gate 0 runs under 1 h 2 shortest run 0.25 pause 0.25 h, cold 17.99 under_h 0.0 tank 47.4 level 4/48 push 0 0.00
+radiators_dhw 180 5                     nocount_noreach over  9.7 of 25.4 cost -1.09 of 32.91 starts  4 gate 0 runs under 1 h 1 shortest run 0.75 pause 0.75 h, cold 17.99 under_h 0.0 tank 47.4 level 4/48 push 0 0.00
+floor 180 5                             main      over  1.9 of 20.4 cost +0.00 of 20.47 starts  1 gate 0 runs under 1 h 0 shortest run 5.00 pause 7.00 h, cold 18.71 under_h 0.0 tank 0.0 level 0/48 push 0 0.00
+floor 180 5                             rule      over  1.0 of 19.4 cost +0.03 of 20.47 starts  1 gate 0 runs under 1 h 0 shortest run 4.75 pause 7.25 h, cold 18.71 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+floor 180 5                             nocount_noreach over  1.0 of 19.4 cost +0.03 of 20.47 starts  1 gate 0 runs under 1 h 0 shortest run 4.75 pause 7.25 h, cold 18.71 under_h 0.0 tank 0.0 level 3/48 push 0 0.00
+# sums over one row per house, lead time and minute (sum.py)
+buffer               n 3 starts 7>6 over 14.3>8.8 cost -0.15 of 61 running h 15>15 level 9 push 0 uh 0.0 0.0
+ALL                  n 40 starts 261>275 over 240.9>168.7 cost -13.81 of 1018 running h 329>327 level 140 push 0 uh 0.0 0.0
+lead 0               n 8 starts 17>18 over 49.1>30.5 cost -1.28 of 190 running h 57>57 level 35 push 0 uh 0.0 0.0
+lead 180             n 17 starts 128>138 over 91.2>65.5 cost -7.45 of 413 running h 134>131 level 56 push 0 uh 0.0 0.0
+buffer_valve         n 2 starts 7>6 over 5.5>5.6 cost +0.09 of 35 running h 12>12 level 4 push 0 uh 0.0 0.0
+lead 400             n 17 starts 106>110 over 110.9>77.7 cost -6.15 of 438 running h 143>145 level 66 push 0 uh 0.0 0.0
+combi                n 2 starts 11>11 over 20.0>19.5 cost +0.06 of 62 running h 20>20 level 1 push 0 uh 0.0 0.0
+floor                n 4 starts 5>7 over 14.2>4.1 cost +0.04 of 77 running h 20>19 level 10 push 0 uh 0.0 0.0
+heavy                n 4 starts 7>7 over 12.1>4.0 cost +0.02 of 75 running h 20>19 level 14 push 0 uh 0.0 0.0
+on_off               n 2 starts 63>63 over 0.0>0.0 cost +0.00 of 34 running h 9>9 level 0 push 0 uh 0.0 0.0
+rad_2zone            n 3 starts 19>23 over 22.5>14.5 cost -0.04 of 111 running h 40>39 level 16 push 0 uh 0.0 0.0
+lead 60              n 2 starts 35>35 over 14.3>10.7 cost -0.55 of 74 running h 28>26 level 5 push 0 uh 0.0 0.0
+rad_onoff_wrongmin   n 2 starts 2>5 over 8.3>3.3 cost -2.22 of 44 running h 14>14 level 12 push 0 uh 0.0 0.0
+rad_valve            n 2 starts 25>25 over 7.9>7.0 cost -0.10 of 42 running h 16>16 level 4 push 0 uh 0.0 0.0
+radiators            n 9 starts 38>39 over 49.0>23.2 cost -10.54 of 199 running h 62>62 level 44 push 0 uh 0.0 0.0
+ALL+opt              n 4 starts 25>26 over 24.6>15.7 cost -1.62 of 97 running h 33>33 level 22 push 0 uh 0.0 0.0
+radiators_dhw        n 7 starts 21>28 over 76.8>59.5 cost -2.59 of 233 running h 81>82 level 48 push 0 uh 0.0 0.0
+source               n 1 starts 16>16 over 13.5>13.5 cost +0.00 of 45 running h 16>16 level 0 push 0 uh 0.0 0.0
+two_zone             n 2 starts 51>51 over 15.9>15.9 cost +0.00 of 76 running h 28>28 level 0 push 0 uh 0.0 0.0
+wood_4way            n 1 starts 14>14 over 5.5>5.5 cost +0.00 of 22 running h 10>10 level 0 push 0 uh 0.0 0.0
+nocount_noreach: rows 12; main/rule/alt starts 29/36/40 over 84.0/47.9/55.3 cost rule -10.26 alt -11.85 push alt 0 max 0 same as rule 2
+noreach: rows 8; main/rule/alt starts 21/24/24 over 47.5/26.0/26.0 cost rule -2.29 alt -2.29 push alt 0 max 0 same as rule 8
+nocount: rows 8; main/rule/alt starts 21/24/27 over 47.5/26.0/28.0 cost rule -2.29 alt -4.18 push alt 0 max 0 same as rule 2
+nomean: rows 8; main/rule/alt starts 21/24/26 over 47.5/26.0/26.6 cost rule -2.29 alt -3.31 push alt 7 max 1.11 same as rule 5
+drop: rows 8; main/rule/alt starts 21/24/21 over 47.5/26.0/47.5 cost rule -2.29 alt +0.00 push alt 0 max 0 same as rule 0
+price0.3: rows 12; main/rule/alt starts 30/33/35 over 71.1/46.0/43.0 cost rule -3.21 alt -5.89 push alt 0 max 0 same as rule 3
+price1.0: rows 12; main/rule/alt starts 30/33/28 over 71.1/46.0/40.3 cost rule -3.21 alt +0.47 push alt 0 max 0 same as rule 1
+# single solves (one.py attack)
+groups3          room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 20.6 tank 50.0 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 20.6 tank 50.0 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 20.6 tank 50.0 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 19.4 tank 44.5 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 19.4 tank 44.5 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 19.4 tank 44.5 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 19.4 tank 44.5 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3          room 19.4 tank 44.5 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3: done, 64 solves so far, 0 flagged
+source           room 20.6 tank 50.0 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 20.6 tank 50.0 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 20.6 tank 50.0 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source           room 19.4 tank 44.5 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+source: done, 128 solves so far, 0 flagged
+combi            room 20.6 tank 50.0 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 20.6 tank 50.0 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi            room 19.4 tank 44.5 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+combi: done, 192 solves so far, 0 flagged
+groups2_valve    room 20.6 tank 50.0 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 20.6 tank 50.0 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve    room 19.4 tank 44.5 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups2_valve: done, 256 solves so far, 0 flagged
+wood_4way        room 20.6 tank 50.0 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 20.6 tank 50.0 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 20.6 tank 50.0 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 20.6 tank 50.0 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 20.6 tank 50.0 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 20.6 tank 50.0 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way        room 19.4 tank 44.5 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+wood_4way: done, 320 solves so far, 0 flagged
+rad_2zone        room 20.6 tank 50.0 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 20.6 tank 50.0 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force heats     at 13+180s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force off next  at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force off next  at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force off next  at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force off next  at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force tank next at  5+ 60s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force tank next at  5+ 60s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force tank next at  2+180s cap None: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone        room 19.4 tank 44.5 force tank next at  2+180s cap 4.0: level 3.2 step 0 heat 0.00>0.00 tank 0.00>0.00 STOP
+rad_2zone: done, 64 solves so far, 0 flagged
+two_zone_dhw     room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+two_zone_dhw: done, 128 solves so far, 0 flagged
+groups3_slab_dhw room 20.6 tank 50.0 force heats     at 10+400s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3_slab_dhw room 20.6 tank 50.0 force heats     at 13+180s cap None: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+groups3_slab_dhw: done, 192 solves so far, 0 flagged
+source_dhw       room 20.6 tank 50.0 force heats     at 10+400s cap 4.0: level 3.2 step 1 heat 0.00>0.00 tank 0.00>0.00 STOP
+source_dhw: done, 256 solves so far, 0 flagged
+on_off: done, 320 solves so far, 0 flagged
