@@ -15,3 +15,4 @@
 1798852386 CKPT L2 repaired: the cut interval's second-source share is replayed, or the time stays unbooked snapshot ff986c52b597
 1798852408 HB waits for done
 1798852555 HB alive
+1798853132 HB waits for done-cip
