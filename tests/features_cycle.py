@@ -878,6 +878,20 @@ R.check(
     "the same tick writes neither the supply nor the frequency, and the supply stays off",
     all(r[0]["switch.hp"] == "off" and r[1][:2] == [0, 0] for r in _fh_hung_null), f"{_fh_hung_null!r}",
 )
+
+
+def _fh_last(err):
+    async def _before(c, _now):
+        c.last_update_success, c.last_exception = False, err
+    return _before
+
+
+_fh_refused = {type(e).__name__: _asyncio.run(_fh_hung_scn(in_flight=False, before=_fh_last(e))) for e in (_OU_AuthFailed("token"), _fh_update_failed("no price"))}
+R.check(
+    "... a refused sign-in, after which Home Assistant starts no cycle: the minute tick hands the stale plan's supply, frequency and valve back; "
+    "null: after any other failed cycle the next one does",
+    [(r[0]["switch.hp"], r[1][:3]) for r in _fh_refused.values()] == [("on", [1, 1, 1]), ("off", [0, 0, 0])], f"{_fh_refused!r}",
+)
 _fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0]["switch.hp"] for n in (0, 2)]
 R.check(
     "... an Off waiting behind a displace command that never returns leaves the supply off; the minute tick passes the "

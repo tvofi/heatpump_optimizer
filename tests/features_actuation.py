@@ -11583,9 +11583,9 @@ from heatpump_optimizer import boost as _rb_boost  # noqa: E402
 
 # A crash runs no unload and no stop job: the store still names the switch the last run put off, and the next run gives it
 # back only if something runs before a plan does. ``_cr_scn`` is two runs over one store and one set of states.
-async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False, boosted=False, mode=None):
-    """A run that starts after a crash and ``meets`` a fault: "solve fails", "solve hangs", "read hangs", "read fails" or "plan".
-    Returns the switch at each minute of ``at``, its writes, the arbiter's passes, and the ticks armed by the setup and left."""
+async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False, boosted=False, mode=None, disabled=False):
+    """A run that starts after a crash and ``meets`` a fault: "solve fails", "solve hangs", "read hangs", "read fails", "refused" or "plan".
+    Returns the switch at each minute of ``at``, its writes, the arbiter's passes, the ticks armed by the setup and left, and the setups."""
     _ca_dt.freeze(_R11AR_T0)
     hass, last, coord, _landed = await _lc_setup()
     if mode:  # chosen, and the crash came before a cycle carried it out
@@ -11615,6 +11615,8 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
             await never.wait()
         if meets == "read fails":
             raise _lc_cm.UpdateFailed("no price")
+        if meets == "refused":
+            raise _lc_cm.ConfigEntryAuthFailed("token")
         return {}
 
     async def _solve(self):
@@ -11625,9 +11627,9 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
         self._optimization_result, self._last_optimization = _r11ar_plan("-" * 24), _ca_dt.now()
         self._cut_action()
 
-    async def _late(_coord):  # a store read takes the executor's time
+    async def _late(_coord, **kw):  # a store read takes the executor's time
         await _asyncio.sleep(0.02)
-        await restore(_coord)
+        await restore(_coord, **kw)
 
     async def _pass(_coord, now=None):
         passes.append(clock["m"] if _rb_boost.space_boost_active(_coord) == boosted else -1)
@@ -11640,12 +11642,14 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
         runs.append(_asyncio.ensure_future(coro))
         await _asyncio.wait(runs[-1:], timeout=0.3)
 
-    async def _start():
+    async def _start(_entry_id=None):
+        setups.append(clock["m"])
         try:
             await _rb_setup(_rb_integ, hass, entry)
-        except _lc_cm.ConfigEntryNotReady:
+        except (_lc_cm.ConfigEntryNotReady, _lc_cm.ConfigEntryAuthFailed):
             pass
 
+    setups, hass.config_entries.async_reload = [], _start
     hass.services.async_call = _call
     co = _lc_cm.HeatPumpOptimizerCoordinator
     with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True), \
@@ -11656,6 +11660,8 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
             hass.states.set("switch.hp", FakeState("unavailable"))
         await _go(_start())
         armed = len(ticks)
+        if disabled:
+            entry.state = type(entry.state).NOT_LOADED
         for clock["m"] in at:
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=clock["m"] + ahead))
             _rb_prices(hass)
@@ -11663,7 +11669,7 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
                 hass.states.set("switch.hp", FakeState("off"))
             if meets == "read fails":
                 await _go(_start())  # Home Assistant tries the setup again
-            elif meets != "read hangs" and runs[-1].done():
+            elif meets not in ("read hangs", "refused") and runs[-1].done():
                 await _go(entry.runtime_data.async_refresh())
             for tick in list(ticks):
                 await _go(tick())
@@ -11672,24 +11678,24 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
         for run in runs:
             run.cancel()
         await _asyncio.gather(*runs, return_exceptions=True)
-    return seen, [w for w in writes if w[1] == "turn_on"], passes, armed, left
+    return seen, [w for w in writes if w[1] == "turn_on"], passes, armed, left, setups
 
 
 def _cr(meets, *args, **kw):
     return _af_try(lambda: _lc_run(_cr_scn(meets, *args, **kw)))
 
 
-_CR_FAULTS = ("solve fails", "solve hangs", "read hangs", "read fails")
+_CR_FAULTS = ("solve fails", "solve hangs", "read hangs", "read fails", "refused")
 _cr_got = {m: _cr(m) for m in _CR_FAULTS}
 R.check("a crash while the plan held the pump off, then no plan: 91 minutes after the start, not 89, the switch the last run put off goes "
-        "back on in one write, where solves fail, the first cycle hangs, the setup's own read hangs or that read fails on every try",
+        "back on in one write, where solves fail, the first cycle hangs, the setup's own read hangs, that read fails on every try or the price feed refuses the sign-in",
         all(g[0] == ["off", "on"] and g[1] == [(91, "turn_on")] for g in _cr_got.values()), f"{_cr_got!r}")
 R.check("... and the pass a stale plan gets runs with it, for the mode and set-points the crash left; not before",
         all(g[2] and min(g[2]) == 91 for g in _cr_got.values()), f"{_cr_got!r}")
 _cr_boosted = {m: _cr(m, (91, 93), boosted=True)[2] for m in _CR_FAULTS}
 R.check("... and no pass runs before a boost kept over the crash is read back: each new try would write the pump's mode back and the boost's again",
         all(p and min(p) == 91 for p in _cr_boosted.values()), f"{_cr_boosted!r}")
-_cr_fixed = {(m, v): _cr(m, mode=v)[0] for m in ("read hangs", "read fails") for v in ("comfort", "boost", "off")}
+_cr_fixed = {(m, v): _cr(m, mode=v)[0] for m in ("read hangs", "read fails", "refused") for v in ("comfort", "boost", "off")}
 R.check("... Comfort or Boost stored and never carried out is handed back the same where no cycle gets that far",
         all(got == ["off", "on"] for (_m, v), got in _cr_fixed.items() if v != "off"), f"{_cr_fixed!r}")
 
@@ -11715,8 +11721,12 @@ R.check("... an overdue plan lets go in a plan mode and in Comfort or Boost no c
         _cr_lets == {("auto", None), ("auto", "auto"), ("economy", None), ("economy", "economy"), ("comfort", None), ("boost", None),
                      ("auto", "off"), ("economy", "off"), ("comfort", "off"), ("boost", "off")}, f"{_cr_lets!r}")
 _cr_left = [_cr(m, (89,)) for m in _CR_FAULTS]
-R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where it failed",
-        [g[4] for g in _cr_left] == [1, 1, 1, 0], f"{_cr_left!r}")
+R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where Home Assistant tries it again, one where it will not",
+        [g[4] for g in _cr_left] == [1, 1, 1, 0, 1], f"{_cr_left!r}")
+_cr_refused = _cr("refused", (30, 91, 92, 120)), _cr("refused", (91, 120), disabled=True)
+R.check("... a setup whose sign-in was refused is tried once more when the plan is overdue and not again once the switch is back, and never for an entry disabled since",
+        (_cr_refused[0][5], _cr_refused[0][4]) == ([0.0, 91], 0) and (_cr_refused[1][0], _cr_refused[1][5], _cr_refused[1][4]) == (["off", "off"], [0.0], 0),
+        f"{_cr_refused!r}")
 _cr_kept = {(m, n): _cr(m, (89, 91, 300), **kw) for m in _CR_FAULTS for n, kw in {
     "a person's off before the crash": dict(cut=False), "a person's off after an unload": dict(unload=True)}.items()}
 R.check("... null control: a switch the last run did not put off stays off for five hours without a plan, and the start arms no tick",
@@ -11727,7 +11737,7 @@ R.check("... a clock that jumps three hours either way moves nothing, and a swit
         all(g[0] == ["off", "on"] for g in _cr_odd.values()), f"{_cr_odd!r}")
 _cr_plan = _cr("plan", (1, 89, 91))
 R.check("... null control: a plan solved in time keeps the switch as that plan has it, and the start's own tick ends",
-        _cr_plan[0] == ["off"] * 3 and not _cr_plan[1] and _cr_plan[3:] == (1, 0), f"{_cr_plan!r}")
+        _cr_plan[0] == ["off"] * 3 and not _cr_plan[1] and _cr_plan[3:5] == (1, 0), f"{_cr_plan!r}")
 
 
 async def _cr_begun():

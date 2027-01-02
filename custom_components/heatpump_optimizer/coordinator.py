@@ -2520,13 +2520,11 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 def _plan_let_go(coord: Any) -> bool:
     """Whether the cycle has stopped actuating: the plan in hand is stale, or none was made in time.
-
     In Comfort and Boost only while the action in hand is not that mode's own: chosen behind a cycle that hangs, or before a crash.
     The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
     mode, held = coord.plan_mode, boost.held_for(coord)
-    never = getattr(coord, "_last_optimization", 0) is None
-    gone = coord._plan_is_stale() or never and off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))
+    gone = coord._plan_is_stale() or getattr(coord, "_last_optimization", 0) is None and off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))
     return bool(gone) and (mode in SOLVING_MODES or mode != MODE_OFF and (held.owes_plan or boost.plan_base(coord) is None))
 
 
@@ -2541,9 +2539,10 @@ async def _async_hand_back(coord: Any) -> bool:
 
 
 async def _async_owed_back(coord: Any) -> None:
-    """The minute tick's hand-back while a cycle is in flight: one behind a call that never returns hands nothing back,
-    and Home Assistant starts no other before it ends."""
-    if coord._refresh_task is not None:  # None from the unload's start
+    """The minute tick's hand-back while no cycle will: one behind a call that never returns hands nothing back and
+    no other starts before it ends, and after a refused sign-in Home Assistant starts none until a person signs in."""
+    refused = not coord.last_update_success and isinstance(coord.last_exception, ConfigEntryAuthFailed)
+    if coord._refresh_task is not None or (refused and not coord._entry_released):  # no task from the unload's start
         await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
 
 

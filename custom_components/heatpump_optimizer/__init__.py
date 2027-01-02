@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
@@ -318,7 +319,12 @@ async def async_setup_entry(
         _LOGGER.debug("Could not resolve integration version", exc_info=True)
 
     await coordinator_module.async_begin(coordinator)
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryAuthFailed:
+        await (await _async_lazy(hass, "off_restore")).async_refused(
+            hass, entry, coordinator_module.plan_stale_limit_minutes(coordinator.effective_config))
+        raise
 
     # The coordinator is the entry's runtime data (runtime-data, Bronze):
     # every platform reads it from here, the options listener compares a
