@@ -62,7 +62,7 @@ The documented work-round (a week window for one evening, then taking it out aga
 | away (floors 20, no use), tank still warm | 46.8 both | 0 | 0 |
 
 - **Null**: with no wish the plan is bit for bit the unpatched tree's in 21 of 21 houses (`wish.py null`) and the whole captured result in 43 of 43 scenarios (`matrix.py null`).
-- **Three price days** (six houses, `out/days.txt`): met in all 18. A day costs 0.6 to 2.0 SEK more with a tank of its own, 0.8 to 1.7 layered, 7 to 9 mixed (the whole store must be warm). Rooms: 5 K h less cold to 1.9 more.
+- **Three price days** (six houses, `out/days.txt`): met in all 18. A day costs 0 to 2.0 SEK more with a tank of its own, 0.8 to 1.7 layered, 7 to 9 mixed (the whole store must be warm). Rooms: 5 K h less cold to 1.9 more.
   A **full** tank is not reached where the pump waits for a 10 K fall: 48.4 to 48.8 of 50 C. Point 6 says so; no charge is invented.
 - **The scenarios of `tests/golden.py` with hot water, and houses of 1, 3 and 5 zone groups** (`matrix.py`): the wish is met in 43 of 43, disinfection due, 48 h and 6 h horizons, wood coil, fuse guard, tariffs, negative prices, the away setback and external heat among them; the savings' reference never moves.
   The hot water itself is 0.1 to 0.5 kWh more. The day's bill moves by up to 6 SEK either way in two-zone houses, and that is not the wish: 45.0 C gives 75.31 SEK, 45.1 C gives 68.55, no wish 70.10 (`hop.py`). The rooms' descent ends elsewhere at any small change, which R13-SEAM-OBJECTIVE owns; `hop.py` goes to it as a test.

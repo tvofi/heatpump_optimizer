@@ -79,3 +79,13 @@ separate/windows17-22 0 45/1h {'tap': 45.671, 'sek': 22.855, 'cold': 38.892, 'mi
 separate/windows17-22 0 50/1h {'tap': 49.967, 'sek': 24.563, 'cold': 38.765, 'miss': 0.0, 'end': 42.405, 'dig': '840d55902090'}
 separate/windows17-22 0 window {'tap': 42.077, 'sek': 22.006, 'cold': 38.8, 'miss': 0.0, 'end': 42.123, 'dig': 'bf50c60a1032'}
 separate/windows17-22 1 none {'tap': 42.078, 'sek': 17.417, 'cold': 39.175, 'miss': 0.0, 'end': 41.717, 'dig': 'db0080062854'}
+separate/windows17-22 1 45/15min {'tap': 45.145, 'sek': 17.71, 'cold': 39.175, 'miss': 0.0, 'end': 42.169, 'dig': '7ad85399b5a5'}
+separate/windows17-22 1 45/1h {'tap': 45.145, 'sek': 17.608, 'cold': 39.176, 'miss': 0.0, 'end': 41.78, 'dig': '682474648f11'}
+separate/windows17-22 1 50/1h {'tap': 50.0, 'sek': 18.34, 'cold': 39.159, 'miss': 0.0, 'end': 42.405, 'dig': '65a7b818e35a'}
+separate/windows17-22 1 window {'tap': 42.078, 'sek': 17.417, 'cold': 39.175, 'miss': 0.0, 'end': 41.717, 'dig': 'db0080062854'}
+separate/windows17-22 2 none {'tap': 42.077, 'sek': 19.086, 'cold': 31.545, 'miss': 0.0, 'end': 41.793, 'dig': '0772a170fe1b'}
+separate/windows17-22 2 45/15min {'tap': 45.145, 'sek': 19.575, 'cold': 31.545, 'miss': 0.0, 'end': 41.733, 'dig': 'f84d64a5717f'}
+separate/windows17-22 2 45/1h {'tap': 45.145, 'sek': 19.625, 'cold': 31.545, 'miss': 0.0, 'end': 42.007, 'dig': '17dce35dfc00'}
+separate/windows17-22 2 50/1h {'tap': 50.0, 'sek': 20.505, 'cold': 31.545, 'miss': 0.0, 'end': 42.361, 'dig': '6b69cc90c849'}
+separate/windows17-22 2 window {'tap': 42.077, 'sek': 19.086, 'cold': 31.545, 'miss': 0.0, 'end': 41.793, 'dig': '0772a170fe1b'}
+DONE plans jobs=90 wall_s=579
