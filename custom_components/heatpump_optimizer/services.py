@@ -658,11 +658,11 @@ async def handle_set_room_temperature(hass: HomeAssistant, call: ServiceCall) ->
         zone, until = thermostat.place_of(config, call.data.get("zone")), None if back else thermostat.end_of(config, now, call.data.get("until"))
         if value is not None:
             thermostat.refuse_outside(value, thermostat.of_zone(config, zone))
-        gone = await coord.async_turn(value, zone, until=until)
+        gone = await thermostat.turn(coord, value, zone, until=until)
         if gone is not None:
             coord.async_update_listeners()
             entry.async_create_background_task(hass, coord.async_request_refresh(), name="heatpump_optimizer_action_refresh")
-        answers[entry.entry_id] = {**coord.asked_view(zone), "replaced": [{"of": w.target, "temperature": w.value} for w in gone or ()]}
+        answers[entry.entry_id] = {**thermostat.view(coord, zone), "replaced": [{"of": w.target, "temperature": w.value} for w in gone or ()]}
     return {"entries": answers}
 
 
@@ -1147,6 +1147,20 @@ async def handle_apply_topology(hass: HomeAssistant, call: ServiceCall) -> dict[
     _LOGGER.info("Topology %s stored on %d entry(ies)", written, len(targets))
     return {"layout": layout}
 
+async def _turned(hass: HomeAssistant, targets: Iterable[Any], updates: dict[str, Any]) -> dict[str, Any] | None:
+    """The day's comfort states the schedule, and ends what was asked instead of it. A target alone is a turn of the
+    thermostat: it stays until it is changed (#5168), and with nothing else in the call this is its answer."""
+    if CONF_COMFORT_TEMP_DAY not in updates and CONF_TARGET_TEMP not in updates:
+        return None
+    value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
+    for entry in targets:
+        if value is not None:
+            thermostat.refuse_outside(value, entry.runtime_data.comfort_now())
+        if await thermostat.turn(entry.runtime_data, value, dial=value is not None) is not None and not updates:
+            entry.async_create_background_task(hass, entry.runtime_data.async_request_refresh(), name="heatpump_optimizer_action_refresh")
+    return {"updated": {CONF_TARGET_TEMP: value}} if value is not None and not updates else None
+
+
 async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Persist a schedule the user built in the what-if simulator.
 
@@ -1199,17 +1213,8 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
-    # The day's comfort states the schedule, and ends what was asked instead of it.
-    # A target alone is a turn of the thermostat: it stays until it is changed (#5168).
-    if CONF_COMFORT_TEMP_DAY in updates or CONF_TARGET_TEMP in updates:
-        value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
-        for entry in targets:
-            if value is not None:
-                thermostat.refuse_outside(value, entry.runtime_data.comfort_now())
-            if await entry.runtime_data.async_turn(value, dial=value is not None) is not None and not updates:
-                entry.async_create_background_task(hass, entry.runtime_data.async_request_refresh(), name="heatpump_optimizer_action_refresh")
-        if value is not None and not updates:
-            return {"updated": {CONF_TARGET_TEMP: value}}
+    if (turned := await _turned(hass, targets, updates)) is not None:
+        return turned
 
     if not updates:
         return {"updated": {}, "reason": "nothing to apply"}

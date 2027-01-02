@@ -199,9 +199,6 @@ _ESTIMATOR = "the comfort estimator is one state: an unreadable part restarts it
 #: ``_stored_peaks`` drops a bad peak with its label (``PeakTracker`` slices the labels to the peaks).
 _PEAKS = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
 
-#: ``boost._adopt_stored`` keeps a press with its time, its room and its way, or not at all.
-_PRESS = "a press is one (when, room, warmer) row"
-
 _ACCURACY: dict[str, Domain | str] = {
     # A sample is one interval's row: an unreadable stamp drops it (AccuracySample.from_dict).
     "samples/#/t": _AT._replace(whole="an unreadable stamp drops its sample row"),

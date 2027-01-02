@@ -43,6 +43,7 @@ from .coordinator import (
 from .services import not_run_error
 from .solve_gate import async_optimize_now
 from .entity import KeyedHeatPumpOptimizerEntity, off_the_action, publish_then_refresh
+from . import thermostat
 from .wishes import HOUSE
 from .zone_groups import zone_place
 
@@ -275,10 +276,10 @@ class FeelButton(_OptimizerButtonBase):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return self.coordinator.asked_view(self._place)
+        return thermostat.view(self.coordinator, self._place)
 
     async def async_press(self) -> None:
-        if await self.coordinator.async_press(self._warmer, self._place):
+        if await thermostat.press(self.coordinator, self._warmer, self._place):
             publish_then_refresh(self)
 
 

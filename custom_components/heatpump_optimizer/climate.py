@@ -255,7 +255,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             "solar_radiation_wm2": data.get("solar_radiation"),
             "dhw_setpoint": dhw_setpoint(data),
             **zone_setpoint_attributes(action),
-            **self.coordinator.asked_view(),
+            **thermostat.view(self.coordinator),
         }
         for key, absent in _PUBLISHED_AS_IS.items():
             attrs[key] = data.get(key, absent)
@@ -302,7 +302,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
                 return
             thermostat.refuse_outside(float(temp), self.coordinator.comfort_now())
             _LOGGER.info("Target temperature set to %.1f°C", temp)
-            if await self.coordinator.async_turn(float(temp), dial=True) is not None:
+            if await thermostat.turn(self.coordinator, float(temp), dial=True) is not None:
                 self._shown, self._moved = self.native_target_temperature, None  # this move is a person's
                 publish_then_refresh(self)
             else:  # what the app drew goes back to what is shown

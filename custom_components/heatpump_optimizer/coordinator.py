@@ -105,7 +105,6 @@ from .const import (
     CONF_DHW_LEGIONELLA_ENABLED,
     CONF_DHW_LEGIONELLA_TEMP,
     CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
-    CONF_TARGET_TEMP,
     CONF_BUFFER_TANK_TEMP_ENTITY,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     FACTORY_RESET_SCOPES,
@@ -3318,9 +3317,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = _ctx_of(self)
         return replace(ctx._opt_config, holiday_dates=away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()))
 
-    def asked_view(self, zone: str = wishes.HOUSE) -> dict[str, Any]:
-        return thermostat.view(self, self.comfort_now(), self.plan_mode, dt_util.now(), zone)
-
     def publish_asked(self) -> None:
         """The book's room wishes onto the configuration every reader of the comfort target has."""
         ctx = _ctx_of(self)
@@ -3328,35 +3324,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if (asked, top) != (ctx._opt_config.asked, ctx._opt_config.asked_top_c):
             CoordinatorContext.publish_config(ctx, self, asked=asked, asked_top_c=top)
 
-    async def async_press(self, warmer: bool, zone: str = wishes.HOUSE) -> bool:
-        """One press of too cold (``warmer``) or too warm: a degree on, for the rest of the day or the night."""
-        await boost.session_restored(self)
-        config, now = self.comfort_now(), dt_util.now()
-        again = thermostat.note_press(boost.held_for(self).feel_days, zone, warmer, now)
-        asked = thermostat.pressed_c(config, now, self.plan_mode, zone, _ctx_of(self)._current_state, warmer)
-        return await self.async_turn(asked, zone, until=thermostat.rest_of(config, now), again=again) is not None
-
-    async def async_turn(
-        self, value: float | None, zone: str = wishes.HOUSE, *, until: datetime | None = None, dial: bool = False, again: bool = False,
-    ) -> list[wishes.Wish] | None:
-        """One turn of the thermostat (``thermostat.settle``), with no figure another end for the one in force, with neither back to the schedule.
-        What it took the place of; None: it changed nothing."""
-        await boost.session_restored(self)
-        now, config = dt_util.now(), self.comfort_now()
-        shown = thermostat.shown_c(config, now, self.plan_mode, zone)
-        quiet = not config.asked and zone == wishes.HOUSE  # a room on its way to a wish says nothing of the plan
-        gone = thermostat.settle(boost.held_for(self), config, self.plan_mode, value, zone, now, until, dial=dial)
-        if gone is None:
-            return None
-        (thermostat.answer_of(self).again.add if again else thermostat.answer_of(self).again.discard)(zone)
-        self.publish_asked()
-        boost.arm_end(self, now)
-        await boost.persist(self)
-        if value is not None and quiet:
-            await self._accuracy_store.async_wait_for_read()
-            self.record_setpoint_override(float(value), shown)
-            await self._async_save_accuracy()
-        return gone
+    async def async_turned(self, requested: float, shown: float) -> None:
+        """A person turned the thermostat: the comfort learner hears it, and it is saved."""
+        await self._accuracy_store.async_wait_for_read()
+        self.record_setpoint_override(requested, shown)
+        await self._async_save_accuracy()
 
     @property
     def price_rows(self) -> int:

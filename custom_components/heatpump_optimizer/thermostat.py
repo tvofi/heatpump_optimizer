@@ -90,6 +90,12 @@ def shown_c(config: OptimizationConfig, now: datetime, mode: str, zone: str = HO
     return scheduled if asked is None else asked.over(scheduled)
 
 
+def _taken_back(held: boost.BoostState, zone: str, now: datetime) -> list[wishes.Wish]:
+    """``zone``'s wish, or for the house every room's."""
+    gone = [w.target for w in held.book.held.values() if w.kind == wishes.ROOM and zone in (HOUSE, w.target)]
+    return [w for target in gone if (w := held.finish(wishes.ROOM, target, now)) is not None]
+
+
 def settle(
     held: boost.BoostState, config: OptimizationConfig, mode: str, value: float | None, zone: str, now: datetime,
     until: datetime | None = None, *, dial: bool = False,
@@ -108,8 +114,7 @@ def settle(
             return None
         value = None if abs(value - scheduled) < SAME_C else value
     if value is None:
-        gone = [w.target for w in book.held.values() if w.kind == wishes.ROOM and zone in (HOUSE, w.target)]
-        return [w for target in gone if (w := held.finish(wishes.ROOM, target, now)) is not None] or None
+        return _taken_back(held, zone, now) or None
     return book.put(wishes.Wish(wishes.ROOM, zone, None, until, value, value - scheduled))
 
 
@@ -242,32 +247,68 @@ def note_price(coord: Any, asked: Mapping[str, Asked], today: date, cost_delta: 
     held.priced, held.cost = (asked, today), None if cost_delta is None else -cost_delta
 
 
-def view(coord: Any, config: OptimizationConfig, mode: str, now: datetime, zone: str) -> dict[str, Any]:
+def _planned(answer: Answer, name: str, wish: wishes.Wish) -> dict[str, Any]:
+    """What the plan in hand makes of ``wish``: from when, and what it costs."""
+    at, today = answer.reached.get(name), answer.priced[1] if answer.priced is not None and answer.priced[0] == answer.asked else None
+    return {
+        "asked_reached_at": None if at is None else at.isoformat(),
+        "asked_late": at is not None and wish.until is not None and at.timestamp() >= wish.until.timestamp(),
+        "asked_cost": None if today is None else answer.cost,
+        "asked_cost_day": today.isoformat() if today is not None and wish.until is None else None,
+    }
+
+
+def view(coord: Any, zone: str = HOUSE) -> dict[str, Any]:
     """What ``zone`` was asked for, itself or with the house, as its entities and the card read it.
 
     ``asked_reached_at`` is there once a plan answers, ``asked_late`` where that is after the end; the cost is that of
     every wish, ``asked_cost_day`` the day it was made for where one has no end."""
-    held, answer = boost.held_for(coord), answer_of(coord)
+    held, answer, config, mode, now = boost.held_for(coord), answer_of(coord), coord.comfort_now(), coord.plan_mode, dt_util.now()
     asked = asked_of(held.book, config)
-    name = next((n for n in (zone, HOUSE) if n in asked), None)
-    if name is None or (wish := held.book.get(wishes.ROOM, name)) is None:
+    name = zone if zone in asked else HOUSE
+    wish = held.book.get(wishes.ROOM, name)
+    if wish is None:
         return {}
-    scheduled, aimed = _aim(config, now, mode, zone)
-    waits = held.book.waits_for(wish, now, held.standing) or (wishes.BOOST if mode == MODE_BOOST else None)
+    scheduled = _aim(config, now, mode, zone)[0]
+    waits = wishes.BOOST if mode == MODE_BOOST else held.book.waits_for(wish, now, held.standing)
     planned = waits is None and mode in SOLVING_MODES
     made = planned and answer.asked == asked
-    at = answer.reached.get(name) if made else None
-    priced = made and answer.priced is not None and answer.priced[0] == asked
     return {
         "asked_temperature": wish.value, "asked_of": name,
         "asked_until": None if wish.until is None else wish.until.isoformat(),
         "asked_waits_for": waits, "asked_calculating": planned and not made,
-        "asked_stopped_at": config.asked_top_c if name == HOUSE and wish.value > config.asked_top_c else None,
-        **({"asked_reached_at": None if at is None else at.isoformat(),
-            "asked_late": at is not None and wish.until is not None and at.timestamp() >= wish.until.timestamp(),
-            "asked_cost": answer.cost if priced else None,
-            "asked_cost_day": answer.priced[1].isoformat() if priced and wish.until is None else None} if made else {}),
+        "asked_stopped_at": config.asked_top_c if name == HOUSE and config.asked_top_c < asked[name].value else None,
+        **(_planned(answer, name, wish) if made else {}),
         "scheduled_temperature": scheduled,
         "asked_ends": {end: next_end(config, now, end).isoformat() for end in NEXT},
         "asked_again": wish.until is not None and zone in answer.again,
     }
+
+
+async def turn(
+    coord: Any, value: float | None, zone: str = HOUSE, *, until: datetime | None = None, dial: bool = False, again: bool = False,
+) -> list[wishes.Wish] | None:
+    """One turn of ``coord``'s thermostat (:func:`settle`), on the book, on the disk and before the next plan.
+    What it took the place of; None: it changed nothing."""
+    await boost.session_restored(coord)
+    now, config, mode = dt_util.now(), coord.comfort_now(), coord.plan_mode
+    shown = shown_c(config, now, mode, zone)
+    gone = settle(boost.held_for(coord), config, mode, value, zone, now, until, dial=dial)
+    if gone is None:
+        return None
+    (answer_of(coord).again.add if again else answer_of(coord).again.discard)(zone)
+    coord.publish_asked()
+    boost.arm_end(coord, now)
+    await boost.persist(coord)
+    if value is not None and not config.asked and zone == HOUSE:  # a room on its way to a wish says nothing of the plan
+        await coord.async_turned(float(value), shown)
+    return gone
+
+
+async def press(coord: Any, warmer: bool, zone: str) -> bool:
+    """One press of too cold (``warmer``) or too warm: a degree on, for the rest of the day or the night."""
+    await boost.session_restored(coord)
+    config, now = coord.comfort_now(), dt_util.now()
+    again = note_press(boost.held_for(coord).feel_days, zone, warmer, now)
+    asked = pressed_c(config, now, coord.plan_mode, zone, coord.arbiter_inputs().state, warmer)
+    return await turn(coord, asked, zone, until=rest_of(config, now), again=again) is not None
