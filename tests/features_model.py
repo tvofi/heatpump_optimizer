@@ -17011,6 +17011,41 @@ _cl_gated = _cl_run(True, 1.4, 500, scatter=0.3)[1]
 R.check("... nor of 30 %, where the fold's own gates keep the draws near the ask: the watch reads every interval, and never puts the configured scale back",
         not any(now == 1.0 != was for was, now in zip(_cl_gated, _cl_gated[1:])) and abs(_cl_gated[-1] - 1 / 1.4) < 0.06, f"{_cl_gated[-1]}")
 
+
+def _cl_duties(*seasons, coord=None):
+    """A plan of both duties: a pump that delivers its heating at a true scale of 0.9 and makes hot water at a power of its
+    own, 2.4 kW whatever is asked. Each season is (heating runs, hot water runs) a day for 25 days."""
+    coord = coord or _t2_coord(heat_pump_power_entity="sensor.kw", heat_pump_max_power=3.0, heat_pump_min_power=0.6)
+    learner, rng, path, i = learners_of(coord), np.random.default_rng(13), [], 0
+    for heating, hot_water in seasons:
+        for run in [h >= heating for _ in range(25) for h in range(heating + hot_water)]:
+            ask = 2.1 if run else float(rng.uniform(1.0, 2.6))
+            drawn = min((2.4 if run else ask * learner.cop_scale / 0.9) * math.exp(0.02 * rng.standard_normal()), 3.0)
+            split = (0.0, ask) if run else (ask, 0.0)
+            coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=16.0 if run else 8.0, dhw_temperature=48.0)
+            coord._current_action, coord._measured_power = {"power": split[0], "dhw_power": split[1]}, drawn
+            i += 1
+            with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(minutes=30 * i)):
+                _cl_dr.fold(coord._accuracy.draw, drawn, split, coord._thermal_params, frozen=False, distorted=False, defrost=False)
+                learner._learn_cop(coord._accuracy.draw)
+        path.append(round(learner.cop_scale, 3))
+    return coord, path
+
+
+_cl_year = _cl_duties((16, 2), (0, 8), (16, 2))[1]
+R.check("hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)",
+        abs(_cl_year[0] - 0.9) < 0.02 and _cl_year[1] == 1.0 and abs(_cl_year[2] - 0.9) < 0.02, f"{_cl_year}")
+
+_cl_let, _ = _cl_run(True, 1.0 / 0.9, 60)
+_cl_learner = learners_of(_cl_let)
+_cl_before = _cl_learner.cop_scale, _cl_learner.measured_cop.echo.rows
+for _ in range(8):  # held intervals let out in one cycle, each a whole step of the scale
+    _cl_learner._fold_cop_evidence(2.0, 3.0, None, (3.0, False, None), _cl_learner.cop_scale)
+_cl_run(True, 1.0, 1, _cl_let)
+R.check("intervals folded between two readings of the watch are the learner's own steps, not another hand's scale",
+        abs(math.log(_cl_learner.cop_scale / _cl_before[0])) > _cl_pe.ECHO_JUMP and _cl_learner.measured_cop.echo.rows == _cl_before[1] + 1,
+        f"{_cl_before} {_cl_learner.cop_scale} {_cl_learner.measured_cop.echo}")
+
 _cl_plain, _cl_writes = _cl_probe({}), _cl_probe({"compressor_freq_entity": "number.hz", "freq_control_mode": "control"})
 
 

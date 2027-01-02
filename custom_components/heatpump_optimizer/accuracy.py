@@ -63,7 +63,7 @@ from .draw_range import (
 from .drift import stored_instant, utc_shift
 from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
 from .payload import Accuracy
-from .plan_echo import PlanEcho
+from .plan_echo import PlanEcho, take_restore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -944,6 +944,12 @@ class CopInterval:
     reference: tuple[float | None, bool, float | None]
     cop_scale: float
     at: datetime
+    split: tuple[float, float] = (0.0, 0.0)  #: the plan's (heating, hot water) ask, for ``hot``
+
+    @property
+    def hot(self) -> bool:
+        """Whether the plan's split gave the interval to hot water."""
+        return self.split[1] > self.split[0]
 
     @property
     def ratio(self) -> float:
@@ -1321,7 +1327,8 @@ class MeasuredCop:
     held: Deque[CopInterval] = field(default_factory=deque)
     #: The heat-ask probe: its verdict, and the scale it owes meanwhile.
     probe: ScaleProbe = field(default_factory=ScaleProbe)
-    echo: PlanEcho = field(default_factory=PlanEcho)  #: whether the draw only echoes the plan (#5133)
+    echo: PlanEcho = field(default_factory=PlanEcho)  #: whether the heating draw only echoes the plan (#5133)
+    echo_hot: PlanEcho = field(default_factory=PlanEcho)  #: and the hot water's
 
     @property
     def scale_response(self) -> str:
@@ -1369,10 +1376,14 @@ class MeasuredCop:
         self.ratio_ewma = 0.9 * before + 0.1 * ratio
         return before
 
+    def watch(self, hot: bool) -> PlanEcho:
+        """The watch of the duty the plan's split gave an interval to."""
+        return self.echo_hot if hot else self.echo
+
     def take(self, row: CopInterval, in_force: float, max_kw: float, install: InstallCapability) -> float:
-        """:meth:`walk_ratio`, and ``echo``'s reading (#5133): not of both duties at once, nor of ``probe``'s experiment."""
+        """:meth:`walk_ratio`, and the duty's watch's reading (#5133): not of both duties at once, nor of ``probe``'s experiment."""
         if row.reference[0] is not None and self.probe.base is None:
-            self.echo.feed(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
+            self.watch(row.hot).feed(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
         return self.walk_ratio(row.ratio)
 
     @staticmethod
@@ -1390,11 +1401,10 @@ class MeasuredCop:
 
     def owed_scale(self, configured: Callable[[], float], now: datetime, read: bool = True) -> float | None:
         """The COP scale ``probe`` owes this cycle, or None (``ScaleProbe.owed_scale``); the configured
-        one where ``echo`` owes it, and the probe starts over. A frozen or unread cycle since the last
+        one where a watch owes it, and the probe starts over. A frozen or unread cycle since the last
         one (``refusal``) read no interval, nor does this one where not ``read`` (an experiment's: the
         step the last row earned is not taken inside it)."""
-        if self.echo.restore_due:
-            self.echo.restore_due, self.probe.restore_due = False, True
+        self.probe.restore_due |= take_restore(self.echo, self.echo_hot)
         return self.probe.owed_scale(
             configured, now, read and self.refusal not in (COP_REFUSED_FROZEN, COP_REFUSED_NO_POWER))
 
@@ -1536,7 +1546,7 @@ class MeasuredCop:
     def as_dict(self) -> dict[str, Any]:
         """The measurement and what ``probe`` stores; a refusal describes one interval."""
         at = None if self.at is None else self.at.isoformat()
-        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict(), **self.echo.as_dict()}
+        return {"cop": self.cop, "curve_dhw": self.curve_dhw, "dhw_temp": self.dhw_temp, "at": at, **self.probe.as_dict(), **self.echo.as_dict(), **self.echo_hot.as_dict("echo_hot")}
 
     @classmethod
     def from_dict(cls, raw: Any) -> MeasuredCop:
@@ -1545,7 +1555,7 @@ class MeasuredCop:
         pending and the measurement stands."""
         record = cls._stored_measurement(raw)
         record.probe = ScaleProbe.from_dict(raw)
-        record.echo = PlanEcho.from_dict(raw)
+        record.echo, record.echo_hot = PlanEcho.from_dict(raw), PlanEcho.from_dict(raw, "echo_hot")
         return record
 
     @classmethod

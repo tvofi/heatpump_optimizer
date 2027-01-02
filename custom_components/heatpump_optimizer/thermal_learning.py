@@ -1053,7 +1053,7 @@ class ThermalLearning:
         # owner ruling D4). An experiment's cycle reads as no interval: its row is never admitted.
         experiment = self._ports.action().get("mode") == "system_identification"
         for row in self.measured_cop.release(draw, params, dt_util.now(), measured_heat):
-            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale)
+            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale, hot=row.hot)
         if (owed := self.measured_cop.owed_scale(lambda: ctx_config.cop_scale, dt_util.now(), not experiment)) is not None:
             self._apply_cop_scale(owed)
         if refusal := MeasuredCop.judge_floor(commanded, self._ports.measured_power(), params, draw, experiment, draw_range.inside_approach(draw) is not None):
@@ -1080,16 +1080,16 @@ class ThermalLearning:
         # v4.0.5: without a heat reading this ratio trains the scale only while the pump
         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
-        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
+        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now(), self._ports.commanded_split())
         ewma = self.measured_cop.take(row, self.cop_scale, params.max_electrical_power, probe_install(ctx_config))
         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
-        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)
+        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop, hot=row.hot)
 
     def _fold_cop_evidence(
         self, commanded: float, electrical_kw: float, heat_kw: float | None,
         reference: tuple[float | None, bool, float | None], read_scale: float | None = None,
-        *, observed_cop: float | None = None,
+        *, observed_cop: float | None = None, hot: bool = False,
     ) -> str | None:
         """The COP fold's tail on one interval's evidence: a cycle's, a counter span's, or a held one's read at ``read_scale``;
         ``observed_cop``, a COP sensor's figure for it, which answers alone where one is configured (#4002)."""
@@ -1108,16 +1108,16 @@ class ThermalLearning:
         # ``cop_scale`` multiplies the *nameplate* curve and ``modelled_cop``
         # already carries it, so the target is the current scale times the
         # observed correction; the correction alone makes 1.0 the only fixed
-        # point. ``cop_evidence`` owns both inferences; ``echo`` ends a walk that has none (#5133).
+        # point. ``cop_evidence`` owns both inferences; a watch ends a walk that has none (#5133).
         scale = self.cop_scale if read_scale is None else read_scale
         observed_cop, target_scale = cop_evidence(modelled_cop, commanded, electrical_kw, heat_kw, scale, observed_cop)
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
-        if self.measured_cop.echo.holds(install):
+        if self.measured_cop.watch(hot).holds(install):
             return COP_REFUSED_OFF_ASK
 
         self._apply_cop_scale(cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))
-        self.measured_cop.echo.last = math.log(self.cop_scale)
+        self.measured_cop.echo.last = self.measured_cop.echo_hot.last = math.log(self.cop_scale)
         self.cop_samples += 1
         _LOGGER.debug(
             "Learned COP: commanded %.2f kW drew %.2f kW, implying COP %.2f "

@@ -7,7 +7,8 @@ same share of the ask whatever the scale: every fold asks for the next, and a
 meter a hair off walks the scale to its clamp. ``PlanEcho`` watches the folds
 themselves: did the share stand still while the scale walked a good way? It holds
 nothing back and moves nothing until it says so, so a house whose pump delivers
-the heat learns as it always did.
+the heat learns as it always did. One watch reads one duty: a pump may deliver
+its heating and make hot water at a power of its own.
 """
 from __future__ import annotations
 
@@ -44,6 +45,14 @@ ECHO_ROOM = 0.74
 #: The mean scale this near a clamp, as a log, has come to stand there.
 ECHO_EDGE = 0.01
 _LOW, _HIGH = math.log(COP_SCALE_MIN), math.log(COP_SCALE_MAX)
+
+
+def take_restore(*watches: PlanEcho) -> bool:
+    """Whether one of ``watches`` owes the configured scale; paid by this answer."""
+    owed = any(watch.restore_due for watch in watches)
+    for watch in watches:
+        watch.restore_due = False
+    return owed
 
 
 @dataclass
@@ -148,15 +157,15 @@ class PlanEcho:
         """Fresh means, no walk, no finding."""
         self.rows, self.began, self.echo = 0, None, None
 
-    def as_dict(self) -> dict[str, Any]:
-        """The watch under its key in the stored COP record, once it has read an interval."""
+    def as_dict(self, key: str = "echo") -> dict[str, Any]:
+        """The watch under ``key`` in the stored COP record, once it has read an interval."""
         kept = {k: round(v, 6) if isinstance(v, float) else v for k, v in vars(self).items()}
-        return {"echo": kept} if self.rows or self.reseeded or self.restore_due else {}
+        return {key: kept} if self.rows or self.reseeded or self.restore_due else {}
 
     @classmethod
-    def from_dict(cls, raw: Any) -> PlanEcho:
+    def from_dict(cls, raw: Any, key: str = "echo") -> PlanEcho:
         """What :meth:`as_dict` stored; a watch with an unreadable figure starts over."""
-        raw = raw.get("echo") if isinstance(raw, dict) else None
+        raw = raw.get(key) if isinstance(raw, dict) else None
         raw = raw if isinstance(raw, dict) else {}
         watch = cls(restore_due=raw.get("restore_due") is True, reseeded=raw.get("reseeded") is True)
         kept = [finite_float(raw.get(k)) for k in ("scale", "ratio", "last", "share", "spread", "rows")]

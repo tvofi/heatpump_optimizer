@@ -346,9 +346,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "measured_cop/scale_response": Domain("choice", choices=(ASK_PENDING, ASK_FOLLOWS, ASK_IGNORED)),
         "measured_cop/scale_base": Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, null=True),
         # PlanEcho.from_dict: the logs of the learned scale and of metered over asked power (#5133).
-        **{f"measured_cop/echo/{k}": Domain("real") for k in ("scale", "ratio", "last", "share", "spread")}, "measured_cop/echo/rows": _COUNT,
-        **{f"measured_cop/echo/{k}": Domain("real", null=True) for k in ("began", "echo")},
-        **{f"measured_cop/echo/{k}": _FLAG for k in ("restore_due", "reseeded")},
+        **{f"measured_cop/{w}/{k}": Domain("real") for w in ("echo", "echo_hot") for k in ("scale", "ratio", "last", "share", "spread")},
+        **{f"measured_cop/{w}/{k}": Domain("real", null=True) for w in ("echo", "echo_hot") for k in ("began", "echo")},
+        **{f"measured_cop/{w}/{k}": _FLAG for w in ("echo", "echo_hot") for k in ("restore_due", "reseeded")},
+        "measured_cop/echo/rows": _COUNT, "measured_cop/echo_hot/rows": _COUNT,
         # The cap, as Cusum.as_dict rounds it (1.2 * 1.5 is 1.7999999999999998).
         "vent_cusum/stat": Domain("real", 0.0, round(c.VENT_CUSUM_THRESHOLD_C * STAT_CAP_FACTOR, 4)),
         **{f"vent_cusum/{f}": d for f, d in (("tripped", _FLAG), ("evidence/#", _TEXT), ("last_fed", _AT0))},
