@@ -17,7 +17,7 @@ Closes #5437
 
 ## Head
 
-e842e68bf0ff65e3717ebb3e36cc795c162499de, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
+758ead2decd7673e2aa4e0edab4e54bae64916d0, on the solve record's branch at 4e684befd1 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
 
 ## Mutation proof
 
@@ -88,8 +88,7 @@ The four that fail say how much of the sweep could be compared. 28 of 55 scenari
 
 ## Red checks
 
-- `tests/features.py`, "R10-SOLVER D9-s1-01 (positive control)": fails alike on the solve record's head 0ab745bec3 without this change. It is that change's to repair.
-- `tests/replay.py`, `cycle_cost` in two cells: over the CPU budget on the box used. In the hot-water-only cell the predecessor is over it too: 3.30, this change 3.65, budget 2.71. The other cell was not run without this change. No budget is raised.
+- `tests/replay.py`, `cycle_cost` in two cells: over the CPU budget on the box used, and the solve record's branch without this change is over it in the same two. `install-away`: 0.395 before, 0.379 now, budget 0.311. Hot water only: 3.16 before, 3.59 now, budget 2.71. So this change costs that cell 14 % more CPU. No budget is raised.
 
 ## Two room plans that got dearer
 

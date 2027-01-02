@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: 758ead2decd7673e2aa4e0edab4e54bae64916d0
 
 R13-HOT-WATER-STEP, all five findings. Code: refs/heads/handoff-wip/r13-hot-water-step. BODY.md and TITLE.txt are the pull request's. Its licence box is left for whoever opens it.
 
@@ -30,11 +30,10 @@ Architecture score against the solve record: dS +0.0000 NULL. Against main `coor
 
 ## For the lead
 1. `tests/optimality.py`, bar of `dhw|two|winter_moderate|winter_cold`: raised from 0.004 to 0.012. The room solve misses a start there: 106.74 shipped against 105.62 on the base and 105.55 from a further start. The live review planned that house from ten starts: 0.36 lower on average. The start set is R13-SEAM-OBJECTIVE's. Carry: R13-SEAM-OBJECTIVE. If the bar may not move, this group waits for it.
-2. `tests/replay.py` is over its CPU budget in two cells on this box. In the hot-water-only cell the base is over it too: 3.30, mine 3.65, budget 2.71. The other cell (install-away) was not run on the base. I raised no budget.
+2. `tests/replay.py` is over its CPU budget in two cells on this box, and so is the solve record without this group. `install-away`: 0.395 before, 0.379 now, budget 0.311. Hot water only: 3.16 before, 3.59 now, budget 2.71. I raised no budget.
 3. `tests/features_plan.py`: the bound of one work count went from 10 000 to 12 000 tank steps (11 058 now, 8 548 on the base; 2 500 of them are the last pass).
 4. `docs/img/model/make_model_figures.py` now allows the planner's own 0.05 °C under the minimum: the new plan reads 44.99 °C.
 5. `tests/stress.py`, alone under the lease: 135 of 139 pass. It had found a real fault at fc31a282fb: 6 to 8 % more calls on plans that did not change. Repaired; one golden solve makes 156 390 calls, was 220 828, 154 834 before this change. The four left are coverage floors: 28 of 55 scenarios have a new plan, so 27 can be compared against a floor of 40. The script asks that a branch says so in its body; it does.
-6. Base: the solve record at 0ab745bec3. Its head moved twice while this was finished; 26 of 26 houses plan the same bits across all three bases. Main moved to 4a56951fdb in the meantime: this branch merges with it without a conflict; the merged tree was not run.
+6. Base: the solve record at its `Fix done` head 4e684befd1, and main 33fe6194ce. The scoped gate ran one base earlier, at 0ab745bec3; between the two lie 12 lines of `tests/features.py` and nothing else. Its reds there: `env_drift` (one golden, now claimed), `class_ratchet` and `harness_headers` (mine, repaired, green again), `features.py` (one check of the solve record's, repaired by those 12 lines; that check was run again here, the whole script was not), `stress` (item 5). Newer main c28f5f7ed9 conflicts in `tests/seam_map.json` with the solve record alone; this group does not touch that file.
 7. Eight roster carries (0, 2, 4, 11, 18, 19, 22, 24) have no group. Ten others are named in BODY.md for three groups whose rows do not hold them yet.
 8. The mixed tank on a derated pump costs more CPU: 8.1 to 12.9 s and 4.6 to 6.4 s in two houses. An exact tank for each schedule is the reason.
-9. At 0ab745bec3 itself, without this group, one check of `tests/features.py` fails: "R10-SOLVER D9-s1-01 (positive control)". It passed at 7638c5c400. For R13-SEAM-SOLVE-RECORD.

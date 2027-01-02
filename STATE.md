@@ -1,5 +1,5 @@
 # State: fix-r13-hot-water-step
-Head e842e68bf0ff65e3717ebb3e36cc795c162499de on handoff-wip/r13-hot-water-step (and -wip): the solve record at 0ab745bec3, main 33fe6194ce, two commits.
+Head 758ead2decd7673e2aa4e0edab4e54bae64916d0 on handoff-wip/r13-hot-water-step (and -wip): the solve record at 4e684befd1, main 33fe6194ce, two commits.
 ## For whoever goes on
 - Where the solve record moves again: merge main into its head, cherry-pick the two commits, then `tests/structure.py`, the mutation table with `--max 0`, `same.py`, `features_dhw`, `features_model`, `guard_pins`, `optimality`.
 ## Ruled out
