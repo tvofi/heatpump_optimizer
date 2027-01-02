@@ -34,7 +34,7 @@ Closes #5412
 
 ## Null control
 
-`dev/audit/harnesses/r13_learn_evidence.py houses`, no event, 200 half hours, 15 kinds of house (one and two zones, with and without hot water, buffer probe, mode, power meter and heat meter, a dead lower probe, manual valve, radiators, combi store): folds and learned scales are equal on the base and here in all 15.
+`dev/audit/harnesses/r13_learn_evidence.py houses`, no event, 200 half hours, 15 kinds of house (one and two zones, with and without hot water, buffer probe, mode, power meter and heat meter, a dead lower probe, manual valve, radiators, combi store): folds are equal on the base and here in all 15, learned scales in 13. In the two houses without a power meter the scale is still on its way after 200 samples and stands 0.0002 apart.
 
 ## Figures
 

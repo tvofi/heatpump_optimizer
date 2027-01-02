@@ -1,6 +1,6 @@
 # State, R13-SEAM-LEARN-EVIDENCE
 
-Code: `handoff-wip/r13-learn-evidence` at f2cbbdd472 (two commits on `handoff-wip/r13-learner-laws-wip` d998f31dc4, coordinator.py alone in the last); the same tree with its history on `handoff-wip/r13-learn-evidence-wip`. Edit on the wip twin, then rebuild the two commits from its tree: the first is the tree with the base's coordinator.py, the second the tree itself.
+Code: `handoff-wip/r13-learn-evidence` at 18003fa5f2 (two commits on `handoff-wip/r13-learner-laws-wip` 4c0dd1585a, coordinator.py alone in the last); the same tree with its history on `handoff-wip/r13-learn-evidence-wip`. Edit on the wip twin, then rebuild the two commits from its tree: the first is the tree with the base's coordinator.py, the second the tree itself.
 
 ## Done
 
@@ -24,7 +24,7 @@ Code: `handoff-wip/r13-learn-evidence` at f2cbbdd472 (two commits on `handoff-wi
 
 ## Left, in order
 
-0. Frozen at f2cbbdd472; its gate is running.
+0. Frozen at 18003fa5f2; its gate is running.
 1. tests/features.py, tests/features_model.py and tests/entities.py on the head (see "Open runs").
 2. The full scoped gate on the head: take the lease, `GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh`, about 55 minutes.
 3. `python3 tests/mutation_table.py --scope changed --base origin/handoff-wip/r13-learner-laws-wip --pin-killed`; about 107 added sites. What is not driven is named under "Unpinned sites" in the body.
@@ -34,6 +34,6 @@ Code: `handoff-wip/r13-learn-evidence` at f2cbbdd472 (two commits on `handoff-wi
 
 R13-COP-LEARNER: one reading a cycle, the COP slope's default, unconfirmed self-modulating readings. R13-LEARNER-LAWS: unknown gains. R12-SIMPLIFY-P11: the removed code still on main. R13-EMITTER-KNOWN: the valve's false shift, the emitter record's count rule. Two live-bundle figures are unmeasured: their texts are not in the tree.
 
-From the predecessor's own commits: `tests/closure.py no-copies` refuses `_in_band` in tests/features.py (the name of snapshots._in_band, new in 44c950a210), and the comment ratchet counts three sentences over 40 words: draw_range.running_kw, drift.DriftDays.follow and drift.DriftDays.closed_day_error. Typing counts one error more: `_aperture_slope` in fabric_learning.py returns Any (d998f31dc4). The archscore row shared_inplace_writes reads 7 against its record of 3 on the predecessor's own tree (`fold_aperture` writes into the stored moments), which tests/entities.py refuses.
+From the predecessor's own commits: `tests/closure.py no-copies` refuses `_in_band` in tests/features.py (the name of snapshots._in_band, new in 44c950a210), and the comment ratchet counts three sentences over 40 words: draw_range.running_kw, drift.DriftDays.follow and drift.DriftDays.closed_day_error. Typing counts one error more: `_aperture_slope` in fabric_learning.py returns Any (4c0dd1585a). The archscore row shared_inplace_writes reads 7 against its record of 3 on the predecessor's own tree (`fold_aperture` writes into the stored moments), which tests/entities.py refuses.
 
 Gate at 9b480a07 (one merge earlier): every script ok up to features_model.py, which was stopped for the merge; entities lacked the census rows of the plant listener, added since.
