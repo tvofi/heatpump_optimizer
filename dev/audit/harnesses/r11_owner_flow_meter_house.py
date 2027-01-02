@@ -46,7 +46,7 @@ and EDT sets emitter design flow-to-zone difference x1.3.
 
 Printed per row, perturbation and arm: ``RESULT row pert arm scale=<s>
 bias=<%>``, bias the converged scale (the last pass's mean) against the true
-scale, in percent. At a tree with the keyword the run is void unless P0 reads 0.00 and PC +30.00 (as
+scale, in percent. At a tree with the keyword the run is void unless P0 reads 0.00 and PC 0.00 (as
 scale 1.30) on the ``house`` arm of every row; exit 2 then.
 """
 from __future__ import annotations
