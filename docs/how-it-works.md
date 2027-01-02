@@ -1123,8 +1123,8 @@ holiday toggle is `on` — and that is handled for you.
 Away lowers the house in every mode but Off: with Comfort or Boost selected, an
 empty house is planned as Auto plans it, and the selected mode is back when you
 are. When an Away ends and no new plan can be made, for want of a price or
-because planning fails, the plan for the empty house is dropped and the heat
-pump gets its own settings back.
+because planning fails, the plan for the empty house is dropped. The heat pump
+gets its own settings back; Comfort and Boost need no plan and take over at once.
 
 Recovery is deliberately early. Once the return is inside the plan, the plan
 holds the setback until an hour before it and your normal comfort band from then
