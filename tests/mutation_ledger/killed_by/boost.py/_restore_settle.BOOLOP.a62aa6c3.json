@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_restore_settle BOOLOP a62aa6c3",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if since is not None and held.wish(CHANNEL_SPACE):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if since is not None or held.wish(CHANNEL_SPACE):`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

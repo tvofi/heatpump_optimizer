@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:action_heating GUARD_OFF 749bb47f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if _under_block(action, REASON_PUMP_MODE):  # the overlay leaves the switch there too, and names the mode itself",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the overlay leaves the switch there too, and names the mode itself`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
