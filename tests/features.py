@@ -63825,11 +63825,10 @@ R.check(
     "a device that resolves nothing is not offered, and the offer page never opens for it",
     _g7b_dp.resolve_with_fallback(_post1_nothing).roles == {}
     and not _post1.qualifies(_g7b_dp.resolve_with_fallback(_post1_nothing))
-    and _post1.offered({"dev_none": _post1_nothing}) == {},
+    and _post1.offered({"dev_none": _post1_nothing}) is False,
     f"{_g7b_dp.resolve_with_fallback(_post1_nothing).roles}",
 )
-# The offer itself: only the qualifying devices, keyed by device id and read
-# in that order, so the same registry always offers the same set.
+# The offer itself returns True as soon as any device qualifies (#5506).
 _post1_pool = {
     "dev_zulu": _g7b3_records(_g7b3_device("brand_swedish")),
     "dev_none": _post1_nothing,
@@ -63838,16 +63837,16 @@ _post1_pool = {
 }
 _post1_offered = _post1.offered(_post1_pool)
 R.check(
-    "the offer names exactly the qualifying devices, in device-id order",
-    list(_post1_offered) == ["dev_alpha", "dev_zulu"]
-    and _post1_offered["dev_alpha"] == _g7b_dp.resolve_with_fallback(_post1_pool["dev_alpha"])
-    and _post1_offered["dev_zulu"] == _g7b_dp.resolve_with_fallback(_post1_pool["dev_zulu"]),
-    f"{sorted(_post1_offered)}",
+    "the offer returns True when any device qualifies (#5506)",
+    _post1_offered is True
+    and _post1.qualifies(_g7b_dp.resolve_with_fallback(_post1_pool["dev_alpha"]))
+    and _post1.qualifies(_g7b_dp.resolve_with_fallback(_post1_pool["dev_zulu"])),
+    f"{_post1_offered!r}",
 )
 R.check(
     "an install whose devices all resolve nothing has nothing to offer",
-    _post1.offered({}) == {}
-    and _post1.offered({"dev_none": _post1_nothing}) == {}
+    _post1.offered({}) is False
+    and _post1.offered({"dev_none": _post1_nothing}) is False
     and not _post1.qualifies(_g7b_dp.resolve_with_fallback([])),
     f"{_post1.offered({'dev_none': _post1_nothing})}",
 )
