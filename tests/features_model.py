@@ -17088,6 +17088,10 @@ with mock.patch.object(_oe_sys, "slab_ua_adoption_halfwidth", lambda *a: float("
     _wx_run, _wx_ends = _wx_nights(lambda h: 0.0)
 R.check("... null control: a calm night whose fit is too wide is spent, not waited for",
         _wx_run.phase == _oe_sys.PHASE_DONE and _wx_run.last_run is not None, str(_wx_ends))
+with mock.patch.object(_oe_sys, "slab_ua_adoption_halfwidth", lambda *a: _oe_sys.UA_ADOPTION_HALFWIDTH_BAR):
+    _wx_run, _wx_ends = _wx_nights(lambda h: 8.0 if h >= 4.5 else 0.0)
+R.check("... a fit exactly at the adoption bar is within it: kept, windy as the night turned",
+        _wx_run.phase == _oe_sys.PHASE_DONE and _wx_run.last_run is not None, str(_wx_ends))
 
 
 def _wx_coordinator_house():
