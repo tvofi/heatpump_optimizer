@@ -78,7 +78,7 @@ from . import entry_tasks, fault_hold, hold_migration, issues
 from .const import DOMAIN, MODE_OFF, finite_float
 from .drift import stored_instant
 from .entry_config import EntryConfig
-from .inputs import read_setpoint, reads_on, switch_reads
+from .inputs import number_reading, read_setpoint, reads_on, switch_reads
 from .log_latch import log_held
 from .pump_mode import MODES, resolve
 from .store import QuarantiningStore, load_mapping, save_held
@@ -557,7 +557,8 @@ def _shows(hass: HomeAssistant, entity_id: str, value: Any) -> bool:
         return resolve(text) == value
     if entity_id.startswith(_ON_OFF):
         return reads_on(text, entity_id) is bool(value)
-    return any(read is not None and abs(read - value) <= 0.1 for read in (finite_float(text), read_setpoint(hass, entity_id)))
+    own = getattr(number_reading(hass, entity_id), "value", None)  # in the entity's unit, as a frequency is held
+    return any(read is not None and abs(read - value) <= 0.1 for read in (own, read_setpoint(hass, entity_id)))
 
 
 async def _in_doubt(held: _Held, hold: Hold) -> None:

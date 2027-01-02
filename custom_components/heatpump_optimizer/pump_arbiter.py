@@ -2285,7 +2285,7 @@ def _recorded(entry: HeatPumpOptimizerConfigEntry, entity: str, named: Callable[
     """The arbiter's record, None without one and where the slot names another entity than ``entity``, whose record it then is."""
     coord = getattr(entry, "runtime_data", None)
     held = None if coord is None else _STATES.get(coord)
-    return held if held is not None and named(EntryConfig.from_mapping(coord.arbiter_inputs().config)) in (None, "", entity) else None
+    return held if held is not None and named(EntryConfig.from_mapping({**entry.data, **entry.options})) in (None, "", entity) else None
 
 
 def _row_waits(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> bool:
