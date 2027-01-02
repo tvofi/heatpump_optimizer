@@ -239,6 +239,14 @@ def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any]
     return _available_step(config)
 
 
+def ran(config: Mapping[str, Any] | None, pending: Mapping[str, Any]) -> tuple[SourceStep | None, bool]:
+    """The source an interval ran under, and whether that is known: not where its availability could not be read."""
+    if not offered(config) or not pending.get("hybrid_basis"):
+        return None, True
+    reason = pending.get("hybrid_reason")
+    return (_available_step(config), True) if reason is None else (None, reason in (REASON_DISABLED, REASON_OFF, REASON_COOLING))
+
+
 def _available_step(config: Mapping[str, Any]) -> SourceStep:
     cfg = EntryConfig.from_mapping(config)
     capacity, hold = cfg.hybrid_source_capacity_kw, cfg.hybrid_source_hold_temp

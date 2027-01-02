@@ -469,7 +469,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "ledger": {
         "ledger/house": _ABSENT,  # none yet; else one record (ledger._clean_house)
-        "ledger/house/at": Domain("instant", whole=_HOUSE), "ledger/house/gap/~": _TEXT,
+        "ledger/house/at": Domain("instant", whole=_HOUSE), "ledger/house/gap/~": _TEXT, "ledger/house/pace/#": _R._replace(whole=_HOUSE),
         "ledger/house/gap/*": _R._replace(whole=_HOUSE), "ledger/house/gap/*/#": _R._replace(whole=_HOUSE),
         "ledger/months/~": _MONTH, "ledger/months/*/lines/~": _TEXT,
         # MonthlyLedger.add bounds a line to finite only: its kWh are unsigned.

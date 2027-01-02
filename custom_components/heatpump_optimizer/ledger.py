@@ -107,7 +107,7 @@ SAVINGS_STORED_LINE = "savings_stored"
 STEADY_COP_META = "steady_cop"
 
 #: The plan step's readings a pending snapshot carries for the savings settlement (``optimizer.get_current_action``).
-PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "comfort_kw", "steady_cop")
+PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "comfort_kw", "steady_cop", "valve_target")
 
 #: What the settlement books, each named as ``add_savings_settlement``'s keyword; the first two are ``saving_house.settled``'s.
 SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
@@ -574,7 +574,8 @@ def _clean_house(raw: Any) -> dict[str, Any] | None:
     """The stored thermostat's house, whole or not at all: an unreadable one starts anew."""
     try:
         gap = {str(k): [_leaf(x) for x in v] if isinstance(v, list) else _leaf(v) for k, v in raw["gap"].items()}
-        return {"at": str(raw["at"]), "gap": gap}
+        pace = [_leaf(x) for x in raw["pace"]]
+        return {"at": str(raw["at"]), "gap": gap, "pace": pace} if len(pace) == 5 else None
     except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
         return None
 

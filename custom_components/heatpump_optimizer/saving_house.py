@@ -2,7 +2,9 @@
 
 Kept as its gap to the real house, K per store: what the model did not foresee (a window,
 guests, a loss it has wrong) then happens to both, and a house run as the thermostat would
-run it has no gap and states no saving. One settled interval moves it one step; the ledger
+run it has no gap and states no saving. Two parts of it follow from how warm the house was run and are
+not shared: a large loss in a house warmer than the thermostat's, and a room that answers quicker or
+slower than the model says. One settled interval moves it one step; the ledger
 stores it (``MonthlyLedger.house``) beside the lines it books.
 """
 from __future__ import annotations
@@ -10,7 +12,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Mapping, NamedTuple
+from typing import TYPE_CHECKING, Any, Mapping, NamedTuple, Sequence
 
 import numpy as np
 
@@ -19,15 +21,25 @@ from .thermal_model import ThermalState, WeatherSeries
 
 if TYPE_CHECKING:
     from .optimizer import HeatPumpOptimizer
+    from .valve_store import SourceStep
 
 #: The stores that can differ: every room and slab, and the space tank. Hot water is held at its set-point.
 STORES = ("room_temperature", "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
           "upper_slab_temperature", "zone_temperatures", "zone_slab_temperatures", "buffer_tank_temperature")
 
+#: A room that loses more than this beyond the model in one interval, K, has a window open: no leak does it.
+_OPENED_K = 0.3
+
+#: How long an interval teaches the room's pace, h, and the spread (K squared) below which it teaches little.
+_PACE_H, _PACE_RIDGE = 240.0, 0.1
+
 #: Colder than any zone it could feed: the thermostat's house has no wood.
 _NO_WOOD_C = 0.0
 
 Gap = Mapping[str, Any]
+
+#: Nothing known of the room's pace: the running sums of ``_told``.
+NO_PACE = (0.0,) * 5
 
 
 class Step(NamedTuple):
@@ -36,6 +48,7 @@ class Step(NamedTuple):
     gap: dict[str, Any]
     kw: float
     stored_kwh: float
+    pace: list[float]
 
 
 def _plus(a: Any, b: Any, sign: float = 1.0) -> Any:
@@ -55,12 +68,33 @@ def beside(real: ThermalState, gap: Gap) -> ThermalState:
         name: tuple(v) if isinstance(v, list) else v for name, v in moved.items() if v is not None}))
 
 
+def _rooms(opt: HeatPumpOptimizer) -> tuple[str, ...]:
+    """The rooms the model walks in this house: what a thermometer can surprise."""
+    if opt.model.params.nzone_active:
+        return ("zone_temperatures",)
+    return ("upper_floor_temperature", "lower_floor_temperature") if opt.model.params.two_zone_enabled else ("room_temperature",)
+
+
+def _quicker(pace: Sequence[float]) -> float:
+    """How much more a room moves than the model says, as a share: the surprise's slope on the modelled change."""
+    n, x, y, xx, xy = pace
+    return 0.0 if n < 1.0 else min(5.0, max(-0.9, (xy - x * y / n) / (xx - x * x / n + _PACE_RIDGE)))
+
+
+def _told(pace: Sequence[float], change: np.ndarray, surprise: np.ndarray, hours: float) -> list[float]:
+    """``pace`` after one more interval; one where a window opened teaches nothing."""
+    if surprise.min() < -_OPENED_K:
+        return list(pace)
+    fresh = (change.size, change.sum(), surprise.sum(), (change * change).sum(), (change * surprise).sum())
+    return [old * math.exp(-hours / _PACE_H) + float(new) for old, new in zip(pace, fresh)]
+
+
 def step(
     opt: HeatPumpOptimizer, gap: Gap, opening: ThermalState, closing: ThermalState, plan: Mapping[str, Any],
-    hours: float, target: Any, *, fire: bool, fuel_kw: float,
+    hours: float, target: Any, *, fire: bool, fuel_kw: float, source: SourceStep | None = None, pace: Sequence[float] = NO_PACE,
 ) -> Step:
-    """Both houses over one interval, under ``plan``'s weather: the real one at its commanded power, the other
-    under its thermostat. While a fire heats the real house its surprise is the fire's, not both houses'."""
+    """Both houses over one interval, under ``plan``'s weather: the real one as it was commanded, the other under
+    its thermostat. While a fire heats the real house its surprise is the fire's, not both houses'."""
     n = max(1, math.ceil(hours / 0.25 - 1e-9))
     dt, start = hours / n, beside(opening, gap)
     sky = {"outdoor_temps": plan["outdoor_temp"], "wind_speeds": plan["wind_speed"],
@@ -72,29 +106,41 @@ def step(
     for _ in range(n):
         foreseen = opt.model.simulate_step(
             foreseen, plan["electrical_power"], plan["outdoor_temp"], plan["wind_speed"], plan["precipitation"],
-            plan["solar_radiation"], dt, humidity=plan["humidity"], external_heat_kw=fuel_kw)
+            plan["solar_radiation"], dt, humidity=plan["humidity"], external_heat_kw=fuel_kw,
+            valve_target=plan.get("valve_target"), source=source)
     real = closing if fire else foreseen
     moved = {name: k for name in STORES if (k := _plus(vars(end)[name], vars(real)[name], -1.0)) is not None}
+    if not fire:
+        modelled, was, shut, other_was, other = (
+            np.hstack([np.asarray(vars(s)[name], dtype=float) for name in _rooms(opt)]) for s in (foreseen, opening, closing, start, end))
+        change, surprise, apart = modelled - was, shut - modelled, other - modelled
+        kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
+        kept -= _quicker(pace) * (other - other_was - change)
+        pace, left = _told(pace, change, surprise, hours), iter((apart - kept).tolist())
+        moved |= {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in _rooms(opt)}
     heat = opt._stored_thermal_energy
     gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
-    return Step(moved, float(np.mean(kw)), gained)
+    return Step(moved, float(np.mean(kw)), gained, list(pace))
 
 
 def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mapping[str, Any], closing: ThermalState,
-            hours: float, longest_h: float) -> dict[str, Any]:
+            hours: float, longest_h: float, ran: tuple[SourceStep | None, bool] = (None, True)) -> dict[str, Any]:
     """``pending`` with the two readings its interval settles on, and the stored house after it.
 
     The house starts anew, as the real one, where it has none, where more than ``longest_h`` went unsettled
-    since, or where its stores are not this house's. An interval without a plan's target settles nothing."""
+    since, or where its stores are not this house's. An interval without a plan's target settles nothing.
+    ``ran`` is the second heat source of the interval and whether it is known (``hybrid_source.ran``): the heat of
+    an unknown one stays in the real house, as a fire's does."""
     diag, target, when = pending.get("diag"), pending.get("reference_target"), pending["when"]
     if diag is None or target is None:
         return {**pending}
     opening = diag["state"]
     gap: Gap = house["gap"] if house and _fits(house, opening, when, longest_h) else {}
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
-    now = step(opt, gap, opening, closing, diag["planned"], hours, target,
-               fire=pending.get("wood_heated") is True, fuel_kw=fuel_kw)
-    return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap},
+    source, known = ran
+    now = step(opt, gap, opening, closing, {**diag["planned"], "valve_target": pending.get("valve_target")}, hours, target,
+               fire=pending.get("wood_heated") is True or not known, fuel_kw=fuel_kw, source=source, pace=(house or {}).get("pace") or NO_PACE)
+    return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "pace": now.pace},
             "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
 
 
