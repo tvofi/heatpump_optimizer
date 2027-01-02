@@ -88,3 +88,4 @@
 1798855959 HB waits for done-pins
 1798856201 INBOX acked through 17
 1798856233 HB waits for done-pins
+1798856518 CKPT head moved on: d76fa4e342c497b0b74c6447da903630b186cf37 (handoff-wip/r13-seam-entities-wip); own pin run of the 13 remaining sites and own suites there are under way snapshot b85cd5b57bea
