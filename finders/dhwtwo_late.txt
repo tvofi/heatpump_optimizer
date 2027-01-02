@@ -1,0 +1,29 @@
+CELL plain                      H=24h winter_typical  base=  87.578 chal=1354.345 gap=-1266.7672 (-1446.44%) d_cost=+0.7692 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_extreme  base= 131.628 chal= 588.033 gap=-456.4048 (-346.74%) d_cost=-13.3535 step0_d=+0.0000 feas=True
+CELL plain                      H=24h winter_narrow   base= 135.827 chal=5614.944 gap=-5479.1171 (-4033.91%) d_cost=+43.8667 step0_d=+0.0103 feas=True
+CELL plain                      H=24h winter_moderate base=  44.949 chal= 767.762 gap=-722.8134 (-1608.07%) d_cost=-42.4950 step0_d=+3.9244 feas=True
+CELL plain                      H=24h flat            base= 108.336 chal=5220.817 gap=-5112.4810 (-4719.09%) d_cost=+38.7470 step0_d=+0.6606 feas=True
+CELL manual-valve-buffer        H=24h winter_typical  base= 104.789 chal= 118.777 gap=-13.9878 (-13.35%) d_cost=-16.7834 step0_d=+0.0000 feas=True
+CELL manual-valve-buffer        H=24h winter_extreme  base= 148.499 chal= 186.612 gap=-38.1127 (-25.67%) d_cost=-42.0098 step0_d=+0.0000 feas=True
+CELL manual-valve-buffer        H=24h flat            base= 131.915 chal= 166.051 gap=-34.1364 (-25.88%) d_cost=+34.7048 step0_d=+0.0024 feas=True
+CELL valve-storage              H=24h winter_typical  base= 104.334 chal= 118.777 gap=-14.4427 (-13.84%) d_cost=-17.2755 step0_d=+0.0000 feas=True
+CELL valve-storage              H=24h flat            base= 131.915 chal= 166.051 gap=-34.1364 (-25.88%) d_cost=+34.7048 step0_d=+0.0024 feas=True
+MPC plain/winter_extreme 6h: base_cost=127.9268 viol=0.0000 | cont_cost=127.9250 viol=15.8794 d=+0.0018
+MPC plain/flat           6h: base_cost=108.5924 viol=0.0000 | cont_cost=62.0085 viol=118.1735 d=+46.5839
+RESULT max_gap_non_flat=-13.987779 SEK
+RESULT min_gap_non_flat=-5479.117123 SEK
+RESULT mean_gap_non_flat=-1141.663676 SEK
+RESULT loo_drop_most_favourable_mean=-1329.609659 SEK
+RESULT max_gap_flat_null=-34.136425 SEK
+RESULT mean_gap_flat_null=-1726.917961 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=5 count
+RESULT mpc_winter_extreme_cost_saving=0.001765 SEK
+RESULT mpc_winter_extreme_viol_delta=-15.879391 K-steps
+RESULT mpc_flat_cost_saving=46.583902 SEK
+RESULT mpc_flat_viol_delta=-118.173504 K-steps
+RESULT all_feasible=1 bool
+RESULT thread_factor=1.0003 ratio
+RESULT load1=55.02 load
+RESULT swapins=0 count

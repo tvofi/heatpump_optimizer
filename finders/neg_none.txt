@@ -1,0 +1,11 @@
+=== OPEN-LOOP (6h horizon) ===
+Traceback (most recent call last):
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py", line 228, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py", line 177, in main
+    a = _eval_open_loop(pp, wp, pl, hr, False, args.perturb_clamp_zero)
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_neg_refill_price.py", line 79, in _eval_open_loop
+    end_st = ctx["opt"]._replay_end_state(ctx["state"], sp, ws, DT)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'HeatPumpOptimizer' object has no attribute '_replay_end_state'

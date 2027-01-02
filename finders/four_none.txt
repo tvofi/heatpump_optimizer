@@ -1,0 +1,26 @@
+CELL manual-valve-buffer  dhw=False cyc=0.5 winter_typical  base= 96.8524 chal= 96.8524 gap=+0.0000 (+0.00%) pred_d=+0.0000 step0_d=+0.0000 feas=True
+CELL manual-valve-buffer  dhw=False cyc=1.5 winter_typical  base=100.8524 chal=100.2750 gap=+0.5774 (+0.57%) pred_d=-4.6903 step0_d=-0.0139 feas=True
+CELL plain                dhw=False cyc=1.5 winter_narrow   base=128.2147 chal=127.7098 gap=+0.5049 (+0.39%) pred_d=+0.9943 step0_d=-0.0108 feas=True
+CELL plain                dhw=False cyc=0.5 winter_narrow   base=125.2147 chal=125.2147 gap=+0.0000 (+0.00%) pred_d=+0.0000 step0_d=+0.0000 feas=True
+CELL plain                dhw=True  cyc=1.5 winter_narrow   base=138.5965 chal=138.2209 gap=+0.3756 (+0.27%) pred_d=-1.0850 step0_d=-0.2591 feas=True
+CELL plain                dhw=False cyc=1.5 winter_typical  base= 83.3609 chal= 83.1065 gap=+0.2544 (+0.31%) pred_d=-4.4636 step0_d=+0.0000 feas=True
+CELL plain                dhw=False cyc=1.5 winter_moderate base= 43.9999 chal= 42.0344 gap=+1.9655 (+4.47%) pred_d=-0.2082 step0_d=+1.2373 feas=True
+CELL plain                dhw=False cyc=0.5 flat            base=100.2643 chal=100.1951 gap=+0.0692 (+0.07%) pred_d=-1.7681 step0_d=-5.9270 feas=True
+CELL plain                dhw=False cyc=1.5 flat            base=102.2643 chal=101.1951 gap=+1.0692 (+1.05%) pred_d=-1.7681 step0_d=-5.9270 feas=True
+CELL manual-valve-buffer  dhw=False cyc=0.5 flat            base=124.2055 chal=124.2055 gap=+0.0000 (+0.00%) pred_d=+0.0000 step0_d=+0.0000 feas=True
+RESULT max_gap_non_flat=1.965520 SEK
+RESULT min_gap_non_flat=0.000000 SEK
+RESULT mean_gap_non_flat=0.525396 SEK
+RESULT loo_drop_most_favourable_mean=0.285375 SEK
+RESULT max_gap_flat_null=1.069250 SEK
+RESULT mean_gap_flat_null=0.379500 SEK
+RESULT non_flat_cells=7 count
+RESULT flat_cells=3 count
+RESULT step0_moves=6 count
+RESULT all_feasible=1 bool
+RESULT baseline_resolved_cap=2 count
+RESULT perturb_resolved_cap=99 count
+RESULT max_resolved_tried_baseline=2 count
+RESULT thread_factor=1.0002 ratio
+RESULT load1=73.27 load
+RESULT swapins=0 count

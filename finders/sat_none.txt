@@ -1,0 +1,65 @@
+  loss=0.26 winter_typical cap=5 dhw=0 shipped {'sav': -6.27, 'sek': -10.97, 'deferred': 21.17, 'bkwh': 120.0, 'pkwh': 110.81, 'excess': 0.0, 'end': 18.89}
+  loss=0.26 winter_typical cap=5 dhw=0 measured_start {'sav': 1.52, 'sek': 2.64, 'deferred': 6.12, 'bkwh': 117.91, 'pkwh': 110.72, 'excess': 0.0, 'end': 18.88}
+  loss=0.26 flat cap=5 dhw=0 shipped {'sav': -10.82, 'sek': -15.58, 'deferred': 33.58, 'bkwh': 120.0, 'pkwh': 105.0, 'excess': 0.0, 'end': 18.92}
+  loss=0.26 flat cap=5 dhw=0 measured_start {'sav': 1.36, 'sek': 1.93, 'deferred': 13.56, 'bkwh': 117.91, 'pkwh': 105.0, 'excess': 0.0, 'end': 18.92}
+  loss=0.28 winter_typical cap=5 dhw=0 shipped {'sav': -10.78, 'sek': -18.88, 'deferred': 22.43, 'bkwh': 120.0, 'pkwh': 116.27, 'excess': 0.0, 'end': 18.5}
+  loss=0.28 winter_typical cap=5 dhw=0 measured_start {'sav': 0.35, 'sek': 0.62, 'deferred': 2.93, 'bkwh': 120.0, 'pkwh': 116.27, 'excess': 0.0, 'end': 18.5}
+  loss=0.28 flat cap=5 dhw=0 shipped {'sav': -17.47, 'sek': -25.15, 'deferred': 29.84, 'bkwh': 120.0, 'pkwh': 116.09, 'excess': 0.0, 'end': 18.49}
+  loss=0.28 flat cap=5 dhw=0 measured_start {'sav': 0.44, 'sek': 0.63, 'deferred': 4.05, 'bkwh': 120.0, 'pkwh': 116.09, 'excess': 0.0, 'end': 18.49}
+  loss=0.30 winter_typical cap=5 dhw=0 shipped {'sav': -14.65, 'sek': -25.66, 'deferred': 25.66, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 17.7}
+  loss=0.30 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 17.7}
+  loss=0.30 flat cap=5 dhw=0 shipped {'sav': -23.56, 'sek': -33.93, 'deferred': 33.93, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 17.7}
+  loss=0.30 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 17.7}
+  loss=0.32 winter_typical cap=5 dhw=0 shipped {'sav': -18.05, 'sek': -31.61, 'deferred': 31.61, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 16.9}
+  loss=0.32 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 16.9}
+  loss=0.32 flat cap=5 dhw=0 shipped {'sav': -29.02, 'sek': -41.79, 'deferred': 41.79, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 16.9}
+  loss=0.32 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 16.9}
+  loss=0.35 winter_typical cap=5 dhw=0 shipped {'sav': -22.92, 'sek': -40.15, 'deferred': 40.15, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 15.75}
+  loss=0.35 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 15.75}
+  loss=0.35 flat cap=5 dhw=0 shipped {'sav': -36.87, 'sek': -53.09, 'deferred': 53.09, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 15.75}
+  loss=0.35 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 15.75}
+  loss=0.40 winter_typical cap=5 dhw=0 shipped {'sav': -30.5, 'sek': -53.43, 'deferred': 53.43, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 13.96}
+  loss=0.40 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 13.96}
+  loss=0.40 flat cap=5 dhw=0 shipped {'sav': -49.06, 'sek': -70.65, 'deferred': 70.65, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 13.96}
+  loss=0.40 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 13.96}
+  loss=0.45 winter_typical cap=5 dhw=0 shipped {'sav': -37.46, 'sek': -65.62, 'deferred': 65.62, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 12.32}
+  loss=0.45 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 12.32}
+  loss=0.45 flat cap=5 dhw=0 shipped {'sav': -60.26, 'sek': -86.77, 'deferred': 86.77, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 12.32}
+  loss=0.45 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 12.32}
+  loss=0.50 winter_typical cap=5 dhw=0 shipped {'sav': -43.86, 'sek': -76.82, 'deferred': 76.82, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 10.82}
+  loss=0.50 winter_typical cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 10.82}
+  loss=0.50 flat cap=5 dhw=0 shipped {'sav': -70.54, 'sek': -101.58, 'deferred': 101.58, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 10.82}
+  loss=0.50 flat cap=5 dhw=0 measured_start {'sav': 0.0, 'sek': 0.0, 'deferred': 0.0, 'bkwh': 120.0, 'pkwh': 120.0, 'excess': 0.0, 'end': 10.82}
+  loss=0.26 winter_typical cap=14 dhw=0 shipped {'sav': 36.63, 'sek': 69.22, 'deferred': -19.53, 'bkwh': 119.55, 'pkwh': 134.6, 'excess': 0.0, 'end': 20.15}
+  loss=0.28 winter_typical cap=14 dhw=0 shipped {'sav': 32.12, 'sek': 64.79, 'deferred': -21.45, 'bkwh': 128.78, 'pkwh': 146.07, 'excess': 0.0, 'end': 20.12}
+  loss=0.30 winter_typical cap=14 dhw=0 shipped {'sav': 27.79, 'sek': 59.61, 'deferred': -23.54, 'bkwh': 138.0, 'pkwh': 157.85, 'excess': 0.0, 'end': 20.13}
+  loss=0.32 winter_typical cap=14 dhw=0 shipped {'sav': 22.61, 'sek': 51.37, 'deferred': -24.82, 'bkwh': 147.22, 'pkwh': 169.78, 'excess': 0.0, 'end': 20.03}
+  loss=0.35 winter_typical cap=14 dhw=0 shipped {'sav': 16.91, 'sek': 41.22, 'deferred': -25.98, 'bkwh': 160.97, 'pkwh': 188.05, 'excess': 0.0, 'end': 19.71}
+  loss=0.40 winter_typical cap=14 dhw=0 shipped {'sav': 16.64, 'sek': 44.97, 'deferred': -30.0, 'bkwh': 183.78, 'pkwh': 214.61, 'excess': 0.0, 'end': 19.59}
+  loss=0.45 winter_typical cap=14 dhw=0 shipped {'sav': 15.19, 'sek': 45.07, 'deferred': -35.47, 'bkwh': 206.24, 'pkwh': 237.15, 'excess': 0.0, 'end': 19.74}
+  loss=0.50 winter_typical cap=14 dhw=0 shipped {'sav': 5.3, 'sek': 17.09, 'deferred': -36.12, 'bkwh': 228.23, 'pkwh': 255.21, 'excess': 0.0, 'end': 19.35}
+  loss=0.26 winter_typical cap=5 dhw=1 shipped {'sav': -2.49, 'sek': -4.63, 'deferred': 21.63, 'bkwh': 127.41, 'pkwh': 114.49, 'excess': 7.41, 'end': 18.78}
+  loss=0.28 winter_typical cap=5 dhw=1 shipped {'sav': -6.33, 'sek': -11.77, 'deferred': 24.03, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 17.98}
+  loss=0.30 winter_typical cap=5 dhw=1 shipped {'sav': -9.61, 'sek': -17.87, 'deferred': 30.13, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 17.16}
+  loss=0.32 winter_typical cap=5 dhw=1 shipped {'sav': -12.78, 'sek': -23.76, 'deferred': 36.02, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 16.36}
+  loss=0.35 winter_typical cap=5 dhw=1 shipped {'sav': -17.33, 'sek': -32.22, 'deferred': 44.48, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 15.23}
+  loss=0.40 winter_typical cap=5 dhw=1 shipped {'sav': -24.4, 'sek': -45.37, 'deferred': 57.63, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 13.46}
+  loss=0.45 winter_typical cap=5 dhw=1 shipped {'sav': -30.89, 'sek': -57.44, 'deferred': 69.69, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 11.84}
+  loss=0.50 winter_typical cap=5 dhw=1 shipped {'sav': -36.84, 'sek': -68.52, 'deferred': 80.77, 'bkwh': 127.41, 'pkwh': 119.49, 'excess': 7.41, 'end': 10.36}
+RESULT cells_equal_energy=6 count of 8
+RESULT saving_equal_energy_mean=-27.91 %
+RESULT saving_equal_energy_min=-43.86 %
+RESULT saving_equal_energy_max=-14.65 %
+RESULT saving_equal_energy_mean_leave_one_out=-24.72 %
+RESULT saving_flat_min=-70.54 %
+RESULT saving_flat_max=-10.82 %
+RESULT saving_measured_start_min=0.00 %
+RESULT saving_measured_start_max=1.52 %
+RESULT saving_measured_start_flat_min=0.00 %
+RESULT saving_measured_start_flat_max=1.36 %
+RESULT saving_cap14_min=5.30 %
+RESULT saving_cap14_max=36.63 %
+RESULT reference_over_pump_dhw_max=7.41 kWh
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=72.06
+RESULT swapins=0

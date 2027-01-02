@@ -1,0 +1,28 @@
+CASE space_only_pins_off_winter       clip=0 unclip=4/12 max_distort=54679.671 inv=1 top1=1 guess_rank=2->2 obj=80.0779 dropped={'evaluations': 13, 'starts': 2}
+CASE space_only_pins_off_winter       clip=1 unclip=0/12 max_distort=0.000 inv=0 top1=0 guess_rank=2->2 obj=80.0779 dropped={'evaluations': 13, 'starts': 2}
+CASE dhw_pins_off_winter              clip=0 unclip=6/14 max_distort=54415.645 inv=1 top1=0 guess_rank=3->1 obj=115.5416 dropped={'evaluations': 13, 'starts': 4}
+CASE dhw_pins_off_winter              clip=1 unclip=0/14 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=115.5416 dropped={'evaluations': 13, 'starts': 4}
+CASE dhw_pins_on_winter               clip=0 unclip=4/7 max_distort=3616.243 inv=0 top1=0 guess_rank=1->1 obj=86.7286 dropped={'evaluations': 8, 'starts': 2}
+CASE dhw_pins_on_winter               clip=1 unclip=0/7 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=86.7286 dropped={'evaluations': 8, 'starts': 2}
+CASE dhw_caps_extra_winter            clip=0 unclip=0/7 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=89.3739 dropped={'evaluations': 8, 'starts': 2}
+CASE dhw_caps_extra_winter            clip=1 unclip=0/7 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=89.3739 dropped={'evaluations': 8, 'starts': 2}
+CASE dhw_off_steps_winter             clip=0 unclip=0/5 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=109.9415 dropped={'evaluations': 6, 'starts': 2}
+CASE dhw_off_steps_winter             clip=1 unclip=0/5 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=109.9415 dropped={'evaluations': 6, 'starts': 2}
+CASE dhw_pins_off_flat                clip=0 unclip=6/14 max_distort=55305.473 inv=1 top1=0 guess_rank=3->1 obj=108.5198 dropped={'evaluations': 9, 'starts': 4}
+CASE dhw_pins_off_flat                clip=1 unclip=0/14 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=108.5198 dropped={'evaluations': 9, 'starts': 4}
+CASE space_only_pins_off_flat         clip=0 unclip=4/12 max_distort=55906.629 inv=0 top1=0 guess_rank=2->2 obj=100.8683 dropped={'evaluations': 11, 'starts': 2}
+CASE space_only_pins_off_flat         clip=1 unclip=0/12 max_distort=0.000 inv=0 top1=0 guess_rank=2->2 obj=100.8683 dropped={'evaluations': 11, 'starts': 2}
+CASE null_no_pins_space_only          clip=0 unclip=0/6 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=77.3572 dropped={}
+CASE null_no_pins_dhw                 clip=0 unclip=0/7 max_distort=0.000 inv=0 top1=0 guess_rank=1->1 obj=86.7051 dropped={}
+RESULT unclipped_candidates_baseline=24 count
+RESULT unclipped_candidates_perturbed=0 count
+RESULT rank_inversions_baseline=3 count
+RESULT rank_inversions_perturbed=0 count
+RESULT top1_changed_baseline=1 count
+RESULT max_score_distortion_abs=55906.629266 SEK
+RESULT max_budgeted_obj_gain=0.000000 SEK
+RESULT null_no_pins_unclipped=0 count
+RESULT null_no_pins_distort=0.000000 SEK
+RESULT thread_factor=1.0017 ratio
+RESULT load1=54.70 load
+RESULT swapins=0 count

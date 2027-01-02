@@ -1,0 +1,204 @@
+{"house": "1z no tank", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z no tank dhw", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 35 l", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 35 l dhw", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l dhw", "day": "cold", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l valve", "day": "cold", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l valve dhw", "day": "cold", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l set valve", "day": "cold", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l set valve dhw", "day": "cold", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "2z no tank", "day": "cold", "held": 132.6824812557146, "own": 137.08555122439094, "settled": -2.0115624592195007, "saving_sek": -2.3915075094568334}
+{"house": "2z no tank dhw", "day": "cold", "held": 132.6824812557146, "own": 137.08555122439094, "settled": -2.0115624592195007, "saving_sek": -2.3915075094568334}
+{"house": "2z 35 l", "day": "cold", "held": 132.69143447916008, "own": 137.0991916015357, "settled": -2.0172257387173342, "saving_sek": -2.3905313836582796}
+{"house": "2z 35 l dhw", "day": "cold", "held": 132.69143447916008, "own": 137.0991916015357, "settled": -2.0172257387173342, "saving_sek": -2.3905313836582796}
+{"house": "2z 500 l", "day": "cold", "held": 132.75783940983905, "own": 137.18515255907323, "settled": -2.043026600765936, "saving_sek": -2.3842865484682445}
+{"house": "2z 500 l dhw", "day": "cold", "held": 132.75783940983905, "own": 137.18515255907323, "settled": -2.043026600765936, "saving_sek": -2.3842865484682445}
+{"house": "2z 500 l valve", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l valve dhw", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l set valve", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l set valve dhw", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "1z small pump", "day": "cold", "held": 87.2414895243415, "own": 86.84775346006384, "settled": 1.0510418853221544, "saving_sek": -0.6573058210444933}
+{"house": "2z small pump valve", "day": "cold", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762005, "saving_sek": -5.651985732676586}
+{"house": "2z wood tank", "day": "cold", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "2z gas", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z direct slab", "day": "cold", "held": 127.76217438606389, "own": 119.78697159586173, "settled": 12.106575970070248, "saving_sek": -4.131373179868087}
+{"house": "3 groups", "day": "cold", "held": 102.60774992106327, "own": 99.80138404161718, "settled": 4.444897959350713, "saving_sek": -1.6385320799046221}
+{"house": "1z small pump dhw", "day": "cold", "held": 87.2414895243415, "own": 86.84775346006384, "settled": 1.0510418853221544, "saving_sek": -0.6573058210444933}
+{"house": "2z small pump valve dhw", "day": "cold", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762018, "saving_sek": -5.651985732676598}
+{"house": "2z wood tank dhw", "day": "cold", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "2z gas dhw", "day": "cold", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z direct slab dhw", "day": "cold", "held": 127.76217438606389, "own": 119.78697159586173, "settled": 12.106575970070248, "saving_sek": -4.131373179868087}
+{"house": "3 groups dhw", "day": "cold", "held": 102.60774992106327, "own": 99.80138404161718, "settled": 4.444897959350713, "saving_sek": -1.6385320799046221}
+{"house": "2z combi dhw", "day": "cold", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "1z combi dhw", "day": "cold", "held": 111.14167442295354, "own": 107.80182479392951, "settled": 6.169749664075402, "saving_sek": -2.829900035051372}
+{"house": "1z no tank", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z no tank dhw", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z 35 l", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z 35 l dhw", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z 500 l", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z 500 l dhw", "day": "mild", "held": 49.7075865269325, "own": 47.360613950060966, "settled": 3.225952468769166, "saving_sek": -0.8789798918976297}
+{"house": "1z 500 l valve", "day": "mild", "held": 48.808680173546236, "own": 44.230714978417055, "settled": 6.3081326737747245, "saving_sek": -1.7301674786455434}
+{"house": "1z 500 l valve dhw", "day": "mild", "held": 48.808680173546236, "own": 44.230714978417055, "settled": 6.3081326737747245, "saving_sek": -1.7301674786455434}
+{"house": "1z 500 l set valve", "day": "mild", "held": 48.808680173546236, "own": 44.230714978417055, "settled": 6.3081326737747245, "saving_sek": -1.7301674786455434}
+{"house": "1z 500 l set valve dhw", "day": "mild", "held": 48.808680173546236, "own": 44.230714978417055, "settled": 6.3081326737747245, "saving_sek": -1.7301674786455434}
+{"house": "2z no tank", "day": "mild", "held": 56.15582688456507, "own": 56.33981510785493, "settled": 1.1037499210845692, "saving_sek": -1.287738144374428}
+{"house": "2z no tank dhw", "day": "mild", "held": 56.15582688456507, "own": 56.33981510785493, "settled": 1.1037499210845692, "saving_sek": -1.287738144374428}
+{"house": "2z 35 l", "day": "mild", "held": 56.1617646328397, "own": 56.350081132038284, "settled": 1.1009198617690028, "saving_sek": -1.2892363609675879}
+{"house": "2z 35 l dhw", "day": "mild", "held": 56.1617646328397, "own": 56.350081132038284, "settled": 1.1009198617690028, "saving_sek": -1.2892363609675879}
+{"house": "2z 500 l", "day": "mild", "held": 56.20598143389415, "own": 56.41486053366871, "settled": 1.08709194609193, "saving_sek": -1.2959710458664861}
+{"house": "2z 500 l dhw", "day": "mild", "held": 56.20598143389415, "own": 56.41486053366871, "settled": 1.08709194609193, "saving_sek": -1.2959710458664861}
+{"house": "2z 500 l valve", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "2z 500 l valve dhw", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "2z 500 l set valve", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "2z 500 l set valve dhw", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "1z small pump", "day": "mild", "held": 46.96115937236423, "own": 44.569220543685034, "settled": 3.2256038131300637, "saving_sek": -0.8336649844508695}
+{"house": "2z small pump valve", "day": "mild", "held": 53.63883958923854, "own": 48.33947724456389, "settled": 6.34804179200447, "saving_sek": -1.0486794473298149}
+{"house": "2z wood tank", "day": "mild", "held": 55.913224158986324, "own": 47.14649204491215, "settled": 10.254923629137572, "saving_sek": -1.4881915150633986}
+{"house": "2z gas", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "2z direct slab", "day": "mild", "held": 57.354465469695015, "own": 48.17509697711658, "settled": 10.354961519727436, "saving_sek": -1.1755930271490023}
+{"house": "3 groups", "day": "mild", "held": 41.710093864625144, "own": 39.03983553357492, "settled": 3.130434782688652, "saving_sek": -0.46017645163843124}
+{"house": "1z small pump dhw", "day": "mild", "held": 46.96115937236423, "own": 44.569220543685034, "settled": 3.2256038131300637, "saving_sek": -0.8336649844508695}
+{"house": "2z small pump valve dhw", "day": "mild", "held": 53.63883958923854, "own": 48.33947724456389, "settled": 6.34804179200447, "saving_sek": -1.0486794473298149}
+{"house": "2z wood tank dhw", "day": "mild", "held": 55.913224158986324, "own": 47.14649204491215, "settled": 10.254923629137572, "saving_sek": -1.4881915150633986}
+{"house": "2z gas dhw", "day": "mild", "held": 54.55814168569455, "own": 47.358424717834964, "settled": 8.469995478077871, "saving_sek": -1.2702785102182848}
+{"house": "2z direct slab dhw", "day": "mild", "held": 57.354465469695015, "own": 48.17509697711658, "settled": 10.354961519727436, "saving_sek": -1.1755930271490023}
+{"house": "3 groups dhw", "day": "mild", "held": 41.710093864625144, "own": 39.03983553357492, "settled": 3.130434782688652, "saving_sek": -0.46017645163843124}
+{"house": "2z combi dhw", "day": "mild", "held": 55.913224158986324, "own": 47.14649204491215, "settled": 10.254923629137572, "saving_sek": -1.4881915150633986}
+{"house": "1z combi dhw", "day": "mild", "held": 49.18671907397427, "own": 43.735182920552816, "settled": 7.833291211578682, "saving_sek": -2.381755058157231}
+{"house": "1z no tank", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z no tank dhw", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z 35 l", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z 35 l dhw", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z 500 l", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z 500 l dhw", "day": "spring", "held": 13.577279984333252, "own": 11.100471929206533, "settled": 4.419505049536676, "saving_sek": -1.9426969944099568}
+{"house": "1z 500 l valve", "day": "spring", "held": 13.529271282889617, "own": 7.526521051197597, "settled": 7.0053852027518575, "saving_sek": -1.0026349710598375}
+{"house": "1z 500 l valve dhw", "day": "spring", "held": 13.529271282889617, "own": 7.526521051197597, "settled": 7.0053852027518575, "saving_sek": -1.0026349710598375}
+{"house": "1z 500 l set valve", "day": "spring", "held": 13.529271282889617, "own": 7.526521051197597, "settled": 7.0053852027518575, "saving_sek": -1.0026349710598375}
+{"house": "1z 500 l set valve dhw", "day": "spring", "held": 13.529271282889617, "own": 7.526521051197597, "settled": 7.0053852027518575, "saving_sek": -1.0026349710598375}
+{"house": "2z no tank", "day": "spring", "held": 16.678942085635775, "own": 14.48601862501408, "settled": 3.377626129259461, "saving_sek": -1.1847026686377653}
+{"house": "2z no tank dhw", "day": "spring", "held": 16.678942085635775, "own": 14.48601862501408, "settled": 3.377626129259461, "saving_sek": -1.1847026686377653}
+{"house": "2z 35 l", "day": "spring", "held": 16.682910270595276, "own": 14.489087597416425, "settled": 3.3742317226406024, "saving_sek": -1.180409049461752}
+{"house": "2z 35 l dhw", "day": "spring", "held": 16.682910270595276, "own": 14.489087597416425, "settled": 3.3742317226406024, "saving_sek": -1.180409049461752}
+{"house": "2z 500 l", "day": "spring", "held": 16.722045196247077, "own": 14.52055051692869, "settled": 3.357822227749416, "saving_sek": -1.1563275484310291}
+{"house": "2z 500 l dhw", "day": "spring", "held": 16.722045196247077, "own": 14.52055051692869, "settled": 3.357822227749416, "saving_sek": -1.1563275484310291}
+{"house": "2z 500 l valve", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "2z 500 l valve dhw", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "2z 500 l set valve", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "2z 500 l set valve dhw", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "1z small pump", "day": "spring", "held": 12.96757488901813, "own": 10.512764279654764, "settled": 4.436073050926733, "saving_sek": -1.9812624415633682}
+{"house": "2z small pump valve", "day": "spring", "held": 15.532265275809284, "own": 11.103732746221832, "settled": 6.490252078595596, "saving_sek": -2.061719549008144}
+{"house": "2z wood tank", "day": "spring", "held": 17.519202257919524, "own": 8.992317399833098, "settled": 8.422698491138433, "saving_sek": 0.10418636694799233}
+{"house": "2z gas", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "2z direct slab", "day": "spring", "held": 20.575225676877103, "own": 10.363905889380014, "settled": 8.445235070255979, "saving_sek": 1.7660847172411103}
+{"house": "3 groups", "day": "spring", "held": 9.070774030016153, "own": 7.9490892142747125, "settled": 2.109890109894761, "saving_sek": -0.9882052941533201}
+{"house": "1z small pump dhw", "day": "spring", "held": 12.96757488901813, "own": 10.512764279654764, "settled": 4.436073050926733, "saving_sek": -1.9812624415633682}
+{"house": "2z small pump valve dhw", "day": "spring", "held": 15.532265275809284, "own": 11.103732746221832, "settled": 6.490252078595596, "saving_sek": -2.061719549008144}
+{"house": "2z wood tank dhw", "day": "spring", "held": 17.519202257919524, "own": 8.992317399833098, "settled": 8.422698491138433, "saving_sek": 0.10418636694799233}
+{"house": "2z gas dhw", "day": "spring", "held": 17.055024048152827, "own": 10.892878555052137, "settled": 6.983222846432611, "saving_sek": -0.8210773533319209}
+{"house": "2z direct slab dhw", "day": "spring", "held": 20.575225676877103, "own": 10.363905889380014, "settled": 8.445235070255979, "saving_sek": 1.7660847172411103}
+{"house": "3 groups dhw", "day": "spring", "held": 9.070774030016153, "own": 7.9490892142747125, "settled": 2.109890109894761, "saving_sek": -0.9882052941533201}
+{"house": "2z combi dhw", "day": "spring", "held": 17.519202257919524, "own": 8.992317399833098, "settled": 8.422698491138433, "saving_sek": 0.10418636694799233}
+{"house": "1z combi dhw", "day": "spring", "held": 14.078541580541302, "own": 6.695343992585667, "settled": 7.657930807759238, "saving_sek": -0.2747332198036032}
+{"house": "1z no tank", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z no tank dhw", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z 35 l", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z 35 l dhw", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z 500 l", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z 500 l dhw", "day": "flat", "held": 89.650301945111, "own": 89.36124919825858, "settled": 1.0511427228604813, "saving_sek": -0.7620899760080615}
+{"house": "1z 500 l valve", "day": "flat", "held": 91.18420714727793, "own": 86.6604244108961, "settled": 5.806932321876308, "saving_sek": -1.283149585494475}
+{"house": "1z 500 l valve dhw", "day": "flat", "held": 91.18420714727793, "own": 86.6604244108961, "settled": 5.806932321876308, "saving_sek": -1.283149585494475}
+{"house": "1z 500 l set valve", "day": "flat", "held": 91.18420714727793, "own": 86.6604244108961, "settled": 5.806932321876308, "saving_sek": -1.283149585494475}
+{"house": "1z 500 l set valve dhw", "day": "flat", "held": 91.18420714727793, "own": 86.6604244108961, "settled": 5.806932321876308, "saving_sek": -1.283149585494475}
+{"house": "2z no tank", "day": "flat", "held": 107.25925173555582, "own": 109.16437593462075, "settled": -2.6599173014472735, "saving_sek": 0.7547931023823446}
+{"house": "2z no tank dhw", "day": "flat", "held": 107.25925173555582, "own": 109.16437593462075, "settled": -2.6599173014472735, "saving_sek": 0.7547931023823446}
+{"house": "2z 35 l", "day": "flat", "held": 107.26973672366839, "own": 109.17722705927133, "settled": -2.667405935493996, "saving_sek": 0.7599155998910523}
+{"house": "2z 35 l dhw", "day": "flat", "held": 107.26973672366839, "own": 109.17722705927133, "settled": -2.667405935493996, "saving_sek": 0.7599155998910523}
+{"house": "2z 500 l", "day": "flat", "held": 107.3442852940037, "own": 109.25670629029881, "settled": -2.7015227778723117, "saving_sek": 0.7891017815772003}
+{"house": "2z 500 l dhw", "day": "flat", "held": 107.3442852940037, "own": 109.25670629029881, "settled": -2.7015227778723117, "saving_sek": 0.7891017815772003}
+{"house": "2z 500 l valve", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "2z 500 l valve dhw", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "2z 500 l set valve", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "2z 500 l set valve dhw", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "1z small pump", "day": "flat", "held": 71.45974707588567, "own": 70.59242605173648, "settled": 1.3898074516656584, "saving_sek": -0.5224864275164669}
+{"house": "2z small pump valve", "day": "flat", "held": 72.0, "own": 63.28654271789921, "settled": 13.426695751090252, "saving_sek": -4.713238468989461}
+{"house": "2z wood tank", "day": "flat", "held": 107.82020399727608, "own": 93.3669791844604, "settled": 15.525933259194069, "saving_sek": -1.0727084463783925}
+{"house": "2z gas", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "2z direct slab", "day": "flat", "held": 107.44664315170581, "own": 92.54482710194483, "settled": 16.00869549761355, "saving_sek": -1.1068794478525703}
+{"house": "3 groups", "day": "flat", "held": 79.21252471121002, "own": 73.78084881550794, "settled": 5.877551020629041, "saving_sek": -0.4458751249269559}
+{"house": "1z small pump dhw", "day": "flat", "held": 71.45974707588567, "own": 70.59242605173648, "settled": 1.3898074516656584, "saving_sek": -0.5224864275164669}
+{"house": "2z small pump valve dhw", "day": "flat", "held": 72.0, "own": 63.28654271789921, "settled": 13.426695751090271, "saving_sek": -4.713238468989481}
+{"house": "2z wood tank dhw", "day": "flat", "held": 107.82020399727608, "own": 93.3669791844604, "settled": 15.525933259194069, "saving_sek": -1.0727084463783925}
+{"house": "2z gas dhw", "day": "flat", "held": 106.09558255622761, "own": 96.10186937325142, "settled": 10.821591126977035, "saving_sek": -0.827877944000841}
+{"house": "2z direct slab dhw", "day": "flat", "held": 107.44664315170581, "own": 92.54482710194483, "settled": 16.00869549761355, "saving_sek": -1.1068794478525703}
+{"house": "3 groups dhw", "day": "flat", "held": 79.21252471121002, "own": 73.78084881550794, "settled": 5.877551020629041, "saving_sek": -0.4458751249269559}
+{"house": "2z combi dhw", "day": "flat", "held": 107.82020399727608, "own": 93.3669791844604, "settled": 15.525933259194069, "saving_sek": -1.0727084463783925}
+{"house": "1z combi dhw", "day": "flat", "held": 91.7592466020034, "own": 85.13149877352697, "settled": 8.158346663240202, "saving_sek": -1.5305988347637722}
+{"house": "1z no tank", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z no tank dhw", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 35 l", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 35 l dhw", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l dhw", "day": "tariff", "held": 110.06242286363238, "own": 110.06291410481886, "settled": 0.794926684163239, "saving_sek": -0.7954179253497198}
+{"house": "1z 500 l valve", "day": "tariff", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l valve dhw", "day": "tariff", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l set valve", "day": "tariff", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "1z 500 l set valve dhw", "day": "tariff", "held": 110.24089941806432, "own": 108.27891343405247, "settled": 4.391492568418958, "saving_sek": -2.429506584407111}
+{"house": "2z no tank", "day": "tariff", "held": 132.6824812557146, "own": 137.08555122439094, "settled": -2.0115624592195007, "saving_sek": -2.3915075094568334}
+{"house": "2z no tank dhw", "day": "tariff", "held": 132.6824812557146, "own": 137.08555122439094, "settled": -2.0115624592195007, "saving_sek": -2.3915075094568334}
+{"house": "2z 35 l", "day": "tariff", "held": 132.69143447916008, "own": 137.0991916015357, "settled": -2.0172257387173342, "saving_sek": -2.3905313836582796}
+{"house": "2z 35 l dhw", "day": "tariff", "held": 132.69143447916008, "own": 137.0991916015357, "settled": -2.0172257387173342, "saving_sek": -2.3905313836582796}
+{"house": "2z 500 l", "day": "tariff", "held": 132.75783940983905, "own": 137.18515255907323, "settled": -2.043026600765936, "saving_sek": -2.3842865484682445}
+{"house": "2z 500 l dhw", "day": "tariff", "held": 132.75783940983905, "own": 137.18515255907323, "settled": -2.043026600765936, "saving_sek": -2.3842865484682445}
+{"house": "2z 500 l valve", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l valve dhw", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l set valve", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z 500 l set valve dhw", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "1z small pump", "day": "tariff", "held": 87.2414895243415, "own": 86.84775346006384, "settled": 1.0510418853221544, "saving_sek": -0.6573058210444933}
+{"house": "2z small pump valve", "day": "tariff", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762005, "saving_sek": -5.651985732676586}
+{"house": "2z wood tank", "day": "tariff", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "2z gas", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z direct slab", "day": "tariff", "held": 127.76217438606389, "own": 119.78697159586173, "settled": 12.106575970070248, "saving_sek": -4.131373179868087}
+{"house": "3 groups", "day": "tariff", "held": 102.60774992106327, "own": 99.80138404161718, "settled": 4.444897959350713, "saving_sek": -1.6385320799046221}
+{"house": "1z small pump dhw", "day": "tariff", "held": 87.2414895243415, "own": 86.84775346006384, "settled": 1.0510418853221544, "saving_sek": -0.6573058210444933}
+{"house": "2z small pump valve dhw", "day": "tariff", "held": 87.575, "own": 83.07304707091458, "settled": 10.153938661762018, "saving_sek": -5.651985732676598}
+{"house": "2z wood tank dhw", "day": "tariff", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "2z gas dhw", "day": "tariff", "held": 130.6646811783976, "own": 125.56950021446544, "settled": 8.183828289776383, "saving_sek": -3.0886473258442315}
+{"house": "2z direct slab dhw", "day": "tariff", "held": 127.76217438606389, "own": 119.78697159586173, "settled": 12.106575970070248, "saving_sek": -4.131373179868087}
+{"house": "3 groups dhw", "day": "tariff", "held": 102.60774992106327, "own": 99.80138404161718, "settled": 4.444897959350713, "saving_sek": -1.6385320799046221}
+{"house": "2z combi dhw", "day": "tariff", "held": 128.74234888912557, "own": 120.179451150609, "settled": 11.741487027265515, "saving_sek": -3.178589288748947}
+{"house": "1z combi dhw", "day": "tariff", "held": 111.14167442295354, "own": 107.80182479392951, "settled": 6.169749664075402, "saving_sek": -2.829900035051372}
+{"house": "1z no tank", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z no tank dhw", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z 35 l", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z 35 l dhw", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z 500 l", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z 500 l dhw", "day": "negative", "held": 2.5129230872262944, "own": 0.8798728375417104, "settled": 1.7685938355079887, "saving_sek": -0.13554358582340464}
+{"house": "1z 500 l valve", "day": "negative", "held": 2.5846218264935636, "own": 0.1416087105192293, "settled": 2.623824073456591, "saving_sek": -0.18081095748225673}
+{"house": "1z 500 l valve dhw", "day": "negative", "held": 2.5846218264935636, "own": 0.1416087105192293, "settled": 2.623824073456591, "saving_sek": -0.18081095748225673}
+{"house": "1z 500 l set valve", "day": "negative", "held": 2.5846218264935636, "own": 0.1416087105192293, "settled": 2.623824073456591, "saving_sek": -0.18081095748225673}
+{"house": "1z 500 l set valve dhw", "day": "negative", "held": 2.5846218264935636, "own": 0.1416087105192293, "settled": 2.623824073456591, "saving_sek": -0.18081095748225673}
+{"house": "2z no tank", "day": "negative", "held": 2.6402744763914416, "own": 1.3484399811198597, "settled": 1.4194989413864005, "saving_sek": -0.12766444611481864}
+{"house": "2z no tank dhw", "day": "negative", "held": 2.6402744763914416, "own": 1.3484399811198597, "settled": 1.4194989413864005, "saving_sek": -0.12766444611481864}
+{"house": "2z 35 l", "day": "negative", "held": 2.64135325792505, "own": 1.351629567477676, "settled": 1.4179460295837614, "saving_sek": -0.12822233913638748}
+{"house": "2z 35 l dhw", "day": "negative", "held": 2.64135325792505, "own": 1.351629567477676, "settled": 1.4179460295837614, "saving_sek": -0.12822233913638748}
+{"house": "2z 500 l", "day": "negative", "held": 2.6498378424225573, "own": 1.376080093543074, "settled": 1.4089859644195573, "saving_sek": -0.13522821554007391}
+{"house": "2z 500 l dhw", "day": "negative", "held": 2.6498378424225573, "own": 1.376080093543074, "settled": 1.4089859644195573, "saving_sek": -0.13522821554007391}
+{"house": "2z 500 l valve", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "2z 500 l valve dhw", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "2z 500 l set valve", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "2z 500 l set valve dhw", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "1z small pump", "day": "negative", "held": 2.513509278107176, "own": 0.8918925235238541, "settled": 1.7930967492512588, "saving_sek": -0.17147999466793684}
+{"house": "2z small pump valve", "day": "negative", "held": 2.667540329929623, "own": 0.7603892475812499, "settled": 2.358892888124555, "saving_sek": -0.45174180577618217}
+{"house": "2z wood tank", "day": "negative", "held": 3.0215739328024656, "own": 0.30679403830182367, "settled": 2.936373085688504, "saving_sek": -0.22159319118786192}
+{"house": "2z gas", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "2z direct slab", "day": "negative", "held": 3.932205295867367, "own": 0.35664559583584876, "settled": 3.048458974702458, "saving_sek": 0.5271007253290603}
+{"house": "3 groups", "day": "negative", "held": 1.464354552413769, "own": 0.8747804109284485, "settled": 0.6708074534315244, "saving_sek": -0.08123331194620376}
+{"house": "1z small pump dhw", "day": "negative", "held": 2.513509278107176, "own": 0.8918925235238541, "settled": 1.7930967492512588, "saving_sek": -0.17147999466793684}
+{"house": "2z small pump valve dhw", "day": "negative", "held": 2.667540329929623, "own": 0.7603892475812499, "settled": 2.358892888124555, "saving_sek": -0.45174180577618217}
+{"house": "2z wood tank dhw", "day": "negative", "held": 3.0215739328024656, "own": 0.30679403830182367, "settled": 2.936373085688504, "saving_sek": -0.22159319118786192}
+{"house": "2z gas dhw", "day": "negative", "held": 2.9524458754103415, "own": 0.6236208518665582, "settled": 2.4982450580795845, "saving_sek": -0.16942003453580146}
+{"house": "2z direct slab dhw", "day": "negative", "held": 3.932205295867367, "own": 0.35664559583584876, "settled": 3.048458974702458, "saving_sek": 0.5271007253290603}
+{"house": "3 groups dhw", "day": "negative", "held": 1.464354552413769, "own": 0.8747804109284485, "settled": 0.6708074534315244, "saving_sek": -0.08123331194620376}
+{"house": "2z combi dhw", "day": "negative", "held": 3.0215739328024656, "own": 0.30679403830182367, "settled": 2.9363730856885, "saving_sek": -0.22159319118785792}
+{"house": "1z combi dhw", "day": "negative", "held": 2.7647123918805305, "own": 0.0, "settled": 2.784114758689884, "saving_sek": -0.019402366809353477}

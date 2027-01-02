@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py", line 144, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py", line 124, in main
+    r = _measure_case(pp, wp, pl, h, hr, args.perturb_apply_survival)
+  File "dev/audit/rounds/round13/D0/s3-twin/finding_deferred_survival.py", line 68, in _measure_case
+    tc_fn, _ = opt._terminal_cost(pr, ot, solar_gains)
+    ^^^^^^^^
+TypeError: cannot unpack non-iterable function object
