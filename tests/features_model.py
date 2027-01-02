@@ -17676,7 +17676,6 @@ _ll_least = [_ll_fab.StandbyDecay(0.25, 5.0).fold(0.3, 20.0 + end + 0.05, 20.0 +
 R.check("D2-s4-02: a fall ending at the least useful difference is read, one under it is not",
         _ll_least[0] is not None and _ll_least[1] is None, f"{_ll_least}")
 
-# --- R13-SEAM-LEARN-EVIDENCE: what an interval is evidence of, and for whom ----------------------------------
 R.section("R13-SEAM-LEARN-EVIDENCE: one answer per interval, marks between reads, one row per learner, the count rule")
 
 
@@ -17737,7 +17736,7 @@ R.check("D12-s3-01: a charge under an idle plan is booked as hot water; null con
 def _le_late(ends, late, every=5, heard=False):
     """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``,
     ``heard``: the mode's words tell of it."""
-    heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)  # noqa: E731
+    heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)
     words = ((ends - 4, _la_he.DHW), (ends - 0.1, _la_he.SPACE)) if heard and ends else ()
     return _le_meter((ends - 0.1,) if ends else (), every, heard=words, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
@@ -17753,7 +17752,7 @@ R.check("a clock set back a year leaves a mode entity that flaps at every read a
 
 def _le_seen(late, back=0, begins=120, rest=0, every=5):
     """The same house with 20 minutes of a 6 kW charge the mode names, 2 kW of space heat on either side, the pump at rest to ``rest``."""
-    heat = lambda t: 100.0 + 2.0 * max(0, t - rest - min(20, max(0, t - begins))) / 60.0 + 6.0 * min(20, max(0, t - begins)) / 60.0  # noqa: E731
+    heat = lambda t: 100.0 + 2.0 * max(0, t - rest - min(20, max(0, t - begins))) / 60.0 + 6.0 * min(20, max(0, t - begins)) / 60.0
     return _le_meter((), every, charge=(begins, begins + 20), back=back, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
 
@@ -17766,8 +17765,8 @@ R.check("a charge the mode names keeps every span its figure, however late the c
 def _le_rested(rest_h, charge_kw, every):
     """Space heat read over ten hours, kWh: 2 kW, then a rest the mode entity does not show, then an hour's charge it names, and so on."""
     part = rest_h + 3.0
-    made = lambda h: 2.0 * min(2.0, h) + charge_kw * max(0.0, h - 2.0 - rest_h)  # noqa: E731
-    heat = lambda t: 100.0 + (t / 60.0 // part) * made(part) + made(t / 60.0 % part)  # noqa: E731
+    made = lambda h: 2.0 * min(2.0, h) + charge_kw * max(0.0, h - 2.0 - rest_h)
+    heat = lambda t: 100.0 + (t / 60.0 // part) * made(part) + made(t / 60.0 % part)
     m, kwh, changed = _la_he.HeatEnergyMeter(), 0.0, -600
     for t in range(0, 601, every):
         on_tank = t / 60.0 % part >= 2.0 + rest_h
@@ -17790,7 +17789,7 @@ _le_long = _le_meter(range(13, 2900, 60), 30, until=2880)[0]
 R.check("the duty's history stays as short as what its readers ask for", len(_le_long.dwell.segments) <= 12, f"{len(_le_long.dwell.segments)}")
 
 _LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
-_le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
+_le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}
 R.check("an interval nobody saw teaches no learner of space heat and ends no experiment, which a charge nobody asked for does; null control, one the plan alone describes teaches them all",
         _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set()
         and _le_kinds(_la_lf.Facts(), _la_lf.Evidence(unplanned_charge=True)) == {*_LE_SPACE, _la_lf.Sample.EXPERIMENT})
@@ -17812,7 +17811,7 @@ def _le_supply(**facts):
     return learners_of(c).flow_bias.samples - before
 
 
-from heatpump_optimizer import thermal_learning as _la_tl  # noqa: E402
+from heatpump_optimizer import thermal_learning as _la_tl
 
 _le_sup = [_le_supply(**facts) for facts in ({}, {"defrosting": True}, {"defrosted": True}, {"ventilation": True}, {"room_source_releasing": True})]
 R.check("the supply read during a defrost or just after one is no figure of the heat curve; an open window refuses it as before and a stove that is accounted for "
@@ -17855,7 +17854,6 @@ R.check("D7-s2-03: a state a read found since the sample opened refuses it, and 
 
 
 def _le_told(*spans):
-    """Whether a fault told as ``spans``, minutes each, refuses the half hour around them."""
     marks = _la_lf.Stood()
     marks.observe(_le_at(0), ())
     for began, ended in spans:
@@ -17907,7 +17905,7 @@ def _le_heard(entity, old, new, **cfg):
     c = _la_coord(entry_id="le", **{**_LE_SLOTS, **cfg})
     c._external_heat.config = c._external_heat_config()
     at = _le_at(20)
-    def state(raw):  # noqa: E306
+    def state(raw):
         if raw is not None:
             raw = FakeState(raw, attributes={"options": ["Heat", "Cool"]})
             raw.last_changed = _le_at(15)
@@ -17954,7 +17952,7 @@ def _le_words_heard(words, heard=True, late=0, **slot):
     (key, entity), first = next(iter(slot.items())), words[0][1]
     c = _la_coord(entry_id="le_word", **slot)
     m, state = _la_he.meter_of(c), None
-    def read(at, minutes, raw):  # noqa: E306
+    def read(at, minutes, raw):
         since = _le_at(minutes)
         if key == _la_c.CONF_HEAT_PUMP_DUTY_ENTITY:
             m.observe_mode(at, None, False, None, _la_ps.pump_mode.served_duty(raw), since)
@@ -18090,9 +18088,8 @@ def _le_experiment(event, stands):
 _le_exp = {(event, stands): _le_experiment(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True))}
 R.check("... nor does it end a running experiment, which one that a read finds does", _le_exp == {(None, False): [None], ("pump_offline", False): [None], ("pump_offline", True): ["pump_offline"]}, f"{_le_exp}")
 
-from heatpump_optimizer import zone_learning as _la_zl  # noqa: E402
+from heatpump_optimizer import zone_learning as _la_zl
 
-# One row per learner: every sensor a value was fitted on voids it, and only it.
 _LE_REPLAY = {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture"}
 _LE_COP = {"cop_scale", "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"}
 _LE_EMITTER = {"emitter_output", "emitter_evidence"}
@@ -18137,13 +18134,11 @@ R.check("... and a replaced power meter the draw record, the defrost derate and 
 
 
 def _le_asks():
-    """Per learner, the sensors its folds ask the freeze about that its row does not name."""
     import ast
     import inspect
     folds = {"house": ("_replay_gate", "_async_learn_house"), "solar": ("_fold_aperture",), "curve": ("track_comfort",), "cop": ("_fold_cop",), "buffer": ("async_learn_buffer",),
              "emitter": ("_async_learn_emitters",), "flow": ("fold_flow_lift",), "defrost": ("_record_accuracy",)}
     shared = {_la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"flow"}, _la_c.CONF_DHW_TEMP_ENTITY: {"flow"}, _la_c.CONF_POWER_ENTITY: {"flow"}, _la_c.CONF_INDOOR_TEMP_ENTITY: {"defrost"}}
-    # the tank's leaves have rows of their own; the room is the accuracy record's
     found, missing = 0, {}
     defs = {n.name: n for mod in (_la_tl, _la_cm) for n in ast.walk(ast.parse(inspect.getsource(mod))) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     for row, names in folds.items():
@@ -18181,7 +18176,6 @@ R.check("... over a save and a start: a replaced heat meter starts the house los
 
 
 def _le_history(**new):
-    """(room band, drift days, the evidence date moved, draw samples, rows of history) after a reload with ``new`` sensors."""
     old = _la_coord(entry_id="le_acc")
     old._accuracy.lead_sigma, old._accuracy.lead_counts = {1.0: 0.4}, {1.0: 9}
     old._accuracy.drift.note(_LA_T0.date(), 12.0, 0.3)
@@ -18199,9 +18193,7 @@ R.check("a new room sensor starts the room band, the drift days and the evidence
         _le_acc == [(True, True, False, 20, 1), (False, False, True, 20, 1), (True, True, False, 0, 1)], f"{_le_acc}")
 
 
-# The count rule.
 def _le_loaded(count):
-    """Each counted scalar as the store loads it, its own count being ``count`` ("none": absent)."""
     c = _la_coord(entry_id="le_count")
     L = learners_of(c)
     doc = {**L.payload(), "house_heat_loss_scale": 1.3, "lower_floor_loss_ratio": 1.2, "cop_scale": 1.1, "buffer_cooling_rate": 0.9}
@@ -18244,7 +18236,6 @@ learners_of(_le_weightless).adopt_house(1.4, 0.0)
 
 
 def _le_refits(samples):
-    """The count behind a house loss the drift advisor's refit replaced on request, ``samples`` before."""
     c = _la_coord(entry_id="le_refit")
     c.async_request_refresh = _la_mock.AsyncMock()
     learners_of(c).house_heat_loss_samples = samples
@@ -18258,13 +18249,11 @@ R.check("a refit the household accepted is counted once where nothing was, and k
 R.check("a house loss an experiment settled is counted, or the next start would drop it; one of no weight is not",
         (learners_of(_le_hand).house_heat_loss_samples, learners_of(_le_weightless).house_heat_loss_samples) == (1, 0))
 
-# The bounded step.
 _le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (113, 0.5), (114, 0.5), (114, 1.5), (400, 0.25), (400, 6.0))]
 R.check("D7-s2-02: a settled loss may be pulled by three tenths an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.15, 0.45, 0.075, 0.5] and round(_la_fab.loss_trust(50, 0.5, _la_fab.house_loss_confidence(50)), 9) == 0.15, f"{_le_trust}")
 
 
 def _le_draught(samples):
-    """How far one dark half hour that lost 0.4 K more than modelled moves a house loss with ``samples`` behind it."""
     c = _la_coord(entry_id="le_dra")
     L, st = learners_of(c), c._ctx._current_state
     st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, 0.0
@@ -18286,7 +18275,6 @@ R.check("... and the house learner's own fold obeys it", _le_moves == [(0.01, 1)
 
 
 def _le_zone(samples):
-    """How far one half hour of a strong draught moves a group's ratio with ``samples`` behind it."""
     zone = _la_zl.SplitZone("g", 0.05, 2.0)
     cold, modelled, seen = (_la_tm.ThermalState(room_temperature=21.0, outdoor_temperature=0.0, lower_floor_temperature=t) for t in (21.0, 21.0, 20.6))
     return [round(split.ratio - 1.0, 6) for _, split, _, _ in _la_zl.fold_splits([zone], {"g": _la_zl.Split(1.0, samples)}, 1.0, cold, seen, modelled, 0.5)]
@@ -18296,7 +18284,6 @@ _le_zones = [_le_zone(n) for n in (0, 227, 228)]
 R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.003]], f"{_le_zones}")
 
 
-# The small ones.
 def _le_humid(*rows):
     c = _la_coord(entry_id="le_hum")
     c._weather_forecast = [{"humidity": h, **({} if at is None else {"datetime": _le_at(at).isoformat()})} for h, at in rows]
@@ -18315,7 +18302,6 @@ R.check("D12-s3-71: an on/off compressor's frequency is not written, and the ins
 
 
 def _le_leaves(before, after):
-    """Hot-water promises still to be scored after a cycle resolves ``before`` into ``after``."""
     c = _la_coord(entry_id="le_away")
     c._away_state = _la_replace(c._away_state, active=before)
     c._dhw_accuracy.note_lead_prediction(_le_at(60), 1.0, 50.0)
@@ -18324,7 +18310,7 @@ def _le_leaves(before, after):
     return len(c._dhw_accuracy.lead_pending)
 
 
-from dataclasses import replace as _la_replace  # noqa: E402
+from dataclasses import replace as _la_replace
 
 _le_away = {(a, b): _le_leaves(a, b) for a in (False, True) for b in (False, True)}
 R.check("D7-s2-76: the hot-water promises made for the other kind of day are dropped on leaving and on coming home; null control, a day that stays as it was keeps them",
@@ -18332,7 +18318,6 @@ R.check("D7-s2-76: the hot-water promises made for the other kind of day are dro
 
 
 def _le_settles(facts):
-    """Defrost settlements of one closed interval."""
     c, seen = _la_coord(entry_id="le_def"), []
     _la_dt.freeze(_LA_T0)
     c._pending_prediction = {"when": _le_at(-30), "power": 3.0, "split": (3.0, 0.0), "space_power": 3.0, "outdoor": 1.0}
@@ -18348,7 +18333,6 @@ R.check("D7-s2-74: no defrost is settled on an outdoor reading nobody took, nor 
 
 
 def _le_comfort(two, dead):
-    """Why the heat-curve learner's sample is refused, the lower floor's sensor ``dead`` or read."""
     c, asked = _la_coord(entry_id="le_cur", **_LA_ON, **({"two_zone_mode": "on", _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.low"} if two else {})), []
     L, real = learners_of(c), learners_of(c)._ports.frozen
     L._ports = _la_replace(L._ports, frozen=lambda *k, **kw: asked.append(real(*k, **kw)) or asked[-1])
@@ -18357,7 +18341,7 @@ def _le_comfort(two, dead):
     return asked
 
 
-from heatpump_optimizer import thermal_learning as _la_tl  # noqa: E402
+from heatpump_optimizer import thermal_learning as _la_tl
 
 _le_cur = [_le_comfort(*case) for case in ((True, True), (True, False), (False, True))]
 R.check("D7-s2-75: in a house of two zones the heat curve learns nothing while the lower floor's sensor is silent; null controls, a read one, and a house of one zone",
