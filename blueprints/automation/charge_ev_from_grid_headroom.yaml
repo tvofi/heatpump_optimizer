@@ -15,7 +15,9 @@ blueprint:
     as 11 kW, so a smaller charger on a small fuse waits for more room than
     it needs, or never starts. A notification says so when that is why the
     charger is not started. The charger is started as the room opens: if it
-    is already open when the automation is saved, switch it on once.
+    is already open when the automation is saved, switch it on once. Use one
+    charger per headroom sensor: two chargers on one sensor start together and
+    can take more than the room.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml

@@ -124,7 +124,8 @@ loaded entry fails with a validation error rather than doing nothing (see
 While an `apply_manual_plan` override is active, the plan sensors carry a
 `manual_override` attribute with when it was applied (`created_at`) and when it
 ends (`expires_at`); the attribute is null otherwise. This fires a notification
-when one appears, and again only when another override replaces it. A solve that
+when one appears, and again when another override replaces it. Switching the
+optimizer off and back on also announces the same override again. A solve that
 releases a slot changes the attribute too, and a reload makes the sensor
 unavailable for a moment, so the condition compares the override's own identity:
 
