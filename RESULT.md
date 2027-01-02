@@ -1,17 +1,19 @@
 INCOMPLETE
 
 R13-HONEST-SAVING, second reader from the home's side, at 13a949ad933225ae8087d3ebfe8305271449060c against origin/main 33fe6194ce.
-Points 1 to 5 were run through the product's own functions at both commits. No suite, gate or mutation table was run.
+Points 1, 3 and 5 were run through the product's own functions at both commits, 2 and 4 on the branch, where the parts are new. No suite, gate or mutation table was run.
 
 ## Findings, by weight
-1. **A plain thermostat is paid a large saving in sunny spring weather.** origin/main has it in the total; this change names it "Less electricity" and "Cheaper hours".
-   - Run: the golden test house follows the product's own thermostat rule from its own room, 30 equal days in April, re-planned every hour, fee 0.8, "space" booked. Every part should be 0.00.
-   - Shoulder weather, sun to 420 W/m2: saving 233.06 of a baseline of 527.83 (cheaper hours 78.25, less electricity 173.45, warmer rooms -18.64). Same total on origin/main. Half that sun: 16.52 of 552.99. No sun: 8.92 of 808.54. Winter, no sun: 27.68 of 4386.51.
-   - Cause: optimizer.py:5876 seats the reference at the target at every plan (_thermostat_held_state, 1082), so it never keeps the sun's heat. It books 10.16 kWh a day where the same thermostat buys 7.18. Started from the real room it books 7.18 and the saving is 0.00.
+1. **A plain thermostat is paid a saving in sunny spring weather.** origin/main has it in the total; this change names it "Less electricity" and "Cheaper hours".
+   - Run: the golden test house follows the product's own thermostat rule from its own room, one April day repeated, fee 0.8, "space" booked. Every part should be 0.00.
+   - Shoulder weather, sun to 420 W/m2, re-planned every quarter, 10 days: saving 35.41 of a baseline of 133.67 (cheaper hours 21.45, less electricity 20.17, warmer rooms -6.21).
+   - The same re-planned every hour, 30 days: 233.06 of 527.83 (78.25, 173.45, -18.64), the same total on origin/main. So the size follows how often the house re-plans. How often a real home does was not checked.
+   - Also hourly, 30 days: half that sun 16.52 of 552.99, no sun 8.92 of 808.54, winter without sun 27.68 of 4386.51.
+   - Cause: optimizer.py:5876 seats the reference at the target at every plan (_thermostat_held_state, 1082), so it never keeps the sun's heat. It books 8.02 kWh a day (quarter) or 10.16 (hour) where the same thermostat buys 7.18. Started from the real room, hourly, it books 7.18 and the saving is 0.00.
    - Should: the reference carries its own room from plan to plan. Starting it from the real room is no fix, a preheated house would then hide its own saving. This is a design question beyond this group; until then docs/dashboard-card.md:601 promises more than the number holds.
-   - Limits: one test house, one sunny day repeated, one price shape. Re-planned every quarter, 10 days: the thermostat bought 7.18 kWh a day, the reference booked 8.02; row: baseline_sek 133.67, actual_sek 98.26, savings_sek 35.41, cheaper_hours_sek 21.45, less_energy_sek 20.17, cooler_rooms_sek -6.21, comfort_sek -6.21, stored_heat_sek -0.00
+   - Limits: one test house, one sunny day repeated, one price shape. Correction: the note sent to the builder gives the hourly figures without saying they are hourly; the quarter's are the more careful ones.
 2. **"Warmer rooms" is still charged for the sun's heat in spring (H1 of the first review, closed for summer only). New on this branch, blocking in my view.**
-   - Run: as above with the reference started from the real room, so pump and thermostat are the same to the cent and the saving is 0.00. The parts still read warmer rooms -18.64 and less electricity +18.64.
+   - Run: as above, hourly, with the reference started from the real room, so pump and thermostat are the same to the cent and the saving is 0.00. The parts still read warmer rooms -18.64 and less electricity +18.64. The line does not follow the pace: -6.21 in 10 days by the quarter, -18.64 in 30 by the hour.
    - Lines: zone_solver.py:539-541 charges a room above target at its steady need, whatever warmed it. ledger.py:946 caps that by the room heat bought, here 294.77, so the cap does not bind.
    - Should: both parts 0.00. The new checks cannot see it: they feed the kW in by hand, and none runs a house.
 3. **An open month multiplies the stored-heat line to a whole month, though it is a level and not a flow.** In the total on origin/main; a line of its own here.
@@ -23,7 +25,7 @@ Points 1 to 5 were run through the product's own functions at both commits. No s
 5. **A wrong clock: #5490 is closed for a clock that reads one other month and returns.** Run, three cases remain:
    - One settlement under a clock 400 days ahead: ledger.py:1217 freezes the open month's receipt for good, 100 where the month billed 200. Same on origin/main.
    - Two other months in a row (31 January, 1 February, back in December): December books a peak of 1.0, not 7.0, as before the change. tariff.py:286 holds one month.
-   - A clock in October: October's booked fee falls from 7.0 to 2.0, both commits. Its frozen receipt stands.
+   - A clock in October: October's booked fee falls from 7.0 to 2.0, both commits. Its frozen receipt stands (by reading).
 6. Notes: hourly_plans.py and summer_month.py of the first review book no "space" line, so at this head they show cooler rooms at 0 or above in any house; a 0 there proves nothing. With "Show scenario" on, the scenario note stands below the parts table.
 
 ## The roster's findings and carries
