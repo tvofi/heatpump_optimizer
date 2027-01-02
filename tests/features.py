@@ -87667,12 +87667,12 @@ R.check(
     "save carries; "
     "null controls: a derate under the narrowed limit passes, a save touching "
     "neither band key is not judged on the stored pair, and min above max is "
-    "still named as such",
+    "named as such on the field the page shows (#4423)",
     _pl_pre({"heat_pump_max_power": 2.0}, _pl_stored) == {"base": "partload_derate_above_limit"}
     and _pl_pre({"heat_pump_min_power": 4.0}, _pl_stored) == {"base": "partload_derate_above_limit"}
     and _pl_pre({"heat_pump_max_power": 2.0}, {**_pl_stored, _PL_KEY: 0.30}) == {}
     and _pl_pre({"heat_pump_cop_nominal": 3.0}, {**_pl_stored, **_pl_narrow}) == {}
-    and _pl_pre({"heat_pump_max_power": 0.5}, _pl_stored) == {"base": "min_power_above_max"},
+    and _pl_pre({"heat_pump_max_power": 0.5}, _pl_stored) == {"heat_pump_max_power": "min_power_above_max"},
     f"max 5->2: {_pl_pre({'heat_pump_max_power': 2.0}, _pl_stored)}",
 )
 
