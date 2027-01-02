@@ -2,7 +2,7 @@ Fix review: request-changes 8f403f067946546f05120d521fa65a422a21c96e
 R13-SEAM-WRITE-DOOR, final review, round 1 of the frozen head. Base 4989674191b5. Instruments in `harness/` are the reviewer's own; `rig.py` extends the hung-cycle reviewer's rig.
 
 ## Blocking
-1. **A repeated switch command undoes what a person did in between** (`pump_arbiter.py:1935`, `write_supply`). A call that raised may have arrived, as `Standing` says for the other devices. The power switch stays owed even while it already reads the value told, so the next minute sends it again over a person's change. `harness/b2.py`, `b3.py`, duty off and Control alike:
+1. **A repeated switch command undoes what a person did in between** (`pump_arbiter.py:1935`, `write_supply`). A call that raised may have arrived, as `Standing` says for the other devices. The power switch stays owed even while it already reads the value told, so the next minute sends it again over a person's change. `harness/b2.py`, `b3.py`, `b3c.py`; the first three rows are the same with the pump's duty off and in Control:
    | house | base | head | with the line below |
    |---|---|---|---|
    | boost at 45, ON raises and arrives 45-49, person off at 47 | on 45, off 47, on 61 | **on again at 47, no pause at all** | on 45, off 47, on 61 |
@@ -22,7 +22,7 @@ R13-SEAM-WRITE-DOOR, final review, round 1 of the frozen head. Base 4989674191b5
 - Told twice, lost, against a person: finding 1. Nine other outputs by 13 to 22 faults: none spends more minutes off its plan at the head (`harness/outputs-base-head.txt`).
 - Minimum run and pause: kept by the retries in Auto (43 after a return at 33, 193 after an off at 183). A boost passes the gate on both trees.
 - Null: 160 houses the builder did not run, 15575 calls, same commands and minutes. One byte differs: the frequency goes out as 45, not 45.0.
-- v12.0.1 (pull request 5800 and r13-hung-cycle at 0729969f69) joined: merges clean, all its writes go through the door, the tree check passes, and the switch's history equals v12.0.1's or the head's own gain. To do after the join: `structure.py --record` (three rows better).
+- v12.0.1 (pull request 5800 and r13-hung-cycle at 0729969f69) joined: merges clean, all its writes go through the door, the tree check passes, and the switch's history equals v12.0.1's or the head's own gain. To do after the join, or `entities.py` is red: take four lines off `tests/features.py` (105355 against its freeze of 105351; each branch alone is within it); then `structure.py --record` (three rows better).
 - The four carried cases, on base, head and joined tree: the door closes none. Pause of 2 minutes: open, comes with v12.0.1. Switch call that never returns: open, and an Off after it leaves the pump off. Comfort with both blocked: open. Crash with the pump off: off for 8 hours. The body names none of them.
 - Finders' harnesses at both ends: every figure of the body's table holds. Budgets fall by code that moved; version files, claims and goldens untouched.
 - Own mutants: 16, 12 killed by `features_actuation.py`. Beside finding 2: loop-not-booked is killed by `features.py`; freq-booked-unsent changes no command, its two ways in return earlier.
