@@ -1,0 +1,18 @@
+cmd: python3 verify_study.py (read-only citation, schema, G29, and hygiene verification on 2f84075bd919)
+rc: 0
+citations_checked: 224
+citation_errors: []
+hygiene_errors: []
+--- verified facts ---
+DUPLICATES.tsv total_rows=50 by_status={'absent_on_base': 4, 'active_drift': 7, 'already_checked': 4, 'excluded_distinct_fact': 6, 'uncompared_copy': 29}
+services_yaml_step_diffs count=13 fields=['set_thermal_parameters.house_thermal_mass(0.5!=any)', 'set_thermal_parameters.house_heat_loss_coefficient(0.01!=any)', 'set_thermal_parameters.heat_pump_cop_nominal(0.1!=any)', 'set_thermal_parameters.dhw_tank_volume(10!=any)', 'set_thermal_parameters.dhw_daily_consumption(10!=any)', 'set_thermal_parameters.dhw_cooling_rate(0.05!=any)', 'set_thermal_parameters.wind_sensitivity_factor(0.01!=any)', 'set_thermal_parameters.rain_heat_loss_multiplier(0.01!=any)', 'set_thermal_parameters.ecl110_pid_time_constant_hours(0.25!=any)', 'set_thermal_parameters.ecl110_displace_min(1!=any)', 'set_thermal_parameters.ecl110_displace_max(1!=any)', 'simulate_plan.comfort_weight(0.1!=any)', 'assign_entity.manual_setpoint(0.5!=any)']
+HOLD_MODULES count=17 call_mods_count=16 listed_not_calling=['pump_mode'] calling_not_listed=[]
+OPTION_KEYS=18 OPTION_AXIS_KEYS=18 diffs={'combi_tank': (('CONF_DHW_COMBI_TANK_TYPE',), ('CONF_COMBI_STORE', 'CONF_DHW_COMBI_TANK_TYPE'))}
+PLATFORM_LIST=['sensor', 'binary_sensor', 'button', 'climate', 'switch', 'datetime']
+weights={'N-shared-config': 5.4429, 'P2+P3': 8.9278, 'P6': 6.9045, 'N-name-sort': 5.466} floor=1.0
+structure_budgets keys_excl_recorded_at=25 duplication_copies=0 dead_methods=0 dead_top_level_symbols=0 coordinator_private_reach=0
+DUP-06 services.yaml step_lines_checked=13 non_step=[]
+audited_sha=2f84075bd919e20df1bef111db879414b2e34b6d
+--- not run / cancelled ---
+cmd: PYTHONPATH=tests/hastub python3 tools/audit/archscore/vector.py .
+rc: cancelled (no output after 120s on busy host; baseline vector not guessed)
