@@ -22882,12 +22882,14 @@
    "brief": "Owner group (tvofi, 24 December), production, over the cap: when Home Assistant stops, the heat pump's power switch is turned back ON. A switch the optimizer itself turned off goes on again at stop, unload and removal, through the existing owner of switch writes and restores; never a switch the user turned off; the write finishes before shutdown ends and a failing switch never blocks the stop; what happens at the next start is stated. Failing test on the real stop event first. User text in the options help and docs in the same pull request. Base batch D 72bbd506.",
    "resume": {
     "stage": "done",
-    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes Head 45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3 counts as merge and joins batch E: decided by the orchestrator in the owner\u2019s place, 2026-12-25 (review probe/pre-power-switch-on-stop-df511d10-local blocked only on the owner\u2019s confirmation; the owner answered yes on 24 December to the switch being turned back on at a stop). The D12 rows that cost at most 0.07 for a 15 minute stop and 1.67 for 8 hours are accepted and are named in the body with their numbers; no comfort or hot water is lost. The owner is to be told; taken out before a release if they say otherwise. Verdict audit 25 December, batch E body source: 45a2f8b8 reads blocked owner-confirmation: the body of E names it and it opens to merge only after tvofi\u2019s answer: merge unless said. As relayed by the coordinator: tvofi, 2026-12-25 about 08:33Z, \"Yes, the power switch cost is still OK\" (asked with: at most 0.07 for a 15-minute stop, 1.67 for eight hours, 21 of 73 setups dearer at a two-hour outage). The block owner-confirmation at 45a2f8b856 is lifted: the group counts as reviewed, joins batch E, and batch E no longer waits for the owner.",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes Head 45a2f8b85663cc80a5a7d1a8ba4c2da4e7e5eed3 counts as merge and joins batch E: decided by the orchestrator in the owner\u2019s place, 2026-12-25 (review probe/pre-power-switch-on-stop-df511d10-local blocked only on the owner\u2019s confirmation; the owner answered yes on 24 December to the switch being turned back on at a stop). The D12 rows that cost at most 0.07 for a 15 minute stop and 1.67 for 8 hours are accepted and are named in the body with their numbers; no comfort or hot water is lost. The owner is to be told; taken out before a release if they say otherwise. Verdict audit 25 December, batch E body source: 45a2f8b8 reads blocked owner-confirmation: the body of E names it and it opens to merge only after tvofi\u2019s answer: merge unless said. As relayed by the coordinator: tvofi, 2026-12-25 about 08:33Z, \"Yes, the power switch cost is still OK\" (asked with: at most 0.07 for a 15-minute stop, 1.67 for eight hours, 21 of 73 setups dearer at a two-hour outage). The block owner-confirmation at 45a2f8b856 is lifted: the group counts as reviewed, joins batch E, and batch E no longer waits for the owner. | set-field found_by unset -> owner | set-field owned_by unset -> D16",
     "branch": "fix/r12-batch-f",
     "commit": "334371f242bacb34b392b24641f104f509d213ad",
     "next_step": "Place (coordinator, 2026-12-25): 45a2f8b8 is in batch F ac02a021 (rebased).",
     "pr": 4935
-   }
+   },
+   "found_by": "owner",
+   "owned_by": "D16"
   },
   {
    "group": "R12-OWNER-EMITTER-CONDUCTANCE",
@@ -22909,7 +22911,7 @@
    "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "done",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL 2026-12-25: design approved at b6f41676ae (verdict b6de15e71d); part 1 queued as a fix.",
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL 2026-12-25: design approved at b6f41676ae (verdict b6de15e71d); part 1 queued as a fix. | set-field found_by unset -> owner | set-field owned_by unset -> D2",
     "commit": "8405ade226d8"
    },
    "carry": [
@@ -22920,7 +22922,9 @@
     "Special-case judge (b752a0e03207): the zone learner\u2019s separability gate stays.",
     "From the design review of R12-OWNER-COMBI-LAYERED (design-verdict/r12-owner-combi-layered 24d4e7d1), point N12: read it in verdict.md there and answer it in this group.",
     "Part 1 first fix review, Fix review: blocked 2cfa042c3a9c90bed268f540a48a3fa110d12255 class-open: axis two_zone_mode=off with a stored valve_write_target=flow unenumerated (a one-zone house whose valve nobody writes is treated as written, moves without the store condition, and gets worse). Repair: the field asks for two zones through the coordinator's predicate (job fix-r12-owner-emitter-conductance-p1-r2). Note carried from the same verdict: the body says ten equivalent mutants under tests/mutation_ledger/survivor_triage/, the diff adds nine files."
-   ]
+   ],
+   "found_by": "owner",
+   "owned_by": "D2"
   },
   {
    "group": "R12-OWNER-SLOW-DEVICE-FALLBACK",
@@ -22944,7 +22948,7 @@
    "brief": "Owner group (tvofi, 24 December), production, high, design first. Seam: solve budget. A solve that takes seconds on a test machine can take many minutes on slow hardware and be killed every time, so no new plan comes: the coordinator hands each solve a budget in evaluations, the solve stays a pure function of its inputs, and the plan says when it was shortened. Files also: the plan's attributes. Design at design/r12-owner-slow-device-fallback.\n\nOwner, 2026-12-25: \"When you do optimizations like this, be sure that the solutions is simple, general and doesn\u2019t create unnecessary complexity by special case handling, aligned with the audit generality dimension, the objective function and the architecture dimension.\" In practice: no gate, threshold or branch that exists because one test row failed; a limit comes from physics, a user setting or a measured budget; one judgement of a plan, not one per arm; the handoff lists every rule and constant it adds with its reason and what happens without it, and the architecture score before and after. Review blocks on a special case without a general reason.",
    "resume": {
     "stage": "done",
-    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices 2026-12-25: design approved at 93784b8e92 (design-verdict/r12-owner-slow-device-fallback 7737b846).",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices 2026-12-25: design approved at 93784b8e92 (design-verdict/r12-owner-slow-device-fallback 7737b846). | set-field found_by unset -> owner | set-field owned_by unset -> D9",
     "pr": 5021,
     "commit": "36b9541907fb"
    },
@@ -22954,7 +22958,9 @@
     "Round 2 is handed off at 019f403f1567e6a8eb37391b40ba30e9f9c1cb52 (handoff/r12-owner-slow-device-fallback, body on handoff-wip/r12-owner-slow-device-fallback-body), in opus review. Open for the coordinator: two constructed houses with a 1 K comfort band are slightly dearer than the pump alone on the colder day.",
     "Second review, pre-PR, line 1: 'Fix review: merge 019f403f1567e6a8eb37391b40ba30e9f9c1cb52' (probe/pre-owner-slow-device-fallback-019f403f-local c73c5a0b). Owed at the join: the branch conflicts with main in 21 files (4 production), the base batch D in 11; the joined result is a new diff the verdict does not carry to; architecture score before and after.",
     "Coordinator: 019f403f waits for D2's final head; do not re-queue it. Reviewed (merge). It lands in the zone/D2 release join (batch-owner a335cdecbc99aa2ad), right after D2's final head: that seat merges D2's head into 019f403f when a7974 names it; the join gets a delta review and the architecture score before and after."
-   ]
+   ],
+   "found_by": "owner",
+   "owned_by": "D9"
   },
   {
    "group": "R12-OWNER-CIRCULATION-PLANNING",
@@ -23086,7 +23092,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "handoff/r12-owner-disinfection-cycle",
-    "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings.",
+    "note": "Sixth review: Fix review: blocked 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 product-tradeoff-regression: a pump that tops out between 59.0 and 59.5 C is held again and again with no notice that it stopped, and the rooms get colder than on D2 alone at a higher bill. Repair queued as fix-r12-owner-disinfection-cycle-r7 with the coordinator rulings. | set-field found_by unset -> owner | set-field owned_by unset -> D17",
     "commit": "369dd17db793c0fd31fdb35d69599273eddd303d",
     "pr": 4970,
     "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50."
@@ -23096,7 +23102,9 @@
     "Release line (25 December): this group lands in the SAME release as R12-SEAM-solver-tank-credit (batch D2), not before; round 5 cures the reopen block at 2a6d5846.",
     "Round 6 DONE 2c4d51f60e0283d16a77a14e8c31b80d39da5e40 on ca2af75a (the merge with D2's next head needs a new dispatch). Open: seven days of the 57 C pump, hot water missed 14.0 / 32.84 K*h against 0.57 on v11.2.0 (rooms pass); five closures to record (published_plan.py). Opus review queued, judged against D2 alone.",
     "Coordinator's ruling 26 December, 57 C pump. (1) v11.2.0 and D2 are alike: disinfection on, missed 0.57 both; off, v11.2.0 20.58 / 49.56 and D2 18.15 / 50.38, almost all outside the use windows (inside 0.76 / 6.48 against 0.68 / 5.88). The low 0.57 of v11.2.0 is a side effect of its cycle that never ends and keeps the pump on the tank all week. No D2 row. (2) r6 (2c4d51f6) is judged on this pump against the same tree with disinfection off, plus: water missed inside the use windows not above v11.2.0 with disinfection on beyond the null; box ciproxy/disinfection-57c-arms-r6, four draws, its in-window figures decide. (3) If r6 is short inside the windows, or the room-to-spare house misses 5.9-6.5 K*h inside with disinfection off, that is the ordinary plan believing a temperature the pump does not reach; the setting heat_pump_max_outlet_temp is measured first (ciproxy/disinfection-57c-setting), and the set-up hint belongs to R12-OWNER-ASSISTANT-GUIDE 1a."
-   ]
+   ],
+   "found_by": "owner",
+   "owned_by": "D17"
   },
   {
    "group": "R13-PREP-PER-ROOM-DESIGNS",
@@ -23184,9 +23192,11 @@
    "brief": "An outside user\u2019s report through tvofi, production: learning stays paused too long after a held switch write; the why-now text lacks the reason when a zone would get too cold later; a warning when one sensor fills both return fields. Part 1 (learning freeze and the sensor warning) on archive/handoff/r12-outside-learn-freeze; part 2 (why now) on archive/handoff/r12-outside-why-now.",
    "resume": {
     "stage": "done",
-    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An outside report is fixed first; the text and docs groups that share its files are ordered after it.",
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-TEXT-verify-comments): An outside report is fixed first; the text and docs groups that share its files are ordered after it. | set-field found_by unset -> outside | set-field owned_by unset -> D17",
     "commit": "9021428bab5d"
-   }
+   },
+   "found_by": "outside",
+   "owned_by": "D17"
   },
   {
    "group": "R12-OWNER-COMBI-LAYERED",
@@ -23221,7 +23231,7 @@
    "brief": "Owner group (tvofi, 25 December), production, above the cap, design first. Seam: physical model, combi store. Decision: whether a combi store is modelled as two zones, and which combi code is deleted by it. Design at design/r12-owner-combi-layered; design review on opus; the build is a round-12 group after R12-SEAM-solver-tank-credit, which ships first for the mixed node and gets no further combi rules; the small direct-draw group carry and h8 move here. Data and candidate: the designer job design-r12-owner-combi-layered. Solutions simple and general, no rule for one row.",
    "resume": {
     "stage": "in-progress",
-    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3)",
+    "note": "design job queued on opus 2026-12-25; overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): owner group 25 December: combi store as two zones, design first | set-files files ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py'] -> ['custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/valve_store.py', 'custom_components/heatpump_optimizer/zone_physics.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/coordinator.py']; hot_files [] -> ['optimizer.py', 'thermal_model.py', 'valve_store.py', 'coordinator.py'] (cite origin/plan/r12-simplify@0a305e1fa3) | set-field found_by unset -> owner",
     "branch": "handoff/r12-brc-engine-fixes",
     "next_step": "big batch: checkpoint 2, third review round with two reviewers, whole run, own merge after R12-LATE-REPAIRS"
    },
@@ -23243,7 +23253,8 @@
     "thermal_model.py",
     "valve_store.py",
     "coordinator.py"
-   ]
+   ],
+   "found_by": "owner"
   },
   {
    "group": "R12-CLOSEOUT-CLEANUP",
@@ -25684,9 +25695,11 @@
     "commit": "a3e096eafddf831dd5ee68ae49285adeef60cbde",
     "last_step": "dispatched fixer seat f7fb91a6 on hpo-burst",
     "next_step": "verify platinum_rules.py, typing_ruler.py, entities.py, structure.py, and mutation_table --max 0",
-    "note": "owner order tvofi 2026-12-28T22:48Z; overlap admitted (R12-TEXT-comments-tests, R12-TEXT-verify-docs): owner order tvofi 2026-12-28T22:48Z",
+    "note": "owner order tvofi 2026-12-28T22:48Z; overlap admitted (R12-TEXT-comments-tests, R12-TEXT-verify-docs): owner order tvofi 2026-12-28T22:48Z | set-field found_by unset -> owner | set-field owned_by unset -> D10",
     "pr": null
-   }
+   },
+   "found_by": "owner",
+   "owned_by": "D10"
   },
   {
    "group": "R12-STAMP-ROUND-MAJOR",
