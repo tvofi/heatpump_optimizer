@@ -573,6 +573,7 @@ class Notifier:
         if cold_watch.worth_keeping(was, self._cold):
             self._spawn(self._async_save())
         self._show_cold()
+        self.tell()
 
     def _watch_reading(self, config: EntryConfig, read: bool) -> None:
         """Say when a house whose thermometers can tell the cold has had none that ``read`` for ``UNREAD_S``."""
@@ -710,14 +711,8 @@ async def async_setup_notifier(
     await notifier.async_load()
     note_unmeasured(hass, entry, coordinator.effective_config)
 
-    def _on_update() -> None:
-        notifier.take_payload(coordinator.data)
-
-    def _on_read() -> None:
-        """Before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made."""
-        notifier.watch_cold(coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()))
-        notifier.tell()
-
-    entry.async_on_unload(coordinator.async_add_listener(_on_update))
-    entry.async_on_unload(rooms.on_read(coordinator, _on_read))
+    entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data)))
+    # Read before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made.
+    entry.async_on_unload(rooms.on_read(coordinator, lambda: notifier.watch_cold(
+        coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()))))
     await notifier.async_begin(entry)
