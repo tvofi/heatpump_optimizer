@@ -9978,9 +9978,38 @@
   },
   "entry-exits": {
    "run_sha": "f2a0e023bd2e08155a143a3592baa7accfbd01f344033f36af79753764c89f76",
-   "files": [],
-   "probes": [],
-   "dirs": [],
+   "files": [
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".github/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "VERSION",
+    "custom_components/heatpump_optimizer/manifest.json",
+    "dev/audit/config/**",
+    "dev/audit/rounds/round6/D11/fix/codeowners_gap.py",
+    "dev/governance/**",
+    "dev/programme/**",
+    "tests/layout.json",
+    "tests/layout.py",
+    "tests/run.sh",
+    "tests/structure_budgets.json",
+    "tests/throwaway_git.py",
+    "tools/**"
+   ],
+   "probes": [
+    ".",
+    "tests",
+    "tools",
+    "tools/audit/seat",
+    "tools/ci",
+    "tools/plan",
+    "tools/policy"
+   ],
+   "dirs": [
+    "tests"
+   ],
    "index": true,
    "objects": false,
    "git": [
