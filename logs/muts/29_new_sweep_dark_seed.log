@@ -1,0 +1,14 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+MUT=29_new_sweep_dark_seed FILE=tools/audit/seat/sweep_gantt.py
+CMD=python3 tools/audit/seat/sweep_gantt.py --self-test
+---
+Traceback (most recent call last):
+  File "<mut>/tools/audit/seat/sweep_gantt.py", line 369, in <module>
+    sys.exit(self_test() if a.self_test else run(a))
+             ~~~~~~~~~^^
+  File "<mut>/tools/audit/seat/sweep_gantt.py", line 300, in self_test
+    assert nb3["summary"]["closure"] == plan["summary"]["closure"] and not ch3, (nb3, ch3)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'summary': {'closure': None}, 'groups': {'G-CP': {'finish': '2026-11-02T04:00:00Z'}, 'G-LATER': {'finish': '2026-11-03T08:00:00Z'}}}, [])
+---
+RC=1

@@ -1,0 +1,7 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CWD=wt-head
+CMD=python3 -I tools/audit/seat/loop_ledger.py --propose-cause 4a56951fdb79024aee6ab0f2222a0be2eccc716f 1976bd64d4427ed6b8483d12e86453a3e23d2563 --files tools/plan/replan.py,tools/audit/seat/plan_page.py,tools/audit/seat/plan_audit.py,tools/audit/seat/sweep_gantt.py,tools/plan/durations.json,dev/audit/harnesses/r10_plan_page_mutants.py
+---
+{"cause": null, "candidates": ["#2517", "#2558", "#2833", "#3267", "#3428", "#3622", "#3676", "#3703", "#4172", "#4804", "#4954", "#4985"], "lines": 41, "why": "no one pull request holds most of the lines"}
+---
+RC=0

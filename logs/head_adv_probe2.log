@@ -1,0 +1,104 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CWD=wt-head
+CMD=python3 <work>/adv_probe2.py <repo>
+---
+== LIVE ROSTER 13 WITH SYNTHETIC CAPACITY ==
+replan live rc: 0
+  wave  opens (UTC)       drains (UTC)      stamp     groups
+     1  2027-01-04T00:00:00Z 2027-01-06T00:58:00Z —         ARCHITECT-PLAN, GATE-one-door, GATE-test-box, HA-DEPS, INTAKE-R12-RESIDUE, LOOPS-end, OWNER-CI-TIME, POLICY-full-universe, POLICY-standin, ROSTER-derived-done
+     2  2027-01-04T21:32:00Z 2027-01-06T04:18:00Z —         GATE-writer-reviewer, PLAN-one-date
+     3  2027-01-05T11:32:00Z 2027-01-07T00:19:00Z v12.1.0   LEDGERED-SURVIVORS, NZONE-CARD-DOCS, NZONE-CONFIG-FLOW, NZONE-CYCLE-SURFACE, SEAM-actuation-feedback-P2, SEAM-solver-objective, SEAM-solver-tank-credit, SIMPLIFY-P05, SIMPLIFY-P17, ASSISTANT-REMOVAL, CARD-HOUSE, COMBI-QUICK-SETUP, HELP-PAGE, HOT-WATER-STEP, NZONE-FULL-MODEL, ONE-ZONE-EXPERIMENT-SIZE, PROCESS-VIEW-LOOSE-PIPE
+     4  2027-01-06T00:58:00Z 2027-01-07T02:53:00Z v12.8.0   SETUP-BOX-SPACE
+     5  2027-01-06T04:18:00Z 2027-01-07T00:53:00Z —         GOV-merge-classes, GATE-no-admin
+     6  2027-01-06T13:27:00Z 2027-01-07T20:13:00Z —         OWNER-BUG-CAUSE, OWNER-STATELESS-DOCS
+     7  2027-01-06T21:29:00Z 2027-01-08T07:26:00Z —         SIMPLIFY-P08
+     8  2027-01-06T22:03:00Z 2027-01-07T12:16:00Z —         TEXT-tests-readme
+     9  2027-01-06T22:55:00Z 2027-01-08T09:26:00Z —         OWNER-DISINFECTION-CYCLE
+    10  2027-01-07T00:00:00Z 2027-01-08T12:30:00Z —         OWNER-ASSISTANT-GUIDE
+    11  2027-01-07T00:19:00Z 2027-01-08T10:50:00Z v12.8.1   ONE-ENGINE-CPU, SIMPLIFY-P11
+    12  2027-01-07T00:37:00Z 2027-01-07T20:56:00Z —         LEAD-exam
+    13  2027-01-07T00:53:00Z 2027-01-08T12:58:00Z —         TEXT-comments-tooling, TEXT-dev-docs
+    14  2027-01-08T07:26:00Z 2027-01-09T19:00:00Z —         OWNER-COMBI-LAYERED, OWNER-SETUP-TESTS, SIMPLIFY-P09
+    15  2027-01-09T19:00:00Z 2027-01-11T06:56:00Z v12.8.2   ONE-ENGINE
+    16  2027-01-11T06:56:00Z 2027-01-13T11:49:00Z —         CLASS-CLOSE-PRODUCT, TEXT-card, TEXT-comments-production, TEXT-comments-tests, TEXT-product-strings
+    17  2027-01-12T18:28:00Z 2027-01-14T01:14:00Z —         TEXT-verify-dev
+    18  2027-01-12T21:07:00Z 2027-01-14T07:04:00Z —         TEXT-verify-card, TEXT-verify-docs, TEXT-verify-strings
+    19  2027-01-12T21:40:00Z 2027-01-14T17:19:00Z —         CLASS-CLOSE-GOV, TEXT-verify-comments
+    20  2027-01-14T17:19:00Z 2027-01-16T00:05:00Z —         CLOSEOUT-CLEANUP
+    21  2027-01-16T00:05:00Z 2027-01-16T20:24:00Z —         STAMP-ROUND-MAJOR
+  summary: closure 2027-01-16 | wall 310.4 h | CI 6637.5 min | batches 48 | stamps 11 | roster 28b11cc54ccd | inherited coordinator 0/2 (0 inherited dependency inversion(s))
+  capacity: closure 2027-01-16 with pauses, 2027-01-16 without | paused 0.0 h | deferred 0 | cut 0
+  closing date: 2027-01-16, measured error from 22 days too early to 27 days too late
+plan summary.closure: 2027-01-16T22:24:00Z
+plan closing.at: 2027-01-16T22:24:00Z
+plan closing.unread: []
+plan closing.error: {'early_days': 22, 'late_days': 27, 'source': "six back-tests against the tags of rounds 11 and 12, made in the review of 8d7ef269 with today's durations and no account use of the time"}
+plan closing.parts: [('design notes', 0.0, '0 owed'), ('the weekly allowance', 0.0, 'about 79.2 middle-sized groups a week'), ("accounts' use so far", 0.0, 'left of this week: A 60 %, B 80 %'), ('late groups', 0.0, '36.5 of 37.5 still to come')]
+plan capacity.closure_without_pauses: 2027-01-16T22:24:00Z
+plan check_plan: []
+page has id=closing: True
+page has 'without pauses': False
+page contains closure_without_pauses raw: False
+page contains closure_without_pauses _when: True
+page contains closure_without_pauses _date: True
+page contains closure raw: False
+page contains closure _when: True
+page contains closure _when before Swimlanes: False
+page contains closure _date in hero: True
+CLI capacity lines: ['capacity: closure 2027-01-16 with pauses, 2027-01-16 without | paused 0.0 h | deferred 0 | cut 0']
+ROUND_CLOSE stamps: [{'at': '2027-01-16T22:24:00Z', 'batch': None, 'carries': ['R12-TEXT-card', 'R12-TEXT-verify-card', 'R12-TEXT-verify-strings', 'R12-TEXT-verify-comments'], 'kind': 'round-close', 'version': 'v13.0.0'}]
+page contains ROUND_CLOSE table row: True
+
+== DARK PLAN (BUILT FROM LIVE PLAN) WITH post_closure SEGMENTS ==
+dark_seg leaks: []
+dark_seg leaks closure_without_pauses: False
+
+== LIVE ROSTER 13 WITHOUT CAPACITY FILE ==
+replan no-cap rc: 0
+  wave  opens (UTC)       drains (UTC)      stamp     groups
+     1  2027-01-04T00:00:00Z 2027-01-06T00:58:00Z —         ARCHITECT-PLAN, GATE-one-door, GATE-test-box, HA-DEPS, INTAKE-R12-RESIDUE, LOOPS-end, OWNER-CI-TIME, POLICY-full-universe, POLICY-standin, ROSTER-derived-done
+     2  2027-01-04T21:32:00Z 2027-01-06T04:18:00Z —         GATE-writer-reviewer, PLAN-one-date
+     3  2027-01-05T11:32:00Z 2027-01-07T00:19:00Z v12.1.0   LEDGERED-SURVIVORS, NZONE-CARD-DOCS, NZONE-CONFIG-FLOW, NZONE-CYCLE-SURFACE, SEAM-actuation-feedback-P2, SEAM-solver-objective, SEAM-solver-tank-credit, SIMPLIFY-P05, SIMPLIFY-P17, ASSISTANT-REMOVAL, CARD-HOUSE, COMBI-QUICK-SETUP, HELP-PAGE, HOT-WATER-STEP, NZONE-FULL-MODEL, ONE-ZONE-EXPERIMENT-SIZE, PROCESS-VIEW-LOOSE-PIPE
+     4  2027-01-06T00:58:00Z 2027-01-07T02:53:00Z v12.8.0   SETUP-BOX-SPACE
+     5  2027-01-06T04:18:00Z 2027-01-07T00:53:00Z —         GOV-merge-classes, GATE-no-admin
+     6  2027-01-06T13:27:00Z 2027-01-07T20:13:00Z —         OWNER-BUG-CAUSE, OWNER-STATELESS-DOCS
+     7  2027-01-06T21:29:00Z 2027-01-08T07:26:00Z —         SIMPLIFY-P08
+     8  2027-01-06T22:03:00Z 2027-01-07T12:16:00Z —         TEXT-tests-readme
+     9  2027-01-06T22:55:00Z 2027-01-08T09:26:00Z —         OWNER-DISINFECTION-CYCLE
+    10  2027-01-07T00:00:00Z 2027-01-08T12:30:00Z —         OWNER-ASSISTANT-GUIDE
+    11  2027-01-07T00:19:00Z 2027-01-08T10:50:00Z v12.8.1   ONE-ENGINE-CPU, SIMPLIFY-P11
+no-cap closure: None unread: [{'input': 'accounts', 'why': 'no capacity file was given'}] error: {'early_days': 22, 'late_days': 27, 'source': "six back-tests against the tags of rounds 11 and 12, made in the review of 8d7ef269 with today's durations and no account use of the time"} check_plan: []
+
+== LIVE ROSTER 13 WITH STALE CAPACITY (UNREAD + CAPACITY CLI CHECK) ==
+replan stale-cap rc: 0
+  wave  opens (UTC)       drains (UTC)      stamp     groups
+     1  2027-01-04T00:00:00Z 2027-01-06T00:58:00Z —         ARCHITECT-PLAN, GATE-one-door, GATE-test-box, HA-DEPS, INTAKE-R12-RESIDUE, LOOPS-end, OWNER-CI-TIME, POLICY-full-universe, POLICY-standin, ROSTER-derived-done
+     2  2027-01-04T21:32:00Z 2027-01-06T04:18:00Z —         GATE-writer-reviewer, PLAN-one-date
+     3  2027-01-05T11:32:00Z 2027-01-07T00:19:00Z v12.1.0   LEDGERED-SURVIVORS, NZONE-CARD-DOCS, NZONE-CONFIG-FLOW, NZONE-CYCLE-SURFACE, SEAM-actuation-feedback-P2, SEAM-solver-objective, SEAM-solver-tank-credit, SIMPLIFY-P05, SIMPLIFY-P17, ASSISTANT-REMOVAL, CARD-HOUSE, COMBI-QUICK-SETUP, HELP-PAGE, HOT-WATER-STEP, NZONE-FULL-MODEL, ONE-ZONE-EXPERIMENT-SIZE, PROCESS-VIEW-LOOSE-PIPE
+     4  2027-01-06T00:58:00Z 2027-01-07T02:53:00Z v12.8.0   SETUP-BOX-SPACE
+     5  2027-01-06T04:18:00Z 2027-01-07T00:53:00Z —         GOV-merge-classes, GATE-no-admin
+     6  2027-01-06T13:27:00Z 2027-01-07T20:13:00Z —         OWNER-BUG-CAUSE, OWNER-STATELESS-DOCS
+     7  2027-01-06T21:29:00Z 2027-01-08T07:26:00Z —         SIMPLIFY-P08
+     8  2027-01-06T22:03:00Z 2027-01-07T12:16:00Z —         TEXT-tests-readme
+     9  2027-01-06T22:55:00Z 2027-01-08T09:26:00Z —         OWNER-DISINFECTION-CYCLE
+    10  2027-01-07T00:00:00Z 2027-01-08T12:30:00Z —         OWNER-ASSISTANT-GUIDE
+    11  2027-01-07T00:19:00Z 2027-01-08T10:50:00Z v12.8.1   ONE-ENGINE-CPU, SIMPLIFY-P11
+stale-cap closure: None unread: [{'input': 'accounts', 'why': 'the capacity file is from 2026-12-20T00:00:00Z'}] without_pauses: 2027-01-16T22:24:00Z
+
+== PLANTED UNMERGED DONE vs CARRIES-OPEN PR #99999 (start AFTER plan.start) ==
+stage=done: unread=[{'input': 'pace', 'why': 'the merge of #99999 was not found on origin/main'}]
+stage=rca-done: unread=[{'input': 'pace', 'why': 'the merge of #99999 was not found on origin/main'}]
+stage=carries-open: unread=[]
+
+== PLANTED MIXED-KEY: done(commit=m7, pr=8) + carries-open(pr=8) ==
+exact start [a]: (1.6, 1)
+exact end [z]: (0, 0)
+short commit + larger pr: (2.5, 1)
+commit + unmerged pr on same done group: (1.6, 1)
+done(commit=m7, pr=8) + carries-open(pr=8): (1.6, 1)
+pr as string '7' raised: the merge of #7 was not found on origin/main
+done with size outside weights: (0.0, 0)
+commit whitespace raised: the merges' dates could not be read: fatal: ambiguous argument '   ': unknown revision or path not in the working tree.
+Use '--' to separate paths from revis
+---
+RC=0

@@ -1,0 +1,47 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CWD=wt-head
+CMD=python3 dev/audit/harnesses/r10_plan_page_mutants.py phases-discovered closing-second-tile closing-second-note closing-block-drawn closing-approved-tile closing-parts closing-unread-why closing-unread-stamp closing-unread-line closing-names-capped closing-tile-error closing-tile-day closing-dark-post-bars closing-dark-post-finish closing-issue-day closing-next-day closing-list-after
+---
+RESULT mutant=phases-discovered rc=1 fails=2 verdict=killed
+    FAIL with no --phases, the checkout's newest round phases file is drawn 
+    FAIL an invalid phases file draws PHASES UNAVAILABLE; the group lanes still stand 
+RESULT mutant=closing-second-tile rc=1 fails=1 verdict=killed
+    FAIL closing date: the tile, the block, the capacity note and the slots note give the plan's one date, and no second one without pauses 
+RESULT mutant=closing-second-note rc=1 fails=1 verdict=killed
+    FAIL closing date: the tile, the block, the capacity note and the slots note give the plan's one date, and no second one without pauses 
+RESULT mutant=closing-block-drawn rc=1 fails=4 verdict=killed
+    FAIL closing date: the tile, the block, the capacity note and the slots note give the plan's one date, and no second one without pauses 
+    FAIL closing date: the approved plan's date stands beside it, and each part with its hours and its source 
+    FAIL closing list: what is open, the closing stamp as the last step, and what was put after it 
+    FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one 
+RESULT mutant=closing-approved-tile rc=1 fails=2 verdict=killed
+    FAIL closing date: the approved plan's date stands beside it, and each part with its hours and its source 
+    FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one 
+RESULT mutant=closing-parts rc=1 fails=1 verdict=killed
+    FAIL closing date: the approved plan's date stands beside it, and each part with its hours and its source 
+RESULT mutant=closing-unread-why rc=1 fails=1 verdict=killed
+    FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one 
+RESULT mutant=closing-unread-stamp rc=1 fails=1 verdict=killed
+    FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one 
+RESULT mutant=closing-unread-line rc=1 fails=1 verdict=killed
+    FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one 
+RESULT mutant=closing-names-capped rc=1 fails=1 verdict=killed
+    FAIL closing list: more names than a reader can use are left to the table 
+RESULT mutant=closing-tile-error rc=1 fails=2 verdict=killed
+    FAIL closing date: the tile, the block, the capacity note and the slots note give the plan's one date, and no second one without pauses 
+    FAIL closing error: durations.json reaches plan.closing.error and the rendered tile 
+RESULT mutant=closing-tile-day rc=1 fails=1 verdict=killed
+    FAIL closing date: the tile, the block, the capacity note and the slots note give the plan's one date, and no second one without pauses 
+RESULT mutant=closing-dark-post-bars rc=1 fails=1 verdict=killed
+    FAIL closing date: with no date the work after the closing stamp has no time on the page 
+RESULT mutant=closing-dark-post-finish rc=1 fails=1 verdict=killed
+    FAIL closing date: with no date the work after the closing stamp has no time on the page 
+RESULT mutant=closing-issue-day rc=1 fails=1 verdict=killed
+    FAIL closing date: the issue chart labels the closure line with the day, not the minute 
+RESULT mutant=closing-next-day rc=1 fails=1 verdict=killed
+    FAIL the second tab is labelled preliminary, names the closure it starts at, and lists its groups; the first tab names none of them 
+RESULT mutant=closing-list-after rc=1 fails=1 verdict=killed
+    FAIL closing list: what is open, the closing stamp as the last step, and what was put after it 
+RESULT survived=0
+---
+RC=0

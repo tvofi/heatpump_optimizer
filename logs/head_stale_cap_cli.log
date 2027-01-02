@@ -1,0 +1,10 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CWD=wt-head
+CMD=replan.py stale-capacity print_waves check on live wave-r13-groups.json
+---
+summary: closure not known | wall 310.4 h | CI 6637.5 min | batches 48 | stamps 11 | roster 28b11cc54ccd | inherited coordinator 0/2 (0 inherited dependency inversion(s))
+capacity: closure not known with pauses, 2027-01-16 without | paused 0.0 h | deferred 0 | cut 0
+no closing date: accounts: the capacity file is from 2026-12-20T00:00:00Z
+approved plan: 2027-01-25 at even odds, 2027-01-28 at four in five
+---
+RC=0

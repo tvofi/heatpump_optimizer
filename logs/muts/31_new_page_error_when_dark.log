@@ -1,0 +1,16 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+MUT=31_new_page_error_when_dark FILE=tools/audit/seat/plan_page.py
+CMD=python3 tools/audit/seat/plan_page.py --self-test
+---
+plan_page: phases <tmp>/tmpxtuyc2kr/repo/dev/programme/round9/phases.json: as_of: not ISO-8601 UTC (None)
+plan_page: phases <tmp>/tmpxtuyc2kr/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)
+wrote <tmp>/tmpxtuyc2kr/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpxtuyc2kr/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpxtuyc2kr/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpxtuyc2kr/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpxtuyc2kr/r12_page.html: 131 groups, closure 2026-01-17T23:00:00Z
+wrote <tmp>/tmpxtuyc2kr/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+plan_page self-test: 183 checks, 1 failed
+FAIL closing date: with an input unread the page names it, gives no date of its own under any name, and keeps the approved one (got: [])
+---
+RC=1

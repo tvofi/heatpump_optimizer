@@ -1,0 +1,7 @@
+SHA=4a56951fdb79024aee6ab0f2222a0be2eccc716f
+CWD=wt-base
+CMD=python3 dev/audit/harnesses/r10_plan_page_mutants.py phases-cut-since
+---
+abort: phases-cut-since: 'f\'{_when(r["started"])}</text>\' if a < t0 else "")' occurs 0 times in tools/audit/seat/plan_phases.py
+---
+RC=2

@@ -1,0 +1,7 @@
+SHA=4a56951fdb79024aee6ab0f2222a0be2eccc716f
+CWD=wt-base
+CMD=python3 tools/audit/seat/sweep_gantt.py --self-test
+---
+sweep_gantt self-test: 25 checks, 0 failed
+---
+RC=0

@@ -1,0 +1,8 @@
+SHA=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CWD=wt-head
+CMD=covtrust snippet from tests/entities.py with PATH=<bin>:$PATH (and without)
+---
+without_pyshim: (False, False, 0, 'bash: line 5: python: command not found')
+with_pyshim: (True, True, 0, '')
+---
+RC=0
