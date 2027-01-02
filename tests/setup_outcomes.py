@@ -1730,6 +1730,16 @@ def outcome_signature(out: Mapping[str, Any]) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
+def not_covered_lines(outs: list[Mapping[str, Any]]) -> list[str]:
+    """One line per switch a run turned on with no effect on any plan to judge: exercised as configuration, not covered."""
+    held: dict[str, int] = {}
+    for out in outs:
+        for key in out.get("config_exercised_only") or ():
+            held[key] = held.get(key, 0) + 1
+    return [f"NOT COVERED {key}: config exercised in {n} house(s); solver/plan effect not covered ({LEARNER_OR_TRIGGER_SWITCHES.get(key, 'no reason recorded')})"
+            for key, n in sorted(held.items())]
+
+
 def detect_suspect_identical(records: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Flag outcome signatures shared by two or more distinct ``config_hash`` entries."""
     buckets: dict[str, dict[str, list[str]]] = {}
@@ -3509,6 +3519,11 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     )
     smoke_jobs = [{"kind": "curated", "id": sid, "entry": cur_by_id[sid]} for sid in smoke_ids]
     smoke_axis_a = {classify_house(j["entry"]["config"])["axis_a"] for j in smoke_jobs}
+    arm("a switch whose plan effect no house can show is printed as not covered, once, with its houses and its reason",
+        not_covered_lines([{"config_exercised_only": ["CONF_CAPACITY_CURVE_ENABLED"]}, {"config_exercised_only": ["CONF_CAPACITY_CURVE_ENABLED", "X"]}, {}])
+        == ["NOT COVERED CONF_CAPACITY_CURVE_ENABLED: config exercised in 2 house(s); solver/plan effect not covered (learner needs history)",
+            "NOT COVERED X: config exercised in 1 house(s); solver/plan effect not covered (no reason recorded)"]
+        and not_covered_lines([{"config_exercised_only": []}]) == [])
     arm("_is_known_d2_combi_only allows only pre-D2 combi errors on combi houses",
         _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "dhw_floor_violation=33.0<45.0"])
         and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "missed_hot_water=0.5"])
@@ -3604,6 +3619,8 @@ def main(argv: list[str] | None = None) -> int:
                     failed += 1
                     print(f"FAIL curated={entry['id']}: {', '.join(errs)}", file=sys.stderr)
         suspects = detect_suspect_identical(outs)
+        for line in not_covered_lines(outs):
+            print(line)
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
         print(
@@ -3655,6 +3672,8 @@ def main(argv: list[str] | None = None) -> int:
                     failed += 1
                     print(f"FAIL setup_outcomes {res_item['kind']}={res_item['job_id']}: {', '.join(res_item['errs'])}", file=sys.stderr)
         suspects = detect_suspect_identical([r["out"] for r in results])
+        for line in not_covered_lines([r["out"] for r in results]):
+            print(line)
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
         if failed != 0 or suspects:
@@ -3726,6 +3745,8 @@ def main(argv: list[str] | None = None) -> int:
                 failed += 1
                 print(f"FAIL setup_outcomes house={i}: {', '.join(errs)}", file=sys.stderr)
         suspects = detect_suspect_identical(all_outs)
+        for line in not_covered_lines(all_outs):
+            print(line)
         for s in suspects:
             print(f"SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}")
         if args.emit_reach is not None:

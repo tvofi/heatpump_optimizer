@@ -10,6 +10,7 @@ RESULT. Playwright and stress harnesses are not run here.
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -1196,6 +1197,44 @@ def check_repo_roots() -> None:
             proc.returncode == 0, (proc.stdout + proc.stderr)[-400:])
 
 
+def call_misfits(harness: str, functions: dict[str, dict[str, ast.arguments]]) -> list[str]:
+    """The calls ``<module>.<function>(...)`` of a harness whose arguments the function no longer takes, or leaves one
+    it needs out (#5419). ``functions`` is each module's top-level functions; a call with * or ** is not read."""
+    tree = ast.parse(harness)
+    names = {a.asname or a.name: a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names if a.name in functions}
+    out = []
+    for c in ast.walk(tree):
+        if not (isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name)
+                and c.func.value.id in names) or any(isinstance(a, ast.Starred) for a in c.args) or any(k.arg is None for k in c.keywords):
+            continue
+        spec = functions[names[c.func.value.id]].get(c.func.attr)
+        if spec is None:
+            continue
+        plain = [a.arg for a in (*spec.posonlyargs, *spec.args)]
+        given = {*plain[:len(c.args)], *(k.arg for k in c.keywords)}
+        owed = {*plain[:len(plain) - len(spec.defaults)], *(a.arg for a, d in zip(spec.kwonlyargs, spec.kw_defaults) if d is None)}
+        taken = {*plain, *(a.arg for a in spec.kwonlyargs)}
+        if owed - given or (len(c.args) > len(plain) and not spec.vararg) or (given - taken and not spec.kwarg):
+            out.append(f"{c.lineno}: {names[c.func.value.id]}.{c.func.attr}")
+    return out
+
+
+def check_harness_calls() -> None:
+    """Every harness's calls into tests/ against the functions as they stand."""
+    texts = {p.name: p.read_text() for p in sorted((ROOT / "dev/audit/harnesses").glob("*.py"))}
+    called = {m for s in texts.values() for m in re.findall(r"\b(\w+)\.\w+\(", s) + re.findall(r"^\s*import (\w+) as ", s, re.M)}
+    functions = {p.stem: {f.name: f.args for f in ast.parse(p.read_text()).body if isinstance(f, ast.FunctionDef)}
+                 for p in sorted((ROOT / "tests").glob("*.py")) if p.stem in called}
+    found = {n: bad for n, s in texts.items() if any(f"import {m}" in s for m in functions) and (bad := call_misfits(s, functions))}
+    R.check("every call a harness makes into a tests/ module fits that function's signature", not found, f"{found}")
+    f = {"m": {"f": ast.parse("def f(a, b, c=1, *, d): pass").body[0].args}}
+    plants = {"m.f(1, 2, d=3)": 0, "m.f(1, b=2, c=3, d=4)": 0, "m.f(*x)": 0, "m.g(1)": 0, "f(1)": 0,
+              "m.f(1, d=3)": 1, "m.f(1, 2)": 1, "m.f(1, 2, 3, 4, d=5)": 1, "m.f(1, 2, d=3, e=4)": 1}
+    got = {call: len(call_misfits(f"import m\n{call}\n", f)) for call in plants}
+    R.check("a call that leaves an argument out, or hands one the function does not take, is named (null: the five that fit)",
+            got == plants, f"{got}")
+
+
 def main() -> int:
     global R
     from harness import Results
@@ -1205,6 +1244,7 @@ def main() -> int:
     # module for header_lines/expected_from, and a discovery at import would
     # put the whole harness corpus in every importer's measured closure.
     check_repo_roots()
+    check_harness_calls()
     EXECUTE = _discover()
     declared = declared_live()
     R.check(

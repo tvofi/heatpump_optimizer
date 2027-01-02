@@ -70,6 +70,10 @@ second) and refuses, printing one line each:
                       directory, so a PR label (`F3.1/F3.2`) or a ref
                       (`handoff/r9-rca-p1@0ade2456`) is not one; a `:line`,
                       `::symbol` or `@sha` suffix is dropped before the lookup;
+  NO-CONTROL          a barrier or detector that is a script under
+                      dev/audit/harnesses and takes no self-test word;
+  OPEN-WITH-DETECTOR  a class whose status is `open`, which `_status` defines as
+                      no detector, and whose `detector` names a command;
   UNLINKED-RULE       a rule file (dev/governance/rules/*.md, CLAUDE.md, AGENTS.md)
                       that no class's `rules` names and `_unlinked_rules` gives
                       no reason for, or that has both: a rule names the class
@@ -126,6 +130,7 @@ the branch's own copy of this file, not a pinned one, so a branch could edit the
 grader it is graded by; the only protection is ownership (CODEOWNERS names it).
 """
 import argparse
+import ast
 import glob
 import json
 import os
@@ -370,6 +375,10 @@ def check(root, ledger_path=None, judge_files=None):
         for fld, tok in cited + [("rules", r) for r in e.get("rules", [])]:
             if not os.path.exists(os.path.join(root, tok)):
                 bad.append(f"MISSING-PATH: {cid}.{fld} cites {tok}, which is not at {root}")
+            elif fld != "rules" and re.fullmatch(r"dev/audit/harnesses/[\w./-]+\.py", tok) and not _self_tests(os.path.join(root, tok)):
+                bad.append(f"NO-CONTROL: {cid}.{fld} runs {tok}, which takes no --self-test: a detector emptied reads as clean")
+        if e.get("status") == "open" and _has(e.get("detector")):
+            bad.append(f"OPEN-WITH-DETECTOR: {cid} is `open`, which says no detector, and names one: {e['detector']}")
     bad += rule_records(root, led)
     arms = _test_scripts(root)
     for cid, e in classes(led).items():
@@ -441,6 +450,14 @@ def _tops(root):
     except (OSError, subprocess.CalledProcessError):
         pass
     return {d for d in os.listdir(root) if d != ".git" and os.path.isdir(os.path.join(root, d))}
+
+
+def _self_tests(path):
+    """Whether a script compares an argument with `--self-test` or `--selftest`, rather than only naming it."""
+    with open(path) as f:
+        nodes = list(ast.walk(ast.parse(f.read())))
+    return any(isinstance(n, (ast.Compare, ast.Call)) and any(isinstance(c, ast.Constant) and c.value in ("--self-test", "--selftest")
+                                                              for c in ast.walk(n)) for n in nodes)
 
 
 def path_tokens(text, tops):
@@ -862,7 +879,7 @@ def self_test():
                 rc = check(t)
             return rc, buf.getvalue()
     gone = _settle({"P1": _entry(["R2 D1-01"], barrier="run tests/gone.py (F3.1/F3.2, handoff/r9-rca-p1@0ade2456)",
-                                 detector="node tests/here.mjs:12"), "_rca": {}})
+                                 detector="node tests/here.mjs:12", status="detector"), "_rca": {}})
     rc, out = run_tree(gone, [("tests/here.mjs", "//\n")])
     expect("a barrier citing a path absent at the root is MISSING-PATH", "MISSING-PATH: P1.barrier cites tests/gone.py" in out)
     rc, out = run_tree(gone, [("tests/here.mjs", "//\n"), ("tests/gone.py", "#\n")])
@@ -870,6 +887,15 @@ def self_test():
            rc == 0 and "MISSING-PATH" not in out)
     rc, out = run_tree(gone, [("tests/gone.py", "#\n")])
     expect("a detector path is resolved the same way, its :line suffix dropped", "MISSING-PATH: P1.detector cites tests/here.mjs" in out)
+    # NO-CONTROL and OPEN-WITH-DETECTOR (#4633, #4560).
+    H = "dev/audit/harnesses/h.py"
+    for body, status, want in (("if argv == ['--self-test']: pass\n", "detector", ""), ("p.add_argument('--selftest')\n", "detector", ""),
+                               ("raise SystemExit(0)\n", "detector", "NO-CONTROL: P1.detector"),
+                               ("x = '--self-test'\n", "detector", "NO-CONTROL: P1.detector"),
+                               ("if argv == ['--self-test']: pass\n", "open", "OPEN-WITH-DETECTOR: P1 ")):
+        rc, out = run_tree(_settle({"P1": _entry(["R2 D1-01"], detector=f"python3 {H} --list", status=status), "_rca": {}}), [(H, body)])
+        expect(f"a {status} class whose harness detector reads {body.strip()!r}: {want or 'passes (null)'}",
+               (rc == 1 and want in out and "1 violation" in out) if want else rc == 0)
     # UNRECORDED-BARRIER: an rca on record, a null barrier and a tests/ arm naming the class.
     doc = {"X": {"level": "class", "in_tree_home": f"{RCA_DIR}/X.md",
                  "process_state": "(c)", "countermeasure": "refusal", "parts_missing": []}}
