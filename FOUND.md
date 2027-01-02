@@ -136,3 +136,13 @@ one-at-17 w0 shadow on an empty copy: today J 252.7 law 244.7 rise -8.0 coldest 
 small-wanted w0 shadow on a copy of what main has learned: today J 1285.1 law 1369.9 rise +84.8 coldest -5.30 to -5.77 under the minimum 32.39 to 34.24 held1.04 0.86 0.86 0.86 sd 0.14 0.67 0.67 0.67 windows 884 days 0-35 offset 0.0
 small-wanted w0 shadow on an empty copy: today J 1285.1 law 1285.1 rise +0.0 coldest -5.30 to -5.30 under the minimum 32.39 to 32.39 held1.01 1.00 1.00 1.00 sd 0.32 0.58 0.58 0.58 windows 167 days 0-6 offset 0.0
 ```
+
+Who calls alike (E3 refuses a correlation of 0.9 or more, and on for over 95 % of the time):
+
+```
+sun w0 ten days of calls: room 0 on 0.94 of the time, others 1.00; its correlation with them [nan, nan, nan], room 1 with room 2 nan
+one-at-17 w0 ten days of calls: room 0 on 1.00 of the time, others 1.00; its correlation with them [nan, nan, nan], room 1 with room 2 nan
+equal w0 ten days of calls: room 0 on 1.00 of the time, others 1.00; its correlation with them [nan, nan, nan], room 1 with room 2 nan
+small-wanted w0 ten days of calls: room 0 on 1.00 of the time, others 1.00; its correlation with them [nan, nan, nan], room 1 with room 2 nan
+small-open w0 ten days of calls: room 0 on 1.00 of the time, others 1.00; its correlation with them [nan, nan, nan], room 1 with room 2 nan
+```

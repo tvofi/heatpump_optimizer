@@ -17,7 +17,7 @@ decision: orchestrator: built now, this group changes no home's plan; the gate's
 
 ## Followed and found right
 
-- "The copy starts empty". A month on main's readings, seven days of shadow, one room at 17, weather 0: a copy of what main has learned +47.3 (coldest room -1.28 to -1.70), an empty copy -8.0. One small emitter at wanted: +87.2 and 0.0.
+- "The copy starts empty". A month on main's readings, seven days of shadow, one room at 17, weather 0: a copy of what main has learned +47.3 (coldest room -1.28 to -1.70), an empty copy -8.0. One small emitter at wanted: +84.8 (-5.30 to -5.77) and 0.0. Both on the harness of e1f06b221fcb.
 - The row the note calls not run, today's plan with the same extra start: sunny room, weather 1, no change at all (120.13 twice on main's readings, 108.72 twice on the corrected). The gain of the start is the law's.
 - Stored figures instead of `reason`: with a start three times too weak `reason` is None while three rooms have been taught no day; with one three times too strong it never is.
 - A start three times too strong comes right within 4 % in ten days; three times too weak within 7 % in equal rooms, 14 to 16 % low in the room that differs.
