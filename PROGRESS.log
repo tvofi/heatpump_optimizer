@@ -4,3 +4,4 @@
 1798848358 HB alive
 1798848361 CKPT module ported, tally over restart, removal; one boundary check red snapshot 817c813559d9
 1798848950 CKPT tests, docs, censuses written; suites running snapshot 71c7dd9db4ea
+1798848956 HB waits for done-surface
