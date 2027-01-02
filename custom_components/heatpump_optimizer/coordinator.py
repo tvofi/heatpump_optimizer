@@ -285,6 +285,7 @@ from .currency import adopted_currency, feed_currency, figure_currency, resolve_
 from .emitters import slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
+from . import saving_house
 from .ledger import (
     SETTLEMENT_KEYS,
     Metered,
@@ -7086,6 +7087,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
             if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                 self._accuracy.record(sample)
+            saving_house.settle_cycle(self, pending, elapsed)
             self._accumulate_energy(sample, elapsed, pending)
 
             # T6 #52: the settled triple the diagnosis button re-runs.
@@ -7127,7 +7129,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "solar": ctx._current_state.solar_radiation,  # #2223, the sample's
             # T6 #52: the assumptions this interval starts under, for the
             # diagnosis re-run when it settles.
-            "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
+            "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in (*SETTLEMENT_KEYS, "reference_target", "reference_dhw_kw")},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
             **scenario_offer.pending_scenario_field(self.hass, ctx._config, steps[0][1], now, owner=self.entry),

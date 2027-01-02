@@ -912,6 +912,7 @@ def _settlement_schedule(
     buffer_temps: np.ndarray | None,
     baseline_power: np.ndarray | None,
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None,
+    room_baseline: np.ndarray | None = None,
 ) -> list[CurrentAction]:
     """Per step, the savings settlement's readings: the thermostat's
     ``baseline_kw``, the store's heat change ``stored_kw_th``, the comfort
@@ -976,9 +977,11 @@ def _settlement_schedule(
             "stored_kw_th": (after - before) / dt,
             "comfort_kw": short / cop,
             "steady_cop": cop,
+            "reference_target": targets[i],
         }
         if i < n_base:
             step["baseline_kw"] = baseline[i]
+            step["reference_dhw_kw"] = baseline[i] - float(baseline[i] if room_baseline is None else room_baseline[i])
         schedule.append(step)
         before = after
     return schedule
@@ -3469,6 +3472,7 @@ class _Solved:
     stamped: Mapping[str, Any] = field(default_factory=dict)
     ranked_dhw_breach_cost: float | None = None
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None
+    room_baseline: np.ndarray | None = None
 
 
 def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _Solved]) -> OptimizationResult:
@@ -3489,6 +3493,7 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
         baseline_power=baseline_power, baseline_end=baseline_end, baseline_cost=baseline_cost,
         p_min=opt.model.params.min_electrical_power, p_max=opt.model.params.max_electrical_power,
     ))
+    plan = replace(plan, room_baseline=baseline_power)
     deferred_cost = opt._settle_horizon(
         h, weather, h.comfort_targets, _sharing_wood_side(plan.reference_end, plan.end), plan.end, baseline_cost,
         dhw_caps=plan.end_caps)
@@ -3989,7 +3994,7 @@ class HeatPumpOptimizer:
             lower_setpoints=lower_setpoints,
             dhw_power_schedule=_float_list(plan.dhw_power),
             baseline_power_schedule=_baseline_power_list(plan.baseline_power),
-            settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.buffer_temps, plan.baseline_power, plan.zone_walk),
+            settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.buffer_temps, plan.baseline_power, plan.zone_walk, plan.room_baseline),
             dhw_temp_trajectory=_float_list(dhw_temps),
             dhw_heating_cost=dhw_cost,
             space_cop=heat_price.space_cops(
