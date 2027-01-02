@@ -1,0 +1,14 @@
+SHA=de4f179cacce944d0b9befce6761129cb510ec2e
+/tmp/hpo-wt-r13-job-g45-F/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
+  return [re.split(r"[<>=!~\[]", r, 1)[0].strip() for r in manifest["requirements"]]
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+EXIT=cancelled (cancelled after >420s)

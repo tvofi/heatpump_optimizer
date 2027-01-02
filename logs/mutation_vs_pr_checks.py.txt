@@ -1,0 +1,51 @@
+"""Re-run targeted hand mutations directly against the PR's live R13-BACKUP-HEATER section (16189-16584)."""
+import shutil, subprocess, sys
+from pathlib import Path
+
+SRC = Path("/tmp/hpo-wt-r13-job-g45-F/custom_components/heatpump_optimizer")
+STAGE = Path("/tmp/rev-F-r13-backup-heater/mut_pr_pkg")
+
+DRIVER = """
+from datetime import datetime, timedelta, timezone
+import sys
+from harness import FakeEntry, FakeHass, FakeState, Results
+# harness.py prepends _ROOT/custom_components; prepend STAGE after importing harness so the mutant loads.
+sys.path.insert(0, "/tmp/rev-F-r13-backup-heater/mut_pr_pkg")
+for k in list(sys.modules):
+    if k == "heatpump_optimizer" or k.startswith("heatpump_optimizer."):
+        del sys.modules[k]
+from heatpump_optimizer import const as _hs_const, coordinator as _hs_cm, hybrid_source as _hs_hy
+assert __import__("heatpump_optimizer").__file__.startswith("/tmp/rev-F-r13-backup-heater/mut_pr_pkg"), __import__("heatpump_optimizer").__file__
+R = Results("MUT")
+with open("/tmp/hpo-wt-r13-job-g45-F/tests/features_surface.py") as f:
+    lines = f.read().splitlines()
+exec(compile("\\n".join(lines[16188:16584]), "fs_live", "exec"), dict(globals()))
+sys.exit(R.close("MUT"))
+"""
+
+def run_mut(name, rel, old, new):
+    if STAGE.exists():
+        shutil.rmtree(STAGE)
+    dst = STAGE / "heatpump_optimizer"
+    shutil.copytree(SRC, dst)
+    p = dst / rel
+    text = p.read_text()
+    assert text.count(old) == 1, f"{rel}: count={text.count(old)}"
+    p.write_text(text.replace(old, new, 1))
+    env = {"PYTHONPATH": f"{STAGE}:/tmp/hpo-wt-r13-job-g45-F/tests:/tmp/hpo-wt-r13-job-g45-F/tests/hastub"}
+    r = subprocess.run([sys.executable, "-c", DRIVER], env=env, capture_output=True, text=True)
+    last = (r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else ""
+    fails = [l.strip() for l in (r.stdout + r.stderr).splitlines() if l.strip().startswith("FAIL")]
+    print(f"{name}: rc={r.returncode} {'KILLED' if r.returncode != 0 else 'SURVIVED'} | fails={len(fails)} | {last}")
+
+run_mut("M0: baseline (unmutated)", "ledger.py", "if heater_ran:\n", "if heater_ran:\n")
+run_mut("M1: drop heater_ran branch in applied_calibration", "ledger.py", "    if heater_ran:\n", "    if False:\n")
+run_mut("M2: flip HEATER_MILD_OUTDOOR_C >= -> >", "pump_signals.py", "        and outdoor_c >= HEATER_MILD_OUTDOOR_C\n", "        and outdoor_c > HEATER_MILD_OUTDOOR_C\n")
+run_mut("M3: drop meter_ok gate on carve_out", "pump_signals.py", "        if meter_ok\n        else None\n", "        if True\n        else None\n")
+run_mut("M4: drop unmetered guard in _heater_status_values", "ledger.py", "    if unmetered_h > 0.0 and not has_billed:\n", "    if False:\n")
+run_mut("M5: drop observed_h <= 0.0 check in _heater_status_values", "ledger.py", '        return ("no_reading", None, None, None, None) if observed_h <= 0.0 else ("measured", 0.0, 0.0, 0.0, 0.0)\n', '        return ("measured", 0.0, 0.0, 0.0, 0.0)\n')
+run_mut("M6: drop wood_configured check under heater_ran", "ledger.py", "        if wood_configured:\n", "        if False:\n")
+run_mut("M7: drop dt > 0 on record_heater_interval", "ledger.py", "        if heater is not None and dt > 0:\n", "        if heater is not None and dt >= 0:\n")
+run_mut("M8: coordinator.py drop heater=heater", "coordinator.py", "observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours, heater=heater)", "observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)")
+run_mut("M9: coordinator.py drop outdoor_c=pending.get('outdoor')", "coordinator.py", 'hours=elapsed_hours, outdoor_c=pending.get("outdoor"),', "hours=elapsed_hours, outdoor_c=None,")
+run_mut("M10: scenario_offer.py drop heater_configured=heater", "scenario_offer.py", "heater_configured=heater", "heater_configured=False")

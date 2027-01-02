@@ -1,0 +1,13 @@
+SHA=de4f179cacce944d0b9befce6761129cb510ec2e
+M0: baseline (unmutated): rc=0 SURVIVED | fails=0 | ALL 13 MUT PASSED
+M1: drop heater_ran branch in applied_calibration: rc=1 KILLED | fails=5 | 5 of 13 MUT FAILED
+M2: flip HEATER_MILD_OUTDOOR_C >= -> >: rc=1 KILLED | fails=1 | 1 of 13 MUT FAILED
+M3: drop meter_ok gate on carve_out: rc=1 KILLED | fails=1 | 1 of 13 MUT FAILED
+M4: drop unmetered guard in _heater_status_values: rc=1 KILLED | fails=1 | 1 of 13 MUT FAILED
+M5: drop observed_h <= 0.0 check in _heater_status_values: rc=1 KILLED | fails=3 | 3 of 13 MUT FAILED
+M6: drop wood_configured check under heater_ran: rc=1 KILLED | fails=1 | 1 of 13 MUT FAILED
+M7: drop dt > 0 on record_heater_interval: rc=1 KILLED | fails=1 | 1 of 13 MUT FAILED
+M8: coordinator.py drop heater=heater: rc=0 SURVIVED | fails=0 | ALL 13 MUT PASSED
+M9: coordinator.py drop outdoor_c=pending.get('outdoor'): rc=0 SURVIVED | fails=0 | ALL 13 MUT PASSED
+M10: scenario_offer.py drop heater_configured=heater: rc=0 SURVIVED | fails=0 | ALL 13 MUT PASSED
+EXIT=0

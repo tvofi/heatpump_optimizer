@@ -1,0 +1,56 @@
+SHA=de4f179cacce944d0b9befce6761129cb510ec2e
+=== PROBE 1: Unconfigured house (no backup, no booster, immersion_feedback_enabled=False) with _detect_immersion latched ===
+latched: True immersion_feedback_enabled: False
+meta: {'settled_hours': {'sum': 4.0, 'count': 4}, 'spot_price': {'sum': 4.0, 'count': 4}, 'reference_basis': {'sum': 7.0, 'count': 1}, 'fuel_account': {'sum': 1.0, 'count': 1}, 'heater_observed_hours': {'sum': 1.0, 'count': 1}, 'heater_hours:immersion': {'sum': 1.0, 'count': 1}, 'heater_unmetered_hours': {'sum': 1.0, 'count': 1}, 'heater_mild_hours': {'sum': 1.0, 'count': 1}}
+lines keys: ['dhw', 'reason:untagged', 'savings_actual', 'savings_actual_heater', 'savings_baseline', 'savings_plan', 'savings_plan_heater', 'space', 'spot']
+savings_months[0]: {'month': '2026-01', 'baseline_sek': 8.0, 'actual_sek': 7.0, 'savings_sek': 1.0, 'savings_pct': 12.5, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.0, 'calibration_basis': 'heater_free', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 1.0, 'electric_heater': {'status': 'not_measured', 'hours': 1.0, 'kwh': None, 'sek': None, 'extra_sek': None, 'unmetered_hours': 1.0, 'mild_weather_hours': 1.0, 'sources': {'immersion': 1.0}, 'advice': 'mild_weather', 'notice_key': 'electric_heater_mild_weather'}}
+
+=== PROBE 2: planned_kw=None on one heater-active interval ===
+raw meter_calibration: 2.111111111111111
+heater_free_calibration: (2.111111111111111, True)
+row: {'month': '2026-01', 'baseline_sek': 16.89, 'actual_sek': 9.5, 'savings_sek': 7.39, 'savings_pct': 43.75370041444641, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 2.111, 'calibration_basis': 'heater_free', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 7.39, 'electric_heater': {'status': 'measured', 'hours': 1.0, 'kwh': 0.0, 'sek': 0.0, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {'backup_heater': 1.0}, 'advice': 'cold_snap', 'notice_key': None}}
+
+=== PROBE 3: pre-upgrade resistive line + post-upgrade heater-active interval ===
+heater_free_calibration: (1.7777777777777777, True)
+row: {'month': '2026-01', 'baseline_sek': 14.22, 'actual_sek': 12.3, 'savings_sek': 1.92, 'savings_pct': 13.502109704641349, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.778, 'calibration_basis': 'heater_free', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 1.92, 'electric_heater': {'status': 'measured', 'hours': 1.0, 'kwh': 2.7, 'sek': 2.7, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {'backup_heater': 1.0}, 'advice': 'cold_snap', 'notice_key': None}}
+
+=== PROBE 4: wood_configured=True + pre-upgrade resistive line (has_sav=False) ===
+wood_free: 1.5833333333333333
+heater_free_calibration: (None, True)
+row: {'month': '2026-01', 'baseline_sek': 12.67, 'actual_sek': 9.5, 'savings_sek': 3.17, 'savings_pct': 25.0197316495659, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.583, 'calibration_basis': 'wood_free', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'saving_wood_cost': 'estimated', 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 3.17, 'electric_heater': {'status': 'partial', 'hours': None, 'kwh': 2.7, 'sek': 2.7, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {}, 'advice': 'none', 'notice_key': None}}
+
+=== PROBE 5: dt == 0 with heater.active=True ===
+lines: ['savings_actual', 'savings_actual_heater', 'savings_baseline', 'savings_plan', 'savings_plan_heater']
+meta: {'settled_hours': {'sum': 1.0, 'count': 1}, 'spot_price': {'sum': 2.0, 'count': 2}, 'reference_basis': {'sum': 7.0, 'count': 1}, 'fuel_account': {'sum': 1.0, 'count': 1}}
+row: {'month': '2026-01', 'baseline_sek': 2.0, 'actual_sek': 1.5, 'savings_sek': 0.5, 'savings_pct': 25.0, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.0, 'calibration_basis': 'heater_free', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 0.5, 'electric_heater': {'status': 'no_reading', 'hours': None, 'kwh': None, 'sek': None, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {}, 'advice': 'no_reading', 'notice_key': None}}
+
+=== PROBE 6: unpriced spot (spot=None) during metered backup heater run ===
+lines: {'savings_baseline': {'kwh': 2.0, 'sek': 2.0}, 'savings_actual': {'kwh': 1.5, 'sek': 1.5}, 'savings_plan': {'kwh': 1.5, 'sek': 1.5}, 'dhw': {'kwh': 0.0, 'sek': 0.0}, 'space': {'kwh': 1.5, 'sek': 1.5}, 'spot': {'kwh': 1.5, 'sek': 1.5}, 'reason:untagged': {'kwh': 1.5, 'sek': 1.5}}
+electric_heater: {'status': 'measured', 'hours': 1.0, 'kwh': 0.0, 'sek': 0.0, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {'backup_heater': 1.0}, 'advice': 'cold_snap', 'notice_key': None}
+
+=== PROBE 7: actual_kw = NaN with latched=True and backup_heater=True ===
+hiv7: ElectricHeaterInterval(configured=True, observed=True, active=True, source='backup_heater', carve_out=('backup_heater', nan), unmetered=False, mild_weather=False)
+
+=== PROBE 8: 1 hour observed=False, 719 hours dead sensor (None) ===
+electric_heater (1h ok / 719h dead): {'status': 'measured', 'hours': 0.0, 'kwh': 0.0, 'sek': 0.0, 'extra_sek': 0.0, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {}, 'advice': 'none', 'notice_key': None}
+
+=== PROBE 9: signalled backup_heater=True with heater_on_power_meter='no' (4.3 kW > 2.3 kW) ===
+hiv9: ElectricHeaterInterval(configured=True, observed=True, active=True, source='backup_heater', carve_out=None, unmetered=True, mild_weather=False)
+electric_heater (heater_on_power_meter='no'): {'status': 'not_measured', 'hours': 1.0, 'kwh': None, 'sek': None, 'extra_sek': None, 'unmetered_hours': 1.0, 'mild_weather_hours': 0.0, 'sources': {'backup_heater': 1.0}, 'advice': 'no_meter', 'notice_key': None}
+
+=== PROBE 10: negative spot price during metered backup heater run ===
+electric_heater (negative spot): {'status': 'measured', 'hours': 1.0, 'kwh': 2.0, 'sek': -1.0, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 0.0, 'sources': {'backup_heater': 1.0}, 'advice': 'cold_snap', 'notice_key': None}
+
+=== PROBE 11: heater_free_calibration when backup_heater=True ran all month at 1.5 kW, wood_configured=False, actual_kw < planned_kw ===
+DONE
+
+=== PROBE 11: Missing outdoor sensor uses ThermalState default 5.0 C -> falsely flags mild_weather! ===
+default ctx._current_state.outdoor_temperature: 5.0
+electric_heater (no outdoor sensor): {'status': 'measured', 'hours': 1.0, 'kwh': 2.0, 'sek': 2.0, 'extra_sek': None, 'unmetered_hours': 0.0, 'mild_weather_hours': 1.0, 'sources': {'backup_heater': 1.0}, 'advice': 'mild_weather', 'notice_key': 'electric_heater_mild_weather'}
+
+=== PROBE 12: features_surface.py dead-code check (NameError for _hs_cm?) ===
+sys.exit count in features_surface.py: 2
+_hs_cm defined before 16585: False
+_hs_cm imported before 16585: True
+_bhs_coord exists in dead tail: True
+EXIT=0

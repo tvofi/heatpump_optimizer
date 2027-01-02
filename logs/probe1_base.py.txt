@@ -1,0 +1,36 @@
+from datetime import datetime, timedelta, timezone
+from heatpump_optimizer import coordinator as cm, pump_signals as ps, scenario_offer as so
+from harness import FakeEntry, FakeHass, FakeState
+
+dt = lambda y, m, d, h=0, mn=0: datetime(y, m, d, h, mn, tzinfo=timezone.utc)
+cfg = {
+    "tibber_token": "x", "weather_entity": "weather.home",
+    "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+    "heat_pump_power_entity": "sensor.power", "heat_pump_max_power": 2.0,
+}
+hass = FakeHass({
+    "sensor.indoor": FakeState("21.0", attributes={"unit_of_measurement": "\u00b0C"}),
+    "sensor.outdoor": FakeState("6.0", attributes={"unit_of_measurement": "\u00b0C"}),
+})
+c = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+c._pump_signals = ps.PumpSignals()
+c._commanded_power = lambda: 1.5
+c._measured_power = 2.5
+c._detect_immersion()
+c._detect_immersion()
+print("latched:", c._immersion_active, "immersion_feedback_enabled:", cm._ctx_of(c)._config.immersion_feedback_enabled)
+for h in range(4):
+    t0 = dt(2026, 1, 10, h)
+    kw = 2.5 if h == 3 else 1.5
+    c._immersion_active = (h == 3)
+    pending = {
+        "when": t0, "space_power": 1.5, "dhw_power": 0.0, "power": 1.5,
+        "baseline_kw": 2.0, "steady_cop": 3.0, "spot_price": 1.0, "grid_fee": 0.0, "outdoor": 6.0,
+    }
+    sample = cm.AccuracySample(when=t0 + timedelta(hours=1), predicted_power_kw=1.5, actual_power_kw=kw,
+                               predicted_temp=21.0, actual_temp=21.0, outdoor_temp=6.0, interval_h=1.0)
+    c._accumulate_energy(sample, 1.0, pending)
+bundle = so.grid_view_bundle(hass, cm._ctx_of(c)._config, c._ledger, 1.0, dt(2026, 2, 2), owner=c.entry)
+print("meta:", c._ledger.months["2026-01"]["meta"])
+print("lines keys:", sorted(c._ledger.months["2026-01"]["lines"].keys()))
+print("savings_months[0]:", bundle["savings_months"][0])

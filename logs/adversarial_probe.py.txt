@@ -1,0 +1,187 @@
+import os, sys
+from datetime import datetime, timedelta, timezone
+
+from heatpump_optimizer import const, coordinator as cm, ledger, payload, pump_signals as ps, scenario_offer as so
+from heatpump_optimizer.entry_config import EntryConfig
+from harness import FakeEntry, FakeHass, FakeState
+
+dt = lambda y, m, d, h=0, mn=0: datetime(y, m, d, h, mn, tzinfo=timezone.utc)
+
+print("=== PROBE 1: Unconfigured house (no backup, no booster, immersion_feedback_enabled=False) with _detect_immersion latched ===")
+cfg = {
+    "tibber_token": "x", "weather_entity": "weather.home",
+    "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+    "heat_pump_power_entity": "sensor.power", "heat_pump_max_power": 2.0,
+}
+hass = FakeHass({
+    "sensor.indoor": FakeState("21.0", attributes={"unit_of_measurement": "\u00b0C"}),
+    "sensor.outdoor": FakeState("6.0", attributes={"unit_of_measurement": "\u00b0C"}),
+})
+c = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+c._pump_signals = ps.PumpSignals()
+# Simulate 2 polls > threshold (2.0 * IMMERSION_FACTOR = 2.3 kW) while commanding heat
+c._measured_power = 2.5
+c._commanded_power = lambda: 1.5
+c._detect_immersion()
+c._detect_immersion()
+print("latched:", c._immersion_active, "immersion_feedback_enabled:", cm._ctx_of(c)._config.immersion_feedback_enabled)
+for h in range(4):
+    t0 = dt(2026, 1, 10, h)
+    kw = 2.5 if h == 3 else 1.5
+    if h < 3:
+        c._immersion_active = False
+    else:
+        c._immersion_active = True
+    pending = {
+        "when": t0, "space_power": 1.5, "dhw_power": 0.0, "power": 1.5,
+        "baseline_kw": 2.0, "steady_cop": 3.0, "spot_price": 1.0, "grid_fee": 0.0, "outdoor": 6.0,
+    }
+    sample = cm.AccuracySample(when=t0 + timedelta(hours=1), predicted_power_kw=1.5, actual_power_kw=kw,
+                               predicted_temp=21.0, actual_temp=21.0, outdoor_temp=6.0, interval_h=1.0)
+    c._accumulate_energy(sample, 1.0, pending)
+bundle = so.grid_view_bundle(hass, cm._ctx_of(c)._config, c._ledger, 1.0, dt(2026, 2, 2), owner=c.entry)
+print("meta:", c._ledger.months["2026-01"]["meta"])
+print("lines keys:", sorted(c._ledger.months["2026-01"]["lines"].keys()))
+print("savings_months[0]:", bundle["savings_months"][0])
+
+print("\n=== PROBE 2: planned_kw=None on one heater-active interval ===")
+led2 = ledger.MonthlyLedger()
+ec = EntryConfig.from_mapping({const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"})
+for h in range(4):
+    at = dt(2026, 1, 10, h)
+    is_h = (h == 3)
+    kw = 5.0 if is_h else 1.5
+    hiv = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=is_h), latched=is_h, immersion_element=False,
+                                    config=ec, actual_kw=kw, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+    p = {"when": at, "baseline_kw": 2.0, "power": None if is_h else 1.5, "spot_price": 1.0, "grid_fee": 0.0, "steady_cop": 3.0}
+    led2.observe_spot_and_settle_savings(at, 1.0, p, kw, 1.0, heater=hiv)
+print("raw meter_calibration:", led2.meter_calibration("2026-01"))
+print("heater_free_calibration:", ledger.heater_free_calibration(led2, "2026-01"))
+print("row:", led2.savings_months(dt(2026, 2, 2), heater_configured=True)[0])
+
+print("\n=== PROBE 3: pre-upgrade resistive line + post-upgrade heater-active interval ===")
+led3 = ledger.MonthlyLedger()
+for h in range(4):
+    at = dt(2026, 1, 10, h)
+    kw = 5.0 if h == 0 else 1.5
+    p = {"when": at, "baseline_kw": 2.0, "power": 1.5, "spot_price": 1.0, "grid_fee": 0.0, "steady_cop": 3.0}
+    if h == 0:
+        # pre-upgrade: no heater arg, resistive line booked
+        led3.observe_spot_and_settle_savings(at, 1.0, p, kw, 1.0)
+        led3.add(at, payload.LINE_BACKUP_HEATER, kwh=2.7, sek=2.7)
+    elif h == 3:
+        hiv = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=True), latched=True, immersion_element=False,
+                                        config=ec, actual_kw=4.3, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+        led3.observe_spot_and_settle_savings(at, 1.0, p, 4.3, 1.0, heater=hiv)
+    else:
+        hiv = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=False), latched=False, immersion_element=False,
+                                        config=ec, actual_kw=1.5, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+        led3.observe_spot_and_settle_savings(at, 1.0, p, 1.5, 1.0, heater=hiv)
+print("heater_free_calibration:", ledger.heater_free_calibration(led3, "2026-01"))
+print("row:", led3.savings_months(dt(2026, 2, 2), heater_configured=True)[0])
+
+print("\n=== PROBE 4: wood_configured=True + pre-upgrade resistive line (has_sav=False) ===")
+led4 = ledger.MonthlyLedger()
+for h in range(4):
+    at = dt(2026, 1, 10, h)
+    kw = 5.0 if h == 0 else 1.5
+    p = {"when": at, "baseline_kw": 2.0, "power": 1.5, "spot_price": 1.0, "grid_fee": 0.0, "wood_heated": False}
+    led4.observe_spot_and_settle_savings(at, 1.0, p, kw, 1.0)
+    if h == 0:
+        led4.add(at, payload.LINE_BACKUP_HEATER, kwh=2.7, sek=2.7)
+print("wood_free:", led4.meter_calibration("2026-01", wood_free=True))
+print("heater_free_calibration:", ledger.heater_free_calibration(led4, "2026-01"))
+print("row:", led4.savings_months(dt(2026, 2, 2), wood_configured=True, heater_configured=True)[0])
+
+print("\n=== PROBE 5: dt == 0 with heater.active=True ===")
+led5 = ledger.MonthlyLedger()
+hiv5 = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=True), latched=False, immersion_element=False,
+                                 config=ec, actual_kw=None, threshold_kw=2.3, hours=0.0, outdoor_c=-5.0)
+led5.observe_spot_and_settle_savings(dt(2026, 1, 10, 0), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 1.5, 1.0)
+led5.observe_spot_and_settle_savings(dt(2026, 1, 10, 1), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 0.0, 0.0, heater=hiv5)
+print("lines:", sorted(led5.months["2026-01"]["lines"].keys()))
+print("meta:", led5.months["2026-01"]["meta"])
+print("row:", led5.savings_months(dt(2026, 2, 2), heater_configured=True)[0])
+
+print("\n=== PROBE 6: unpriced spot (spot=None) during metered backup heater run ===")
+c6 = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={**cfg, const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"}))
+c6._pump_signals = ps.PumpSignals(electric_heat=ps.PumpElectricHeat(backup_heater=True))
+c6._immersion_active = True
+t0 = dt(2026, 1, 10, 12)
+p6 = {"when": t0, "space_power": 1.5, "dhw_power": 0.0, "power": 1.5, "baseline_kw": 2.0, "steady_cop": 3.0, "spot_price": None, "grid_fee": 0.0, "outdoor": -5.0}
+s6 = cm.AccuracySample(when=t0 + timedelta(hours=1), predicted_power_kw=1.5, actual_power_kw=4.3, predicted_temp=21.0, actual_temp=21.0, outdoor_temp=-5.0, interval_h=1.0)
+c6._accumulate_energy(s6, 1.0, p6)
+# Also add 1 priced non-heater interval so savings_baseline exists
+c6._pump_signals = ps.PumpSignals(electric_heat=ps.PumpElectricHeat(backup_heater=False))
+c6._immersion_active = False
+p6b = {"when": dt(2026, 1, 10, 13), "space_power": 1.5, "dhw_power": 0.0, "power": 1.5, "baseline_kw": 2.0, "steady_cop": 3.0, "spot_price": 1.0, "grid_fee": 0.0, "outdoor": -5.0}
+s6b = cm.AccuracySample(when=dt(2026, 1, 10, 14), predicted_power_kw=1.5, actual_power_kw=1.5, predicted_temp=21.0, actual_temp=21.0, outdoor_temp=-5.0, interval_h=1.0)
+c6._accumulate_energy(s6b, 1.0, p6b)
+b6 = so.grid_view_bundle(hass, cm._ctx_of(c6)._config, c6._ledger, 1.0, dt(2026, 2, 2), owner=c6.entry)
+print("lines:", c6._ledger.months["2026-01"]["lines"])
+print("electric_heater:", b6["savings_months"][0]["electric_heater"])
+
+print("\n=== PROBE 7: actual_kw = NaN with latched=True and backup_heater=True ===")
+hiv7 = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=True), latched=True, immersion_element=False,
+                                 config=ec, actual_kw=float("nan"), threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+print("hiv7:", hiv7)
+
+print("\n=== PROBE 8: 1 hour observed=False, 719 hours dead sensor (None) ===")
+led8 = ledger.MonthlyLedger()
+hiv8_ok = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=False), latched=False, immersion_element=False,
+                                    config=ec, actual_kw=1.5, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+hiv8_dead = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=None), latched=False, immersion_element=False,
+                                      config=ec, actual_kw=1.5, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+led8.observe_spot_and_settle_savings(dt(2026, 1, 1, 0), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 1.5, 1.0, heater=hiv8_ok)
+led8.observe_spot_and_settle_savings(dt(2026, 1, 2, 0), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 1.5, 719.0, heater=hiv8_dead)
+print("electric_heater (1h ok / 719h dead):", ledger.electric_heater_summary(led8, "2026-01", configured=True))
+
+print("\n=== PROBE 9: signalled backup_heater=True with heater_on_power_meter='no' (4.3 kW > 2.3 kW) ===")
+ec_no = EntryConfig.from_mapping({const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup", const.CONF_HEATER_ON_POWER_METER: "no"})
+hiv9 = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=True), latched=True, immersion_element=False,
+                                 config=ec_no, actual_kw=4.3, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+print("hiv9:", hiv9)
+led9 = ledger.MonthlyLedger()
+led9.observe_spot_and_settle_savings(dt(2026, 1, 1, 0), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 4.3, 1.0, heater=hiv9)
+print("electric_heater (heater_on_power_meter='no'):", ledger.electric_heater_summary(led9, "2026-01", configured=True))
+
+print("\n=== PROBE 10: negative spot price during metered backup heater run ===")
+led10 = ledger.MonthlyLedger()
+hiv10 = ps.electric_heat_interval(ps.PumpElectricHeat(backup_heater=True), latched=True, immersion_element=False,
+                                  config=ec, actual_kw=4.3, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0)
+p10 = {"when": dt(2026, 1, 1, 0), "baseline_kw": 2.0, "power": 1.5, "spot_price": -0.5, "grid_fee": 0.0, "steady_cop": 3.0}
+led10.observe_spot_and_settle_savings(dt(2026, 1, 1, 0), -0.5, p10, 4.3, 1.0, heater=hiv10)
+ledger.book_metered(led10, ledger.interval_parts(p10, 1.0)[0], ledger.Metered(4.3, 0.0, 0.0, hiv10.carve_out, 4.3), 1.0, p10)
+print("electric_heater (negative spot):", ledger.electric_heater_summary(led10, "2026-01", configured=True))
+
+print("\n=== PROBE 11: heater_free_calibration when backup_heater=True ran all month at 1.5 kW, wood_configured=False, actual_kw < planned_kw ===")
+# What if backup_heater=True, actual_kw=0.5, planned_kw=1.5? heater_cap returns 0.333. Already tested.
+# What about month crossing in Probe 1 (unconfigured) with backup_heater=None, latched=True, energy_zero=False and actual_kw=2.5, spot=None?
+# Already shown in Probe 1!
+print("DONE")
+
+print("\n=== PROBE 11: Missing outdoor sensor uses ThermalState default 5.0 C -> falsely flags mild_weather! ===")
+hass11 = FakeHass({"sensor.indoor": FakeState("21.0", attributes={"unit_of_measurement": "\u00b0C"})})
+c11 = cm.HeatPumpOptimizerCoordinator(hass11, FakeEntry(data={**cfg, const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"}))
+print("default ctx._current_state.outdoor_temperature:", cm._ctx_of(c11)._current_state.outdoor_temperature)
+c11._pump_signals = ps.PumpSignals(electric_heat=ps.PumpElectricHeat(backup_heater=True))
+c11._immersion_active = True
+t0 = dt(2026, 1, 10, 12)
+p11 = {
+    "when": t0, "space_power": 1.5, "dhw_power": 0.0, "power": 1.5,
+    "baseline_kw": 2.0, "steady_cop": 3.0, "spot_price": 1.0, "grid_fee": 0.0,
+    "outdoor": cm._ctx_of(c11)._current_state.outdoor_temperature,  # matches coordinator.py:7124
+}
+s11 = cm.AccuracySample(when=t0 + timedelta(hours=1), predicted_power_kw=1.5, actual_power_kw=4.3,
+                        predicted_temp=21.0, actual_temp=21.0, outdoor_temp=None, interval_h=1.0)
+c11._accumulate_energy(s11, 1.0, p11)
+b11 = so.grid_view_bundle(hass11, cm._ctx_of(c11)._config, c11._ledger, 1.0, dt(2026, 2, 2), owner=c11.entry)
+print("electric_heater (no outdoor sensor):", b11["savings_months"][0]["electric_heater"])
+
+print("\n=== PROBE 12: features_surface.py dead-code check (NameError for _hs_cm?) ===")
+with open("tests/features_surface.py") as f:
+    src = f.read()
+print("sys.exit count in features_surface.py:", src.count("sys.exit("))
+print("_hs_cm defined before 16585:", "_hs_cm =" in src[:src.index("sys.exit(R.close(\"FEATURE CHECKS\"))")])
+print("_hs_cm imported before 16585:", "as _hs_cm" in src[:src.index("sys.exit(R.close(\"FEATURE CHECKS\"))")])
+print("_bhs_coord exists in dead tail:", "def _bhs_coord" in src[src.index("sys.exit(R.close(\"FEATURE CHECKS\"))"):])

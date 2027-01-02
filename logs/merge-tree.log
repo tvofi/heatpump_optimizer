@@ -1,0 +1,59 @@
+SHA=de4f179cacce944d0b9befce6761129cb510ec2e
+--- stderr ---
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 16620 + both deltas = 16443
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  coord_dhw: this branch ["the added waiting_for leaves; no plan, so no plan's facts"]; the merge brings in ['new: candidates[].cost_per_month, up from absent']
+  coord_all_features: this branch ["the added waiting_for leaves; no plan, so no plan's facts"]; the merge brings in ['new: candidates[].cost_per_month, up from absent']
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/harness_headers.py: merged as a set (916 entries)
+  re-run the gate that owns this file before pushing
+--- stdout (tail 40) ---
+100644 c7e252cc0fd01527288379d73f34bf619f693b1d 1	tests/features_surface.py
+100644 532932f79d6eee62934c8bb3c19969b172e30d9d 2	tests/features_surface.py
+100644 c7cea521ab9f10c93c07a4ac86f8b494ecd7c1e9 3	tests/features_surface.py
+100644 f30438a52f48a907eb58516cd7908f70c578294d 1	tests/golden/claimed_drift.txt
+100644 0125d49cf0e7883a5df740bd45d85bbdd12ecd0a 2	tests/golden/claimed_drift.txt
+100644 280a68f58678d4273e657ecc88c6a89017acd487 3	tests/golden/claimed_drift.txt
+
+Auto-merging README.md
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/entry_config.py
+Auto-merging custom_components/heatpump_optimizer/ledger.py
+Auto-merging custom_components/heatpump_optimizer/optimizer.py
+Auto-merging custom_components/heatpump_optimizer/sensor.py
+Auto-merging custom_components/heatpump_optimizer/store_schema.py
+Auto-merging custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+Auto-merging docs/dashboard-card.md
+CONFLICT (content): Merge conflict in docs/dashboard-card.md
+Auto-merging docs/how-it-works.md
+Auto-merging docs/img/card/pages.json
+Auto-merging tests/card.mjs
+Auto-merging tests/card_browser.mjs
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features.py
+Auto-merging tests/features_cycle.py
+CONFLICT (content): Merge conflict in tests/features_cycle.py
+Auto-merging tests/features_model.py
+CONFLICT (content): Merge conflict in tests/features_model.py
+Auto-merging tests/features_plan.py
+CONFLICT (content): Merge conflict in tests/features_plan.py
+Auto-merging tests/features_surface.py
+CONFLICT (content): Merge conflict in tests/features_surface.py
+Auto-merging tests/finite_boundary.py
+Auto-merging tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+Auto-merging tests/golden/coord_all_features.json
+Auto-merging tests/golden/coord_dhw.json
+Auto-merging tests/structure_budgets.json
+EXIT=1

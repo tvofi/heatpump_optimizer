@@ -1,0 +1,6 @@
+SHA=27852e18712c4f2e0e40818a3e94bd0d82678026
+latched: True immersion_feedback_enabled: False
+meta: {'settled_hours': {'sum': 4.0, 'count': 4}, 'spot_price': {'sum': 4.0, 'count': 4}, 'reference_basis': {'sum': 7.0, 'count': 1}, 'fuel_account': {'sum': 1.0, 'count': 1}}
+lines keys: ['dhw', 'reason:untagged', 'savings_actual', 'savings_baseline', 'savings_plan', 'space', 'spot']
+savings_months[0]: {'month': '2026-01', 'baseline_sek': 9.33, 'actual_sek': 7.0, 'savings_sek': 2.33, 'savings_pct': 24.97320471596999, 'old_basis': False, 'below_meter_floor': False, 'estimated': False, 'meter_calibration': 1.167, 'calibration_basis': 'meter', 'stored_heat_sek': 0.0, 'comfort_sek': 0.0, 'cheaper_hours_sek': 0.0, 'cooler_rooms_sek': 0.0, 'less_energy_sek': 2.33}
+EXIT=0
