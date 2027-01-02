@@ -435,7 +435,8 @@
    "enumerator": "tools/audit/classes/n_record_before_send.py",
    "args": [],
    "reads": [
-    "pkg_py"
+    "pkg_py",
+    "tools/audit/classes/service_calls.py"
    ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
@@ -888,7 +889,8 @@
     "pkg_py",
     "custom_components/heatpump_optimizer/services.yaml",
     "dev/audit/rounds/*/D14/s1/step_grid.py",
-    "tests/hastub/*"
+    "tests/hastub/*",
+    "tools/audit/classes/service_calls.py"
    ],
    "key": "seams_total",
    "seam": "^SEAM (.+)$",
@@ -956,7 +958,8 @@
    "reads": [
     "pkg_py",
     "tools/audit/enumerate.py",
-    "dev/audit/rounds/*/D1/s3/out/*"
+    "dev/audit/rounds/*/D1/s3/out/*",
+    "tools/audit/classes/service_calls.py"
    ],
    "key": "seams_not_carried_not_narrow_parse",
    "seam": "^SEAM ((?=.*carried=False)(?=.* broad |.*awaits=True).+)$",
@@ -1064,7 +1067,8 @@
    "enumerator": "tools/audit/classes/n_unreleased_hold.py",
    "args": [],
    "reads": [
-    "pkg_py_r"
+    "pkg_py_r",
+    "tools/audit/classes/service_calls.py"
    ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
