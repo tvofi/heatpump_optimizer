@@ -81,7 +81,7 @@ def _restores_attr(stmts: list[ast.stmt], attr: str) -> bool:
 
 def _scan_unrestored_save(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
     seams: list[str] = []
-    seen: set[str] = set()
+    seen: set[tuple[str, int]] = set()  # one seam per exit: an early return is not hidden behind the except of its own block
 
     def walk_block(stmts: list[ast.stmt], enclosing_excepts: list[ast.ExceptHandler], outer_saved: dict[str, int] | None = None) -> None:
         saved: dict[str, int] = dict(outer_saved or {})
@@ -98,8 +98,8 @@ def _scan_unrestored_save(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunct
                     for br in (st.body, st.orelse):
                         if any(isinstance(x, ast.Return) for x in br):
                             for attr, oline in sorted(overwritten.items()):
-                                if attr not in seen and not _restores_attr(br, attr):
-                                    seen.add(attr)
+                                if (attr, st.lineno) not in seen and not _restores_attr(br, attr):
+                                    seen.add((attr, st.lineno))
                                     seams.append(
                                         f"{rel}:{oline} {q} unrestored-save self.{attr} (early return :{st.lineno})"
                                     )
@@ -115,8 +115,8 @@ def _scan_unrestored_save(rel: str, q: str, fn: ast.FunctionDef | ast.AsyncFunct
                                 try_over[attr] = tst.lineno
                 for h in st.handlers:
                     for attr, oline in sorted(try_over.items()):
-                        if attr not in seen and not _restores_attr(h.body, attr):
-                            seen.add(attr)
+                        if (attr, h.lineno) not in seen and not _restores_attr(h.body, attr):
+                            seen.add((attr, h.lineno))
                             seams.append(
                                 f"{rel}:{oline} {q} unrestored-save self.{attr} (except :{h.lineno})"
                             )
