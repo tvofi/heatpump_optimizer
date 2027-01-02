@@ -761,7 +761,7 @@
       "message": "Dette er også buffertankens sensor. Vannet i kretsen er ikke tankens i anlegget du har beskrevet, og planen ville tatt tankens temperatur for gulvets. Velg sensoren på kretsens returrør, eller la feltet stå tomt."
     },
     "setting_valve_control_needs_entity": {
-      "message": "Shuntventilen er satt til Styrt av optimalisereren, som skriver til denne enheten. Velg en annen enhet, eller sett først ventilen til Satt for hånd i alternativene."
+      "message": "Shuntventilen er satt til Styrt av optimalisereren, som skriver til denne styringsentiteten. Velg en annen entitet, eller sett først ventilen til Satt for hånd i alternativene."
     },
     "setting_disinfection_control_needs_entity": {
       "message": "Desinfeksjonen av varmtvannet er satt til å styre, og den slår denne entiteten av og på. Sett den tilbake til observer i Alternativer først, eller velg en annen bryter."
@@ -2220,7 +2220,7 @@
       "silent_mode_window_too_short": "Et tidsrom for stille modus er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "silent_mode_fraction_uncapped": "En beholdt timeplan for stille modus krever at effekten som beholdes i stille modus er under 1,0: ved 1,0 begrenser timeplanen ingenting. Senk den, eller fjern timeplanen.",
       "silent_mode_under_floor": "På en av/på-kompressor kan ikke taket for stille modus-timeplanen (effekten som beholdes i stille modus ganger maksimal effekt) ligge under minste effekt: pumpen kan ikke gå under minste effekt, så den planlegges av gjennom hele vinduet. Øk effekten som beholdes i stille modus, senk minste effekt, eller fjern timeplanen.",
-      "valve_control_needs_entity": "Styrt av optimalisereren skriver målet til ventilens egen regulator og trenger derfor enheten. Velg den her, eller sett ventilen til Satt for hånd.",
+      "valve_control_needs_entity": "Styrt av optimalisereren skriver målet til ventilens egen regulator og trenger derfor styringsentiteten. Velg den her, eller sett ventilen til Satt for hånd.",
       "disinfection_control_needs_entity": "Styr slår pumpens desinfeksjonsbryter på og av, så den trenger en. Velg bryteren ovenfor, eller sett modusen tilbake til observer.",
       "dhw_min_too_close": "Et varmtvannsminimum så nær settpunktet gir tanken ikke noe arbeidsbånd; hold det minst 5 °C under settpunktet.",
       "invalid_grid_fee_rules": "Disse avgiftsreglene kunne ikke leses. Én regel per linje, som \"Nov-Mar Mon-Fri 06:00-22:00 = 0.25\".",
@@ -3067,8 +3067,8 @@
       }
     },
     "setting_valve_control_needs_entity": {
-      "title": "Shuntventilen har ingen enhet å styre",
-      "description": "Shuntventilen er satt til å styres av optimalisereren, men enheten den skriver til er ikke valgt. Ventilen blir aldri stilt. Velg enheten under Varmesystem og varmelager i alternativene, eller sett ventilen til Satt for hånd. Varselet forsvinner når det er lagret."
+      "title": "Shuntventilen har ingen styringsentitet å styre",
+      "description": "Shuntventilen er satt til å styres av optimalisereren, men styringsentiteten den skriver til er ikke valgt. Ventilen blir aldri stilt. Velg styringsentiteten under Varmesystem og varmelager i alternativene, eller sett ventilen til Satt for hånd. Varselet forsvinner når det er lagret."
     },
     "setting_grid_fee_needs_entity": {
       "title": "Nettleien har ingen sensor å lese",

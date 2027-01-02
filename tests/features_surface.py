@@ -15870,6 +15870,33 @@ R.check(
     == {"grid_fee_needs_entity", "valve_control_needs_entity", "tank_read_as_loop", "price_vat_is_a_rate"}
     and all(sum(held.values()) == held.get(code, False) and not any(none.values()) and not any(whole.values())
             for code, (none, held, whole) in _st_standing.items()), str(_st_standing))
+#: Per rule, each setting whose change alone must put the question: what it is changed to, in which whole configuration.
+_st_sole = []
+for _st_rule in _st_rules.RULES:
+    _st_entered, _st_mended = _ST_PAIRS[_st_rule.code][1:]
+    _st_fault = {**_st_entered, **{k: _st_rules._ABSENT.get(k) for k in _st_mended if k not in _st_entered}}
+    for _st_key in _st_fault:
+        _st_whole = {k: v for k, v in {**_ST_BASE, **_st_fault, _st_key: _st_mended.get(_st_key)}.items() if v is not None}
+        _st_sole.append((_st_rule.code, _st_key, _st_rules.refusals({}, _st_whole), _st_rules.refusals({_st_key: _st_fault[_st_key]}, _st_whole)))
+_st_sole += [(code, key, {}, _st_rules.refusals({key: value}, {**_ST_BASE, **held})) for code, key, value, held in (
+    ("fuse_guard_needs_fuse", "main_fuse_amperes", 0, {"fuse_guard_enabled": True, "main_fuse_amperes": 16}),
+    ("pv_needs_peak_power", "pv_peak_kw", 0.0, {"pv_enabled": True, "pv_peak_kw": 8.0}),
+    ("pv_needs_peak_power", "pv_forecast_entities", [], {"pv_enabled": True, "pv_forecast_entities": ["sensor.pv"]}),
+    ("peak_offpeak_unused", "peak_tariff_weekdays_only", True, {"peak_tariff_enabled": True}),
+    ("peak_offpeak_unused", "peak_tariff_offpeak_factor", 1.0, {"peak_tariff_enabled": True, "peak_tariff_hours": "07:00-19:00", "peak_tariff_offpeak_factor": 0.5}),
+    ("tank_read_as_loop", "buffer_tank_temp_entity", "sensor.loop", {**_ST_TANK, "floor_return_temp_entity": "sensor.loop"}),
+)]
+#: Not asked on purpose: lifting a limit or switching a fee off is a choice, and the other two only describe the plant.
+_ST_UNASKED = {("silent_mode_fraction_uncapped", "silent_mode_power_fraction"), ("grid_fee_rules_unused", "grid_fee_mode"),
+               ("freq_control_needs_modulating", "compressor_freq_entity"), ("tank_read_as_loop", "buffer_tank_volume")}
+_st_deaf = {(code, key) for code, key, held, got in _st_sole if code not in got.values()} ^ _ST_UNASKED
+R.check("each setting of a pair, changed alone to the faulty value, puts the question: the fuse, the panels' size, the free "
+        "weekends, a number or a sensor taken away", len(_st_sole) >= 25 and not _st_deaf, str(_st_deaf))
+R.check("a tariff that is off is not judged, and a refusal on a field the page does not show stands on the page",
+        _st_rules.refusals({"peak_tariff_hours": "07:00-19:00"}, _ST_BASE) == {}
+        and [_ze_cf._rule_errors({"price_vat": 0.25}, _ST_BASE, shown) for shown in ((), ("price_vat",))]
+        == [{"base": "price_vat_is_a_rate"}, {"price_vat": "price_vat_is_a_rate"}]
+        and _ze_cf._prefill_errors({"dhw_setpoint": 50.0}, {**_ST_BASE, "fuse_guard_enabled": True, "price_vat": 0.25}) == {}, "")
 R.check("a multiplier no price is read with raises no notice, and a zero one reads as the default",
         not _st_rules.standing({**_ST_BASE, "price_vat": 0.25})["price_vat_is_a_rate"]
         and not _st_rules.standing({**_ST_BASE, "price_source": "entity", "price_vat": 0.0})["price_vat_is_a_rate"]
@@ -16000,6 +16027,9 @@ async def _st_life():
         for home in _st_homes:
             await _fl_setup_entry(_fl_integ, _st_hass, home)
         seen.append(_st_up())
+        texts = {kwargs["translation_key"] for (_domain, key), kwargs in _st_registry.async_get(_st_hass).issues.items() if key.startswith("setting_")}
+        R.check("the notices of two homes stand under the texts of the catalogue", texts == {f"setting_{fault}" for fault in _st_both}
+                and texts <= _ST_WORDS["en"]["issues"].keys(), str(texts))
         await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[0])
         await _fl_setup_entry(_fl_integ, _st_hass, _st_homes[0])
         seen.append([key for key in _st_gone if key.startswith("setting_")])
@@ -16016,8 +16046,8 @@ async def _st_life():
     return seen
 
 
-_st_life_seen = _ad_asyncio.run(_st_life())
 _st_both = ["grid_fee_needs_entity", "price_vat_is_a_rate"]
+_st_life_seen = _ad_asyncio.run(_st_life())
 R.check("a stored fault raises its notice at a start, one per home; a reload never deletes it, so an ignored one stays "
         "ignored; mending it clears its own alone, and so does removing the home",
         _st_life_seen == [[f"{fault}_{home}" for fault in _st_both for home in ("one", "two")], [],
@@ -16065,6 +16095,9 @@ _st_bounds = [_cr_svc.comfort_band.accepted({"target_temperature": 21.0, "min_te
               for low, day in ((20.0, 22.0), (20.0, 30.0), (22.0, 22.0), (23.0, 22.0))]
 R.check("the night comfort takes from the night limit to the cooler of the day's and the ceiling, and no floor above that",
         _st_bounds == [(20.0, 22.0), (20.0, 24.0), (22.0, 22.0), (None, 22.0)], str(_st_bounds))
+_st_days_take = _cr_svc.comfort_band.accepted({"min_temperature": 20.0, "max_temperature": 24.0})
+R.check("a weekday's comfort takes from the lowest to the highest temperature, a holiday's has no lower limit",
+        (_st_days_take["comfort_temp_day"], _st_days_take["holiday_comfort_temp_day"]) == ((20.0, 24.0), (None, 24.0)), str(_st_days_take))
 
 
 def _st_deadband(asked, held):
@@ -16303,6 +16336,10 @@ R.check("a mode kept for its sensor keeps the figures it does nothing without: t
         all(_st_left[entity].items() >= figures.items() and not any(_st_rules.standing(_st_left[entity]).values())
             and _st_rules.refusals(_st_left[entity], _ST_BASE) == {} for entity, figures in _st_devices.items())
         and _st_hy.cost_per_kwh(_st_left["hybrid_source_availability_entity"]) == 0.9, str(_st_left))
+_st_split = _st_ec.factory_settings({**_ST_BASE, "grid_fee_mode": "entity", "scenario_template": "flat"}, {
+    "grid_fee_entity": "sensor.fee", "scenario_savings_enabled": True, "scenario_entity": "sensor.other"}, two_zone=False, dhw=True, wood=False)
+R.check("a reset keeps a mode stored on either side of the entry, and the template the scenario is read by",
+        {"grid_fee_mode": "entity", "scenario_template": "flat", "scenario_savings_enabled": True}.items() <= _st_split[1].items(), str(_st_split))
 R.check("without an assigned sensor the same modes go back to their defaults, and so does a fee mode that reads none",
         not {*_st_home} & {*_st_bare} and "grid_fee_mode" not in _st_reset({"grid_fee_mode": "rules", "grid_fee_entity": "sensor.fee"}), str(_st_bare))
 R.check("undoing that reset gives the settings back as they were", {**_st_undone[0], **_st_undone[1]}.items() >= _st_home.items(), str(_st_undone))
