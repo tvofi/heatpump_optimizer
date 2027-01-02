@@ -1310,7 +1310,9 @@
  ],
  "sensors": {
   "baseline_cost": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "new_plan"
+   },
    "native_value": null
   },
   "buffer_tank_temp": {
@@ -1388,8 +1390,10 @@
    "native_value": 0.0
   },
   "dhw_heating_cost": {
-   "extra_state_attributes": null,
-   "native_value": 0.0
+   "extra_state_attributes": {
+    "waiting_for": "new_plan"
+   },
+   "native_value": null
   },
   "dhw_heating_plan": {
    "extra_state_attributes": {
@@ -2096,15 +2100,12 @@
      }
     },
     "wood_fuel": {
-     "cheaper": false,
-     "cheaper_hour_count": 0,
      "efficiency": null,
      "packing": null,
      "price_sek_m3": null,
      "ready": false,
      "sek_per_kwh": null,
      "show_whatif": true,
-     "slots": [],
      "type": null
     }
    },
@@ -2144,7 +2145,8 @@
     "dhw_preheat_hours": null,
     "dhw_schedule": [],
     "dhw_schedule_enabled": true,
-    "dhw_windows": "06:00-08:30, 17:00-22:00"
+    "dhw_windows": "06:00-08:30, 17:00-22:00",
+    "waiting_for": "new_plan"
    },
    "native_value": "no schedule"
   },
@@ -2409,8 +2411,8 @@
    "extra_state_attributes": {
     "free_headroom_threshold_kw": null,
     "month": "",
-    "projected_peak_cost": 0.0,
-    "projected_peak_kw": 0.0
+    "projected_peak_cost": null,
+    "projected_peak_kw": null
    },
    "native_value": 0.0
   },
@@ -2489,7 +2491,8 @@
     "items": [],
     "language": "en",
     "lines": [],
-    "stat_kind": "plan_narrative"
+    "stat_kind": "plan_narrative",
+    "waiting_for": "new_plan"
    },
    "native_value": null
   },
@@ -2503,12 +2506,15 @@
    "native_value": 0.0
   },
   "predicted_cost": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "new_plan"
+   },
    "native_value": null
   },
   "predicted_savings": {
    "extra_state_attributes": {
-    "stat_kind": "predicted_savings"
+    "stat_kind": "predicted_savings",
+    "waiting_for": "new_plan"
    },
    "native_value": null
   },
@@ -2573,6 +2579,7 @@
     "pre_heat_urgency": null,
     "rain_anticipation_factor": null,
     "solar_reduction_factor": null,
+    "waiting_for": "new_plan",
     "wind_anticipation_factor": null
    },
    "native_value": "no_forecast"
@@ -2583,8 +2590,9 @@
     "forecast_production_kwh": 15.36,
     "forecast_surplus_kwh": 7.28,
     "peak_production_kw": 1.28,
-    "self_consumed_kwh": 0.0,
-    "surplus_hours": 17.0
+    "self_consumed_kwh": null,
+    "surplus_hours": 17.0,
+    "waiting_for": "new_plan"
    },
    "native_value": 7.28
   },
@@ -2593,18 +2601,22 @@
     "baseline_cost": null,
     "deferred_energy_cost": null,
     "predicted_cost": null,
-    "stat_kind": "savings_percentage"
+    "stat_kind": "savings_percentage",
+    "waiting_for": "new_plan"
    },
    "native_value": null
   },
   "schedule": {
    "extra_state_attributes": {
-    "schedule": []
+    "schedule": [],
+    "waiting_for": "new_plan"
    },
    "native_value": "no schedule"
   },
   "schedule_steps": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "new_plan"
+   },
    "native_value": 0
   },
   "sensor_gap_advisor": {
@@ -3402,15 +3414,12 @@
      }
     },
     "wood_fuel": {
-     "cheaper": false,
-     "cheaper_hour_count": 0,
      "efficiency": null,
      "packing": null,
      "price_sek_m3": null,
      "ready": false,
      "sek_per_kwh": null,
      "show_whatif": true,
-     "slots": [],
      "type": null
     }
    },

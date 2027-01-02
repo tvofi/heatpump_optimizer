@@ -70,13 +70,15 @@
 # R13-SEAM-ENTITIES: each unavailable sensor's recorded attributes gain
 # `waiting_for`, the reason it names (#5130; Home Assistant publishes none of an
 # unavailable entity's), and the heat curve's read-back is null where no topic is set
-# (#5129). On flat prices no step's reason is cheap_price (#5127). No other number moves.
-coord_all_features  # the added waiting_for leaves
-coord_dhw  # the added waiting_for leaves
-coord_grid_fee  # the added waiting_for leaves
-coord_minimal  # the added waiting_for leaves
-coord_pv_forecast_sensor  # the added waiting_for leaves
-coord_two_zone  # the added waiting_for leaves
+# (#5129). These six are captured with no plan made, so what only a plan can tell is null
+# or absent (#5141): the hot-water cost, the projected peak, the solar self-use and the
+# wood comparison. On flat prices no step's reason is cheap_price (#5127). No other number moves.
+coord_all_features  # the added waiting_for leaves; no plan, so no plan's facts
+coord_dhw  # the added waiting_for leaves; no plan, so no plan's facts
+coord_grid_fee  # the added waiting_for leaves; no plan, so no plan's facts
+coord_minimal  # the added waiting_for leaves; no plan, so no plan's facts
+coord_pv_forecast_sensor  # the added waiting_for leaves; no plan, so no plan's facts
+coord_two_zone  # the added waiting_for leaves; no plan, so no plan's facts
 valve_storage_flat_prices  # space_reasons: cheap_price -> later_floor or scheduled
 #
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
