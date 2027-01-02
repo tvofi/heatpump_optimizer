@@ -70,6 +70,10 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+# R13-ASSISTANT-REMOVAL: config_flow moves 4 leaves, float-free, all downward:
+# the two assistant pages are gone and both menus that offered them are one
+# entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
+config_flow  # the assistant pages and their two menu entries are removed
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum

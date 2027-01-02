@@ -450,8 +450,6 @@ SCHEMAS = {
     "reset_heat_loss_learners": svc.SERVICE_SCHEMA_RESET_HEAT_LOSS,
     "factory_reset": svc.SERVICE_SCHEMA_FACTORY_RESET,
     "debug_collect": svc.SERVICE_SCHEMA_DEBUG_COLLECT,
-    "export_tuning_brief": svc.SERVICE_SCHEMA_EXPORT_TUNING_BRIEF,
-    "suggest_settings": svc.SERVICE_SCHEMA_SUGGEST_SETTINGS,
 }
 # The label is the sentence's own number, as C26's is: a label frozen at
 # "12 services" would keep quoting 12 after the catalogue gained one, while

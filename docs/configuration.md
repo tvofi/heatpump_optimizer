@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -120,7 +120,7 @@ whose controller takes nothing over MQTT never touches the topics.
 
 ### 3 · The finish menu — Finish setup now?
 
-After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**, and a fifth, **AI setup assistant with an AI Task entity**, when Home Assistant has an AI Task entity that supports Generate data. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
+After the optional sensors the flow asks **Finish setup now?** with three answers when adding a fresh entry: **Quick setup (recommended)**, **Continue setup** and **Finish setup now**. **Quick setup** and its pre-fill return to this menu; **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
 
 ### The Quick setup screen
 
@@ -171,23 +171,6 @@ package, so they are on the page under *Changing settings later*, not here. Wher
 | Capacity limited (night mode) | read from the device | Suggested only while the slot is empty. |
 | Fault alarm | read from the device | Suggested only while the slot is empty: the Tuya integration's *Fault Alarm*, the GCHV Modbus package's *HP Alarm*. Keeping it brings the install under the readers of that slot: learning pauses while the pump reports a fault, and a duty-switch measurement with a fault in it is discarded. With *Fault hold* on, a fault on for 10 minutes suspends actuation (see [A pump that reports a fault](#a-pump-that-reports-a-fault)). The GCHV alarm registers also report non-blocking warnings, and *HP Alarm* reads on for those too. |
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
-
-### The AI setup assistant screen
-
-Available from **Finish setup now?** when adding a new entry (see [AI setup assistant](#ai-setup-assistant) for disclaimers, privacy scope, and model guidance).
-
-| Setting | Default | What it means |
-|---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON reply from an external AI assistant to pre-fill **Quick setup** with suggested values, or leave empty to return to **Finish setup now?**. |
-
-### AI setup assistant via an entity
-
-This is the same screen without the pasting: describe your house (optional, not stored), pick an **AI Task entity**, and the reply pre-fills **Quick setup** the same way. Leave the entity empty to go back. The entity is asked once per submit, with a 60-second limit; if it is unavailable or does not answer in time, the screen says so and nothing is saved.
-
-| Setting | Default | What it means |
-|---|---|---|
-| Describe your house (optional) | *(empty)* | Optional free text added to the prompt shown. Not stored. |
-| AI Task entity | *(empty)* | The entity to ask. Only entities that support Generate data are offered. Home Assistant sends the prompt shown and your description to it; its provider, or your own local model, receives it and applies its own retention. |
 
 ### 4 · Temperature settings
 
@@ -381,7 +364,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **31 pages** in a three-level menu whose first level has seven
+There are **30 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Four of the pages save
@@ -404,7 +387,6 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
-| AI setup assistant | Copy a redacted brief to an external assistant, or ask an AI Task entity directly, and review the `hpo-suggest/1` suggestions before saving |
 | All settings as text | Every current setting, one line each, to read or copy |
 
 | Find a setting | What lives there |
@@ -634,9 +616,9 @@ warmth.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | How hard to chase low prices | 1.0 | 0.1–10 | Higher moves more heating into cheap hours and allows more swing. |
-| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. |
+| How strictly to hold the temperature | 5.0 | 0.1–20 | The most effective knob you have. It is weighed against the range you allow, so widening that range makes the optimizer bolder. The same number buys about the same warmth in every currency. |
 | Recalculate every | 30 min | 10–120, 5 steps | More often reacts quicker and does more work. Above 72 minutes, a silence counts as a power outage only after one and a quarter intervals. |
-| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at 0.1 instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
+| Cost of one compressor start | 0.0 | 0–10, scaled up for a small-unit currency | In the same currency as your prices. Discourages plans that switch on and off repeatedly: above 0, the plan runs the pump in whole runs at or above its minimum power instead of averaging a lower level within a step. At 0 on an install that cannot run below its minimum power (it cannot duty-cycle), the plan prices each start at what 0.1 SEK is worth in your currency instead, so committing the plan to whole runs does not add starts; any value above 0 is used as set, unless *Let realised wear tune the cycling cost* raises it. The **Compressor Starts** sensor counts *realised* starts and needs a power meter; the plan's own projected start count is not published on any entity. |
 | Caution with guessed prices | 0.0 | 0.0–2.0 | Beyond the published horizon prices come from your learned daily shape. This adds a premium proportional to how wrong those guesses have tended to be. 0 trusts them at face value. |
 | Hold a safety margin where the model is unsure | off | on/off | Raises the comfort floor by the model's own expected error at that horizon, capped at 0.8 °C and shrinking as accuracy improves. |
 | Compressor replacement cost | 0 | 0–100 000, scaled up for a small-unit currency | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
@@ -1661,11 +1643,6 @@ While zones are stored they replace the one-zone or two-zone choice, which is
 then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
 earlier settings.
 
-The AI setup assistant in the options can propose zones once room thermometers
-are configured. The prompt gives it your rooms and zones as numbers, never their
-names or entity ids, so tell it yourself which room is which. You approve or
-refuse the proposed zones as a whole on the review page.
-
 ### Hot water tank and inlet
 
 Tank size, daily draw, inlet water, heavy hot water days and the disinfection extras. The
@@ -1837,23 +1814,6 @@ nothing over MQTT never touches these topics. See
 | Most writes a day to a stored parameter | 12 | 0–48 | Kind persistent only: writes in one local day, the write back on off included, one always kept for it; 0 or 1 writes nothing. 12 rests partly on forum figures and estimates; see [heat-curve.md](heat-curve.md#kind-persistent-a-stored-curve-parameter). |
 | Least time between writes to a stored parameter | 60 min | 15–360, 15 steps | Kind persistent only: after a write, the next waits at least this long. 60 min is an estimate of three radiator response times. |
 
-### AI setup assistant
-
-Copies a redacted configuration brief and prompt for an external AI assistant and lets you paste back up to 12 `hpo-suggest/1` JSON suggestions. Suggestions are reviewed individually before saving, and every page's own validation and save sequence runs atomically before any option changes.
-
-- **Suggestions may be wrong.** Verify every proposed value against your house and plant before saving.
-- **You review every change.** Leaving the review form unchanged or clearing proposed fields writes nothing.
-- **What leaves Home Assistant (copy/paste).** Only the redacted brief and prompt leave Home Assistant to whichever assistant you paste them into — never your Tibber token, entry name, coordinates, entity IDs, or personal entities.
-- **What leaves Home Assistant (AI Task entity).** Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention. Nothing is sent unless you pick an entity and submit.
-- **No comfort or hot-water temperatures.** Comfort temperatures and domestic hot-water temperature set-points are never proposed (`not-suggestible`).
-
-| Setting | Default | What it means |
-|---|---|---|
-| Assistant JSON reply | *(empty)* | Paste the `hpo-suggest/1` JSON object from your external AI assistant (at most 12 items) and submit to review each proposed change. Submitting with both this field and the AI Task entity empty is refused with an error; close the dialog to leave. |
-| AI Task entity | *(empty)* | Shown only when Home Assistant has an AI Task entity that supports Generate data. Pick one instead of pasting to ask it directly; with a single capable entity it is preselected, and a reply you paste beside it is used instead; choosing a different entity as well as pasting a reply is refused. The same review follows. |
-
-As cited capability guidance (estimated, not a measured floor in this repository): any assistant producing one `hpo-suggest/1` JSON object works for copy/paste; for local or self-hosted models, size at least an 8k-token context window (estimated at ~3 bytes per token for the 12 kB prompt-plus-brief cap) and ~7B-parameter class or larger for JSON schema reliability. An AI Task entity must support Generate data and honour a structured output, and each request has a 60-second limit; the context and model-size figures remain estimates.
-
 ### Reset to factory defaults
 
 Returns the entry to the state of a fresh installation. Pick the scope and
@@ -1968,27 +1928,27 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-18 services are registered under the `heatpump_optimizer` domain. The fourteen
+16 services are registered under the `heatpump_optimizer` domain. The twelve
 that act on a specific config entry also accept an `entry_id`: optional on
-thirteen, where omitting it applies the call to every loaded entry (or requires
-`entry_id` on `export_tuning_brief` and `suggest_settings` when multiple entries
-are loaded), and required on `factory_reset`. Of those fourteen,
+eleven, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those twelve,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — `export_tuning_brief` and `suggest_settings` are read-only AI setup
-assistant actions (staging at most an in-memory proposal), and the other six
+entry — and the other six
 act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
-Ten services need an administrator: `set_thermal_parameters`,
+Eight services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect` (all three of its actions, `status` included),
-`reset_heat_loss_learners`, `restore_learned_snapshot`,
-`export_tuning_brief` and `suggest_settings`. A call from a
+`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
+
+There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
+any automation or script that calls it.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
@@ -2013,8 +1973,6 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `diagnose_interval` | `entry_id` | optional |
 | `debug_collect` | `action` (required), `entry_id` | optional |
 | `set_boost` | `channel` (required), `duration` or `extend`, `active`, `block`, `entry_id` | — |
-| `export_tuning_brief` | `entry_id` | always |
-| `suggest_settings` | `answer`, `ai_task_entity` (exactly one of the two), `stage`, `entry_id` | always |
 
 **`run_optimization`** fetches prices and weather and re-solves the 24-hour plan
 immediately. The **Optimize Now** button does the same thing. A run that cannot
@@ -2234,10 +2192,6 @@ on its seventh day, against under 2 MB without the minute readings. The forecast
 rows come on top: about 1.1 to 1.8 kB for each plan, which at 48 plans a day is roughly
 8 to 13 MB more written on the seventh day. So leave the option off when no bug report
 needs it.
-
-**`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
-
-**`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
 
 ---
 
