@@ -180,9 +180,10 @@ class DayRecord:
                 self.ring.put(name, q, self.ring.code(code))
 
     def note_settled(self, sample: AccuracySample, parts: Sequence[SettledPart], metered: Metered | None,
-                     export_price: float | None, reader: InputReader) -> None:
-        """One settled interval, as the ledger books it, with the temperatures read at its close. It waits for the cycle's step."""
-        temps = {"room": sample.actual_temp, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
+                     export_price: float | None, reader: InputReader, room_measured: bool) -> None:
+        """One settled interval, as the ledger books it, with the temperatures read at its close. It waits for the cycle's step.
+        ``room_measured``: the sample's room is a thermometer's, not the level the plan goes on with."""
+        temps = {"room": sample.actual_temp if room_measured else None, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
                  "outdoor": reader.read(CONF_OUTDOOR_TEMP_ENTITY).ok_value, "tank": reader.read(CONF_DHW_TEMP_ENTITY).ok_value,
                  "buffer": reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value}
         self.settled.append((sample.actual_power_kw is not None, parts, metered, export_price, temps))

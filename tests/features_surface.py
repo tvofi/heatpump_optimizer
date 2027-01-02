@@ -16111,12 +16111,13 @@ from harness import ha_stop_event as _dyr_stop_event  # noqa: E402
 from types import SimpleNamespace as _DyrNs  # noqa: E402
 from unittest import mock as _dyr_mock  # noqa: E402
 from heatpump_optimizer import day_record as _dyr, diagnostics as _dyr_diag, ledger as _dyr_ledger  # noqa: E402
-from heatpump_optimizer import rooms as _dyr_rooms, running_signal as _dyr_rs  # noqa: E402
+from heatpump_optimizer import running_signal as _dyr_rs  # noqa: E402
 from plants import _t2_coord as _dyr_coord  # noqa: E402
 
 _DYR_T0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
 _DYR_IN = {"indoor_temp_entity": ("sensor.in", 21.3), "outdoor_temp_entity": ("sensor.out", -4.0)}
 _DYR_TANK = {"dhw_temp_entity": ("sensor.dhw", 48.0)}
+_DYR_ROOMS = {"sensor.a": 20.0, "sensor.b": 21.0}
 _DYR_LOW = {"lower_floor_temp_entity": ("sensor.low", 20.1)}
 _DYR_BUF = {"buffer_tank_temp_entity": ("sensor.buf", 38.0)}
 _DYR_METER = {"heat_pump_power_entity": "sensor.p"}
@@ -16157,9 +16158,8 @@ def _dyr_house(name, at, entry_id="test_entry"):
     c._get_current_price = lambda: _dyr_price(_ss_dt.now())
     for entity, value in sensors.values():
         c.hass.states.set(entity, FakeState(str(value), unit="\u00b0C"))
-    if "room_temperature_entities" in options:
-        _dyr_rooms.record(c, [_dyr_rooms.RoomReading("sensor.a", 20.0), _dyr_rooms.RoomReading("sensor.b", 21.0)])
-    c._current_state.room_temperature = 20.5
+    for entity in options.get("room_temperature_entities", ()):
+        c.hass.states.set(entity, FakeState(str(_DYR_ROOMS[entity]), unit="\u00b0C"))
     return c
 
 
@@ -16170,6 +16170,7 @@ _DYR_READS = _dyr_mock.patch.object(_dyr_co, "_price_reads", lambda _c: _dyr_led
 async def _dyr_cycle(c, at, reason="cheap_price", *, kw=2.0, dhw_kw=0.0, pv=(None, None)):
     """One interval's close and the next one's action, with the cycle's own step for the record."""
     _ss_dt.freeze(at)
+    await c._update_current_state()
     c._measured_power = 1.9 if "heat_pump_power_entity" in c.entry.data else None
     c.adopt_action({"mode": "optimizing", "power": kw, "dhw_power": dhw_kw, "space_reason": reason,
                     "dhw_reason": "dhw_window" if dhw_kw else "idle"})
@@ -16228,8 +16229,8 @@ for _dyr_name, (_dyr_opts, _dyr_sens, _dyr_min, _dyr_pv) in _DYR_HOUSES.items():
     _dyr_c, _dyr_rec, _dyr_told = _dyr_drive(_dyr_name)
     _dyr_plain, _, _ = _dyr_drive(_dyr_name, record=False)
     _dyr_want = {_DYR_COLUMN[k]: v for k, (_e, v) in _dyr_sens.items()}
-    if "room" in _dyr_want or "room_temperature_entities" in _dyr_opts:
-        _dyr_want["room"] = 20.5  # the accuracy sample's room: the cycle's own value, the list's mean where that is all
+    if "room_temperature_entities" in _dyr_opts:
+        _dyr_want["room"] = 20.5  # the list's mean, where that is all
     _dyr_total = _dyr_c._energy_totals
     _dyr_bad = [what for what, ok in {
         "kWh": abs(_dyr_sum(_dyr_rec, "space", "dhw") - _dyr_total["total_energy_kwh"]) < 0.01 < _dyr_total["total_energy_kwh"],
@@ -16266,6 +16267,44 @@ def _dyr_run(body):
 async def _dyr_filled(c, hours, start=_DYR_T0):
     for k in range(hours * 2 + 1):
         await _dyr_cycle(c, start + timedelta(minutes=30 * k))
+
+
+def _dyr_room(indoor, rooms_read=()):
+    """The room, outdoor and tank cells of an hour, an hour after the indoor sensor went from 18.4 to ``indoor``."""
+    async def body():
+        c = _dyr_meter_house()
+        c.hass.states.set("sensor.in", FakeState("18.4", unit="\u00b0C"))
+        if rooms_read:
+            c.entry.data["room_temperature_entities"] = [e for e, _v in rooms_read]
+            c = _dyr_coord(**c.entry.data)
+            c._get_current_price = lambda: 1.0
+            for entity, value in {**{e: str(v) for e, v in (("sensor.in", 18.4), ("sensor.out", -4.0), ("sensor.dhw", 48.0))}, **dict(rooms_read)}.items():
+                c.hass.states.set(entity, FakeState(value, unit="\u00b0C"))
+        await _dyr_filled(c, 1)
+        rec, at = _dyr.record_of(c), _DYR_T0 + timedelta(hours=1)
+        before = _dyr_cells(rec, "room", _DYR_T0, 4)
+        c.hass.states.set("sensor.in", indoor(at))
+        for k in range(1, 5):
+            await _dyr_cycle(c, at + timedelta(minutes=30 * k))
+        return before, [_dyr_cells(rec, name, at + timedelta(hours=1), 4) for name in ("room", "outdoor", "tank")]
+    return _dyr_run(body)
+
+
+_dyr_dead = {
+    "unavailable": _dyr_room(lambda at: FakeState("unavailable")),
+    "stale": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C", last_updated=at - timedelta(days=2))),
+    "unavailable, rooms listed": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "19.0"), ("sensor.b", "20.0"))),
+    "unavailable, as are the rooms": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "unavailable"), ("sensor.b", "unavailable"))),
+    "null control, still read": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C")),
+}
+R.check(
+    "an indoor sensor that goes unavailable or stale leaves the room empty, never the level the plan goes on with, and the "
+    "other readings stand; where rooms are listed the room is their mean",
+    {name: (got[0], got[1][0]) for name, got in _dyr_dead.items()} == {
+        "unavailable": ([18.4] * 4, [None] * 4), "stale": ([18.4] * 4, [None] * 4),
+        "unavailable, rooms listed": ([18.4] * 4, [19.5] * 4), "unavailable, as are the rooms": ([18.4] * 4, [None] * 4),
+        "null control, still read": ([18.4] * 4, [18.4] * 4)}
+    and all(got[1][1:] == [[-4.0] * 4, [48.0] * 4] for got in _dyr_dead.values()), f"{_dyr_dead}")
 
 
 def _dyr_clock_case(shift, cycles):
@@ -16409,7 +16448,7 @@ def _dyr_told(actions, minutes=15):
         rec.note_action(action, _DYR_T0 + timedelta(minutes=minute))
     rec.note_action(None, _DYR_T0 + timedelta(minutes=minutes))
     rec.note_settled(_DyrNs(actual_power_kw=1.0, actual_temp=21.0), _dyr_ledger.interval_parts(
-        {"when": _DYR_T0, "spot_price": 1.0, "grid_fee": 0.1}, minutes / 60.0 + 1e-9), None, None, _DyrNs(read=lambda _k: _DyrNs(ok_value=None)))
+        {"when": _DYR_T0, "spot_price": 1.0, "grid_fee": 0.1}, minutes / 60.0 + 1e-9), None, None, _DyrNs(read=lambda _k: _DyrNs(ok_value=None)), True)
     rec.settled.append((True, [], None, None, {}))  # an interval of no length settles nothing
     rec.take()
     return rec
@@ -16559,7 +16598,7 @@ _dyr_gap = _dyr.DayRecord(None)
 _dyr_reader = _DyrNs(read=lambda _key: _DyrNs(ok_value=None))
 _dyr_gap.note_settled(_DyrNs(actual_power_kw=2.0, actual_temp=float("nan")), _dyr_ledger.interval_parts({"when": _DYR_T0, "price_steps": [
     (_DYR_T0 + timedelta(minutes=15 * k), spot, 0.1, None, None) for k, spot in enumerate((1.0, None, 3.0))]}, 0.75),
-    _dyr_ledger.Metered(1.5, 0.0, 0.0, ("", 0.0), 2.0), None, _dyr_reader)
+    _dyr_ledger.Metered(1.5, 0.0, 0.0, ("", 0.0), 2.0), None, _dyr_reader, True)
 _dyr_gap.take()
 R.check(
     "a quarter with no price has its energy and an empty cost and price, and its neighbours keep theirs; a reading that is "

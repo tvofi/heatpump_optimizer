@@ -1770,6 +1770,12 @@ def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], res
     return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
+def _house_measured(coord: "HeatPumpOptimizerCoordinator") -> bool:
+    """Whether ``house_level`` read a thermometer this cycle, the indoor one or the listed rooms, and not the plan."""
+    return coord._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(
+        rooms.readings_of(coord), _ctx_of(coord)._thermal_params.two_floors) is not None
+
+
 def _diagnose_payload(coord: "HeatPumpOptimizerCoordinator") -> tuple[Any, ...]:
     """Picklable diagnose args; the coordinator itself is not picklable."""
     record = coord._last_interval_record
@@ -3238,7 +3244,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
+            house_measured=_house_measured(self))
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
         """What diagnostics may read about this instance, as one view (#1739)."""
@@ -7284,7 +7290,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             for key, kwh in metered.totals().items():
                 self._energy_totals[key] += kwh
 
-        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self))
+        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), _house_measured(self))
         for part in parts:
             fraction = part.hours / elapsed_hours
             part_kwh = energy * fraction

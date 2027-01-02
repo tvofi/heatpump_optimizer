@@ -4042,7 +4042,7 @@ def _day_record_at_scale(cells=None):
         rec.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, at)
         rec.note_settled(SimpleNamespace(actual_power_kw=1.9, actual_temp=21.0),
                          ledger.interval_parts({"when": at, "spot_price": 1.234567, "grid_fee": 0.1}, 1 / 6),
-                         ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, reader)
+                         ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, reader, True)
         rec.take()
         rec.note_run((at, k % 2 == 0))
 
