@@ -68,6 +68,14 @@ HOUSES = {
 }
 
 
+class LoopHass(FakeHass):
+    """Runs the tasks the integration starts, the loaders of its stores among them; the plain fake drops them."""
+
+    def async_create_task(self, coro, name=None, eager_start=True):
+        self._tasks.append(asyncio.get_running_loop().create_task(coro))
+        return self._tasks[-1]
+
+
 async def form(emitters, base, read, first_rooms):
     """The entry the setup flow's zone steps leave for these zones."""
     if not emitters:
@@ -169,7 +177,7 @@ async def run(name, case, opt):
     config = await form(emitters, {
         "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
         **extra}, read, bool(opt.offset or opt.first in ("rooms",)))
-    hass, now = FakeHass(), t0
+    hass, now = (LoopHass if opt.load else FakeHass)(), t0
     coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=config))
 
     async def nothing():
