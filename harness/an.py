@@ -17,7 +17,7 @@ def gap(q): # what rounding to whole levels costs: the shipped score over the lo
 def report(tag,rows,f):
     s=[x for x in rows if f(x[2])]; bad=[x for x in s if off(x[2],x[3])]
     print(f"{tag:46s} asks {len(rows)} sure {len(s)} off {len(bad)} wait {len(rows)-len(s)} of them right {sum(not off(x[2],x[3]) for x in rows if not f(x[2]))}", [f"{x[0][:22]}/{x[1]}" for x in bad][:6])
-O=[x for x in R if x[0][:1]=="o" and x[0][1:2].isdigit() or x[0] in("leaky","rad200")]; B=[x for x in R if x not in O]
+O=[x for x in R if x[0][:1]=="o" and x[0][1:2].isdigit()]; R=[x for x in R if x[0]!="rad200"]; B=[x for x in R if x not in O]
 for name,rows in (("own",O),("builder's kinds",B),("all",R)):
     print("##",name,len({x[0] for x in rows}),"kinds")
     report("as shipped",rows,lambda q:q["sure"]); report("2.5 % by my reading",rows,sig); report("5 %",rows,lambda q:sig(q,ap=.05)); report("10 %",rows,lambda q:sig(q,ap=.10)); report("no apart sign",rows,lambda q:sig(q,ap=9)); report("no still sign",rows,lambda q:sig(q,ss=-1,sk=-1))
