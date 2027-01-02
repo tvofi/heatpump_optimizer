@@ -3917,8 +3917,21 @@ def _p2_match_defrost_decides(n, parents):
         isinstance(n, ast.Attribute)
         and n.attr == "defrosting"
         and isinstance(n.ctx, ast.Load)
-        and _p2_decides(n, parents)
+        and (_p2_decides(n, parents) or _p2_copy_decides(n, parents))
     )
+
+
+def _p2_copy_decides(n, parents):
+    """Whether a local copy of ``n``, ``d = s.defrosting``, decides in the same function; handed to the owner it does not."""
+    par = parents.get(n)
+    if not (isinstance(par, ast.Assign) and par.value is n and [type(x) for x in par.targets] == [ast.Name]):
+        return False
+    scope = par
+    while scope in parents and not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        scope = parents[scope]
+    return any(isinstance(u, ast.Name) and isinstance(u.ctx, ast.Load) and u.id == par.targets[0].id and _p2_decides(u, parents)
+               and not (isinstance(c := parents.get(u), ast.Call) and "defrost_interval" in (getattr(c.func, "id", ""), getattr(c.func, "attr", "")))
+               for u in ast.walk(scope))
 
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
@@ -5081,6 +5094,23 @@ _P2_PLANTS["defrost_standoff"] = (
     "    if signals.defrosting:\n"
     "        return 1\n"
     "    return 0\n"
+)
+
+
+def _p2_defrost_hits(body: str) -> int:
+    tree = ast.parse(f"def f(s, t):\n    {body}\n")
+    parents = {c: n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
+    return sum(bool(_p2_match_defrost_decides(n, parents)) for n in ast.walk(tree))
+
+
+_P2_DEFROST = {body: _p2_defrost_hits(body) for body in (
+    "if s.defrosting: return 1", "d = s.defrosting\n    if d: return 1", "d = s.defrosting\n    return not d",
+    "d = s.defrosting\n    return d", "d = s.defrosting\n    if defrost_interval(d): return 1", "if defrost_interval(s.defrosting): return 1",
+    "d = s.defrosting\n    if t: return 1")}
+R.check(
+    "a decision on a copy of the pump's defrost flag is a hit like one on the flag; a copy published or handed to its owner is not",
+    list(_P2_DEFROST.values()) == [1, 1, 1, 0, 0, 0, 0],
+    f"{_P2_DEFROST}",
 )
 _P2_PLANTS["scenario_currency_mismatch"] = (
     "\n\ndef _p2_plant(ent_cur, feed_currency, factor):\n"

@@ -7276,6 +7276,31 @@ R.check("a house whose groups store thermostats and valves writes to the heat pu
         and _zr_reached == _zr_plain, str(_zr_reached))
 
 
+async def _zr_from_the_form():
+    """Two zones saved by the options pages, run through a set-up coordinator with the real solve: (groups, steps planned, calls)."""
+    from heatpump_optimizer import config_flow as _cf
+    hass, entry = FakeHass(), FakeEntry(data=_rb_cfg(), entry_id="zr_form")
+    hass.config_entries.entries.append(entry)
+    flow = _cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    for label in ("Ground", "Attic"):
+        await flow.async_step_zone_groups({"zone_pick": "add"})
+        await flow.async_step_zone_group({"zone_label": label, "zone_emitter": "direct", "zone_area_m2": 60.0})
+    saved = await flow.async_step_zone_groups({"zone_pick": "done", "after_save": "close"})
+    hass, entry, coord, _landed = await _lc_setup(zone_groups=saved["data"]["zone_groups"])
+    before = len(hass.services.calls)
+    data = await coord._async_update_data()
+    await _asyncio.sleep(0.1)
+    return ([g.label for g in coord._ctx._thermal_params.zone_groups], len(data.get("plan_price_known") or ()),
+            {(call[2] or {}).get("entity_id") for call in hass.services.calls[before:]}, coord._optimization_result)
+
+
+_zr_form = _lc_run(_zr_from_the_form())
+R.check("zones saved by the options pages reach the coordinator, which publishes one plan for them and writes it to the heat pump",
+        _zr_form[0] == ["Ground", "Attic"] and _zr_form[1] > 0 and "switch.hp" in _zr_form[2] and _zr_form[3] is not None, str(_zr_form)[:400])
+
+
+
 R.section("R12-SEAM-actuation-release-F: what a let-go writes, and what it does not")
 
 import json as _rf_json  # noqa: E402

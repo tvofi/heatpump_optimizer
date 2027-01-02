@@ -403,6 +403,19 @@ def installed_version(dist: str) -> str | None:
         return None
 
 
+def shadowing_stubs(dists: dict[str, bool]) -> list[str]:
+    """The ``X-stubs`` distributions installed beside an X that carries its own types. mypy reads the stub first, so
+    the census would grade another package's signatures: homeassistant-stubs 2026.9.3 beside homeassistant 2026.12.4
+    read 29 errors on a clean tree (#5085). ``dists`` is each installed name, and whether it ships ``py.typed``."""
+    return sorted(d for d in dists if d.endswith("-stubs") and dists.get(d.removesuffix("-stubs")))
+
+
+def typed_distributions() -> dict[str, bool]:
+    from importlib.metadata import distributions
+
+    return {re.sub(r"[-_.]+", "-", d.name).lower(): any(f.name == "py.typed" for f in d.files or ()) for d in distributions() if d.name}
+
+
 def requirement_lines(budget: dict) -> list[str]:
     """The pins, as pip lines. The third-party names carry NO version.
 
@@ -561,14 +574,15 @@ def third_party_versions(budget: dict, version_of=None) -> dict[str, str]:
 
 
 def check_pins(report: Report, budget: dict, *, lock_text: str | None = None,
-               version_of=None) -> bool:
+               version_of=None, dists: dict[str, bool] | None = None) -> bool:
     """Guard 2. The interpreter and the two load-bearing pins.
 
     The pin is a PAIR -- mypy and homeassistant -- and only that pair is
     asserted: mypy against the budget, homeassistant against the lock. The
     third-party resolution is reported rather than asserted, because the lock
-    owns it. ``lock_text`` and ``version_of`` default to the committed lock and
-    the running environment.
+    owns it. No stub package may shadow a typed one. ``lock_text``,
+    ``version_of`` and ``dists`` default to the committed lock and the running
+    environment.
     """
     ruler = budget["ruler"]
     lock_text = LOCK.read_text() if lock_text is None else lock_text
@@ -605,6 +619,11 @@ def check_pins(report: Report, budget: dict, *, lock_text: str | None = None,
     ok &= report.check(
         "every third-party requirement is installed", not missing,
         f"{', '.join(missing)} absent; import-not-found would be non-zero",
+    )
+    shadows = shadowing_stubs(typed_distributions() if dists is None else dists)
+    ok &= report.check(
+        "no stub package shadows a typed one", not shadows,
+        f"uninstall {', '.join(shadows)}: mypy reads it in place of the package's own types",
     )
     return bool(ok)
 
@@ -952,14 +971,15 @@ def selftest(report: Report, budget: dict) -> None:
     pinned["ruler"]["python_min"] = "3.0.0"
     pin_lock = "homeassistant==2030.1.2 \\\n"
 
-    def guard2(installed: str | None, lock_text: str = pin_lock) -> bool | str:
+    def guard2(installed: str | None, lock_text: str = pin_lock, **dists: bool) -> bool | str:
         def version_of(dist):
             return {"mypy": pinned["ruler"]["mypy"],
                     "homeassistant": installed}.get(dist, "1.0.0")
         with contextlib.redirect_stdout(io.StringIO()):
             try:
                 return check_pins(Report("guard 2 arm"), pinned,
-                                  lock_text=lock_text, version_of=version_of)
+                                  lock_text=lock_text, version_of=version_of,
+                                  dists={k.replace("_", "-"): v for k, v in dists.items()})
             except KeyError as exc:
                 return f"KeyError {exc}"
 
@@ -970,6 +990,14 @@ def selftest(report: Report, budget: dict) -> None:
         "or a lock without the pin",
         got == (True, False, False, False),
         f"equal, differing, missing, unpinned lock gave {got}",
+    )
+    stubs = (guard2("2030.1.2", homeassistant=True, homeassistant_stubs=False),
+             guard2("2030.1.2", homeassistant=False, homeassistant_stubs=False),
+             guard2("2030.1.2", homeassistant_stubs=False), guard2("2030.1.2", homeassistant=True))
+    report.check(
+        "guard 2 refuses a stub package beside a typed one, and only that (#5085)",
+        stubs == (False, True, True, True),
+        f"shadowing, beside an untyped one, alone, none gave {stubs}",
     )
     lines = requirement_lines(budget)
     report.check(
