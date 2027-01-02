@@ -113,9 +113,9 @@ PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "
 HOUSE_SUMS = 9
 
 #: The heat the house lost beyond what the model knows and the heat it was given, kWh an interval, and the share of the
-#: second from which a month states no saving: where so much went unseen, which of the two houses lost it is a guess.
+#: second above which a month states no saving: which of the two houses lost it is a guess, and the guess can be wrong by all of it.
 HEAT_UNSEEN_META, HEAT_GIVEN_META = "heat_unseen", "heat_given"
-MOST_UNSEEN = 0.25
+MOST_UNSEEN = 0.15
 
 #: What the settlement books, each named as ``add_savings_settlement``'s keyword; the first two are ``saving_house.settled``'s.
 SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
