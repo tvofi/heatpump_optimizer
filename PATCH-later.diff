@@ -1,0 +1,351 @@
+diff --git a/tests/ha_contract.py b/tests/ha_contract.py
+index 31b96dc970..fb4dc91aaa 100644
+--- a/tests/ha_contract.py
++++ b/tests/ha_contract.py
+@@ -490,7 +490,7 @@ INVENTORY: dict[str, Entry] = {
+         "``dict``. Upstream is a generic TypedDict; nothing here reads a type",
+         absent=("__required_keys__",),
+     ),
+-    # The nine DIVERGENT entries below were measured against Home Assistant
++    # The DIVERGENT entries below were measured against Home Assistant
+     # 2025.2.0 while this file was written, and are RECORDED rather than fixed:
+     # repairing them here would have left every contract green and proved
+     # nothing about whether the mechanism can fail. #577 holds their
+@@ -1730,16 +1730,16 @@ def _first_refresh_entry():
+     """A config entry in the one state first refresh is legal in.
+ 
+     Every refresh-chain contract passes one, not only the first-refresh
+-    pair: since 2025.8 an ENTRY-LESS ``DataUpdateCoordinator`` construction
+-    calls ``frame.report_usage`` (introduced with
+-    ``breaks_in_ha_version="2026.8"``, which the kwarg-free 2026.9.2 call
+-    site still guards), whose
+-    first line raises ``RuntimeError: Frame helper not set up`` unless a
+-    running hass set the frame helper up -- so from 2025.8 on, every real
+-    release newer than the floor makes the nine entry-less constructions
+-    in ``__init__`` before the chain they pinned even ran (#1009). The entry
+-    path is upstream's sanctioned one and exists at the floor unchanged, so
+-    the same construction runs against stub, floor and stable.
++    pair. Since 2025.8 an ENTRY-LESS ``DataUpdateCoordinator``
++    construction calls ``frame.report_usage``, introduced with
++    ``breaks_in_ha_version="2026.8"``; the 2026.9.2 call site still
++    makes the call, without that argument. Its first line raises
++    ``RuntimeError: Frame helper not set up`` unless a running hass set
++    the frame helper up. So on every real release from 2025.8 on, an
++    entry-less contract died in ``__init__``, before the chain it pins
++    had run (#1009). The entry path is upstream's sanctioned one and
++    exists at the floor unchanged, so the same construction runs
++    against stub, floor and stable.
+     """
+     from homeassistant.config_entries import ConfigEntryState
+ 
+@@ -3913,7 +3913,7 @@ def stub_root() -> Path:
+     in the tree, because the real-Home-Assistant lane mounts the two somewhere
+     else entirely -- ``/opt/hpo/ha_contract.py`` beside ``/opt/hpo/hastub``.
+     A path guessed from ``__file__`` resolves to nothing there, and an empty
+-    walk would report all 90 inventory entries as stale.
++    walk would report every inventory entry as stale.
+     """
+     import homeassistant
+ 
+diff --git a/tests/harness.py b/tests/harness.py
+index 6f91c06dd3..3d3abca7ba 100644
+--- a/tests/harness.py
++++ b/tests/harness.py
+@@ -48,9 +48,9 @@ UTC = timezone.utc
+ # Every UI language the integration ships: one catalogue per file under
+ # translations/ (R10-I18N-DE). A check that pins what a translation says
+ # iterates these, never a literal language list, so a language that lands is
+-# checked without anyone remembering to add it to each script. Read relative
+-# to the working directory, as every suite path is (tests/run.sh runs from
+-# the repository root).
++# checked without anyone remembering to add it to each
++# script. Read from this file's own tree (``_ROOT``), so an
++# import from any working directory finds the catalogues.
+ SHIPPED_LANGS: tuple[str, ...] = tuple(
+     sorted(p[:-5] for p in os.listdir(os.path.join(_ROOT, "custom_components/heatpump_optimizer/translations"))
+            if p.endswith(".json"))
+diff --git a/tests/hastub/homeassistant/components/recorder/history.py b/tests/hastub/homeassistant/components/recorder/history.py
+index 332406bc95..7009244967 100644
+--- a/tests/hastub/homeassistant/components/recorder/history.py
++++ b/tests/hastub/homeassistant/components/recorder/history.py
+@@ -3,8 +3,8 @@
+ ``get_significant_states`` over states a test records with ``record(hass,
+ entity_id, states)``: each a ``State``-shaped object (``state``,
+ ``attributes``, ``last_updated``, ``last_reported``), oldest first. Upstream
+-reads the database. What is kept is its window rule, read at the 2025.2.0
+-floor (``history/modern.py``): every state updated after ``start_time`` and
++reads the database. What is kept is its window rule, as read at 2025.2.0
++(``history/modern.py``): every state updated after ``start_time`` and
+ before ``end_time``, and, with ``include_start_time_state``, the last one
+ updated before ``start_time``, which upstream returns stamped AT
+ ``start_time``. Its start-state query selects ``literal(0)`` as
+diff --git a/tests/hastub/homeassistant/helpers/entity_registry.py b/tests/hastub/homeassistant/helpers/entity_registry.py
+index 0096b85432..3efb43de77 100644
+--- a/tests/hastub/homeassistant/helpers/entity_registry.py
++++ b/tests/hastub/homeassistant/helpers/entity_registry.py
+@@ -95,9 +95,9 @@ def async_entries_for_device(
+ ) -> list[RegistryEntry]:
+     """Every entry belonging to one device.
+ 
+-    Upstream reads an index built at registry load and, by default, hides
+-    disabled entries; the stub models no ``disabled_by``, so the flag is
+-    accepted and every entry of the device is returned.
++    Upstream reads an index built at registry load and, by default,
++    hides disabled entries. The stub accepts the flag and does not
++    act on it: a disabled entry is returned with the rest.
+     """
+     return [
+         entry
+diff --git a/tests/manual_plan.py b/tests/manual_plan.py
+index dfedc939d3..bacf3e14b6 100644
+--- a/tests/manual_plan.py
++++ b/tests/manual_plan.py
+@@ -1214,9 +1214,9 @@ def test_naive_expiry(R: Results) -> None:
+     # Coercing each operand towards the other gives them opposite awareness and
+     # the comparison raises TypeError -- which is not a ManualPlanError, so it
+     # escapes the service handler as an opaque crash instead of a clear message.
+-    # An explicitly aware `now`: real Home Assistant hands out aware local
+-    # times, while the test stub's clock is naive, and it is precisely the
+-    # aware-now/naive-expiry pairing that raises.
++    # An explicitly aware `now`, at an offset that is not UTC. Home
++    # Assistant and the test stub both hand out aware times, and it
++    # is precisely the aware-now/naive-expiry pairing that raises.
+     now = dt_util.now().replace(tzinfo=timezone(timedelta(hours=2)))
+     naive_expiry = (now + timedelta(hours=9)).replace(tzinfo=None)
+     slot_start = now + timedelta(hours=1)
+diff --git a/tests/nightly_ha.py b/tests/nightly_ha.py
+index 53d6fd3bc9..4de4a3a4cd 100644
+--- a/tests/nightly_ha.py
++++ b/tests/nightly_ha.py
+@@ -124,7 +124,7 @@ quiet arm is the null control; ``pub:exercised`` refuses a run in which no
+ request landed mid-solve or no extra solve ran. ``PUB_SOLVE_S`` is waited on
+ the loop, so this times the order of a cycle, never the solver.
+ 
+-    python tests/nightly_ha.py --image homeassistant/home-assistant:2025.2.0
++    python tests/nightly_ha.py --image homeassistant/home-assistant:stable
+ 
+ Nightly, on dispatch, and on a pull request whose three-dot diff touches this
+ file or another one the driver reads outside the package (``closure-scope``'s
+@@ -3929,9 +3929,9 @@ def _report(
+         len(reported) == 1,
+         f"{len(reported)} result markers in the container's output",
+     )
+-    # The container's own check lines, always. Without this a green run says
+-    # only "ALL 20 checks PASSED" and a reader cannot see WHICH twenty ran --
+-    # which is the shape of a lane nobody trusts and nobody reads.
++    # The container's own check lines, always. Without this a green run
++    # says only "ALL N checks PASSED" and a reader cannot see WHICH ran
++    # -- which is the shape of a lane nobody trusts and nobody reads.
+     print("--- inside the container ---")
+     for line in completed.stdout.splitlines():
+         if line[:6] in ("  ok  ", "  FAIL", "  ..  "):
+diff --git a/tests/open_meteo.py b/tests/open_meteo.py
+index 8d61e65a9d..2e53eb1da6 100644
+--- a/tests/open_meteo.py
++++ b/tests/open_meteo.py
+@@ -75,7 +75,7 @@ def _install_ha_stubs() -> None:
+ 
+ 
+ def _load_module():
+-    """Load open_meteo.py with its relative imports of .const and .drift intact.
++    """Load open_meteo.py with its relative imports of .const, .drift and .replay_doc intact.
+ 
+     ``drift`` holds the package's one reading of a naive instant (round 11),
+     and imports nothing from the package and no Home Assistant module."""
+diff --git a/tests/plants.py b/tests/plants.py
+index d14c0c5a3e..dada8f8878 100644
+--- a/tests/plants.py
++++ b/tests/plants.py
+@@ -202,7 +202,7 @@ _PA_MODBUS = ("Off", "Cool + DHW", "Heat + DHW")
+ 
+ 
+ def _pa_result(duties):
+-    """A plan of 15-min steps from ``duties`` ('s', 'd', 'b', '-')."""
++    """A plan of 15-min steps from ``duties``: 's' space, 'd' hot water, 'b' both, 'x' 0.15 kW space with hot water, '-' idle."""
+     return _PaNS(
+         timestamps=[_PA_T0 + timedelta(minutes=15 * i) for i in range(len(duties))],
+         power_schedule=[1.5 if c in "sb" else 0.15 if c == "x" else 0.0 for c in duties],
+@@ -1102,8 +1102,8 @@ def _hp_coord():
+ 
+ 
+ def _hp_learned_derate():
+-    """A defrost derate learned in the humid frosting band the winter_cold profile spans (-17 to -3 degC,
+-    90 % humidity), past its trust ramp; the dry bucket keeps no evidence, so no humidity reads no derate."""
++    """A defrost derate learned at -17, -12, -8 and -3 degC and 90 % humidity, past its trust ramp: the humid band round
++    the winter_cold profile's -16 to -8 degC. The dry bucket keeps no evidence, so no humidity reads no derate."""
+     derate = _HpDerate()
+     for t in (-17.0, -12.0, -8.0, -3.0):
+         for _ in range(30):
+diff --git a/tests/profiles.py b/tests/profiles.py
+index 94bb7204b8..ffc9f3b792 100644
+--- a/tests/profiles.py
++++ b/tests/profiles.py
+@@ -14,7 +14,7 @@ def prices(profile, start):
+     """Nord Pool SE3 style day-ahead curves, SEK/kWh incl. grid+tax."""
+     h = _h(start)
+     if profile == "winter_typical":
+-        # Jan 2025 SE3: cheap night, sharp 07-09 and 17-20 peaks
++        # Jan 2025 SE3: cheap night, sharp 07-10 and 16-20 peaks
+         p = np.full(N, 1.05)
+         p[(h >= 0) & (h < 5)] = 0.62
+         p[(h >= 5) & (h < 7)] = 0.95
+@@ -50,9 +50,9 @@ def prices(profile, start):
+     elif profile == "winter_narrow":
+         # The case the existing profiles miss entirely.
+         #
+-        # Every other curve here has a cheap:dear ratio of 0.12-0.25, which is
+-        # far inside the break-even a thermal store needs (a 20 K lift at 2 %/K
+-        # needs the cheap hour at or below 0.60 of the dear one). Measuring
++        # The winter_typical, winter_extreme, summer_typical and shoulder curves have a
++        # cheap:dear ratio of 0.12-0.25, far inside the break-even a thermal store needs: a
++        # 20 K lift at 2 %/K needs the cheap hour at or below 0.60 of the dear one. Measuring
+         # storage only against those profiles concludes "storage always pays"
+         # without ever touching the marginal case that actually decides it.
+         # Ratio here is 0.70.
+@@ -62,7 +62,7 @@ def prices(profile, start):
+         p[(h >= 16) & (h < 20)] = 2.00
+         p[h >= 22] = 1.45
+     elif profile == "winter_moderate":
+-        # Between narrow and typical: ratio 0.52, i.e. either side of break-even
++        # Between narrow and typical: ratio 0.51, i.e. either side of break-even
+         # depending on how hard the tank is charged. This is where a storage
+         # feature has to make a genuinely correct call rather than a lucky one.
+         p = np.full(N, 1.30)
+diff --git a/tests/replay.py b/tests/replay.py
+index a6e5901122..79668a2f1d 100644
+--- a/tests/replay.py
++++ b/tests/replay.py
+@@ -2393,9 +2393,9 @@ def leak_probes() -> list[tuple[str, bool, str]]:
+ 
+ 
+ #: A Tibber install's registry rows, as Home Assistant core's Tibber
+-#: integration writes them (``export.py``'s TIBBER_* cite the source): the
++#: integration writes them (``replay_doc.py``'s TIBBER_* cite the source): the
+ #: price sensor's unique id is the bare home id; every other Tibber sensor's
+-#: is ``<home id>_<key>`` or ``<home id>_rt_<key>``.
++#: is ``<home id>_<key>``, ``<home id>_rt_<key>`` or ``<device id>_<key>``.
+ _HOME_A = "96a14971-525a-4420-aae9-e5aedaa129ff"
+ _HOME_B = "4c1e6f3b-0d2a-4b7e-9a51-2f8c3d4e5a6b"
+ _TIBBER_PRICE_A = ("sensor.electricity_price_home_a", _HOME_A, "electricity_price")
+diff --git a/tests/run.sh b/tests/run.sh
+index 4369e4bc98..712098502e 100755
+--- a/tests/run.sh
++++ b/tests/run.sh
+@@ -26,8 +26,8 @@
+ #   * `plan_view.py` writes the payload `card.mjs` reads, so those two stay
+ #     in one lane, in that order. That ordering is load-bearing.
+ #   * `stress.py` runs ALONE, after every other lane has finished. Its
+-#     solve-time guard measures this machine while it solves; sharing the
+-#     box with three other Python processes is exactly the noise that guard
++#     solve-time guard measures this machine while it solves. Sharing
++#     the box with the other lanes is exactly the noise that guard
+ #     exists to see through, and it should not have to see through noise
+ #     this suite made itself.
+ #   * Nothing else shares mutable state: the only files any of them write
+diff --git a/tests/stress.py b/tests/stress.py
+index 3f58179863..0040283d9d 100644
+--- a/tests/stress.py
++++ b/tests/stress.py
+@@ -248,23 +248,23 @@ SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "352.15"))
+ #: ratio when the ruler is at the fast end of its own spread. Measured
+ #: 2026-09-05 on consecutive main pushes of the same tree:
+ #: ``shoulder/tariff+pv+cycle`` at 775.5x (pass, ref 52.3 ms) vs 808.2x
+-#: and 817.7x (fail, ref 42.7-43.7 ms) against this 782.11 ceiling.
+-#: 817.7 / 782.11 = 1.046. 1.10 covers that expansion with 5 % spare and
+-#: keeps the live ceiling (860x) under ``DETECTION_TARGET`` times the
+-#: dearest recorded ratio (2 x 546.76 = 1094), so the 2x detection
+-#: check still binds. The 782.11 constant stays the M1 derivation.
+-#: (For #1208 the floor is 1482.00 and the live ceiling 1630x; the
+-#: budget table is re-recorded in the same change, so the dearest
+-#: recorded ratio is again the branch's own measured cost and the same
+-#: 2x-detection inequality holds -- see SOLVE_BUDGET_RATIO above.)
++#: and 817.7x (fail, ref 42.7-43.7 ms) against the
++#: 782.11 ceiling of that day. 817.7 / 782.11 = 1.046,
++#: and 1.10 covers that expansion with 5 % spare. The
++#: live ceiling is SOLVE_BUDGET_RATIO times this. It
++#: must stay under ``DETECTION_TARGET`` times the
++#: dearest ratio recorded in
++#: tests/stress_budgets.json, or the 2x detection
++#: check no longer binds. So a change that re-derives
++#: SOLVE_BUDGET_RATIO re-records that table with it.
+ SOLVE_RATIO_WOBBLE = float(os.environ.get("STRESS_SOLVE_WOBBLE", "1.10"))
+ 
+ 
+ def live_solve_budget_ratio() -> float:
+     """The ceiling the sweep compares each scenario to, this run.
+ 
+-    ``SOLVE_BUDGET_RATIO`` is the M1-derived detection floor. This is
+-    that floor times the measured CI ruler-vs-real expansion.
++    ``SOLVE_BUDGET_RATIO`` is the detection floor derived above. This
++    is that floor times the measured CI ruler-vs-real expansion.
+     """
+     return SOLVE_BUDGET_RATIO * SOLVE_RATIO_WOBBLE
+ 
+@@ -318,11 +318,11 @@ SOLVE_CEILING_MS = float(os.environ.get("STRESS_SOLVE_CEILING_MS", "600000"))
+ DETECTION_TARGET = float(os.environ.get("STRESS_DETECTION_TARGET", "2.0"))
+ 
+ #: Per-scenario budgets (D9-03). The single SOLVE_BUDGET_RATIO above has to
+-#: clear the dearest scenario in the sweep (553.04x its reference on this
+-#: box today, against 3.05x for the cheapest -- a 181-fold spread), which
+-#: means the cheapest one -- a few multiples -- could regress by three
+-#: orders of magnitude and still pass: exactly the hole the old absolute
+-#: budget had, rebuilt one level up. Each scenario therefore carries its OWN
++#: clear the dearest scenario in the sweep, whose ratio is many
++#: times the cheapest one's (tests/stress_budgets.json records
++#: both). The cheapest could then regress many times over and
++#: still pass: the hole the old absolute budget had, rebuilt
++#: one level up. Each scenario therefore carries its OWN
+ #: budget, recorded in tests/stress_budgets.json as a clean run's ratio
+ #: against the reference solve (a pure work ratio: the reference is timed on
+ #: the same machine, in the same run, so the number travels). A scenario may
+@@ -1282,7 +1282,7 @@ def build_case(
+         # regression that moves no evaluation can still be seen.
+         "solver_simulate_steps": work.simulate_steps,
+         # ...and the per-call-cost channel those counts cannot carry
+-        # (round-5 D9-07): CPU milliseconds spent inside the two simulate
++        # (round-5 D9-07): CPU milliseconds spent inside the metered simulate
+         # seams. A kernel that got slower per call moves no count and
+         # leaves the plan bit-identical; only its own time moves.
+         "solver_kernel_ms": work.kernel_ms,
+@@ -4222,8 +4222,8 @@ if __name__ == "__main__":
+     # scenario 5.6x cheaper, and this floor moved with it (see
+     # SOLVE_BUDGET_RATIO). The transferable part of the measurement is the
+     # expansion FACTOR -- 817.7/782.11 = 1.0455 of the dev-derived ceiling --
+-    # so the re-derived bound is this tree's ceiling times the same factor:
+-    # 244.07 x 1.0455 = 255.2, which 268.5 (the live ceiling) covers. The
++    # so the bound was that tree's ceiling times the same factor, 244.07
++    # x 1.0455 = 255.2, set before SOLVE_BUDGET_RATIO rose to 352.15. The
+     # next CI observation of the dearest scenario re-measures this the way
+     # 817.7 itself was measured.
+     R.check(
+diff --git a/tests/structure.py b/tests/structure.py
+index fc2fa12498..773e6e8a0d 100644
+--- a/tests/structure.py
++++ b/tests/structure.py
+@@ -8,7 +8,7 @@ applied to counts instead of timings). The program this pins is the
+ coordinator decomposition planned on #193: PRs that follow may only move
+ these numbers down. Anything that pushes one up fails here, with the delta.
+ 
+-Every metric is a COUNT (plus one fraction) computed with stdlib ``ast``
++Every metric is a COUNT computed with stdlib ``ast``
+ over ``custom_components/heatpump_optimizer/**/*.py``, and every one comes
+ with file:line evidence printed above its RESULT line. Counts do not care
+ about box load, so there is no timing guard here; the thread pin below is
+@@ -243,7 +243,7 @@ from __future__ import annotations
+ 
+ import os
+ 
+-# The toolkit's thread pin (tools/audit/README.md): set before anything else
++# The toolkit's thread pin (dev/audit/README.md): set before anything else
+ # is imported. Nothing here imports numpy and no RESULT below is a timing,
+ # but the habit is cheap and it keeps this script's environment identical to
+ # every other lane script on the box.
+@@ -616,7 +616,7 @@ def module_references(tree: ast.Module) -> set[str]:
+     import in the tree invisible to the census -- the hole #281's panel had
+     already corrected in the D7 audit harness, about this same symbol, without
+     anyone checking the production gate for it. ``grid_fee.max_abs_component``
+-    is imported at ``coordinator.py:353`` as ``grid_fee_max_abs_component`` and
++    is imported in ``coordinator.py`` as ``grid_fee_max_abs_component`` and
+     called on every planning cycle of a grid-fee install; the gate called it
+     dead.
+ 

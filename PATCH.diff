@@ -1,0 +1,190 @@
+diff --git a/tests/env_drift.py b/tests/env_drift.py
+index c59ae7d802..e32d65603a 100644
+--- a/tests/env_drift.py
++++ b/tests/env_drift.py
+@@ -1448,7 +1448,7 @@ def _claimed_full_at(repo: str, ref: str, relpath: str) -> tuple[str | None, dic
+ 
+ 
+ def _may_drift(repo: str) -> dict[str, str]:
+-    """SENSITIVE fixtures this branch may or may not move, and why.
++    """The fixtures this branch may or may not move, and why.
+ 
+     An ordinary claim asserts "this scenario moved". For the five fixtures in
+     ``SENSITIVE`` that assertion is not a property of the branch at all: they
+@@ -1474,18 +1474,18 @@ def _may_drift(repo: str) -> dict[str, str]:
+     plan drift is printed for a human rather than judged by the runner.
+     Diffs in ``MAY_DRIFT_JUDGED_KEYS`` (prices, outdoor_temps, price_known,
+     baseline_cost) still fail: they are fixed by the forecast and baseline
+-    reference, not by which local optimum was reached. It is deliberately
+-    weaker than a claim for plan keys only, and confined so it cannot be
+-    used as one: `may_drift_error` rejects any name outside
+-    ``MAY_DRIFT_ALLOWED`` (the SENSITIVE five plus the owner-sanctioned
+-    ``RUNNER_CONDITIONAL_1208`` movers and the #1207 directive's
+-    ``RUNNER_CONDITIONAL_1207`` set), so the exemption cannot reach any
+-    other fixture whose floats do travel.
+-
+-    Written as comment lines (``# may-drift: <name> -- <reason>``) so that
+-    `_claimed`, which reads any non-comment line as a claim, is untouched --
+-    and so that the entries stay out of the inherited-claims comparison,
+-    which is right: this is a standing statement about five fixtures, not a
++    reference, not by which local optimum was reached. It is
++    deliberately weaker than a claim, for plan keys only, and
++    confined so it cannot be used as one. `may_drift_error`
++    rejects any name outside ``MAY_DRIFT_ALLOWED``: the
++    SENSITIVE five, the #1208 movers, the #1207 directive's set
++    and the #4183/#4952 code-declared sets. So the exemption
++    cannot reach any other fixture whose floats do travel.
++
++    Written as comment lines (``# may-drift: <name> -- <reason>``), so
++    `_claimed`, which reads any non-comment line as a claim, is
++    untouched. The entries stay out of the inherited-claims comparison,
++    and rightly: each is a standing statement about one fixture, not a
+     claim about one release's diff, and it does not expire with VERSION.
+     """
+     path = os.path.join(repo, CLAIM_FILE)
+@@ -1521,13 +1521,13 @@ def may_drift_error(
+     Two rules, and both exist to stop the category becoming a way to launder
+     a real regression:
+ 
+-    * it may only name fixtures in ``MAY_DRIFT_ALLOWED``: the five in
+-      ``SENSITIVE`` this script declares non-reproducible, plus the
+-      owner-sanctioned ``RUNNER_CONDITIONAL_1208`` movers (ruling #1208
+-      comment 208bed25, with its removal condition in each entry) and
+-      the ``RUNNER_CONDITIONAL_1207`` set (owner directive #1207 comment
+-      c1329fe, same removal condition). Anywhere else, a moved fixture
+-      is the branch's doing and has to be claimed;
++    * it may only name fixtures in ``MAY_DRIFT_ALLOWED``: the five in ``SENSITIVE``
++      this script declares non-reproducible, and four named sets.
++      ``RUNNER_CONDITIONAL_1208`` (ruling #1208 comment 208bed25) and
++      ``RUNNER_CONDITIONAL_1207`` (directive #1207 comment c1329fe) carry a removal
++      condition in each entry. ``RUNNER_CONDITIONAL_4183`` and
++      ``RUNNER_CONDITIONAL_4952`` are declared in code and need no claim-file line.
++      Anywhere else, a moved fixture is the branch's doing and has to be claimed;
+     * a name cannot be both claimed and may-drift, because the two say
+       different things about the same scenario and only one can be checked.
+     """
+diff --git a/tests/ha_floor.py b/tests/ha_floor.py
+index b7508bac69..318d1d62c5 100644
+--- a/tests/ha_floor.py
++++ b/tests/ha_floor.py
+@@ -3,8 +3,8 @@
+ declares as its floor (class P11's floor arm; dev/audit/rca/R9-RCA-1869.md).
+ 
+     python3 tests/ha_floor.py check [--package DIR]       # the gate's arm, alone
+-    python3 tests/ha_floor.py record [--tag 2025.2.0] [--cache DIR] [TREE ...]
+-    python3 tests/ha_floor.py verify --image homeassistant/home-assistant:2025.2.0
++    python3 tests/ha_floor.py record [--tag TAG] [--cache DIR] [TREE ...]  # TAG: hacs.json's floor
++    python3 tests/ha_floor.py verify --image homeassistant/home-assistant:TAG
+     python3 tests/ha_floor.py verify-inside tests/ha_floor_names.json   # in HA
+ 
+ `tests/entities.py` imports ``floor_reach`` and ``floor_check`` and runs them on
+diff --git a/tests/hastub/homeassistant/components/binary_sensor.py b/tests/hastub/homeassistant/components/binary_sensor.py
+index 3ebdb95c53..4d331d1a90 100644
+--- a/tests/hastub/homeassistant/components/binary_sensor.py
++++ b/tests/hastub/homeassistant/components/binary_sensor.py
+@@ -23,9 +23,9 @@ class BinarySensorEntity(Entity):
+         attribute exists, then consults ``entity_description``, then
+         ``None``. This copy drops the description branch (the stub does not
+         model descriptions) and uses a plain property, for the same reason
+-        SensorEntity's does. Without it the three binary sensors that
+-        declare a device class read ``None`` through the public property,
+-        the #947 vacuity.
++        SensorEntity's does. Without it every binary
++        sensor that declares a device class reads ``None``
++        through the public property, the #947 vacuity.
+         """
+         if hasattr(self, "_attr_device_class"):
+             return self._attr_device_class
+diff --git a/tests/hastub/homeassistant/helpers/selector.py b/tests/hastub/homeassistant/helpers/selector.py
+index 87cdbd9775..c5ad208690 100644
+--- a/tests/hastub/homeassistant/helpers/selector.py
++++ b/tests/hastub/homeassistant/helpers/selector.py
+@@ -77,7 +77,7 @@ class NumberSelector(_Selector):
+         # have, and ``_widen_to_fit``'s "neither min nor max" branch is
+         # reachable only through that shape. Validated, never rewritten: real
+         # HA also fills ``step`` and ``mode`` defaults here, but
+-        # ``tests/golden.py``'s ``fingerprint`` captures ``selector.config``
++        # ``tests/golden.py``'s ``schema_fingerprint`` captures ``selector.config``
+         # verbatim, so injecting them would move every option-page fixture.
+         super().__init__(config)
+         if self.config.get("mode") != NumberSelectorMode.BOX and not (
+diff --git a/tests/hastub/homeassistant/util/dt.py b/tests/hastub/homeassistant/util/dt.py
+index b080a7dee1..cfb25c81fb 100644
+--- a/tests/hastub/homeassistant/util/dt.py
++++ b/tests/hastub/homeassistant/util/dt.py
+@@ -72,11 +72,11 @@ def utcnow():
+ def as_utc(value: datetime) -> datetime:
+     """Upstream ``as_utc`` verbatim: naive is treated as UTC, aware is converted.
+ 
+-    Under the default identity-timezone stub both clocks are naive. ``replace``
+-    preserves the wall difference between two naive stamps --
+-    the same result their direct subtraction gives -- so routing the age
+-    seams through here changes nothing in that mode while fixing the
+-    shared-ZoneInfo subtraction under ``HASTUB_TZ`` (#1299).
++    Without ``HASTUB_TZ`` both clocks answer aware stamps in UTC, and
++    ``replace`` keeps a naive stamp's wall time. Two stamps of one kind
++    then differ by the same amount here as by direct subtraction. Under
++    ``HASTUB_TZ``, converting first repairs the subtraction of two stamps
++    that share one ZoneInfo, which Python computes on wall time (#1299).
+     """
+     if value.tzinfo == timezone.utc:
+         return value
+diff --git a/tests/md_tables.mjs b/tests/md_tables.mjs
+index 76ac9676a8..cbe971f7e6 100644
+--- a/tests/md_tables.mjs
++++ b/tests/md_tables.mjs
+@@ -12,8 +12,8 @@
+ // what the renderer delivers, never the raw source shape alone -- the same
+ // distinction render_md.mjs (#682) draws for the other reader docs.
+ //
+-// The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in
+-// main's tree, and needing a throwaway `npm install markdown-it@14.1.0`).
++// The finder's copy under dev/audit/rounds/round9/ is frozen evidence: tracked,
++// never run, and needing a throwaway `npm install markdown-it@14.1.0`.
+ // This gate reaches the SAME vendored 14.1.0 build already checked in for
+ // render_md.mjs instead. It runs offline in the scoped gate and in CI with no
+ // network step:
+diff --git a/tests/nightly_status.py b/tests/nightly_status.py
+index b883b567b3..d9b1e751ad 100644
+--- a/tests/nightly_status.py
++++ b/tests/nightly_status.py
+@@ -21,12 +21,12 @@ the last scheduled run's conclusion, and blocks nothing.
+ 
+ WHY A RED CHECK AND NOT A WARNING INSIDE A GREEN JOB
+ ----------------------------------------------------
+-`.cursor/rules/ci-autofix.mdc` says read the summary line and not the tick, and
+-`.cursor/rules/brief-citations.mdc` names `FIXTURE ok: N error(s)` as a shape
+-"designed to print beside a clean exit, which is exactly the shape that lets a
+-real error be waved through". A warning printed inside a passing job is that
+-shape, and the failure being fixed here is precisely that nobody looked. So
+-this exits non-zero and shows up in the checks list under its own name.
++`.cursor/rules/ci-autofix.mdc` says read the summary line
++and not the tick. A warning printed inside a passing job
++is an error beside a clean exit, and a reader who stops at
++the tick waves it through. The failure being fixed here is
++precisely that nobody looked. So this exits non-zero and
++shows up in the checks list under its own name.
+ 
+ It must not become one of the required contexts. The property that made
+ `nightly-ha` unrequired is real -- it can go red for a registry outage or a
+@@ -49,13 +49,13 @@ FAILED   the run's OWN conclusion is outside {success, skipped, neutral}, or at
+          least one job of it is. RED. Names every failing job, the age in
+          nights, the run id and its URL: "the nightly failed" trains blindness,
+          "nightly-ha (stable) failed 2 nights ago, run 34449494849" does not.
+-         Both halves are needed and the run's half is authoritative: a run can
+-         conclude `failure`, `cancelled`, `timed_out`, `action_required`,
+-         `stale` or `startup_failure` while every job the jobs endpoint lists
+-         reads `success` or `skipped`, and reading only the jobs printed
+-         `NIGHTLY PASSED ... run conclusion 'failure'` beside exit 0 -- a
+-         warning next to a clean exit, which is the shape this file argues
+-         against three paragraphs down.
++         Both halves are needed and the run's half is authoritative.
++         A run can conclude `failure`, `cancelled`, `timed_out`,
++         `action_required`, `stale` or `startup_failure` while every
++         job the jobs endpoint lists reads `success` or `skipped`.
++         Reading only the jobs printed `NIGHTLY PASSED ... run
++         conclusion 'failure'` beside exit 0: a warning next to a
++         clean exit, the shape the section above argues against.
+ PASSED   that run exists, is recent enough, its own conclusion is a passing one
+          and no job of it failed. GREEN.
+ RUNNING  no scheduled run has concluded inside the window, and one is in
