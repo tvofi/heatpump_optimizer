@@ -54005,7 +54005,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning._replay_interval'): ('non_parameter', "runs the replay step with the interval's heat; folds nothing"),
     ('thermal_learning.py', '_probed_tank_c'): ('non_parameter', "the tank probe's reading, behind the store gate; its callers fold behind their own guards"),
-    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.attribution'),), "the freeze evidence is the meter's own answer for the interval"),
+    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'unplanned_charge'),), "the freeze evidence is the meter's own answer for the interval"),
     ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_learning_ports'): ('non_parameter', 'wires what the learners read off the coordinator; writes nothing'),
