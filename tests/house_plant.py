@@ -33,7 +33,7 @@ for _p in (str(ROOT / "tests" / "hastub"), str(ROOT / "tests"), str(ROOT / "cust
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from heatpump_optimizer import const as C, tank_memory, thermal_model as TM, valve_store  # noqa: E402
+from heatpump_optimizer import const as C, emitters, tank_memory, thermal_model as TM, valve_store  # noqa: E402
 
 WATER_KWH_PER_L_K = 1.163e-3
 DEFAULT_START_DATE = datetime(2026, 1, 15)
@@ -114,7 +114,7 @@ class Plant:
         else:
             self.ua_out = [j(p.heat_loss_coefficient)]
             self.c_air = [j(p.room_thermal_mass)]
-        ua = tuple(c.ua for c in valve_store.emitter_circuits(p)[:2]) if self.two else (0.0, valve_store.valve_ua(p))
+        ua = tuple(c.ua for c in emitters.emitter_circuits(p)[:2]) if self.two else (0.0, valve_store.valve_ua(p))
         loss = sum(self.ua_out)
         if real_emitters:
             ua = (
