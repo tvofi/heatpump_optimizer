@@ -17946,6 +17946,14 @@ R.check("null: a floor that fits its pump is planned as on the nameplate, to the
         [np.array_equal(_ek_plans[name][0], _ek_solved(_oe_replace(p, emitters_rated=True), ())[0]) for name, p in _ek_plan_of.items()] == [False, True])
 
 
+_ek_valved = _ek_house("radiators", "floor")
+_ek_held = {(split, out): _tr_opt._thermostat_held_state(
+    _oe_Model(_oe_replace(_ek_valved, radiator_power_fraction=split)), _oe_State(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, slab_temperature=22.0, buffer_tank_temperature=40.0, outdoor_temperature=out),
+    _fl_W(outdoor_temps=np.full(8, out), **dict.fromkeys(("wind_speeds", "precipitation", "solar_radiation"), np.zeros(8))), 21.0).room_temperature for split in (0.3, 0.5, 0.7) for out in (5.0, -5.0, -15.0)}
+R.check("the savings' thermostat set to 21 degC holds two floors on their first figures within 0.1 K of it",
+        max(abs(room - 21.0) for room in _ek_held.values()) < 0.1, f"{_ek_held}")
+
+
 # A plan's quarter of an hour must empty a small tank as half-minute steps do, whatever the emitters are believed to be.
 def _ek_step_error(p, wood=None):
     """How far, K, the tanks of six hours in quarters stand from the same hours in half minutes."""

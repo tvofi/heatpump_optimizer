@@ -48582,10 +48582,10 @@ R.check(
     "the booked reference reproduces its recorded digest on every pinned install "
     "(a change re-records it and bumps REFERENCE_BASIS)",
     _vr_digests == {
-        "install +5": "0b3c7e4d34af5355",
-        "install -15": "ae2508bff5f73496",
-        "one-tank +5": "b73ee8c5a75aa3db",
-        "one-tank -15": "4e22a52922810c95",
+        "install +5": "3e838d5833e9f88d",
+        "install -15": "7d2a0756e6bd7cdd",
+        "one-tank +5": "b014163f354e2403",
+        "one-tank -15": "3fe179df73405add",
         "no valve +5": "f061a25e40006c95",
         "no valve -15": "a90b8a79d9e22118",
     },
@@ -48602,7 +48602,7 @@ R.check(
 # are interchangeable. So (a), (b) and (d) also run it at 0.3/0.7 and 0.7/0.3,
 # where gains or losses weighted to the wrong floor miss 21 C.
 def _tz_install(**over):
-    return ThermalParameters.from_config(_tz_replay(**over))
+    return dataclasses.replace(ThermalParameters.from_config(_tz_replay(**over)), emitters_rated=True)  # the straight law
 
 
 _TZ_SPLITS = (("install", {}),
@@ -72789,7 +72789,7 @@ _F23_STORES = ("upper_floor_temperature", "lower_floor_temperature",
 
 def _f23_model(cfg):
     p = ThermalParameters.from_config(cfg)
-    p.internal_gains = 0.0
+    p.internal_gains, p.emitters_rated = 0.0, True  # the count is the rating's, whose emitters are the stiffest
     p.internal_gains_profile = None
     return ThermalModel(p)
 

@@ -90,7 +90,9 @@ REFERENCE_BASIS_META = "reference_basis"
 #: priced a tank's stored heat at one COP (released in v10.1.5), where
 #: R12-SEAM-solver-tank-credit opens it settled and prices the span.
 #: 6 stepped the reference's air and slabs explicitly, where R12-ONE-ENGINE's step is exact.
-REFERENCE_BASIS = 7
+#: 7 ran the emitters of a house behind a valve at the pump's rating before they had shown
+#: anything (released in v12.0.0), where R13-EMITTER-KNOWN starts them at the weaker figure.
+REFERENCE_BASIS = 8
 
 #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
 OLD_REFERENCE_BASIS = 0
