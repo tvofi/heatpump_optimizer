@@ -82,3 +82,4 @@
 1798850058 HB waits for done-pr
 1798850376 INBOX acked through 11
 1798850398 CKPT all review points built (N1-N9, notes); pins running, then the full round snapshot 0d259681cba0
+1798850403 HB waits for done-pin
