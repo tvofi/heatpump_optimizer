@@ -441,7 +441,8 @@ async def async_unload_entry(
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
-        await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
+        for record in ("room_record", "day_record"):
+            await (await _async_lazy(hass, record)).async_flush(coordinator)
         await (await _async_lazy(hass, "boost")).persist_room_source(
             coordinator, coordinator.effective_config, throttle=False,
         )
@@ -453,7 +454,7 @@ async def async_unload_entry(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, the off-restore record and the set-up check's repairs, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore and day records and the set-up check's repairs, when the entry is deleted.
 
     The unload's deferred hand-back is written first, and a power switch still
     held off (its restore failed, or the entry was not loaded): a removal is final.
@@ -465,4 +466,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
+    await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
