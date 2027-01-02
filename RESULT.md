@@ -1,11 +1,15 @@
-Design done: f43e4d25e1d99346afecd8bea81c20ce85e118b1
-Group R13-HOT-WATER-WISH, job design-r13-hot-water-wish. Note: design.md on design/r13-hot-water-wish; prototype, harnesses and outputs in spike/.
-Measured on 869c7fca3aa2 (timed-wish) with the prototype of 760f1c82d32e (hot-water-step); joined again on bccde33e9013 (one line settled by hand).
-- Shape: one more kind of wish in timed-wish's record, one dated demand window in the plan's requirement, one action, a water heater that holds nothing.
-- 45 C at the tap by 19:00: met in every house that can (19 kinds; 2 more reach their own limit); three price days over six houses, 18 of 18; 43 of 43 golden scenarios and zone-group houses.
-- Null: no wish gives the same bits, 21 of 21 houses and 43 of 43 scenarios.
-- Restart, unreadable store, Away, Off, block, no tank, no sensor: run through the real cycle on the test stand-in of Home Assistant.
-- Weakest: in two-zone houses any small change lets the rooms' descent end elsewhere (up to 6 SEK a day either way); R13-SEAM-OBJECTIVE owns it. A late ask depends on hot-water-step's rule for needs that can be served: repeat after its merge.
-- Structure: no raise asked; +12 and +6 lines still to be paid by the fixer.
-- Not run: run.sh, stress.py, golden lane, a real Home Assistant, EUR and NOK areas, a house with a circulation loop, a Pi.
-- Owner: no temperature given = full tank (recommended); the dial = one ask for now (recommended); no weekly repeat setting (recommended).
+Design done: 6183ae2ae68b169a2b6e7ed6ec82ad8caed17fc6
+
+Round 2 of R13-HOT-WATER-WISH, note `design.md` on design/r13-hot-water-wish. The review's six points:
+
+1. Second source, peak guard: proven on hot-water-step f7668c0a8009. 45 C by 19:00: 40.7/37.0 before, 45.1/45.6 now (200/300 l); 1.5 h ahead 45.1/45.0. Same plan, bit for bit, as without source or guard.
+2. Own tank, low outlet: proven. New `dhw_reach_c`; the entry refuses 54 C at an outlet of 48 and names 48.0; the plan never pays for more than the reach.
+3. Block: the wish no longer releases it; proven through the entry with the tank at 38, 42, 47 C.
+4. Manual Off: none of its steps lifted for a wish (own tank); layered and mixed are lifted for the everyday minimum, with or without a wish, as today.
+5. A new ask, the dial too, replaces the old one: the action's answer names it (proven); after the dial a notice (designed only).
+6. Matrix redone, asked at 07:00 and 17:30, the cold house shown first: 1.5 h ahead 38 of 43 rows cold, 37 met, the large tank at full power reaches 42.9 of 45. At 07:00 only 6 of 42 are cold, all met.
+Null: 36 of 36 houses same bits without a wish.
+
+Designed, not proven on the prototype: the notices (missed, replaced by the dial), the expected temperature under a block (today's curve promises 50.2 while the tank is at 37.2), the answer that waits for the new plan (it read the old one), the start line in `met`, the dial turned down, a bare time, the 7 days.
+Not covered by the new matrix: disinfection due, no schedule, everything on (warm without a wish). Not measured: the month's peak fee when a wish goes before the guard; structure rows after round 2's lines; the suite, stress, golden lane, a real Home Assistant.
+Order of files: the review's (after R13-TIMED-WISH and R13-HOT-WATER-STEP, before R13-HYBRID-SOURCE). No question for the owner.

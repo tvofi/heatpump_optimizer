@@ -1,2 +1,3 @@
-# STATE design-r13-hot-water-wish
-Handed in: f43e4d25e1d99346afecd8bea81c20ce85e118b1 on design/r13-hot-water-wish. Nothing is running. Next: design review.
+state: done, round 2
+head: 6183ae2ae68b169a2b6e7ed6ec82ad8caed17fc6
+next: design review reads the diff f43e4d25e1d9..6183ae2ae68b
