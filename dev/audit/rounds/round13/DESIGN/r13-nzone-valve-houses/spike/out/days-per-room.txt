@@ -1,0 +1,6 @@
+ten days of today's plan on the rules' readings: days each room gave the learner, rooms separable at the end, the learner's reason
+equal w1 [9, 0, 0, 0] (True, False, False, False) total_only
+one-at-17 w1 [9, 0, 0, 0] (True, False, False, False) total_only
+small-wanted w0 [9, 0, 0, 0] (True, False, False, False) total_only
+small-open w0 [9, 0, 0, 0] (True, False, False, False) total_only
+sun w0 [9, 0, 0, 0] (True, False, False, False) total_only

@@ -1,0 +1,6 @@
+sun w1 learned plain   1.17 0.96 0.96 0.96 sd 0.20 0.70 0.70 0.70 windows 239 days 0-9 loss [1.14 1.   1.   1.  ] shift -2.3 offset 0.0
+sun w1 W plain    J   104.901 under   1.581 coldest -0.307 below 0.000 cpu 13
+sun w2 learned plain   1.16 0.97 0.97 0.97 sd 0.19 0.70 0.70 0.70 windows 239 days 0-9 loss [1.13 0.98 0.98 0.98] shift -3.0 offset 0.0
+sun w2 W plain    J   173.124 under   6.513 coldest -0.676 below 0.000 cpu 12
+sun w7 learned plain   1.17 0.97 0.97 0.97 sd 0.19 0.70 0.70 0.70 windows 239 days 0-9 loss [1.12 0.98 0.98 0.98] shift -2.8 offset 0.0
+sun w7 W plain    J   118.076 under   2.725 coldest -0.281 below 0.000 cpu 13

@@ -23,6 +23,7 @@ Readings, how the plan knows the house:
   ideal    as all, with the curve known exactly
   scaled   as all, with the outlet's sensor put on the tank's scale whenever the valve stands open (`Scale`); until then no shift
   steady   as scaled, with the shift used at every room temperature and not only while all rooms are under the target
+  plain    as steady, without the sun in the day's balance
 Arms: P today's code, F the first plan (one physics, every thermostat as found), R the room law, each with the reading it
 plans on. N: P main again with the tank 0.05 K warmer at the start, the null pair; M: the same for R. D: R with
 commands that may fall at every plan (the room law lets them rise at once and fall once a block, C4).
@@ -37,7 +38,7 @@ Single weathers that rise are listed whatever the mean says. Written before the 
 R all were added after four cells had been seen, and are held to the same rule.
 Options, in the environment: METER=0 no heat meter; VALVE=written the valve holds the curve the plan asks for;
 LITRES=35 a small buffer (8 substeps a half hour, 2 would not be stable); WARM=days;
-PROBE=-2 the outlet's sensor reads that many kelvin off, for the learner and the shift alike; SEEN=0.5 the share of the sun the day's balance knows of.
+REALK=3 the real valve stands that many kelvin over the curve its house needs; PROBE=-2 the outlet's sensor reads that many kelvin off, for the learner and the shift alike; SEEN=0.5 the share of the sun the day's balance knows of.
 Run: python3 valve_houses.py check | proof <cells> <weathers> | budget <cells> <weathers> | rows <first> <last> <weathers>
 `proof` takes the cells' names or "house|setpoints|model"; `rows` takes them by number out of all 84 valve rows of `loop-2h.txt`.
 """
@@ -57,6 +58,7 @@ H = sp.H
 WEATHER0 = (sp.OUT.copy(), sp.PRICE.copy(), sp.SUN.copy())
 MODELS = dict(sp.MODELS, **{"one emitter -40%": dict(emerr=np.array([.6, 1., 1., 1.])), "one emitter +50%": dict(emerr=np.array([1.5, 1., 1., 1.]))})
 METER, WRITTEN, LITRES = os.environ.get("METER", "1") == "1", os.environ.get("VALVE") == "written", float(os.environ.get("LITRES", "500"))
+REALK = float(os.environ.get("REALK", "0"))
 MINIMUM_K = 1.5                                   # the room law's lowest allowed room, under the wanted temperature (its `spike.py`)
 PROBE, SEEN = float(os.environ.get("PROBE", "0")), float(os.environ.get("SEEN", "1"))
 sp.C_TANK, sp.SUB = sp.C_TANK * LITRES / 500, 2 if LITRES > 200 else 8
@@ -126,7 +128,7 @@ def case_eval(s, x, c, **k):
 sp.Case.eval = case_eval
 CFG = {"main": ("calls", "main", 0), "opening": ("opening", "main", 0), "valve": ("opening", "valve", 0),
        "shift": ("opening", "shift", 0), "all": ("opening", "shift", 1), "stands": ("opening", "stands", 1), "kept": ("opening", "kept", 1), "ideal": ("opening", "valve", 1),
-       "scaled": ("opening", "scaled", 1), "steady": ("opening", "steady", 1)}
+       "scaled": ("opening", "scaled", 1), "steady": ("opening", "steady", 1), "plain": ("opening", "steady", 0)}
 SUN_KW = np.zeros(K)                                # the sun in each room now, kW, for the reading `all`
 _ACC = el._DayWindow.accumulate
 
@@ -239,7 +241,7 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
         if arm in ("rule", "stood"):
             c = np.array(c); c[0] = c[0] if stand is None else np.maximum(c[0], stand); stand = c[0]
         last = (x, c, b * part)
-        r = s.eval(x, c, track=True, n=part, **{**dict(err=(1., 1.), emerr=1.0), **plant, "cl": cl_valve, "sh": 0.0, "over": 0.0})
+        r = s.eval(x, c, track=True, n=part, **{**dict(err=(1., 1.), emerr=1.0), **plant, "cl": cl_valve, "sh": REALK, "over": 1e3})
         m = s.eval(x, c, track=True, n=part)
         acc = acc + (r[5] - m[5])[0, part - 1] * h["cap"]
         drive = drive + (h["ua"] * (r[5][0, :part] - sp.OUT[(np.arange(part) + i0) % N][:, None])).sum(0) * DT
@@ -249,7 +251,7 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
         for j in range(part) if lr is not None else ():
             w, rooms, tank, heat = (i0 + j) % N, r[5][0, j], float(r[6][0, j]), float(r[9][0, j] / DT)
             o = np.clip(c[s.blk[j]] - rooms + .5, 0, 1); call = (o > .05).astype(float); hour += DT
-            said = o if reading == "opening" else call; calls.append(call); outlet = min(tank, t + cl_valve * (t - sp.OUT[w]))
+            said = o if reading == "opening" else call; calls.append(call); outlet = min(tank, t + cl_valve * (t - sp.OUT[w]) + REALK)
             SUN_KW[:] = h["sun"] * sp.SUN[w] * sunny * SEEN; outlet += PROBE
             if curve in ("shift", "kept", "stands", "scaled", "steady"):
                 slope = held(h, p, lr, z, "main")["cl"]; line = t + slope * (t - sp.OUT[w])

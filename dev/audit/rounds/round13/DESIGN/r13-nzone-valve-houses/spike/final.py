@@ -1,4 +1,4 @@
-"""The proof's table, R13-NZONE-VALVE-HOUSES. Run beside out/: python3 final.py [scaled|steady]
+"""The proof's table, R13-NZONE-VALVE-HOUSES. Run beside out/: python3 final.py [scaled|steady|plain]
 A row whose outlet was never seen open has its gate shut and keeps today's plan: rise 0. The floor is today's code, tank 0.05 K warmer (N) or colder (O)."""
 import glob, re, sys
 import numpy as np
@@ -11,12 +11,12 @@ def rd(n, tag):
         m = re.match(r"(.+) w(\d+) ([A-Z]) (\w+) +J +([\d.]+) under +([\d.]+) coldest ([-+.\d]+) below ([\d.]+)", l)
         if m:
             D.setdefault((tag, m[1], m[3] + " " + m[4]), {})[int(m[2])] = tuple(float(m[i]) for i in (5, 6, 7, 8))
-        m = re.match(r"(.+) w(\d+) learned (scaled|steady) +([\d. ]+) sd.*offset (\S+)", l)
+        m = re.match(r"(.+) w(\d+) learned (scaled|steady|plain) +([\d. ]+) sd.*offset (\S+)", l)
         if m:
             OFF[tag, m[1], int(m[2]), m[3]] = (m[5], m[4].split())
 
 
-for n in glob.glob("out/final-*.txt") + glob.glob("out/steady-*.txt") + ["out/null-colder.txt", "out/first-plan-sun.txt"]:
+for n in glob.glob("out/final-*.txt") + glob.glob("out/steady-*.txt") + glob.glob("out/plain-*.txt") + ["out/null-colder.txt", "out/first-plan-sun.txt"]:
     rd(n, "proof")
 rd("out/seven-days.txt", "seven days"); rd("out/probe-m2-a.txt", "2 K low"); rd("out/probe-m2-b.txt", "2 K low"); rd("out/probe-p2.txt", "2 K high")
 CELLS = ("small-open", "sun", "small-wanted", "equal", "one-at-17")

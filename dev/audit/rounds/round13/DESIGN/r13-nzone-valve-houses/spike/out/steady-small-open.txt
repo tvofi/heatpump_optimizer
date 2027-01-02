@@ -9,3 +9,10 @@ small-open w5 W steady   J   852.055 under  40.372 coldest -4.286 below 22.956 c
 small-open w6 learned steady  1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.02 1.01 1.01 1.01] shift -4.0 offset 0.0
 small-open w6 W steady   J   719.444 under  36.814 coldest -3.968 below 19.494 cpu 12
 small-open w7 learned steady  1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -4.2 offset 0.0
+small-open w7 W steady   J   862.245 under  40.231 coldest -4.272 below 22.819 cpu 13
+small-open w8 learned steady  1.02 1.00 1.00 1.00 sd 0.29 0.68 0.68 0.68 windows 239 days 0-9 loss [1.03 1.01 1.01 1.01] shift -4.0 offset 0.0
+small-open w8 W steady   J   763.250 under  38.002 coldest -4.077 below 20.653 cpu 13
+small-open w2 learned steady  1.24 0.95 0.95 0.95 sd 0.28 0.71 0.71 0.71 windows 239 days 0-9 loss [1.55 1.35 1.35 1.35] shift +0.0 offset None
+small-open w2 W steady   J  1133.534 under  46.927 coldest -4.808 below 28.567 cpu 3
+small-open w3 learned steady  1.29 0.94 0.94 0.94 sd 0.28 0.72 0.72 0.72 windows 239 days 0-9 loss [1.64 1.37 1.37 1.37] shift +0.0 offset None
+small-open w3 W steady   J  1000.649 under  44.198 coldest -4.581 below 26.302 cpu 7
