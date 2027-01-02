@@ -82,6 +82,9 @@ You may run the reviewer yourself. It follows
    review-commit: <the 40-character commit from step 1>
    ```
 
+Where the change alters the meaning of code under `custom_components/` or
+`tools/`, `VERDICT.md` also carries the `Docs:` line of step 19 there.
+
 The first line of `VERDICT.md` must be the first line of the comment, exactly.
 
 After that, do not push anything but a merge of `main`. The project adopts the

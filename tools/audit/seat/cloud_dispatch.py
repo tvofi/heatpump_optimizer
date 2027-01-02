@@ -354,7 +354,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. Check that it merges with origin/main "
+            "every figure in the body at this head. Do the docs reading of fix-review.md step 19: the bus refuses a "
+            "verdict without the `Docs:` line its change owes. Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
