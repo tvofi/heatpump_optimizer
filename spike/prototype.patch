@@ -1,0 +1,1091 @@
+diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+index 90dd3e5f72..0598a812fa 100644
+--- a/custom_components/heatpump_optimizer/boost.py
++++ b/custom_components/heatpump_optimizer/boost.py
+@@ -298,8 +298,8 @@ class BoostState:
+         return all(self.block_in_force(c, now) for c in self.channels)
+ 
+     def expire(self, now: datetime) -> None:
+-        """Settle what has ended, each at its own end and not at this look."""
+-        for wish in self.book.lapse(now):
++        """Settle the boosts and blocks that have ended, each at its own end and not at this look."""
++        for wish in self.book.lapse(now, wishes.ON_THE_ACTION):
+             self._over(wish, wish.until or now)
+         self._clear_spent(now)
+ 
+@@ -355,7 +355,7 @@ class BoostState:
+     def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime, kind: str = wishes.BOOST) -> None:
+         """Adopt a stored wish, held to its own ``length`` from ``now`` before any cycle runs."""
+         self.book.put(wishes.Wish(kind, channel, utc_shift(end, -length), end))
+-        self.book.lapse(now)
++        self.book.lapse(now, (kind,))
+ 
+     def extend(self, channel: str, now: datetime, delta: timedelta, *, block: bool = False) -> None:
+         """Add ``delta`` to the running boost (or block), its start kept; off, start one of ``delta``.
+@@ -640,15 +640,21 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+     action: CurrentAction = {**base} if base else {}
+     overlay(action, held, specs)
+     coord.adopt_action(action)
+-    if (first := held.book.next_end()) is None:
+-        held.end.drop()
+-    else:
+-        due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
+-        held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
++    arm_end(coord, now)
+     if held.space_settle_until != tail:
+         _schedule_persist(coord)
+ 
+ 
++def arm_end(coord: Any, now: datetime) -> None:
++    """The one timer, set for the next end in the book."""
++    held = held_for(coord)
++    if (first := held.book.next_end()) is None:
++        held.end.drop()
++        return
++    due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
++    held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
++
++
+ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+     return QuarantiningStore(
+         coord.hass,
+@@ -661,6 +667,8 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+ 
+ #: Each stored wish: its key in the document, its kind and its channel.
+ AWAY_KEY = f"{wishes.AWAY}_{wishes.HOUSE}"
++#: The wishes for the whole house whose end is always known: a stored one without it is none.
++_TIMED_HOUSE = (wishes.PAUSE, wishes.PAUSE_CUT)
+ _STORED = tuple((prefix + channel, kind, channel) for kind, prefix in ((wishes.BOOST, ""), (wishes.BLOCK, "block_")) for channel in CHANNELS)
+ 
+ 
+@@ -673,7 +681,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
+     payload: dict[str, Any] = {}
+     for wish in held.book.held.values():
+         record = payload[wish.target if wish.kind == wishes.BOOST else f"{wish.kind}_{wish.target}"] = wish.as_record()
+-        if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
++        if wish.length == _BOOST_WINDOW and wish.kind in wishes.ON_THE_ACTION:  # the switch's two hours are not written
+             record.pop("hours", None)
+     if held.cool_off:
+         payload["block_cool_off"] = True
+@@ -722,7 +730,13 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> No
+             held.restore_boost(channel, end, _restored_length(key, record), now, kind)
+     if isinstance(away := raw.get(AWAY_KEY), Mapping) and held.book.get(wishes.AWAY, wishes.HOUSE) is None:
+         held.book.put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, _parse_until(away.get("until"))))
+-        held.book.lapse(now)
++    for kind in _TIMED_HOUSE:
++        row = raw.get(f"{kind}_{wishes.HOUSE}")
++        end = _parse_until(row.get("until")) if isinstance(row, Mapping) else None
++        if end is not None and held.book.get(kind, wishes.HOUSE) is None:
++            hours = row.get("hours")
++            held.book.put(wishes.Wish(kind, wishes.HOUSE, utc_shift(end, -timedelta(hours=hours)) if isinstance(hours, (int, float)) else None, end))
++    held.book.lapse(now, (wishes.AWAY, *_TIMED_HOUSE))
+     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
+     held.cool_off = raw.get("block_cool_off") is True
+     _restore_settle(held, raw, now)
+@@ -1049,16 +1063,23 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
+ 
+ 
+ def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
+-    """Released when a zone a thermometer reads is at the comfort floor in force less economy's widening, never under 15 degC."""
+-    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
++    """Released by a measured room at the house's lowest temperature, or by the arbiter's cold lease."""
+     room_k = RESUME_ROOM_K if resume else 0.0
+-    if any(float(air) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap)):
++    if room_at_lowest(comfort_floor_c, snap, room_k):
+         return RELEASE_ROOM
+     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
+         return RELEASE_COLD
+     return None
+ 
+ 
++def room_at_lowest(comfort_floor_c: float, snap: Any, room_k: float = 0.0) -> bool:
++    """Whether a zone a thermometer reads is at the house's own lowest temperature: the comfort floor in force
++    less economy's widening, never under 15 degC nor, in a house kept cooler than that, over the floor itself.
++    The one line a block and a pause both give way to."""
++    lowest_c = max(min(ECONOMY_ABSOLUTE_FLOOR, comfort_floor_c), widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
++    return any(float(air) <= lowest_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k for air in _zones_read_c(snap))
++
++
+ def _zones_read_c(snap: Any) -> list[float]:
+     """The room and, in a house of two floors, the lower one, each where a thermometer reads it."""
+     lower = getattr(snap.state, "lower_floor_temperature", None) if getattr(snap, "lower_measured", False) else None
+diff --git a/custom_components/heatpump_optimizer/climate.py b/custom_components/heatpump_optimizer/climate.py
+index 956865e4d7..caf7c1ddea 100644
+--- a/custom_components/heatpump_optimizer/climate.py
++++ b/custom_components/heatpump_optimizer/climate.py
+@@ -31,6 +31,7 @@ from .const import (
+     MODE_BOOST,
+ )
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
++from . import pause
+ from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
+ from .entity import dhw_setpoint, effective_outdoor, live_mode, payload_number, published_displace, zone_setpoint_attributes
+ from .entity import PayloadFlagMixin
+@@ -258,7 +259,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+         except Exception as err:
+             _LOGGER.warning("Failed to publish ECL110 displace command: %s", err)
+ 
+-    async def _async_set_mode(self, mode: str, reason: str) -> None:
++    async def _async_set_mode(self, mode: str | None, reason: str) -> None:
+         """Set the mode, show it at once, then refresh and publish displace.
+ 
+         The displace publish stays after the refresh, where it was: it sends
+@@ -297,7 +298,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
+         await self._async_set_mode(mode, "manual_preset")
+ 
+     async def async_turn_on(self) -> None:
+-        await self._async_set_mode(MODE_AUTO, "manual_turn_on")
++        await self._async_set_mode(pause.turned_on(self.coordinator), "manual_turn_on")
+ 
+     async def async_turn_off(self) -> None:
+         await self._async_set_mode(MODE_OFF, "manual_turn_off")
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 020199b8bd..361909271f 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -215,7 +215,7 @@ from . import heat_energy
+ from . import hybrid_source, learning_freeze, room_source
+ from . import heat_curve
+ from . import mixing_valve
+-from . import off_restore
++from . import off_restore, pause
+ from . import topology
+ from . import pv as pv_model
+ from . import presets
+@@ -2525,13 +2525,13 @@ def _plan_let_go(coord: Any) -> bool:
+     frequency and the valve are all cut from the plan, so all stop being
+     written on it, and ``off_restore.async_cycle`` hands them back.
+     """
+-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
++    return coord.mode in SOLVING_MODES and bool(coord._plan_is_stale())
+ 
+ 
+ async def _async_hand_back(coord: Any) -> bool:
+     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
+     stale = _plan_let_go(coord)
+-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale)
++    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord.mode == MODE_OFF, stale)
+     if coord._freq_fallback and not fault_hold.held(coord.entry):  # control stood down: the register is the pump's again (D16-s3-04)
+         await off_restore.async_restore(coord.hass, coord.entry, _ctx_of(coord)._config, "stood_down", only={number_restore.FREQUENCY_RESTORE})
+     return stale
+@@ -2940,7 +2940,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             entry.entry_id,
+             lambda: _ctx_of(self)._thermal_params,
+             ctx._config,
+-            action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
++            action=lambda: {} if self.mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
+             disinfect=_disinfection_switch(hass, entry, ctx._config),
+             dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+             interrupted=lambda since: cycle_interrupt(since, self.plan_mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
+@@ -3155,13 +3155,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._unsub_ecl110_state: Any = None
+     @property
+     def mode(self) -> str:
+-        """Return current operation mode."""
+-        return self._mode
++        """The operation mode in force: Off in a pause, else the one chosen."""
++        return pause.mode_in_force(self, self._mode)
+ 
+     @property
+     def plan_mode(self) -> str:
+         """The mode the cycle runs: ``mode`` unless nobody is home (``away.mode_in_force``)."""
+-        return away_mode.mode_in_force(self._mode, self._away_state)
++        return away_mode.mode_in_force(self.mode, self._away_state)
+     # -- collaborator interfaces (#1739) --------------------------------------
+     #
+     # The collaborators used to reach these private members directly; each
+@@ -3186,8 +3186,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             MODE_OFF: {"mode": "off", "power_normalized": 0.0, "heat_pump_on": False,
+                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
+                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
+-        }[self._mode]
+-        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
++        }[self.mode]
++        if self.mode != MODE_OFF and (override := self._manual_override) is not None:
+             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+             row = apply_fixed_pin(row, override.judge_now(
+                 plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
+@@ -3455,11 +3455,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """
+         ctx = getattr(self, "_ctx", self)
+         vvc_entity = ctx._config.vvc_pump_entity
+-        space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
++        space_entity = None if self.mode == MODE_OFF else _space_pump_to_drive(self)
+         if space_entity is None:
+             circulation.forget_stop(self.entry)
+         owed = False
+-        if self._mode == MODE_OFF:
++        if self.mode == MODE_OFF:
+             return owed
+         now = dt_util.now()
+         params = ctx._thermal_params
+@@ -3905,6 +3905,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def _async_read_inputs(self) -> None:
+         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
+         await self._update_current_state()
++        await pause.async_settle(self)  # before the prices, whose outage raises
+         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
+         recovered = await self._fetch_tibber_prices()
+         issues.log_price_recovered(recovered, self.last_update_success)
+@@ -4025,7 +4026,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         a window is detected open, holding the comfort floor heats the street."""
+         relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
+         return tuple(by for on, by in (
+-            (self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
++            (self.mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
+             (relax, OPEN_WINDOW_RELAX_C),
+         ) if on)
+ 
+@@ -4058,7 +4059,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         hybrid_source.observe(self, reading=reading)
+         quiet = quiet_windows.compose_with_silent(
+             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
+-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
++            params.max_electrical_power, optimizer_active=self.mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
+         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
+         return solve_record.SolveRecord(config, params, SolveInputs(
+             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
+@@ -4069,7 +4070,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
+                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
+-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
++                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self.mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
+                     config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
+                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
+                 # v5.3.0: never promise heat the pump's current mode cannot
+@@ -4157,18 +4158,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         await _best_effort_cycle_step(
+             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
+ 
+-    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
+-        """Set the operation mode, once a startup load has landed (R6)."""
+-        await self._accuracy_store.async_wait_for_read()
+-        boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
+-        was, self._mode = self._mode, mode  # before the await: a choice made while Off restores is the newer one (#4751)
+-        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
+-        if mode not in SOLVING_MODES:
++    async def mode_moved(self, was: str) -> None:
++        """``mode`` is no longer ``was``, by a choice or by a pause: what the change owes, in one place."""
++        boost.note_mode_change(self, was, now_in := self.mode)  # #1935: the mode's settling tail
++        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, now_in)
++        if now_in not in SOLVING_MODES:
+             # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
+             # scored against a fixed rule's room or tank, they charge the model with errors it never made.
+             self._accuracy.void_pending()
+             self._dhw_accuracy.void_pending()
+-        _LOGGER.info("Operation mode set to: %s", mode)
++
++    async def async_set_mode(self, mode: str | None, *, refresh: bool = True, after: wishes.Wish | None = None) -> None:
++        """Choose the operation mode (None: as chosen), once the startup loads have landed (R6); Off until a pause ``after`` which it runs ends."""
++        await self._accuracy_store.async_wait_for_read()
++        was, saved = self.mode, pause.put(self, after, dt_util.now())
++        self._mode = mode or self._mode  # before the await: a choice made while Off restores is the newer one (#4751)
++        await saved  # the record first: a stop during the hand-back goes on with it
++        await self.mode_moved(was)
++        _LOGGER.info("Operation mode set to: %s", self._mode)
+         await self._async_save_accuracy()
+         if refresh:
+             await self.async_request_refresh()
+@@ -4396,7 +4403,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._update_external_heat_detection(reader)
+         # Complete the health snapshot before any learner consults it.
+         self._input_health = reader.health
+-        self._input_returns.arm(reader.health)
++        self._input_returns.arm(reader.health, off_restore.unanswered(self.hass, self.entry) if self.mode == MODE_OFF else ())
+         self._learner_freezes = FreezeRecord()
+ 
+         # #2 (gated): the curve learner's daily comfort evidence. Moved here,
+@@ -5161,7 +5168,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
+         if await heat_curve.publish(
+             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
+-            mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
++            mode_off=self.mode == MODE_OFF, released=self._entry_released, still=still,
+         ):
+             self._ecl110_last_payload = legacy_payload
+             self._ecl110_current_displace = float(displace_int)
+@@ -5169,7 +5176,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
+         """Publish the current action's MQTT command: the cycle's supply, the displace less
+         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+-        if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
++        if not (action := self._current_action) or self.mode == MODE_OFF or _space_let_go(self):
+             return
+         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
+         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+@@ -5183,7 +5190,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+     def _overlay_boost(self) -> None:
+         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
+-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self._mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
++                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.mode == MODE_OFF, no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
+ 
+     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
+         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
+@@ -5206,7 +5213,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
+         ctx = getattr(self, "_ctx", self)
+         params = ctx._thermal_params
+-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
++        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self.mode == MODE_OFF or _space_let_go(self):
+             return False
+         entity_id = ctx._config.mixing_valve_write_entity
+         if not entity_id:
+@@ -5244,7 +5251,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         )
+         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+         stale = await _async_hand_back(self)
+-        if not self._current_action or self._mode == MODE_OFF:
++        if not self._current_action or self.mode == MODE_OFF:
+             return
+         if stale:
+             # The plan's "cheap hour" may now be the peak: stop actuating, as with
+@@ -5621,7 +5628,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         result = self._optimization_result
+ 
+         data: Payload = {
+-            "mode": self._mode,
++            "mode": self.mode,
+             "current_action": self._current_action,
+             "last_optimization": self._last_optimization,
+             "next_optimization": self._next_optimization,
+@@ -6849,7 +6856,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = getattr(self, "_ctx", self)
+         config = away_mode.config_from_mapping(ctx._config)
+         now = dt_util.now()
+-        boost.held_for(self).expire(now)
++        wishes.book_of(self).lapse(now, (wishes.AWAY,))
+         wish = away_mode.wish_of(self)
+         written = self._away_state
+         presence_raw, presence_attrs = self._entity_state(config.presence_entity)
+@@ -6886,7 +6893,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Persist the Plan-page override. The only writer of that store."""
+         await boost.session_restored(self)
+         now = dt_util.now()
+-        boost.held_for(self).expire(now)
++        wishes.book_of(self).lapse(now, (wishes.AWAY,))
+         self._away_state = away_mode.press(self, self._away_state, active, return_time, now)
+         await boost.persist(self)
+         await away_mode.persist_override(self, self._away_state)
+@@ -7692,7 +7699,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         map with no evidence writes NOTHING: None is never a frequency.
+         """
+         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
+-        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
++        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self.mode == MODE_OFF or _plan_let_go(self) \
+                 or fault_hold.held(self.entry):
+             return False
+         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
+@@ -8104,7 +8111,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
+         hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
+         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
+         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
+-        (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
++        (coord.mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+     ), taken_at=dt_util.utcnow())
+ 
+ # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
+diff --git a/custom_components/heatpump_optimizer/datetime.py b/custom_components/heatpump_optimizer/datetime.py
+index 1378c55e2d..50754eea72 100644
+--- a/custom_components/heatpump_optimizer/datetime.py
++++ b/custom_components/heatpump_optimizer/datetime.py
+@@ -1,4 +1,4 @@
+-"""Date/time entity for the away-override return instant."""
++"""Date/time entities: the away override's return, and the pause's end."""
+ from __future__ import annotations
+ 
+ from datetime import datetime
+@@ -7,6 +7,7 @@ from homeassistant.components.datetime import DateTimeEntity
+ from homeassistant.core import HomeAssistant
+ from homeassistant.helpers.entity_platform import AddEntitiesCallback
+ 
++from . import pause
+ from .away import parse_return_time, wish_of
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+ from .entity import HeatPumpOptimizerEntity, publish_then_refresh
+@@ -20,14 +21,14 @@ async def async_setup_entry(
+     async_add_entities: AddEntitiesCallback,
+ ) -> None:
+     coordinator = entry.runtime_data
+-    async_add_entities([AwayReturnDateTime(coordinator, entry)])
++    async_add_entities([AwayReturnDateTime(coordinator, entry), PauseUntilDateTime(coordinator, entry)])
+ 
+ 
+-class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+-    """Published return instant for the Plan-page away override."""
++class _KeyedDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
++    """A time of the house under its own key."""
+ 
+-    _attr_translation_key = "away_return"
+     _platform_domain = "datetime"
++    _unique_key: str
+ 
+     def __init__(
+         self,
+@@ -35,7 +36,14 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+         entry: HeatPumpOptimizerConfigEntry,
+     ) -> None:
+         super().__init__(coordinator)
+-        self._pin_identity(entry, "away_return")
++        self._pin_identity(entry, self._unique_key)
++
++
++class AwayReturnDateTime(_KeyedDateTime):
++    """Published return instant for the Plan-page away override."""
++
++    _attr_translation_key = "away_return"
++    _unique_key = "away_return"
+ 
+     @property
+     def native_value(self) -> datetime | None:
+@@ -46,3 +54,19 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+     async def async_set_value(self, value: datetime) -> None:
+         await self.coordinator.async_set_away(return_time=value, refresh=False)
+         publish_then_refresh(self)
++
++
++class PauseUntilDateTime(_KeyedDateTime):
++    """When the pause ends. A time set here starts a pause, or moves the running one's end."""
++
++    _attr_translation_key = "pause_until"
++    _unique_key = "pause_until"
++
++    @property
++    def native_value(self) -> datetime | None:
++        wish = pause.wish_of(self.coordinator)
++        return None if wish is None else wish.until
++
++    async def async_set_value(self, value: datetime) -> None:
++        await self.coordinator.async_set_mode(None, refresh=False, after=pause.until(value))
++        publish_then_refresh(self)
+diff --git a/custom_components/heatpump_optimizer/inputs.py b/custom_components/heatpump_optimizer/inputs.py
+index 4faf38325d..2a1f856c86 100644
+--- a/custom_components/heatpump_optimizer/inputs.py
++++ b/custom_components/heatpump_optimizer/inputs.py
+@@ -41,7 +41,7 @@ import math
+ import time
+ from dataclasses import dataclass, field
+ from datetime import UTC, datetime, timedelta
+-from collections.abc import Callable, Collection, Mapping, Sequence
++from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+ from types import SimpleNamespace
+ from typing import Any, Final, Literal, NamedTuple
+ from weakref import WeakKeyDictionary
+@@ -1656,8 +1656,8 @@ class InputReturnWatch:
+         self._pending: set[str] = set()
+         self._reread_at: dict[str, float] = {}
+ 
+-    def arm(self, health: InputHealth) -> None:
+-        """Take a read's snapshot: settle what it re-read, watch what it lacked."""
++    def arm(self, health: InputHealth, owed: Iterable[str] = ()) -> None:
++        """Take a read's snapshot: settle what it re-read, watch what it lacked, and the entities ``owed`` a value."""
+         if self.released:
+             return
+         now = self.clock()
+@@ -1668,7 +1668,7 @@ class InputReturnWatch:
+             reading.entity_id
+             for reading in health.readings.values()
+             if reading.entity_id and reading.problem in RETURN_WATCHED_PROBLEMS
+-        )
++        ) | frozenset(owed)
+         if wanted == self._entities:
+             return
+         self._drop()
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index 85bdf06fa0..88ca88c530 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -877,6 +877,13 @@ async def async_cycle(
+     return await async_restore(hass, entry, config, (*asked, NOT_OURS)[0], only=only) if only or held.left else 0
+ 
+ 
++def unanswered(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> list[str]:
++    """The entities that are held and do not answer: each is given its value back at the first cycle after it does."""
++    held = _RECORDS.get(entry)
++    holds = [] if held is None else [*held.armed.values(), *(hold for _key, hold in held.left)]
++    return [hold.entity_id for hold in holds if not delivers_to(hass.states.get(hold.entity_id))]
++
++
+ async def async_mode_change(
+     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, old: str, new: str
+ ) -> int:
+diff --git a/custom_components/heatpump_optimizer/pause.py b/custom_components/heatpump_optimizer/pause.py
+new file mode 100644
+index 0000000000..6a754ad4fd
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/pause.py
+@@ -0,0 +1,96 @@
++"""The pause: Off until a chosen time, then back in the mode the person chose.
++
++It is one wish in the one book (``wishes``), and the chosen mode is never overwritten: while it
++stands ``coordinator.mode`` answers Off, so every reader of Off -- the writers, the hand-back, the
++plan, the thermostat -- treats the house as Off treats it, and taking the wish out is the whole
++way back. It ends at its time, by hand, by any mode chosen, and where a thermometer reads the room
++at the house's own lowest temperature (``boost.room_at_lowest``), with a notice. An estimated room
++ends nothing and neither does the cold outdoors: the pump's own control serves both.
++"""
++from __future__ import annotations
++
++from collections.abc import Awaitable
++from dataclasses import replace
++from datetime import datetime, timedelta
++from typing import Any
++
++from homeassistant.exceptions import ServiceValidationError
++from homeassistant.util import dt as dt_util
++
++from . import boost, issues, wishes
++from .const import DOMAIN, MODE_AUTO, MODE_OFF
++from .drift import utc_shift
++
++#: The switch's length, as a boost's and a block's; the time entity sets any other end.
++LENGTH = timedelta(hours=boost.BOOST_HOURS)
++ISSUE_COLD = "pause_ended_cold"
++
++
++def wish_of(coord: Any) -> wishes.Wish | None:
++    """The pause in force. Its presence is the answer, never the clock: it ends at a cycle's start."""
++    return wishes.book_of(coord).get(wishes.PAUSE, wishes.HOUSE)
++
++
++def mode_in_force(coord: Any, chosen: str) -> str:
++    """Off in a pause, else the mode ``chosen``."""
++    return chosen if wish_of(coord) is None else MODE_OFF
++
++
++def for_length(now: datetime, length: timedelta = LENGTH) -> wishes.Wish:
++    return wishes.Wish(wishes.PAUSE, wishes.HOUSE, now, utc_shift(now, length))
++
++
++def until(end: datetime) -> wishes.Wish:
++    return wishes.Wish(wishes.PAUSE, wishes.HOUSE, None, end)
++
++
++def _refusal(key: str, text: str) -> ServiceValidationError:
++    return ServiceValidationError(text, translation_domain=DOMAIN, translation_key=key)
++
++
++def _too_cold(coord: Any, now: datetime) -> bool:
++    return boost.room_at_lowest(coord.comfort_floors_c(now)[0], coord.arbiter_inputs())
++
++
++def put(coord: Any, wish: wishes.Wish | None, now: datetime) -> Awaitable[None]:
++    """``wish`` in place of the pause and of an earlier one's notice, and the save still to be awaited. Refused where it would end at once."""
++    book = wishes.book_of(coord)
++    if wish is not None:
++        if coord.mode == MODE_OFF and wish_of(coord) is None:
++            raise _refusal("pause_is_off", "The optimizer is off already: choose a mode first")
++        if wish.ended(now):
++            raise _refusal("pause_end_not_ahead", "The end of the pause must lie ahead")
++        if _too_cold(coord, now):
++            raise _refusal("pause_room_too_cold", "A thermometer reads the room at the lowest temperature of the house")
++    had = [kind for kind in (wishes.PAUSE, wishes.PAUSE_CUT) if book.take(kind, wishes.HOUSE) is not None]
++    if wish is not None:
++        book.put(wish)
++    return _saved(coord, bool(had) or wish is not None)
++
++
++async def _saved(coord: Any, changed: bool) -> None:
++    if changed:
++        await boost.persist(coord)
++
++
++async def async_settle(coord: Any) -> None:
++    """A cycle's start, once the sensors are read: the pause ends if its time has come or the room is at the line."""
++    await boost.session_restored(coord)
++    now, book, was = dt_util.now(), wishes.book_of(coord), coord.mode
++    over = book.lapse(now, (wishes.PAUSE, wishes.PAUSE_CUT))
++    if (wish := wish_of(coord)) is not None and _too_cold(coord, now):
++        over.append(wish)
++        book.take(wishes.PAUSE, wishes.HOUSE)
++        book.put(replace(wish, kind=wishes.PAUSE_CUT))
++    if over:
++        await coord.mode_moved(was)
++        await boost.persist(coord)
++    boost.arm_end(coord, now)
++    cut = book.get(wishes.PAUSE_CUT, wishes.HOUSE)
++    end = "" if cut is None or cut.until is None else dt_util.as_local(cut.until).strftime("%Y-%m-%d %H:%M")
++    issues.set_issue(coord.hass, ISSUE_COLD, cut is not None, placeholders={"until": end}, entry_id=coord.entry.entry_id)
++
++
++def turned_on(coord: Any) -> str | None:
++    """What the switch or the thermostat turning the optimizer on chooses: after a pause the mode chosen before it (None), else Auto."""
++    return MODE_AUTO if wish_of(coord) is None else None
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index d27140c7fb..869d593273 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -567,7 +567,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+     "boost": {
+         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
+         "block_dhw/until": _AT, "block_space/until": _AT,
+-        "away_house/until": Domain("instant", ahead_h=10 * 366 * 24),
++        # A pause, and one a cold room ended; its length only where the switch gave it.
++        **{f"{kind}_house/until": Domain("instant", ahead_h=10 * 366 * 24) for kind in ("away", "pause", "pause_cut")},
++        **{f"{kind}_house/hours": Domain("real", 0.0, c.BOOST_MAX_HOURS) for kind in ("pause", "pause_cut")},
+         # boost.supply_link's mark: the block wrote OFF over cooling.
+         "block_cool_off": _FLAG,
+         # The heat-source veto's owner override, written only while on.
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index e2487e833c..fbe1ce06e8 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "The optimizer is off already. Choose a mode first."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Choose one of the three tank types."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimizer Active"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Away Expected Return"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/switch.py b/custom_components/heatpump_optimizer/switch.py
+index 8c91471c7a..3c5e45cad7 100644
+--- a/custom_components/heatpump_optimizer/switch.py
++++ b/custom_components/heatpump_optimizer/switch.py
+@@ -36,8 +36,8 @@ from homeassistant.core import HomeAssistant
+ from homeassistant.helpers.entity_platform import AddEntitiesCallback
+ from homeassistant.util import dt as dt_util
+ 
+-from . import away as away_mode, boost, hybrid_source, pump_arbiter
+-from .const import MODE_AUTO, MODE_OFF
++from . import away as away_mode, boost, hybrid_source, pause, pump_arbiter
++from .const import MODE_OFF
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+ from .entity import DHWEntityMixin
+ from .entity import HeatPumpOptimizerEntity, live_mode, off_the_action, publish_then_refresh
+@@ -59,6 +59,7 @@ async def async_setup_entry(
+         [
+             OptimizerEnableSwitch(coordinator, entry),
+             AwaySwitch(coordinator, entry),
++            PauseSwitch(coordinator, entry),
+             BoostDhwSwitch(coordinator, entry),
+             BoostSpaceSwitch(coordinator, entry),
+             BlockDhwSwitch(coordinator, entry),
+@@ -109,7 +110,7 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
+         if self.is_on:
+             self.async_write_ha_state()
+             return
+-        await self.coordinator.async_set_mode(MODE_AUTO, refresh=False)
++        await self.coordinator.async_set_mode(pause.turned_on(self.coordinator), refresh=False)
+         publish_then_refresh(self)
+ 
+     async def async_turn_off(self, **kwargs: Any) -> None:
+@@ -152,6 +153,35 @@ class AwaySwitch(_KeyedSwitch):
+         publish_then_refresh(self)
+ 
+ 
++class PauseSwitch(_KeyedSwitch):
++    """The optimizer Off for two hours, then back in the mode chosen; "Pause until" gives it another end (``pause``)."""
++
++    _attr_translation_key = "pause"
++    _unique_key = "pause"
++
++    @property
++    def is_on(self) -> bool:
++        return pause.wish_of(self.coordinator) is not None
++
++    @property
++    def extra_state_attributes(self) -> dict[str, Any] | None:
++        wish = pause.wish_of(self.coordinator)
++        return None if wish is None or wish.until is None else {"finishes_at": dt_util.as_utc(wish.until).isoformat()}
++
++    async def async_turn_on(self, **kwargs: Any) -> None:
++        """A running pause keeps its end: a scene does not cut one set until the evening to two hours."""
++        if self.is_on:
++            self.async_write_ha_state()
++            return
++        await self.coordinator.async_set_mode(None, refresh=False, after=pause.for_length(dt_util.now()))
++        publish_then_refresh(self)
++
++    async def async_turn_off(self, **kwargs: Any) -> None:
++        if self.is_on:
++            await self.coordinator.async_set_mode(None, refresh=False)
++        publish_then_refresh(self)
++
++
+ class TimedDutySwitch(_KeyedSwitch):
+     """A boost or a block of one duty. The four switches share this.
+ 
+diff --git a/custom_components/heatpump_optimizer/translations/da.json b/custom_components/heatpump_optimizer/translations/da.json
+index d911b19095..5c21382e8d 100644
+--- a/custom_components/heatpump_optimizer/translations/da.json
++++ b/custom_components/heatpump_optimizer/translations/da.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "AI Task-entiteten returnerede ikke et brugbart svar inden for 60 sekunder. Prøv igen, eller brug kopiér-og-indsæt-assistenten."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "Optimeringen er allerede slået fra. Vælg først en tilstand."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Vælg en af de tre tanktyper."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimering aktiv"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Fravær: forventet hjemkomst"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index 7414e7348a..2b40328492 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "Die Optimierung ist bereits aus. Zuerst einen Modus wählen."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Wähle eine der drei Speicherarten."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimierer aktiv"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Abwesenheit erwartete Rückkehr"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index e2487e833c..fbe1ce06e8 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "The optimizer is off already. Choose a mode first."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Choose one of the three tank types."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimizer Active"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Away Expected Return"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/translations/fi.json b/custom_components/heatpump_optimizer/translations/fi.json
+index 506dbddcca..14db016878 100644
+--- a/custom_components/heatpump_optimizer/translations/fi.json
++++ b/custom_components/heatpump_optimizer/translations/fi.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "Optimointi on jo pois päältä. Valitse ensin tila."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Valitse yksi kolmesta varaajatyypistä."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimoija aktiivinen"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Poissa: odotettu paluu"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/translations/nb.json b/custom_components/heatpump_optimizer/translations/nb.json
+index cd0265e0f1..5bb0b128a9 100644
+--- a/custom_components/heatpump_optimizer/translations/nb.json
++++ b/custom_components/heatpump_optimizer/translations/nb.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "Optimaliseringen er allerede av. Velg først en modus."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Velg en av de tre tanktypene."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimalisering aktiv"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Borte: forventet hjemkomst"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index dc88cc5e69..808f4b6ca3 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -796,6 +796,15 @@
+     },
+     "assistant_ai_task_failed": {
+       "message": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
++    },
++    "pause_end_not_ahead": {
++      "message": "The end of the pause must lie ahead."
++    },
++    "pause_is_off": {
++      "message": "Optimeringen är redan avstängd. Välj först ett läge."
++    },
++    "pause_room_too_cold": {
++      "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
+     }
+   },
+   "options": {
+@@ -3161,6 +3170,10 @@
+           "combi_store_invalid": "Välj en av de tre tanktyperna."
+         }
+       }
++    },
++    "pause_ended_cold": {
++      "title": "The pause ended early: the room is cold",
++      "description": "A thermometer read the room at the lowest temperature this house is allowed, so the optimizer came back before {until} and heats again. The heat pump ran by itself during the pause: if it should have kept the house warm, look at its own settings. This notice goes away at the time you had chosen, or when you choose a mode or a new pause."
+     }
+   },
+   "device": {
+@@ -3597,11 +3610,17 @@
+       },
+       "optimizer_active": {
+         "name": "Optimeraren aktiv"
++      },
++      "pause": {
++        "name": "Pause"
+       }
+     },
+     "datetime": {
+       "away_return": {
+         "name": "Borta förväntad hemkomst"
++      },
++      "pause_until": {
++        "name": "Pause Until"
+       }
+     }
+   },
+diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
+index 8538ab7d9c..f668b22136 100644
+--- a/custom_components/heatpump_optimizer/wishes.py
++++ b/custom_components/heatpump_optimizer/wishes.py
+@@ -1,7 +1,7 @@
+ """What a person asked for until when: one record, one answer to "has it ended"."""
+ from __future__ import annotations
+ 
+-from collections.abc import Callable
++from collections.abc import Callable, Collection
+ from dataclasses import dataclass, field, replace
+ from datetime import datetime, timedelta
+ from typing import Any
+@@ -15,6 +15,9 @@ from .drift import utc_elapsed_seconds, utc_shift
+ BOOST = "boost"
+ BLOCK = "block"
+ AWAY = "away"
++PAUSE = "pause"
++#: A pause a cold room ended, kept until the time the person chose: the notice that says so stands as long.
++PAUSE_CUT = "pause_cut"
+ HOUSE = "house"
+ #: Laid on the action in hand; the end of any other kind needs a new plan.
+ ON_THE_ACTION = (BOOST, BLOCK)
+@@ -60,9 +63,12 @@ class Wishes:
+         wish = self.get(kind, target)
+         return wish is not None and not wish.ended(now)
+ 
+-    def lapse(self, now: datetime) -> list[Wish]:
+-        """Take out and return what has ended; hold the rest to its own length from ``now``."""
+-        over = [w for w in self.held.values() if w.ended(now)]
++    def lapse(self, now: datetime, kinds: Collection[str]) -> list[Wish]:
++        """Take out and return what has ended of ``kinds``; hold the rest to its own length from ``now``.
++
++        Each writer lapses its own kinds. A kind that changes the mode or the plan ends at a cycle's
++        start alone: anywhere else the action in hand is still the one cut under it."""
++        over = [w for w in self.held.values() if w.kind in kinds and w.ended(now)]
+         for wish in over:
+             del self.held[wish.kind, wish.target]
+         for key, wish in self.held.items():
+diff --git a/tests/seam_map.json b/tests/seam_map.json
+index ce2f0ddceb..37a07f4524 100644
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -265,6 +265,7 @@
+   "diagnostics_state": "views",
+   "effective_config": "core",
+   "mode": "core",
++  "mode_moved": "core",
+   "month_channel_totals": "core",
+   "price_rows": "fetch",
+   "record_setpoint_override": "core",
