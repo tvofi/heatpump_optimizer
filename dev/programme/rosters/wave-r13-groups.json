@@ -5422,7 +5422,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "step 2 reviewed at 8ea3c509b669: one small point in a check; repair, then step 1",
+    "next_step": "step 2 repaired 3db7703bb9a7, delta queued; step 1 being built",
     "note": "seeded at the round 13 switch; prepared at r13/card-polish/house/ | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs', 'tests/card_browser.mjs', 'docs/dashboard-card.md']; hot_files [] -> ['heatpump-optimizer-card.js'] | set-size L -> XL | set-field class ui -> production",
     "pr": null
    }
@@ -6801,7 +6801,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "reviewed: two small points and a join; repair queued, then the last delta",
+    "next_step": "joined 163c491bc426; last delta queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7476,7 +7476,7 @@
     "branch": "handoff-wip/r13-hotfix-freq-split",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 22d6a213f683; last delta queued",
+    "next_step": "approved 22d6a213f683; two tried lines and the join at Antigravity (G31), then a delta",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8099,7 +8099,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 398e8a007299; final review queued",
+    "next_step": "review at 398e8a007299: two small points; repair at Antigravity (G32)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-FIX-BLOCK-FLOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8319,7 +8319,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved e98edfe96291; build starts on TIMED-WISH after its review",
+    "next_step": "build queued on TIMED-WISH 398e8a007299 (owner: answer A)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-NZONE-FULL-MODEL, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8389,7 +8389,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design round 2 6183ae2ae68b in review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-HOT-WATER-STEP, R13-CALENDAR-AND-SMALL, R13-SEAM-PINS, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9497,7 +9497,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review request-changes eae08981da66, one block (frost hold reads a repeated forecast); repaired on r13-seam-feeds-2, then a delta",
+    "next_step": "frozen 3964a994e2f8; last delta review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-FIX-TIBBER-HOME): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10180,7 +10180,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design d8961387fe21 in review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-BACKUP-HEATER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10425,7 +10425,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design 5662ca188ba1 done, review owed",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-HONEST-SAVING, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SEAM-FEEDS, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-ALL-WELL, R13-SEAM-ENTITIES, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10605,7 +10605,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design c170d75e55b1 in review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-CALENDAR-AND-SMALL, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-TIMED-WISH, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-INPUT-RANKING, R13-FIRST-HOUR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10874,7 +10874,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design 260f032b8923 done; previews at Antigravity (G33), then the review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-TIMED-WISH, R13-HONEST-SAVING, R13-SETTINGS-TABLE, R13-ALL-WELL, R13-SEAM-ENTITIES, R13-INPUT-RANKING, R13-FIRST-HOUR, R13-CARD-HOUSE-ZONES, R13-FAMILY-VIEW, R13-WHAT-IF-PAGE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11028,7 +11028,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "review: three blocking points at b868bcf9760e; repair queued (opus)",
+    "next_step": "repaired 74b85c5292a3, delta review queued; four typing errors at Antigravity (G34)",
     "note": "P3 draft, plan/r13; overlap admitted (R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-ONE-ENGINE-END): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11228,7 +11228,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design 1597c59d6340 done, review owed; its gate does not open yet",
     "note": "P3 draft, plan/r13; overlap admitted (R13-SEAM-SOLVE-RECORD, R13-EMITTER-KNOWN, R13-SENSOR-PLACEMENT, R13-ONE-ENGINE-END, R13-NZONE-ROOM-LAW): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11899,7 +11899,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design edb46be5f253 done, review owed",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
