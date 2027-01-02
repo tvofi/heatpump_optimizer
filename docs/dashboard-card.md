@@ -811,7 +811,7 @@ keyboard takes focus, so the whole page is usable without a pointer. An
 empty slot is a sensor this setup could use and does not have; it is shown
 on purpose.
 
-Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side; your own arranged layout, and the layout editor, keep three columns and scroll sideways.
+Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side. A layout you have arranged yourself keeps three columns and scrolls sideways. The layout editor keeps three columns too, and there a finger moves boxes and does not scroll, so arrange the drawing on a wider screen; on a narrow dialog the editor draws its cards at their narrowest width, so a long name may be shortened.
 
 The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live, and pipe dots and flow chevrons hide while editing so pipes are easier to grab. Only a drawing that matches a supported
 layout can be saved, and the page says which one it matched, or what the
@@ -872,10 +872,6 @@ pump gives no heat, as in a defrost. On desktop the diagram scales cleanly to fi
 dialog; on tablet and phone viewports it keeps a legible minimum width and
 scrolls sideways, with a hint above the drawing while it does.
 
-Administrators also see an **AI setup assistant** section below the diagram. **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`), while the reply box and **Validate** run deterministic checks without changing settings (`suggest_settings`). **Apply** stages accepted changes for five minutes and links to integration settings, where **Configure** opens the single-use review form. Proposals expired after five minutes or opened elsewhere must be applied again. Suggestions may be wrong, you review every
-value before saving, and comfort and hot-water temperatures are never proposed.
-**Ask** appears when an AI Task entity can generate data and sends the brief to the selected entity. While a call runs every button disables, and the status line then shows the suggestion count or why none was usable.
-
 ## The process view as its own card
 
 This card is optional: it puts the process view on a dashboard in addition to
@@ -931,7 +927,7 @@ as on a phone, the drawing keeps its size and scrolls sideways, with a hint abov
 ### What it does not do
 
 The card only shows. It changes no setting, starts nothing and has no
-buttons. Assigning sensors, the plumbing answers and the AI setup assistant stay on
+buttons. Assigning sensors and the plumbing answers stay on
 the Setup tab of the main card. It redraws when a value it shows has changed.
 The flow dashes stand still while the card is scrolled out of sight, and always
 when your system asks for reduced motion.

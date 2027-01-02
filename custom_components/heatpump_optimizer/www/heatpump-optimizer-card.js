@@ -439,31 +439,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "compressor frequency",
     "advisor.feedback_flow": "water mass flow",
     "advisor.act_dismiss": "Dismiss",
-    "setup.assistant_title": "AI setup assistant",
-    "setup.assistant_disclaimer": "Suggestions may be wrong. You review every change on the settings page before anything is saved. When copying and pasting, only the anonymized setup brief leaves Home Assistant to whichever assistant you paste it into; comfort and hot-water temperatures are never proposed.",
-    "setup.assistant_btn_export": "Show what is sent",
-    "setup.assistant_answer_ph": "Paste the assistant's hpo-suggest/1 JSON reply here...",
-    "setup.assistant_btn_validate": "Validate",
-    "setup.assistant_btn_apply": "Apply",
-    "setup.assistant_stage_hint": "Apply stages the proposal for 5 minutes and opens the integration settings — press Configure to review and save. Single-use; a proposal not opened within 5 minutes or opened elsewhere must be applied again.",
-    "setup.assistant_col_setting": "Setting",
-    "setup.assistant_col_current": "Current",
-    "setup.assistant_col_proposed": "Proposed",
-    "setup.assistant_col_reason": "Reason",
-    "setup.assistant_refused_head": "Refused",
-    "setup.assistant_unchanged_head": "Already at suggested value",
-    "setup.assistant_empty": "No changes to apply.",
-    "setup.assistant_applied": "Proposal staged for 5 minutes. Opening settings — press Configure to review and save.",
-    "setup.assistant_ai_task_label": "Or ask an AI Task entity",
-    "setup.assistant_btn_ask": "Ask",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sends the text shown here to the AI Task entity you choose; its provider, or your own local model, receives it and applies its own retention.",
-    "setup.assistant_err": "Could not run assistant action: {err}",
-    "setup.assistant_busy": "Working…",
-    "setup.assistant_busy_ask": "Asking {entity} — this can take up to a minute…",
-    "setup.assistant_result": "Suggestions: {n} — review them below, then press Apply.",
-    "setup.assistant_result_refused": "Suggestions: {n}, refused: {m} — review them below, then press Apply.",
-    "setup.assistant_none_usable": "No usable suggestion: all {m} were refused (listed below).",
-    "setup.assistant_no_items": "The answer proposed no settings.",
     "savings.parts_title": "Where the saving of {month} comes from",
     "savings.part_hours": "Cheaper hours",
     "savings.part_energy": "Less electricity",
@@ -1629,31 +1604,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vattenmassflöde",
     "advisor.act_dismiss": "Avfärda",
-    "setup.assistant_title": "AI-installationsassistent",
-    "setup.assistant_disclaimer": "Förslag kan vara felaktiga. Du granskar varje ändring på inställningssidan innan något sparas. Vid kopiera och klistra in lämnar endast det anonymiserade konfigurationstextunderlaget Home Assistant till den assistent du klistrar in det i; komfort- och varmvattentemperaturer föreslås aldrig.",
-    "setup.assistant_btn_export": "Visa vad som skickas",
-    "setup.assistant_answer_ph": "Klistra in assistentens hpo-suggest/1 JSON-svar här...",
-    "setup.assistant_btn_validate": "Validera",
-    "setup.assistant_btn_apply": "Använd",
-    "setup.assistant_stage_hint": "Använd förbereder förslaget i 5 minuter och öppnar Integrationsinställningar — tryck på Konfigurera för att granska och spara. Engångsbruk; ett förslag som inte öppnas inom 5 minuter eller öppnas någon annanstans måste användas igen.",
-    "setup.assistant_col_setting": "Inställning",
-    "setup.assistant_col_current": "Nuvarande",
-    "setup.assistant_col_proposed": "Föreslaget",
-    "setup.assistant_col_reason": "Motivering",
-    "setup.assistant_refused_head": "Avvisade",
-    "setup.assistant_unchanged_head": "Redan som föreslaget",
-    "setup.assistant_empty": "Inga ändringar att tillämpa.",
-    "setup.assistant_applied": "Förslag förberett i 5 minuter. Öppnar inställningar — tryck på Konfigurera för att granska och spara.",
-    "setup.assistant_ai_task_label": "Eller fråga en AI Task-entitet",
-    "setup.assistant_btn_ask": "Fråga",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant skickar texten som visas här till den AI Task-entitet du väljer; dess leverantör, eller din egen lokala modell, tar emot den och tillämpar sin egen lagringstid.",
-    "setup.assistant_err": "Kunde inte köra assistentåtgärden: {err}",
-    "setup.assistant_busy": "Arbetar…",
-    "setup.assistant_busy_ask": "Frågar {entity} — det kan ta upp till en minut…",
-    "setup.assistant_result": "Förslag: {n} — granska dem nedan och tryck sedan på Använd.",
-    "setup.assistant_result_refused": "Förslag: {n}, avvisade: {m} — granska dem nedan och tryck sedan på Använd.",
-    "setup.assistant_none_usable": "Inget användbart förslag: alla {m} avvisades (listade nedan).",
-    "setup.assistant_no_items": "Svaret föreslog inga inställningar.",
     "savings.parts_title": "Varifrån sparandet {month} kommer",
     "savings.part_hours": "Billigare timmar",
     "savings.part_energy": "Mindre el",
@@ -2758,31 +2708,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "Verdichterfrequenz",
     "advisor.feedback_flow": "Wassermassenstrom",
     "advisor.act_dismiss": "Verwerfen",
-    "setup.assistant_title": "KI-Einrichtungsassistent",
-    "setup.assistant_disclaimer": "Vorschläge können fehlerhaft sein. Sie prüfen jeden Wert auf der Einstellungsseite vor dem Speichern selbst. Beim Kopieren und Einfügen verlässt nur die anonymisierte Konfigurationszusammenfassung Home Assistant zu dem von Ihnen gewählten Assistenten; Komfort- und Warmwassertemperaturen werden niemals vorgeschlagen.",
-    "setup.assistant_btn_export": "Anzeigen, was gesendet wird",
-    "setup.assistant_answer_ph": "JSON-Antwort des Assistenten (hpo-suggest/1) hier einfügen...",
-    "setup.assistant_btn_validate": "Prüfen",
-    "setup.assistant_btn_apply": "Anwenden",
-    "setup.assistant_stage_hint": "Anwenden merkt den Vorschlag 5 Minuten vor und öffnet die Integrationseinstellungen — tippen Sie dort auf Konfigurieren, um zu prüfen und zu speichern. Einmalig nutzbar; ein nicht innerhalb von 5 Minuten oder woanders geöffneter Vorschlag muss erneut angewendet werden.",
-    "setup.assistant_col_setting": "Einstellung",
-    "setup.assistant_col_current": "Aktuell",
-    "setup.assistant_col_proposed": "Vorgeschlagen",
-    "setup.assistant_col_reason": "Begründung",
-    "setup.assistant_refused_head": "Abgelehnt",
-    "setup.assistant_unchanged_head": "Bereits wie vorgeschlagen",
-    "setup.assistant_empty": "Keine Änderungen anzuwenden.",
-    "setup.assistant_applied": "Vorschlag 5 Minuten vorgemerkt. Einstellungen werden geöffnet — tippen Sie auf Konfigurieren.",
-    "setup.assistant_ai_task_label": "Oder eine AI-Task-Entität fragen",
-    "setup.assistant_btn_ask": "Fragen",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sendet den hier gezeigten Text an die von Ihnen gewählte AI-Task-Entität; deren Anbieter oder Ihr eigenes lokales Modell erhält ihn und wendet eigene Aufbewahrungsfristen an.",
-    "setup.assistant_err": "Assistentenaktion fehlgeschlagen: {err}",
-    "setup.assistant_busy": "Wird ausgeführt…",
-    "setup.assistant_busy_ask": "{entity} wird gefragt — das kann bis zu einer Minute dauern…",
-    "setup.assistant_result": "Vorschläge: {n} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
-    "setup.assistant_result_refused": "Vorschläge: {n}, abgelehnt: {m} — prüfen Sie sie unten und drücken Sie dann Übernehmen.",
-    "setup.assistant_none_usable": "Kein verwendbarer Vorschlag: alle {m} wurden abgelehnt (unten aufgeführt).",
-    "setup.assistant_no_items": "Die Antwort schlug keine Einstellungen vor.",
     "savings.parts_title": "Woher die Einsparung {month} kommt",
     "savings.part_hours": "Günstigere Stunden",
     "savings.part_energy": "Weniger Strom",
@@ -3722,31 +3647,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorin taajuus",
     "advisor.feedback_flow": "veden massavirta",
     "advisor.act_dismiss": "Hylkää",
-    "setup.assistant_title": "Tekoälyavusteinen määritys",
-    "setup.assistant_disclaimer": "Ehdotukset voivat olla virheellisiä. Tarkistat jokaisen muutoksen asetussivulla ennen tallennusta. Kopioitaessa ja liitettäessä vain anonymisoitu tiivistelmä poistuu Home Assistantista valitsemaasi avustajaan; mukavuus- tai käyttövesilämpötiloja ei ehdoteta koskaan.",
-    "setup.assistant_btn_export": "Näytä mitä lähetetään",
-    "setup.assistant_answer_ph": "Liitä avustajan hpo-suggest/1 JSON-vastaus tähän...",
-    "setup.assistant_btn_validate": "Tarkista",
-    "setup.assistant_btn_apply": "Käytä",
-    "setup.assistant_stage_hint": "Käytä valmistelee ehdotuksen 5 minuutiksi ja avaa integraation asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi. Kertakäyttöinen; yli 5 minuutissa vanhentunut tai muualla avattu ehdotus on käytettävä uudelleen.",
-    "setup.assistant_col_setting": "Asetus",
-    "setup.assistant_col_current": "Nykyinen",
-    "setup.assistant_col_proposed": "Ehdotus",
-    "setup.assistant_col_reason": "Perustelu",
-    "setup.assistant_refused_head": "Hylätty",
-    "setup.assistant_unchanged_head": "Jo ehdotetussa arvossa",
-    "setup.assistant_empty": "Ei sovellettavia muutoksia.",
-    "setup.assistant_applied": "Ehdotus valmisteltu 5 minuutiksi. Avataan asetukset — paina Määritä tarkistaaksesi ja tallentaaksesi.",
-    "setup.assistant_ai_task_label": "Tai kysy AI Task -entiteetiltä",
-    "setup.assistant_btn_ask": "Kysy",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant lähettää tässä näytetyn tekstin valitsemallesi AI Task -entiteetille; sen palveluntarjoaja tai oma paikallinen mallisi vastaanottaa sen ja noudattaa omaa säilytysaikaansa.",
-    "setup.assistant_err": "Avustajan toiminto epäonnistui: {err}",
-    "setup.assistant_busy": "Käsitellään…",
-    "setup.assistant_busy_ask": "Kysytään {entity} — tämä voi kestää minuutin…",
-    "setup.assistant_result": "Ehdotuksia: {n} — tarkista ne alta ja paina sitten Käytä.",
-    "setup.assistant_result_refused": "Ehdotuksia: {n}, hylätty: {m} — tarkista ne alta ja paina sitten Käytä.",
-    "setup.assistant_none_usable": "Ei käyttökelpoista ehdotusta: kaikki {m} hylättiin (lueteltu alla).",
-    "setup.assistant_no_items": "Vastaus ei ehdottanut asetuksia.",
     "savings.parts_title": "Mistä säästö {month} tulee",
     "savings.part_hours": "Halvemmat tunnit",
     "savings.part_energy": "Vähemmän sähköä",
@@ -4684,31 +4584,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vannmassestrøm",
     "advisor.act_dismiss": "Avvis",
-    "setup.assistant_title": "AI-oppsettsassistent",
-    "setup.assistant_disclaimer": "Forslag kan være feil. Du gjennomgår hver endring på innstillingssiden før noe lagres. Ved kopiering og liming forlater bare det anonymiserte oppsettsgrunnlaget Home Assistant til assistenten du limer det inn i; komfort- og varmtvannstemperaturer foreslås aldri.",
-    "setup.assistant_btn_export": "Vis hva som sendes",
-    "setup.assistant_answer_ph": "Lim inn assistentens hpo-suggest/1 JSON-svar her...",
-    "setup.assistant_btn_validate": "Valider",
-    "setup.assistant_btn_apply": "Bruk",
-    "setup.assistant_stage_hint": "Bruk klargjør forslaget i 5 minutter og åpner Integrasjonsinnstillinger — trykk Konfigurer for å gjennomgå og lagre. Engangsbruk; et forslag som ikke åpnes innen 5 minutter eller åpnes et annet sted må brukes på nytt.",
-    "setup.assistant_col_setting": "Innstilling",
-    "setup.assistant_col_current": "Nåværende",
-    "setup.assistant_col_proposed": "Foreslått",
-    "setup.assistant_col_reason": "Begrunnelse",
-    "setup.assistant_refused_head": "Avvist",
-    "setup.assistant_unchanged_head": "Allerede som foreslått",
-    "setup.assistant_empty": "Ingen endringer å bruke.",
-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åpner innstillinger — trykk Konfigurer for å gjennomgå og lagre.",
-    "setup.assistant_ai_task_label": "Eller spør en AI Task-entitet",
-    "setup.assistant_btn_ask": "Spør",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten som vises her til AI Task-entiteten du velger; leverandøren, eller din egen lokale modell, mottar den og bruker sin egen lagringstid.",
-    "setup.assistant_err": "Kunne ikke kjøre assistenthandlingen: {err}",
-    "setup.assistant_busy": "Arbeider…",
-    "setup.assistant_busy_ask": "Spør {entity} — dette kan ta opptil ett minutt…",
-    "setup.assistant_result": "Forslag: {n} — se gjennom dem nedenfor, og trykk deretter Bruk.",
-    "setup.assistant_result_refused": "Forslag: {n}, avvist: {m} — se gjennom dem nedenfor, og trykk deretter Bruk.",
-    "setup.assistant_none_usable": "Ingen brukbare forslag: alle {m} ble avvist (oppført nedenfor).",
-    "setup.assistant_no_items": "Svaret foreslo ingen innstillinger.",
     "savings.parts_title": "Hvor besparelsen {month} kommer fra",
     "savings.part_hours": "Billigere timer",
     "savings.part_energy": "Mindre strøm",
@@ -5646,31 +5521,6 @@ const STRINGS = {
     "advisor.feedback_frequency": "kompressorfrekvens",
     "advisor.feedback_flow": "vandmassestrøm",
     "advisor.act_dismiss": "Afvis",
-    "setup.assistant_title": "AI-opsætningsassistent",
-    "setup.assistant_disclaimer": "Forslag kan være forkerte. Du gennemgår hver ændring på indstillingssiden, før noget gemmes. Ved kopiering og indsættelse forlader kun det anonymiserede opsætningsgrundlag Home Assistant til den assistent, du indsætter det i; komfort- og varmtvandstemperaturer foreslås aldrig.",
-    "setup.assistant_btn_export": "Vis hvad der sendes",
-    "setup.assistant_answer_ph": "Indsæt assistentens hpo-suggest/1 JSON-svar her...",
-    "setup.assistant_btn_validate": "Validér",
-    "setup.assistant_btn_apply": "Anvend",
-    "setup.assistant_stage_hint": "Anvend klargør forslaget i 5 minutter og åbner Integrationsindstillinger — tryk på Konfigurér for at gennemgå og gemme. Engangsbrug; et forslag der ikke åbnes inden 5 minutter eller åbnes et andet sted skal anvendes igen.",
-    "setup.assistant_col_setting": "Indstilling",
-    "setup.assistant_col_current": "Nuværende",
-    "setup.assistant_col_proposed": "Foreslået",
-    "setup.assistant_col_reason": "Begrundelse",
-    "setup.assistant_refused_head": "Afvist",
-    "setup.assistant_unchanged_head": "Allerede som foreslået",
-    "setup.assistant_empty": "Ingen ændringer at anvende.",
-    "setup.assistant_applied": "Forslag klargjort i 5 minutter. Åbner indstillinger — tryk på Konfigurér for at gennemgå og gemme.",
-    "setup.assistant_ai_task_label": "Eller spørg en AI Task-entitet",
-    "setup.assistant_btn_ask": "Spørg",
-    "setup.assistant_ai_task_disclaimer": "Home Assistant sender teksten vist her til den AI Task-entitet, du vælger; dens udbyder, eller din egen lokale model, modtager den og anvender sin egen opbevaringstid.",
-    "setup.assistant_err": "Kunne ikke køre assistenthandlingen: {err}",
-    "setup.assistant_busy": "Arbejder…",
-    "setup.assistant_busy_ask": "Spørger {entity} — det kan tage op til et minut…",
-    "setup.assistant_result": "Forslag: {n} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
-    "setup.assistant_result_refused": "Forslag: {n}, afvist: {m} — gennemgå dem nedenfor, og tryk derefter på Anvend.",
-    "setup.assistant_none_usable": "Intet brugbart forslag: alle {m} blev afvist (vist nedenfor).",
-    "setup.assistant_no_items": "Svaret foreslog ingen indstillinger.",
     "savings.parts_title": "Hvor besparelsen {month} kommer fra",
     "savings.part_hours": "Billigere timer",
     "savings.part_energy": "Mindre strøm",
@@ -6469,13 +6319,18 @@ function serviceFailureText(hass, err) {
   return (err && err.message) || String(err);
 }
 
-function isoToDatetimeLocal(iso) {
+/** An instant as a datetime-local field writes it: on the clock of `timeZone`, else the browser's. */
+function isoToDatetimeLocal(iso, timeZone) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const p = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(
-    d.getHours()
-  )}:${p(d.getMinutes())}`;
+  const at = timeZone
+    ? Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone, hourCycle: "h23", year: "numeric", month: "numeric",
+        day: "numeric", hour: "numeric", minute: "numeric",
+      }).formatToParts(d).map((part) => [part.type, part.value]))
+    : { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes() };
+  return `${at.year}-${p(at.month)}-${p(at.day)}T${p(at.hour)}:${p(at.minute)}`;
 }
 
 const DEFAULTS = {
@@ -7491,7 +7346,7 @@ function onePrecision(formatted, unit) {
  * leave the label that much is cut, and only past that does the label lose
  * its tail.
  */
-function fitSlotRow(label, values, inner, size) {
+function fitSlotRow(label, values, inner, size, narrow) {
   const alts = (Array.isArray(values) ? values : [values]).filter(
     (v) => !isUnset(v)
   );
@@ -7517,10 +7372,18 @@ function fitSlotRow(label, values, inner, size) {
     value = ellipsize(value, inner - SETUP_ROW_GAP - reserve, size, true);
     valueW = setupTextW(value, size, true);
   }
+  const first = inner - SETUP_ROW_GAP - valueW;
+  let lines = wrapText(label, first, inner, SETUP_ROW_LINES, size);
+  // In a box narrower than its language's (`setupFrame`), a row that cannot stay whole
+  // side by side puts the value on a line of its own and the name under it.
+  const cut = (t) => t.endsWith("…");
+  if (narrow && (cut(value) || lines.some(cut) || setupTextW(lines[0] || "", size, false) > first)) {
+    value = alts.find((alt) => setupTextW(alt, size, true) <= inner) || ellipsize(alts[alts.length - 1], inner, size, true);
+    lines = ["", ...wrapText(label, inner, inner, SETUP_ROW_LINES + 1, size)];
+  }
   return {
     value,
-    lines: wrapText(label, inner - SETUP_ROW_GAP - valueW, inner,
-      SETUP_ROW_LINES, size),
+    lines,
     // What the row would have said with unlimited room, for the tooltip.
     full: alts[0],
     shortened: value !== alts[0],
@@ -7541,14 +7404,16 @@ function setupColW(slots) {
 }
 
 /** The drawing's frame, in units that are CSS px once the canvas is measured: three columns
- * where the canvas holds them, otherwise one column, so no box lies out of sight beside an
- * empty space. An arrangement of the reader's own (or the editor) keeps three columns. */
-function setupFrame(slots, canvasPx, arranged) {
-  const need = setupColW(slots);
+ * where the canvas holds them, otherwise one column no wider than the canvas. An arrangement
+ * of the reader's own keeps three columns; so does the editor, where a finger drags and does
+ * not scroll, so a canvas too narrow for the language's boxes gets the authored ones. */
+function setupFrame(slots, canvasPx, arranged, editing) {
+  let need = setupColW(slots);
+  if (editing && canvasPx > 0 && canvasPx < 3 * need + 120) need = SETUP_COL_W;
   const wide = 3 * need + 120;
   if (arranged || !(canvasPx > 0) || canvasPx >= wide) return { stacked: false, colW: need, W: wide };
-  const colW = Math.max(need, Math.min(SETUP_STACK_COL_W, Math.floor(canvasPx) - SETUP_GUTTER - 12));
-  return { stacked: true, colW, W: colW + SETUP_GUTTER + 12 };
+  const colW = Math.max(SETUP_COL_W, Math.min(SETUP_STACK_COL_W, Math.floor(canvasPx) - SETUP_GUTTER - 12));
+  return { stacked: true, colW, W: colW + SETUP_GUTTER + 12, narrow: true };
 }
 
 // The setup drawing's visual vocabulary (R10-UX-SETUP). One flat card per
@@ -8393,6 +8258,16 @@ function textWidth(str, size) {
 /** Above this power, kW, a step counts as running: the program's MIN_RUNNING_DRAW_KW (tests/features_surface.py compares them). */
 const RUNNING_KW = 0.1;
 
+/** Above this draw, kW, a circuit carries part of a running step: the program's CHANNEL_ACTIVE_KW (compared likewise). */
+const CHANNEL_ACTIVE_KW = 0.05;
+
+/** The mean of the numbers in `list`, which is not empty. */
+const meanOf = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+
+/** Whether plan step `row`, both circuits' draws on it, heats the circuit of `field`. */
+const channelHeats = (row, field) => Number(row[field]) > CHANNEL_ACTIVE_KW
+  && (Number(row.space_power) || 0) + (Number(row.dhw_power) || 0) > RUNNING_KW;
+
 /** Editing model for hand-arranged run slots.
  *
  * The plan is published per timestep, but nobody thinks in timesteps: a user
@@ -8414,13 +8289,13 @@ const SlotModel = {
   touches: (run, lo, hi) => run.end > lo && run.start < hi,
 
   /** Collapse per-step power into contiguous runs of "on". */
-  runsFrom(forecast, field, threshold = RUNNING_KW, stepMs = PLAN_STEP_MS) {
+  runsFrom(forecast, field, stepMs = PLAN_STEP_MS) {
     const runs = [];
     let run = null;
     for (const point of forecast || []) {
       const t = Date.parse(point.t);
       if (!Number.isFinite(t)) continue;
-      const on = Number(point[field]) > threshold;
+      const on = channelHeats(point, field);
       if (on && !run) run = { start: t, end: t + stepMs };
       else if (on && run) run.end = t + stepMs;
       else if (!on && run) {
@@ -8528,12 +8403,12 @@ const SlotModel = {
    * the magnitude. For an estimate, what the plan already does while running
    * is a far better guide than a nameplate rating.
    */
-  typicalPower(forecast, field, threshold = RUNNING_KW) {
+  typicalPower(forecast, field) {
     const on = (forecast || [])
+      .filter((p) => channelHeats(p, field))
       .map((p) => Number(p[field]))
-      .filter((v) => finiteAbove(v, threshold));
-    if (!on.length) return 0;
-    return on.reduce((a, b) => a + b, 0) / on.length;
+      .filter(finiteNum);
+    return on.length ? meanOf(on) : 0;
   },
 
   /** A channel as `price` takes it: `powerKw` while a run covers the step. */
@@ -8605,8 +8480,8 @@ function setupSvgHtml(topo, ctx) {
   const editing = ctx.editing;
   const stored = storedPositions(topo);
   const canvasPx = ctx.canvasPx || 0;
-  const { stacked, colW, W } = setupFrame(topo.slots, canvasPx,
-    editing || Object.keys(stored).length > 0);
+  const { stacked, colW, W, narrow } = setupFrame(topo.slots, canvasPx,
+    editing || Object.keys(stored).length > 0, editing);
   // ViewBox units per CSS pixel at the width this drawing lands in, 0 until
   // the canvas has been laid out once (the chart's #256 contract). A measured
   // canvas draws one unit as one pixel. Most targets in here convert their
@@ -8778,11 +8653,11 @@ function setupSvgHtml(topo, ctx) {
         const alts = reading.includes(" · ")
           ? [reading, reading.split(" · ")[0]]
           : [reading];
-        liveRows.push({ slot: s, fit: fitSlotRow(s.label, alts, inner, 12) });
+        liveRows.push({ slot: s, fit: fitSlotRow(s.label, alts, inner, 12, narrow) });
       }
     }
     for (const row of unsetRows) {
-      row.fit = fitSlotRow(row.slot.label, [L("setup.not_configured")], inner, 12);
+      row.fit = fitSlotRow(row.slot.label, [L("setup.not_configured")], inner, 12, narrow);
     }
     b.liveRows = liveRows;
     b.unsetRows = unsetRows;
@@ -11417,10 +11292,11 @@ class PlanSource {
       swOn ? " checked" : ""
     }> ${esc(L("away.toggle"))}</label>`;
     if (swOn) {
-      const raw = dtId ? this.hass.states[dtId].state : "";
-      const iso = raw && raw !== "unknown" && raw !== "unavailable" ? raw : "";
+      // The home's clock: set_away reads the field's offset-less time in it.
+      // "unknown" and "unavailable" are no instant, and leave the field empty.
+      const iso = dtId ? this.hass.states[dtId].state : "";
       html += `<label>${esc(L("away.return"))} <input type="datetime-local" data-away-return value="${esc(
-        iso.replace("Z", "").slice(0, 16)
+        isoToDatetimeLocal(iso, (this.hass.config || {}).time_zone)
       )}"></label>`;
     }
     if (resolved && !swOn) {
@@ -11548,6 +11424,13 @@ class PlanSource {
    * unavailable was "no plan" to the chart and "a plan" to the editor. */
   forecastOf(channel) {
     return this.forecast(this.resolveEntity(channel)) || [];
+  }
+
+  /** `forecastOf(channel)` with the other circuit's draw beside its own, which `channelHeats` reads. */
+  stepsOf(channel) {
+    const other = channel === "space" ? "dhw" : "space", field = `${other}_power`;
+    const draws = new Map(this.forecastOf(other).map((p) => [Date.parse(p.t), p[field]]));
+    return this.forecastOf(channel).map((p) => ({ ...p, [field]: draws.get(Date.parse(p.t)) }));
   }
 
   attr(name, fallback) {
@@ -13671,7 +13554,7 @@ function sharedSpanBands(
   const spans = [];
   for (const p of dhwPts) {
     const sv = spaceAt.get(p.t);
-    if (p.v > RUNNING_KW && sv !== undefined && sv > RUNNING_KW) {
+    if (p.v > CHANNEL_ACTIVE_KW && sv !== undefined && sv > CHANNEL_ACTIVE_KW) {
       const last = spans[spans.length - 1];
       if (last && p.t <= last.end + step / 2) last.end = p.t + step;
       else spans.push({ start: p.t, end: p.t + step });
@@ -13890,8 +13773,8 @@ function sharedTooltipHtml(rows) {
     !spaceRow ||
     !dhwRow ||
     spaceRow.t !== dhwRow.t ||
-    !(spaceRow.value > RUNNING_KW) ||
-    !(dhwRow.value > RUNNING_KW)
+    !(spaceRow.value > CHANNEL_ACTIVE_KW) ||
+    !(dhwRow.value > CHANNEL_ACTIVE_KW)
   ) {
     return "";
   }
@@ -13921,12 +13804,12 @@ function idleWhyHtml(rows, ctx) {
   let t = null;
   for (const ch of ["space", "dhw"]) {
     const row = (rows || []).find((r) => r.field === `${ch}_power`);
-    if (!row || row.value > RUNNING_KW) continue;
+    if (!row) continue;
     if (row.reason && !IDLE_FAMILY.has(row.reason)) continue;
     const fc = ctx[ch] || [];
     const ts = fc.map((p) => Date.parse(p.t));
     const i = ts.indexOf(Number(row.t));
-    if (i < 0) continue;
+    if (i < 0 || channelHeats(fc[i], row.field)) continue;
     if (t === null) t = ts[i];
     idle.push({ ch, fc, ts, i, reason: row.reason });
   }
@@ -13972,7 +13855,7 @@ function idleWhyHtml(rows, ctx) {
 
   const { ts: sts, i: si } = idle[0];
   for (const { ch, fc, ts, i } of idle) {
-    const running = (k) => Number(fc[k][`${ch}_power`]) > RUNNING_KW;
+    const running = (k) => channelHeats(fc[k], `${ch}_power`);
     // The run it coasts on: the last stretch of running steps before it.
     let end = i - 1;
     while (end >= 0 && !running(end)) end--;
@@ -16368,217 +16251,6 @@ function attachAdvisorPage(host, root) {
   });
 }
 
-const ASSISTANT_CSS = `
-.setup-assistant {
-  margin-top: var(--hpo-space-4, 16px);
-  padding-top: var(--hpo-space-3, 12px);
-  border-top: 1px solid var(--hpo-divider, #e0e0e0);
-}
-.setup-assistant .asst-head { margin: 0 0 6px; font-size: 1em; font-weight: 600; color: var(--hpo-text, #212121); }
-.setup-assistant .asst-note { margin: 6px 0; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272); line-height: 1.4; }
-.setup-assistant .asst-row { display: flex; flex-wrap: wrap; gap: var(--hpo-space-2, 8px); margin: var(--hpo-space-2, 8px) 0; }
-.setup-assistant .asst-btn {
-  min-height: 44px; min-width: 44px; box-sizing: border-box;
-  padding: 8px 14px; border-radius: var(--hpo-radius-s, 6px);
-  border: 1px solid var(--hpo-divider, #e0e0e0);
-  background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-  font-family: inherit; font-size: var(--hpo-text-sm, 13px); font-weight: 500; cursor: pointer;
-}
-.setup-assistant .asst-btn:disabled {
-  background: var(--hpo-surface, #ffffff); color: var(--hpo-text-2, #727272);
-  border-style: dashed; cursor: default;
-}
-.setup-assistant .asst-answer {
-  width: 100%; box-sizing: border-box; min-height: 88px; padding: 8px;
-  font-family: monospace; font-size: var(--hpo-text-sm, 13px);
-  border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
-  background: var(--hpo-surface, #ffffff); color: var(--hpo-text, #212121);
-}
-.setup-assistant .asst-brief {
-  max-height: 220px; overflow: auto; padding: 8px; white-space: pre-wrap;
-  word-break: break-word; font-size: var(--hpo-text-xs, 12px);
-  border: 1px solid var(--hpo-divider, #e0e0e0); border-radius: var(--hpo-radius-s, 6px);
-  background: var(--hpo-surface-2, #f7f9fb); color: var(--hpo-ink, #212121);
-}
-.setup-assistant .asst-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: var(--hpo-text-sm, 13px); }
-.setup-assistant .asst-table th, .setup-assistant .asst-table td {
-  text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hpo-divider, #e0e0e0); vertical-align: top;
-}
-.setup-assistant .asst-status { margin-top: 6px; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text, #212121); }
-`;
-
-function aiTaskEntities(hass) {
-  if (!hass || !hass.services || !hass.services.ai_task || !hass.services.ai_task.generate_data) return [];
-  const states = statesOf(hass);
-  return Object.keys(states)
-    .filter((id) => id.startsWith("ai_task.") && (Number(attrsOf(states[id]).supported_features) || 0) & 1)
-    .sort();
-}
-
-function setupAssistantHtml(host) {
-  if (!isAdmin(host.hass)) return "";
-  const res = host._asstResult;
-  const escL = (k) => esc(L(k));
-  const list = (k) => (res && Array.isArray(res[k]) && res[k]) || [];
-  const accepted = list("accepted");
-  const refused = list("refused");
-  const unchanged = list("unchanged");
-  const table = accepted.length
-    ? `<table class="asst-table"><thead><tr>
-        ${[
-          "setup.assistant_col_setting",
-          "setup.assistant_col_current",
-          "setup.assistant_col_proposed",
-          "setup.assistant_col_reason",
-        ]
-          .map((k) => `<th>${escL(k)}</th>`)
-          .join("")}
-      </tr></thead><tbody>${accepted.map((item) => `<tr>
-        <td><code>${esc(String(item.key || ""))}</code></td>
-        <td>${esc(String(item.current ?? ""))}</td>
-        <td>${esc(String(item.value ?? ""))}</td>
-        <td>${esc(String(item.reason || ""))}</td>
-      </tr>`).join("")}</tbody></table>`
-    : "";
-  const refBlock = refused.length
-    ? `<p class="asst-note"><strong>${escL("setup.assistant_refused_head")}:</strong> ${refused.map(
-        (r) => `${esc(String(r.key || ""))} (${esc(String(r.reason_class || ""))})`
-      ).join(", ")}</p>`
-    : "";
-  const unchBlock = unchanged.length
-    ? `<p class="asst-note"><strong>${escL("setup.assistant_unchanged_head")}:</strong> ${unchanged.map((k) => esc(String(k))).join(", ")}</p>`
-    : "";
-  const aiEntities = aiTaskEntities(host.hass);
-  // While one call runs every control is disabled and the clicked one says so.
-  const busy = host._asstBusy || "";
-  const btn = (cls, key, off) => `<button type="button" class="asst-btn ${cls}"${busy || off ? ' disabled=""' : ""}${
-    busy === cls ? ' aria-busy="true"' : ""}>${escL(busy === cls ? "setup.assistant_busy" : key)}</button>`;
-  const aiBlock = aiEntities.length
-    ? `
-      <p class="asst-note">${escL("setup.assistant_ai_task_label")}</p>
-      <div class="asst-row">
-        <select class="asst-ai-entity"${busy ? ' disabled=""' : ""}>${aiEntities.map((id) => `<option value="${esc(id)}"${id === host._asstAiEntity ? " selected" : ""}>${esc(id)}</option>`).join("")}</select>
-        ${btn("asst-ask", "setup.assistant_btn_ask")}
-      </div>
-      <p class="asst-note">${escL("setup.assistant_ai_task_disclaimer")}</p>`
-    : "";
-  const dark = isDarkMode(host.hass);
-  return `<style>${themeFallbacks(ASSISTANT_CSS, dark)}</style>
-    <div class="setup-assistant">
-      <h3 class="asst-head">${escL("setup.assistant_title")}</h3>
-      <p class="asst-note">${escL("setup.assistant_disclaimer")}</p>
-      <div class="asst-row">
-        ${btn("asst-export", "setup.assistant_btn_export")}
-      </div>${aiBlock}
-      ${host._asstPrompt ? `<pre class="asst-brief">${esc(host._asstPrompt)}</pre>` : ""}
-      <textarea class="asst-answer" rows="5" placeholder="${escL("setup.assistant_answer_ph")}">${esc(host._asstAnswer || "")}</textarea>
-      <div class="asst-row">
-        ${btn("asst-validate", "setup.assistant_btn_validate")}
-        ${btn("asst-apply", "setup.assistant_btn_apply", !accepted.length)}
-      </div>
-      <p class="asst-note">${escL("setup.assistant_stage_hint")}</p>
-      <div class="asst-status" role="status">${esc(host._asstStatus || "")}</div>
-      ${table}${refBlock}${unchBlock}
-    </div>`;
-}
-
-/** The status a suggest_settings result leaves: what the table below holds,
- * or why it is empty -- no usable item (every one refused), nothing to change
- * (every item already at its value), or no item at all. */
-function assistantOutcomeText(out) {
-  const n = (k) => (Array.isArray(out && out[k]) ? out[k].length : 0);
-  const acc = n("accepted"), ref = n("refused");
-  if (acc) return ref ? L("setup.assistant_result_refused", { n: acc, m: ref }) : L("setup.assistant_result", { n: acc });
-  if (ref) return L("setup.assistant_none_usable", { m: ref });
-  return n("unchanged") ? L("setup.assistant_empty") : L("setup.assistant_no_items");
-}
-
-function attachSetupAssistant(host, root) {
-  const box = root.querySelector(".setup-assistant");
-  if (!box) return;
-  const ta = box.querySelector(".asst-answer");
-  ta?.addEventListener("input", (ev) => {
-    host._asstAnswer = (ev.target && ev.target.value) || "";
-  });
-  const aiSel = box.querySelector(".asst-ai-entity");
-  const call = async (svc, payload) => {
-    const entryId = await configEntryId(host);
-    const args = entryId ? { entry_id: entryId, ...payload } : payload;
-    const res = await callOwn(host.hass, svc, args, true);
-    return (res && res.response) || res || {};
-  };
-  // The render ending an outcome brings its status line, and the result table
-  // under it, into view: both sit below the brief and the answer field.
-  if (host._asstReveal && !host._asstBusy) {
-    host._asstReveal = false;
-    const st = box.querySelector(".asst-status");
-    if (st && typeof st.scrollIntoView === "function") st.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-  const readAnswer = () => (ta && ta.value) || host._asstAnswer || "";
-  // Validate and Ask render the same result; the source decides what Apply re-sends.
-  const suggest = async (payload, source) => {
-    const out = await call("suggest_settings", payload);
-    host._asstResult = out;
-    host._asstSource = source;
-    host._asstStatus = assistantOutcomeText(out);
-    host._asstReveal = true;
-  };
-  // One call at a time, every terminal path rendered: the busy state lives on
-  // the host, so a render while the call runs keeps it.
-  const runAction = async (cls, handler, busyText) => {
-    if (host._asstBusy) return;
-    if (aiSel && aiSel.value) host._asstAiEntity = aiSel.value;
-    host._asstAnswer = readAnswer();
-    host._asstBusy = cls;
-    host._asstStatus = busyText ? busyText() : L("setup.assistant_busy");
-    host._render();
-    try {
-      await handler();
-    } catch (err) {
-      host._asstStatus = failedCall(host.hass, "setup.assistant_err", err);
-      host._asstReveal = true;
-    } finally {
-      host._asstBusy = "";
-    }
-    host._render();
-  };
-  const wireAction = (cls, handler, busyText) => {
-    onButton(box, `.${cls}`, () => runAction(cls, handler, busyText));
-  };
-  wireAction("asst-export", async () => {
-    const out = await call("export_tuning_brief", {});
-    host._asstPrompt = out.prompt || "";
-    host._asstStatus = "";
-  });
-  wireAction("asst-validate", async () => {
-    await suggest({ answer: readAnswer(), stage: false }, "paste");
-  });
-  const askEntity = () => host._asstAiEntity || aiTaskEntities(host.hass)[0] || "";
-  wireAction("asst-ask", async () => {
-    await suggest({ ai_task_entity: askEntity(), stage: false }, "ai_task");
-  }, () => L("setup.assistant_busy_ask", { entity: askEntity() }));
-  if (host._asstResult && Array.isArray(host._asstResult.accepted) && host._asstResult.accepted.length) {
-    onButton(box, ".asst-apply", () => runAction("asst-apply", async () => {
-      const answer = host._asstSource === "ai_task"
-        ? JSON.stringify({
-          format: "hpo-suggest/1",
-          items: host._asstResult.accepted.map((i) => ({ key: i.key, value: i.value, reason: i.reason })),
-        })
-        : readAnswer();
-      const out = await call("suggest_settings", { answer, stage: true });
-      host._asstReveal = true;
-      if (out && out.staged === false) {
-        host._asstStatus = L("setup.assistant_empty");
-        return;
-      }
-      host._asstStatus = L("setup.assistant_applied");
-      host._asstBusy = "";
-      host._render();
-      await openHaLink(host, "options", null);
-    }));
-  }
-}
-
 /** The deep link into the Setup tab: that slot's assign picker, open. The
  * one owner of "take me to this sensor", for every tab that offers it (the
  * advisor ranking, the inbox's Assign, the Health checklist's Assign); the
@@ -16984,7 +16656,7 @@ class ManualPlan {
       this.runs = {};
       for (const spec of this.laneSpecs()) {
         this.runs[spec.channel] = SlotModel.runsFrom(
-          this.host.plan.forecastOf(spec.channel), spec.field, RUNNING_KW, PLAN_STEP_MS
+          this.host.plan.stepsOf(spec.channel), spec.field, PLAN_STEP_MS
         );
       }
       this.dirty = false;
@@ -17118,12 +16790,10 @@ class ManualPlan {
     const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
-      const forecast = this.host.plan.forecastOf(spec.channel);
+      const forecast = this.host.plan.stepsOf(spec.channel);
       if (!forecast.length) continue;
       const power = SlotModel.typicalPower(forecast, spec.field);
-      const base = SlotModel.runsFrom(
-        forecast, spec.field, RUNNING_KW, PLAN_STEP_MS
-      );
+      const base = SlotModel.runsFrom(forecast, spec.field, PLAN_STEP_MS);
       planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
       edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
@@ -19484,7 +19154,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
       if (!own) return { x: NaN, low: false };
       if (own.port) return { ...spot(own.port), low: own.lane === PROCESS_LANE.south };
       const at = portEnds(touching(ref)).map((r) => spot(r).x);
-      return { x: at.reduce((a, b) => a + b, 0) / at.length, low: false };
+      return { x: meanOf(at), low: false };
     }
     const [id, port] = ref.split(".");
     const row = processPlace(parts.get(id), plant);
@@ -19525,14 +19195,13 @@ function processZoneParts(parts) {
     .filter((id) => id !== "upper_zone" && id !== "lower_zone");
 }
 
-/** Each supply tee stands at the inlet of the first zone its junction feeds, and the two tees
- * take different places in their column, so mixed water and tank water stay two pipes. A house
- * with floors keeps its upper floor's inlet. */
+/** Each supply tee stands at the inlet of the first zone its junction feeds, so neither climbs
+ * to a floor the house has not got. A house with floors keeps its upper floor's inlet. */
 function processSupplyTees(parts, segs) {
   const zones = new Set(processZoneParts(parts).map((z) => `${z}.in`));
-  return ["j_supply_mixing_valve", "j_supply_buffer_tank"].map((id, order) => {
+  return ["j_supply_mixing_valve", "j_supply_buffer_tank"].map((id) => {
     const fed = segs.find((s) => s.from === id && zones.has(s.to));
-    return [id, { anchor: { col: 5, yRef: fed ? fed.to : "upper_zone.in", ...(fed ? { order } : {}) } }];
+    return [id, { anchor: { col: 5, yRef: fed ? fed.to : "upper_zone.in" } }];
   });
 }
 
@@ -19540,8 +19209,8 @@ function processSupplyTees(parts, segs) {
  * supply's zones in one of theirs), and a riser of its own for the second supply. */
 function processZoneRisers(parts, segs, T) {
   const zones = processZoneParts(parts);
-  const returns = zones.flatMap((z) => segs.filter((s) => s.from === `${z}.out`)
-    .map((s) => [s.from, null, { riserCol: 6, riserOrder: s.to === "j_return_buffer_tank" ? 2 : 1 }]));
+  const onSecond = (z) => [`${T}_e`, "j_supply_buffer_tank"].some((from) => hasSeg(segs, from, `${z}.in`));
+  const returns = zones.map((z) => [`${z}.out`, null, { riserCol: 6, riserOrder: onSecond(z) ? 2 : 1 }]);
   const second = segs.filter((s) => (s.from === `${T}_e` && zones.some((z) => s.to === `${z}.in`))
     || (zones.length && s.from === `${T}_e` && s.to === "j_supply_buffer_tank"))
     .map((s) => [s.from, s.to, { riserCol: 4, riserOrder: 2 }]);
@@ -19553,7 +19222,8 @@ function processTagRouting(plant, parts, junctions, segs) {
   const hasWood = parts.has("wood_tank");
   const wv = hasWood && parts.has("mixing_valve") ? 1 : 0;
   const T = "j_buffer_tank_top", S = "j_buffer_tank_supply", B = "j_buffer_tank_bottom", H = "j_heat_pump_in", V = "j_return_mixing_valve", M = "j_buf_mid";
-  const direct = ["lower_zone", ...processZoneParts(parts)].some((z) => hasSeg(segs, `${z}.out`, B) || hasSeg(segs, `${z}.out`, `${B}_e`));
+  const direct = ["lower_zone", ...processZoneParts(parts)]
+    .some((z) => [B, `${B}_e`, "j_return_buffer_tank"].some((to) => hasSeg(segs, `${z}.out`, to)));
   const split = segs.some((s) => s.from === `${V}_e`);
   const jTable = [
     [T, { lane: L.coupling, anchor: { col: parts.has("mixing_valve") ? 3 : 4 }, fixedTrack: wv }],
@@ -19570,8 +19240,8 @@ function processTagRouting(plant, parts, junctions, segs) {
     [B, { lane: L.bottom, anchor: { ref: "buffer_tank.bottom" } }],
     [`${B}_e`, { lane: L.bottom, anchor: { col: 5 } }],
     [V, { lane: split || direct ? L.return : L.bottom, anchor: { col: split ? 4 : direct && !hasWood ? 3 : 5 } }],
-    [`${V}_e`, { lane: L.bottom, anchor: { col: 5 } }],
-    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5, order: processZoneParts(parts).length ? 1 : 0 } }],
+    [`${V}_e`, { lane: direct && processZoneParts(parts).length ? L.return : L.bottom, anchor: { col: 5 } }],
+    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5 } }],
     ["j_taps", { anchor: { yRef: "dhw_tank.hot_out" } }],
   ];
   const rules = [
@@ -22990,6 +22660,8 @@ class HeatpumpOptimizerCard extends PlanCard {
       });
       try {
         this._resizeObserver.observe(this);
+        // The dialog follows the window when the card's own column does not.
+        this._resizeObserver.observe(document.documentElement);
       } catch (e) {
         /* ignore */
       }
@@ -23397,7 +23069,6 @@ class HeatpumpOptimizerCard extends PlanCard {
         this.setup.applyNote(dlg);
         attachAdvisorPage(this, dlg);
         attachScenarioToggle(this, dlg);
-        attachSetupAssistant(this, dlg);
         attachProcessSwitch(this, dlg);
       },
       // Leaving the setup page abandons a half-made assignment rather than
@@ -23666,8 +23337,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         editing ? L("setup.editing_hint")
           : isAdmin(this._hass) ? L("setup.assign_hint") : ""
       }</div>
-      <div class="setup-result" role="status"></div>
-      ${setupAssistantHtml(this)}</div>`;
+      <div class="setup-result" role="status"></div></div>`;
   }
 
   // ---- The layout editor (v3.16.0, issue #40) ----------------------------
@@ -23792,8 +23462,8 @@ class HeatpumpOptimizerCard extends PlanCard {
     if (tt) {
       const plan = this.plan;
       tt.innerHTML = tooltipHtml(rows, idleWhyHtml(rows, {
-        space: plan.forecastOf("space"),
-        dhw: plan.forecastOf("dhw"),
+        space: plan.stepsOf("space"),
+        dhw: plan.stepsOf("dhw"),
         dhwMin: plan.attr("dhw_min_temperature", null),
         priceUnit: plan.priceUnit(),
       }));
