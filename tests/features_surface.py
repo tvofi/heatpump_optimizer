@@ -11539,7 +11539,7 @@ R.check("a group without a slab keeps its slab's place unmoved",
 
 # A room of 50 Wh/K behind 0.5 kW/K of emitter, its valve at 45 °C over a full tank.
 def _nz_small_room(substeps=None):
-    p = _NzP(mixing_valve_mode="manual", buffer_tank_volume=5000.0, max_electrical_power=0.5, cop_nominal=3.0,
+    p = _NzP(emitters_rated=True, mixing_valve_mode="manual", buffer_tank_volume=5000.0, max_electrical_power=0.5, cop_nominal=3.0,
               emitter_design_delta_t=3.0, internal_gains=0.0, heat_loss_coefficient=0.01, zone_groups=_nz_groups(1))
     p.zone_groups = (_nz_zg.ZoneGroupSpec("r", "r", thermal_mass_kwh_per_k=0.05),)  # under the parameters' own floor
     real = _nz_zp.nzone_substeps
@@ -11578,7 +11578,7 @@ def _nz_plant(k_groups, valve, wood, bypass=False, **more):
     if bypass:
         groups = (*groups[:-1], _nz_replace(groups[-1], bypasses_valve=True))
     joined = {"tank_coupling": "joined", "pump_inlet": "joining_pipe"} if wood == "joined" else {}
-    return _NzM(_NzP(mixing_valve_mode=valve, cop_flow_carnot=valve != "none", wood_tank_configured=wood is not None,
+    return _NzM(_NzP(emitters_rated=True, mixing_valve_mode=valve, cop_flow_carnot=valve != "none", wood_tank_configured=wood is not None,
                        zone_groups=groups, **{**joined, **more}))
 
 
@@ -11719,7 +11719,7 @@ R.check("the sub-steps are the tanks' draw plus the joined tanks' g x (1/C_buf +
         < _nz_math.ceil(_nz_rate * 4.0), f"{_nz_rate}")
 R.check("without a valve one step serves any house, however stiff; behind one a light room's own circuit counts",
         _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff), _nz_z, 0.25, False) == 1
-        and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
+        and _nz_zp.nzone_substeps(_NzP(zone_groups=_nz_stiff, emitters_rated=True, mixing_valve_mode="manual", buffer_tank_volume=5000.0),
                                   _nz_z, 0.25, False)
         == _nz_math.ceil((_nz_vs.valve_ua(_NzP()) / 32 + _NzP().heat_loss_coefficient / 32 + 31 * 5.0) / 0.01 * 0.25))
 
@@ -11732,7 +11732,7 @@ R.check("two tanks whose wood probe is lost step as the single tank does, its fr
         np.array_equal(_nz_lost[0], _nz_never[0]) and np.array_equal(_nz_lost[4], _nz_never[4]) and _nz_lost[6] is None)
 
 # The older laws are the general ones' one- and two-zone cases.
-_nz_house = {"mixing_valve_mode": "manual", "internal_gains": 0.4, "buffer_tank_volume": 500.0}
+_nz_house = {"emitters_rated": True, "mixing_valve_mode": "manual", "internal_gains": 0.4, "buffer_tank_volume": 500.0}
 _nz_law = []
 for _nz_two_zone in (False, True):
     _nz_old = _NzM(_NzP(two_zone_enabled=_nz_two_zone, **_nz_house))
@@ -11762,7 +11762,7 @@ R.check("the two floors settle at the valve's top where the older solve puts the
 
 def _nz_apart_by(dt, valve, floors=True, **house):
     """The largest room difference, K, over a day between the house's own step, on two floors or as one zone, and its step as groups."""
-    old = _NzM(_NzP(two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
+    old = _NzM(_NzP(emitters_rated=True, two_zone_enabled=floors, mixing_valve_mode=valve, buffer_tank_volume=500.0, **house))
     new = _NzM(_nz_replace(old.params, zone_groups=_nz_zg.legacy_zone_groups(old.params)))
     n = round(24.0 / dt)
     weather = _NzW(outdoor_temps=np.full(n, -3.0), solar_radiation=np.full(n, 80.0))

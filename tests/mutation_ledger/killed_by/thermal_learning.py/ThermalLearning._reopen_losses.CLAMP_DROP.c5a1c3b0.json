@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:ThermalLearning._reopen_losses CLAMP_DROP c5a1c3b0",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        self.splits = {zone: split._replace(samples=min(split.samples, 1)) for zone, split in self.splits.items()}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.splits = {zone: split._replace(samples=(split.samples)) for zone, split in self.splits.items()}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
