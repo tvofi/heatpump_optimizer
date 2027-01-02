@@ -1372,6 +1372,15 @@ vouch for itself — and a deviation beyond 30% is dropped. The EWMA updates fro
 every sample, accepted or not, which is what lets a genuine persistent shift
 walk it and unlock folding within a handful of intervals.
 
+A draw that follows the plan's electrical figure proves nothing about efficiency
+either. A pump run at a set frequency or power draws what it is asked at any
+COP, and if the meter reads 2 % off, each correction asks for the next one, up to
+the limit. So the walk itself is watched (`plan_echo.py`). Once the COP scale has
+moved by about 35 %, the metered share of the ask must have moved at least half as
+far. If it has not, the meter only repeats the plan: the scale returns to the configured
+one, and these intervals teach nothing until that share changes. Where the plan
+writes the compressor's frequency, that is so from the start.
+
 Accepted samples move `cop_scale` by a bounded step toward the current scale
 times the observed correction — not the correction alone, since using the ratio
 by itself makes 1.0 the only fixed point and drags a perfectly-confirmed model
@@ -1522,7 +1531,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 | Buffer tank cooling rate | Buffer decay with the pump off | Lower envelope; needs a buffer sensor, else an area-scaled prior |
 | House heat loss scale | Predicted vs measured indoor temperature | Slow symmetric average, each sample's move bounded by a trust region, residual cutoff |
 | Lower-floor loss ratio | Lower-floor sensor residuals | Only moves with a real lower-floor sensor |
-| COP scale | Measured power vs modelled thermal output | [0.5, 1.6], tracking-error gate, bounded step |
+| COP scale | Measured power vs modelled thermal output | [0.5, 1.6], tracking-error gate, bounded step; without a heat reading, a walk the draw does not answer is undone |
 | Defrost derate | Predicted vs actual performance, per outdoor-temperature and humidity bucket | Exactly 1.0 with no evidence |
 | Capacity envelope (opt-in) | Heat actually delivered at each outdoor temperature | Can only trim optimism; at least 60% of nameplate stays available |
 | Solar aperture (opt-in) | Sunny-hour prediction errors | Clamped to [0.3, 2.0]; scales window area × SHGC, the only observable product |

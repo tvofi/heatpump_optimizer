@@ -27,7 +27,7 @@ from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
-    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
+    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_OFF_ASK, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
     MeasuredCop, utc_elapsed_seconds,
 )
 from .const import (
@@ -1081,7 +1081,7 @@ class ThermalLearning:
         # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
         row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
-        ewma = self.measured_cop.walk_ratio(row.ratio)
+        ewma = self.measured_cop.take(row, self.cop_scale, params.max_electrical_power, probe_install(ctx_config))
         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
         return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)
@@ -1108,14 +1108,16 @@ class ThermalLearning:
         # ``cop_scale`` multiplies the *nameplate* curve and ``modelled_cop``
         # already carries it, so the target is the current scale times the
         # observed correction; the correction alone makes 1.0 the only fixed
-        # point. ``cop_evidence`` owns both inferences.
-        observed_cop, target_scale = cop_evidence(
-            modelled_cop, commanded, electrical_kw, heat_kw, self.cop_scale if read_scale is None else read_scale, observed_cop
-        )
+        # point. ``cop_evidence`` owns both inferences; ``echo`` ends a walk that has none (#5133).
+        scale = self.cop_scale if read_scale is None else read_scale
+        observed_cop, target_scale = cop_evidence(modelled_cop, commanded, electrical_kw, heat_kw, scale, observed_cop)
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
+        if self.measured_cop.echo.holds(install):
+            return COP_REFUSED_OFF_ASK
 
         self._apply_cop_scale(cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))
+        self.measured_cop.echo.last = math.log(self.cop_scale)
         self.cop_samples += 1
         _LOGGER.debug(
             "Learned COP: commanded %.2f kW drew %.2f kW, implying COP %.2f "
@@ -1411,7 +1413,7 @@ class ThermalLearning:
                 st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
         if admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY):
             measured = meter.interval_space_heat_kw(self.flow_bias.heat_output_kw, split, params.dhw_store.capacity_kwh_per_c)
-            heat = pump_heat_now_kw(self._ports.model(), measured, st.outdoor_temperature, self._ports.measured_power())
+            heat = pump_heat_now_kw(self._ports.model(), measured, st.outdoor_temperature, self._ports.measured_power(), st.buffer_tank_temperature)
             self.flow_bias.fold_coupling(share, COP_CURVE_SHARE, (params, self._ports.model()), st,
                                            self._ports.measured_power(), heat, self._ports.external_heat())
         if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:

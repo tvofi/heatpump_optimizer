@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho.feed CMP_BOUND c0c907fd",
+  "killed_by": "tests/features_model.py",
+  "old": "        if self.rows >= ECHO_ROWS:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if self.rows > ECHO_ROWS:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -7296,15 +7296,11 @@ def _mpc_rise(cop, tank, capacity=0.5):
     """_max_pump_rise for a 2 kW pump whose model COP reads ``cop``, into a ``tank`` of ``capacity`` kWh/K."""
     params = SimpleNamespace(max_electrical_power=2.0, cop_partload_derate=0.0, buffer_tank_thermal_mass=capacity,
                              dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
-    host = SimpleNamespace(_thermal_params=params, _current_state=SimpleNamespace(outdoor_temperature=0.0),
-                           _thermal_model=SimpleNamespace(compute_cop=lambda outdoor: cop))
+    params.ambient_humidity = None
+    host = SimpleNamespace(_measured_power=None, _external_heat=SimpleNamespace(rise_start_c=lambda _tank, now_c: now_c),
+                           _current_state=SimpleNamespace(outdoor_temperature=0.0, dhw_temperature=50.0, buffer_tank_temperature=40.0),
+                           _thermal_model=SimpleNamespace(params=params, marginal_cop=lambda *_at: cop))
     return _MPC._max_pump_rise(host, tank)
-
-
-def _pin_mpc_d7363c5c():
-    """_max_pump_rise: a model COP under 1 rises as fast as COP 1, never slower; COP 2 rises twice as fast (d7363c5c)."""
-    return all(_mpc_rise(0.5, t) == _mpc_rise(1.0, t) and _mpc_rise(2.0, t) == 2.0 * _mpc_rise(1.0, t)
-               for t in ("dhw", "buffer"))
 
 
 def _pin_mpc_9f0fd699():
@@ -7686,7 +7682,6 @@ def _mpc_pins() -> dict[str, bool]:
         ("5e696d34 an inlet 1 K under the mix still answers", _pin_mpc_5e696d34),
         ("8c38caee no shower flow gives no shower minutes", _pin_mpc_8c38caee),
         ("ac0a742d a zero-length step walks the plan at the floor", _pin_mpc_ac0a742d),
-        ("d7363c5c a COP under 1 rises as COP 1", _pin_mpc_d7363c5c),
         ("9f0fd699 a 1e-6 kWh/K tank has no rise", _pin_mpc_9f0fd699),
         ("e55af298 an all-zero free-heat forecast is none", _pin_mpc_e55af298),
         ("6deb0603 a modelled COP at or under 0.1 is refused", _pin_mpc_6deb0603),

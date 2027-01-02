@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho._judge CMP_BOUND f731c06b",
+  "killed_by": "tests/features_model.py",
+  "old": "        elif abs(walked) >= (ECHO_WALK / 2.0 if clamped else ECHO_WALK):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif abs(walked) > (ECHO_WALK / 2.0 if clamped else ECHO_WALK):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

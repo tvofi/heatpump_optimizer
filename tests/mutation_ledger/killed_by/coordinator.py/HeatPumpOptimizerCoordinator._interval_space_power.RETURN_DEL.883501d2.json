@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power RETURN_DEL 883501d2",
+  "killed_by": "tests/features_model.py",
+  "old": "        return self._thermal_model.draw_with_element_kw(_ctx_of(self)._current_state, max(0.0, drawn[0] - dhw_share), drawn[1])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

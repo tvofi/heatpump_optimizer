@@ -230,6 +230,7 @@ custom_components/heatpump_optimizer/
 ├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
 │                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
+├── plan_echo.py          # Whether the metered power only repeats the plan, found in the COP scale's own walk
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
 ├── drift.py              # The CUSUM primitive shared by every drift detector

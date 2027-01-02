@@ -71641,8 +71641,6 @@ _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
     ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
-    ("coordinator.py", "_max_pump_rise", "compute_cop",
-     "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
     ("flow_meter.py", "space_reference_cop", "compute_cop", "outdoor_c"):
         "the reference the just-measured interval is judged against",
     ("flow_meter.py", "space_reference_cop", "compute_cop_dhw", "outdoor_c"):

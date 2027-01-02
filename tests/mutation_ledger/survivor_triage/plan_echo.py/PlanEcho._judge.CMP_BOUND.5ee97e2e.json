@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho._judge CMP_BOUND 5ee97e2e",
+  "old": "        if clamped and not self.reseeded and abs(walked) < ECHO_WALK / 2.0:",
+  "reason": "Equivalent: the two differ only where the walk is the double 0.15 to the bit, an odd multiple of 2**-55. A mean standing at a clamp is over 0.45 as a log, so it, and any beginning of a walk that short, is a multiple of 2**-54, and so is their difference.",
+  "verdict": "equivalent"
+}

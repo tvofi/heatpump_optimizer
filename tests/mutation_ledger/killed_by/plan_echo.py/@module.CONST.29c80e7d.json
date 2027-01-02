@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:<module> CONST 29c80e7d",
+  "killed_by": "tests/features_model.py",
+  "old": "ECHO_ROOM = 0.74",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`ECHO_ROOM = 1.48`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

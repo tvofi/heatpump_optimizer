@@ -28,11 +28,14 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from .drift import utc_elapsed_seconds
 from .const import (
+    CONF_HEATER_ON_POWER_METER,
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
+    HEATER_ON_METER_YES,
     TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
     WOOD_TANK_MIN_MARGIN,
@@ -40,10 +43,11 @@ from .const import (
 from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
+from .thermal_model import delivered_heat_kw
 from .valve_store import wood_coupled, wood_coupling_kw
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -344,6 +348,33 @@ def _split_wood_energy(
     return account_provenance(e, held[0], prev, obs, max_sample_h)
 
 
+def element_metered(config: Mapping[str, Any], measured_kw: float | None) -> bool:
+    """Whether an electric element beside the pump would show on the meter: it
+    reads, and the household has said that the heater is on it. An empty answer
+    is no answer: an element nobody mentioned would pass for outside heat."""
+    return measured_kw is not None and config.get(CONF_HEATER_ON_POWER_METER) == HEATER_ON_METER_YES
+
+
+def max_pump_rise(
+    detector: ExternalHeatDetector, model: ThermalModel, state: ThermalState, tank: str, measured_kw: float | None, metered: bool
+) -> float | None:
+    """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
+
+    No pump outruns its own heat into a known volume, at the COP of the water
+    the rise began from: an external source shows even while the compressor
+    runs. Where no meter would show an element (not ``metered``), at the
+    outdoor temperature's, which leaves it room.
+    """
+    params, dhw = model.params, tank == "dhw"
+    capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
+    if capacity <= 1e-6:
+        return None
+    water = detector.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
+    cop = model.marginal_cop(state.outdoor_temperature, tank if metered else "room", water, params.ambient_humidity)
+    beside_kw = max(0.0, (measured_kw or 0.0) - params.max_electrical_power)
+    return float((delivered_heat_kw(params, cop, params.max_electrical_power) + beside_kw) / capacity)
+
+
 class ExternalHeatDetector:
     """Hysteretic detector with a decay tail."""
 
@@ -352,29 +383,28 @@ class ExternalHeatDetector:
         self.state = ExternalHeatState()
         self._confirmations = 0
         self._releases = 0
-        self._prev_dhw: tuple[datetime, float] | None = None
-        self._prev_buffer: tuple[datetime, float] | None = None
+        #: Each tank's last sample, by the store it heats ("dhw", "buffer").
+        self._previous: dict[str, tuple[datetime, float]] = {}
         self._prev_wood: tuple[datetime, float] | None = None
 
     # -- helpers ------------------------------------------------------------
 
-    def _rate(
-        self,
-        previous: tuple[datetime, float] | None,
-        now: datetime,
-        value: float | None,
-    ) -> tuple[float | None, tuple[datetime, float] | None]:
-        """Rise rate in °C/h, and the sample to remember for next time."""
+    def _rate(self, tank: str, now: datetime, value: float | None) -> float | None:
+        """The tank's rise in °C/h since its last sample, which ``value`` replaces."""
         if value is None:
-            return None, previous
-        sample = (now, float(value))
+            return None
+        previous, self._previous[tank] = self._previous.get(tank), (now, float(value))
         if previous is None:
-            return None, sample
+            return None
         dt_h = utc_elapsed_seconds(now, previous[0]) / 3600.0
-        cfg = self.config
-        if dt_h < cfg.min_sample_hours or dt_h > cfg.max_sample_hours:
-            return None, sample
-        return (float(value) - previous[1]) / dt_h, sample
+        if dt_h < self.config.min_sample_hours or dt_h > self.config.max_sample_hours:
+            return None
+        return (float(value) - previous[1]) / dt_h
+
+    def rise_start_c(self, tank: str, now_c: float) -> float:
+        """The water the tank's next rate is measured from, ``now_c`` before a
+        first sample: the coolest of a rise, so where a pump is quickest."""
+        return self._previous[tank][1] if tank in self._previous else now_c
 
     # -- main entry point ---------------------------------------------------
 
@@ -391,12 +421,8 @@ class ExternalHeatDetector:
         cfg = self.config
         state = self.state
 
-        dhw_rate, self._prev_dhw = self._rate(
-            self._prev_dhw, obs.now, obs.dhw_temp
-        )
-        buffer_rate, self._prev_buffer = self._rate(
-            self._prev_buffer, obs.now, obs.buffer_temp
-        )
+        dhw_rate = self._rate("dhw", obs.now, obs.dhw_temp)
+        buffer_rate = self._rate("buffer", obs.now, obs.buffer_temp)
         state.dhw_rise_c_per_h = dhw_rate
         state.buffer_rise_c_per_h = buffer_rate
 

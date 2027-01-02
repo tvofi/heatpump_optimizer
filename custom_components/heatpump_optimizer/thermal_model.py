@@ -2370,12 +2370,12 @@ def pump_heat_now_kw(
     model: ThermalModel, measured_kw: float | None, outdoor_c: float, power_kw: float | None, tank_c: float | None = None,
 ) -> float | None:
     """The pump's heat now, kW: the meter's where one reads it, else the
-    model's at the measured draw, into ``tank_c`` where given; None with neither."""
+    model's at the measured draw, into a buffer at ``tank_c`` where given; None with neither."""
     if measured_kw is not None:
         return measured_kw
     if power_kw is None:
         return None
-    cop = model.compute_cop(outdoor_c, humidity=model.params.ambient_humidity, flow_temp=tank_c)
+    cop = model.marginal_cop(outdoor_c, "buffer", tank_c, model.params.ambient_humidity)
     return float(delivered_heat_kw(model.params, cop, power_kw))
 
 
@@ -2846,12 +2846,8 @@ class ThermalModel:
         ``cop_law.priced``) the curve reads the map's own lower rows instead.
         """
         if not self.params.cop_flow_carnot:
-            flow_temp = (
-                self.curve_flow_temp(outdoor_temp)
-                if self.params.flow_curve_cop
-                else None
-            )
-            return self._cop_law(outdoor_temp, humidity, flow_temp)
+            curve = self.curve_flow_temp(outdoor_temp) if self.params.flow_curve_cop else None
+            return self._cop_law(outdoor_temp, humidity, curve)
         return self._cop_law(outdoor_temp, humidity, flow_temp, tank=True)
 
     def curve_flow_temp(self, outdoor_temp: float) -> float | None:
@@ -2983,6 +2979,13 @@ class ThermalModel:
             return self.compute_cop(outdoor_temp, humidity=humidity, flow_temp=charging_outlet_c(
                 store_temp, p.charge_offset_space_k, p.pump_max_outlet_c))
         return self.compute_cop(outdoor_temp, humidity=humidity)
+
+    def draw_with_element_kw(self, state: ThermalState, power_kw: float, element_kw: float) -> float:
+        """The space draw whose heat is ``power_kw``'s and ``element_kw`` of resistive heat, at the buffer's lift and part load."""
+        if element_kw <= 0.0:
+            return power_kw
+        cop = self.marginal_cop(state.outdoor_temperature, "buffer", state.buffer_tank_temperature, self.params.ambient_humidity)
+        return power_kw + float(added_power_for_heat_per_cop_kw(self.params, power_kw, element_kw / cop, cop))
 
     def compute_cop_dhw(
         self,

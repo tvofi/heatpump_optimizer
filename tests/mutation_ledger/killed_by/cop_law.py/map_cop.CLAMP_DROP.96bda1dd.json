@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_cop CLAMP_DROP 96bda1dd",
+  "killed_by": "tests/features_model.py",
+  "old": "    value = np.where(known, np.minimum(value, carnot_cop(s, outdoor_c)), 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`value = np.where(known, (value), 1.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -834,7 +834,7 @@ the compressor's frequency.
 | Fault text | none | 1 to 4 `sensor` / `text` / `input_text` entities | The pump's fault description: `OK`, or a comma list of codes such as `E5, P3`. Each fault's codes, start and end are kept for the last 200 faults, across restarts, and appear under `fault_log` in Download diagnostics; a fault that clears inside a minute is still recorded. A state of `OK`, `normal`, `none`, `no fault`, empty, or an off or idle word is no fault; **any other text is recorded as a code**, whatever the entity is, a status sensor or your own `input_text` included, so pick a fault description. On the Tuya integration this is the *Fault Description* sensor (pre-filled). On the GCHV Modbus package pick its four *HP Alarm bitmap 1–4* sensors: each reads `OK` or the names of its set bits, ending in the code, such as `IPM protection (P6)`. |
 | Fault hold (`fault_hold`) | On | on / off | Once the fault alarm has been on for 10 minutes, the optimizer stops changing the pump's mode, set-points, compressor frequency and heat-curve offset and never switches it off, until the alarm clears. A fault entity that also reports non-blocking warnings holds too: turn this off to keep writing through them. |
 | Space backup heater | none | a flag entity | On while the pump's own electric backup heater runs in the space heating circuit. Those kilowatts are not the compressor, so the optimizer stops reading the meter as an efficiency measurement while it is on — but the heat still counts, because it is real heat into the house. Worth filling in mainly on a pump that publishes no power meter, where there is otherwise no way to notice the element at all. |
-| Electric heater on the power meter | not answered | Yes / No | Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. It changes no plan. |
+| Electric heater on the power meter | not answered | Yes / No | Is an electric heater without a signal of its own on this meter? The set-up check compares the meter with the highest power you entered only when no such heater can be on it. With *Yes*, outside heat detection also holds a tank's rise against what the pump can do at that tank's own temperature, a tighter limit than without an answer. |
 | Hot water tank booster | none | a flag entity | On while the electric heater in the hot water tank runs. Treated like the backup heater above, and each switch-on is also recorded as a hot water rescue: if those recur and you have turned on immersion feedback, the plan starts heating the tank a little earlier. |
 | Capacity limited (night mode) | none | a flag entity | On while the pump runs at a reduced compressor speed — night or silent mode on most units. Efficiency and capacity are not learned from those intervals, because what the machine shows then is the cap's. Cost and heat accounting still use the measured power: a speed-capped compressor draws exactly what the meter says. |
 | Duty under way | none | a `sensor` / `select` / `input_select` | The pump's operating-state sensor: the duty it serves this minute — heating, hot water (`hot_water`), defrost or idle (`no_request`). With **Pump duty control** at Control and hot water planned, a hot-water charge the pump started on its own (after a restart, say) is kept for the shortest hot-water leg instead of being cut by the next heating write, and is let go as soon as the sensor leaves hot water. It also decides what the duty ledger counts as a hot-water run (see *A mode select that shows its own write*). Left empty, the optimizer judges the duty from the mode it wrote. |
@@ -1555,14 +1555,17 @@ three supply temperatures:
 
 Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
 80 °C, and every COP between 1.0 and 10.0 and no higher than physics allows
-between its supply and outdoor temperature (the Carnot limit). The page refuses
-a map that breaks any of these and names the problem. Between the points the COP is
-interpolated in both directions (bilinear).
+between its supply and outdoor temperature (the Carnot limit). A map whose hottest
+row has a higher COP than its coolest in every column is upside down; one saved
+before this check existed stays in use as it is, so check the order of its rows yourself. The page
+refuses a map that breaks any of these and names the problem. Between the points
+the COP is interpolated in both directions (bilinear), and no figure, the learned
+scale included, is ever above the Carnot limit.
 
 Outside the map:
 
 - **Colder or warmer than the outdoor range**, the COP at the nearest edge is
-  held. In deep cold that is optimistic, so include your design outdoor
+  held, up to the Carnot limit. In deep cold that is optimistic, so include your design outdoor
   temperature in the map.
 - **Above the highest supply temperature**, as a hot-water tank often is, the
   top row's COP is reduced by the Carnot ratio of the two supply temperatures,

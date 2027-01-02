@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho._mean CLAMP_DROP 878a9eb1",
+  "killed_by": "tests/features_model.py",
+  "old": "        step = 1.0 / min(self.rows, ECHO_ROWS)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`step = 1.0 / (self.rows)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

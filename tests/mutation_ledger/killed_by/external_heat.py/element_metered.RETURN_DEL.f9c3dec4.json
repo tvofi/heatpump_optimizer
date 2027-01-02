@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:element_metered RETURN_DEL f9c3dec4",
+  "killed_by": "tests/features_model.py",
+  "old": "    return measured_kw is not None and config.get(CONF_HEATER_ON_POWER_METER) == HEATER_ON_METER_YES",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

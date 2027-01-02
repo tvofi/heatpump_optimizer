@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_echo.py:PlanEcho._judge CMP_BOUND f5a998b9",
+  "killed_by": "tests/features_model.py",
+  "old": "        clamped = not _LOW + ECHO_EDGE < self.scale < _HIGH - ECHO_EDGE",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`clamped = not _LOW + ECHO_EDGE <= self.scale < _HIGH - ECHO_EDGE`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
