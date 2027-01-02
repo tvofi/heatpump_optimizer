@@ -215,6 +215,8 @@ custom_components/heatpump_optimizer/
 │                         #   every picture of it
 ├── setup_slots.py        # Every optional entity role a setup picture may show:
 │                         #   place, label, domains; the assign service's list
+├── input_rank.py         # One ordered list of optional sensors that help and what
+│                         #   a home loses without each
 ├── process_plant.py      # The plant as parts, ports and pipes: the process
 │                         #   view's vocabulary, published by describe_setup
 ├── pump_schedule.py      # Hot-water circulation and space pump windows

@@ -4081,7 +4081,11 @@ def _p2_registry(sources):
     return [
         dict(fact="two_zone_enabled", finding="D14-s2-01",
              match=_p2_match_proxy(px["two_zone_enabled"]),
-             owners=["entry_config.py::two_zone_from_config"], dispositions={}),
+             owners=["entry_config.py::two_zone_from_config"],
+             dispositions={
+                 "input_rank.py::_lower_floor_helps":
+                     "deferred setup check: whether two_zone_mode is still unanswered (auto), after house.params.two_zone_enabled",
+             }),
         dict(fact="wood_furnace_on", finding="D14-s2-01",
              match=_p2_match_proxy(px["wood_furnace_on"]),
              owners=["wood_fuel.py::wood_furnace_on", "wood_fuel.py::wood_furnace_inferred",
@@ -9999,6 +10003,146 @@ R.check(
     _gap_sensor._key == "sensor_gap_advisor"
     and isinstance(_gap_sensor.native_value, int),
     f"value={_gap_sensor.native_value!r}",
+)
+
+# Restored live checks (#1460, #1499, D4-s2-81) and surviving ranking invariants (#1269, #4585).
+def _gap_series_payload(house_kw, *, peak_tariff: bool = True):
+    """A payload built from the panels a real cycle writes."""
+    coord = _NpCoord(
+        FakeHass(),
+        FakeEntry(
+            data={
+                "peak_tariff_enabled": peak_tariff,
+                "peak_tariff_price_per_kw": 90.0,
+            }
+        ),
+    )
+    coord._measured_power = 2.5
+    coord._measured_house_power = house_kw
+    coord._track_realised_peak()
+    coord._pending_prediction = {
+        "when": dt_util.now() - timedelta(minutes=30),
+        "power": 2.0,
+        "space_power": 2.0,
+        "dhw_power": 0.0,
+        "price": 1.0,
+        "spot_price": 1.0,
+        "predicted_temp": 21.0,
+    }
+    coord._record_accuracy()
+    payload = coord._build_data_dict()
+    coord.data = payload
+    return coord, payload
+
+
+_series_coord, _series_data = _gap_series_payload(6.5)
+R.check(
+    "the payload publishes the pump's measured window (#1460)",
+    _series_data.get("heat_pump_power_series") == [2.5],
+    f"got {_series_data.get('heat_pump_power_series')!r}",
+)
+R.check(
+    "and the whole-house window, from the whole-house meter's own reading (#1460)",
+    _series_data.get("house_power_series") == [6.5],
+    f"got {_series_data.get('house_power_series')!r}",
+)
+_series_bare, _series_bare_data = _gap_series_payload(None)
+R.check(
+    "with no whole-house meter the house window is empty rather than the pump's own draw under the house's name (#1460)",
+    _series_bare_data.get("house_power_series") == []
+    and _series_bare_data.get("heat_pump_power_series") == [2.5],
+    f"house={_series_bare_data.get('house_power_series')!r} pump={_series_bare_data.get('heat_pump_power_series')!r}",
+)
+
+
+def _peak_fold(action):
+    coord = _NpCoord(
+        FakeHass(),
+        FakeEntry(data={"peak_tariff_enabled": True, "peak_tariff_price_per_kw": 90.0}),
+    )
+    coord._measured_power = None
+    coord._measured_house_power = None
+    coord._current_action = action
+    coord._track_realised_peak()
+    return coord._peak_tracker.window_snapshot(
+        dt_util.now(), coord._capacity_tariff()
+    )[1]
+
+
+_peak_folds = (
+    _peak_fold({"power": 0.0, "dhw_power": 4.8, "heat_pump_on": True}),
+    _peak_fold({"power": 4.8, "dhw_power": 0.0, "heat_pump_on": True}),
+)
+R.check(
+    "with no meter the realised peak folds the step's whole ask, DHW included (#1499)",
+    _peak_folds == (4.8, 4.8),
+    repr(_peak_folds),
+)
+
+_series_gap_sensor = sensor.SensorGapAdvisorSensor(_series_coord, ENTRY)
+_series_gap_sensor.hass = _series_coord.hass
+_series_coord.hass.config.language = "sv"
+try:
+    _sv_setup = _series_coord.describe_setup()
+    _sv_gaps = _series_gap_sensor.extra_state_attributes["gaps"]
+finally:
+    del _series_coord.hass.config.language
+_en_setup = _series_coord.describe_setup()
+_en_gaps = _series_gap_sensor.extra_state_attributes["gaps"]
+_sv_slot = {s["key"]: s["label"] for s in _sv_setup["slots"]}
+R.check(
+    "describe_setup on a Swedish hass labels the slots in Swedish (D4-s2-81)",
+    _sv_slot.get(const.CONF_OUTDOOR_TEMP_ENTITY) == "Utetemperatur"
+    and {s["key"]: s["label"] for s in _en_setup["slots"]}.get(const.CONF_OUTDOOR_TEMP_ENTITY) != "Utetemperatur",
+    repr(_sv_slot.get(const.CONF_OUTDOOR_TEMP_ENTITY)),
+)
+_cat_pairs = list(zip(_en_setup["catalog"], _sv_setup["catalog"]))
+R.check(
+    "describe_setup's layout catalog label, description and requirement are Swedish on a Swedish hass (D4-s2-81)",
+    bool(_cat_pairs)
+    and all(e[k] != n[k] for e, n in _cat_pairs for k in ("label", "description", "requirement")),
+    repr([(e["key"], [k for k in ("label", "description", "requirement") if e[k] == n[k]]) for e, n in _cat_pairs]),
+)
+R.check(
+    "describe_setup's sensor gap labels are Swedish on a Swedish hass (D4-s2-81)",
+    bool(_sv_setup["sensor_gaps"])
+    and all(e["label"] != n["label"] for e, n in zip(_en_setup["sensor_gaps"], _sv_setup["sensor_gaps"])),
+)
+R.check(
+    "the gap advisor sensor ranks with Swedish labels on a Swedish hass (D4-s2-81)",
+    bool(_sv_gaps)
+    and all(g["label"] != e["label"] for g, e in zip(_sv_gaps, _en_gaps)),
+    repr([g["label"] for g in _sv_gaps]),
+)
+
+# Surviving ranking invariants (#1269, #4585): determinism, configured exclusion, plant gates, fully-wired null.
+_r13_det = _r13_ir.missing(_r13_house_cfg, _r13_TP.from_config(dict(_r13_house_cfg)))
+_r13_det2 = _r13_ir.missing(_r13_house_cfg, _r13_TP.from_config(dict(_r13_house_cfg)))
+_r13_one_cfg = {const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"}
+_r13_one_keys = [r.key for r in _r13_ir.missing(_r13_one_cfg, _r13_TP.from_config(dict(_r13_one_cfg)))]
+_r13_full_cfg = {
+    **_r13_house_cfg,
+    const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    const.CONF_POWER_ENTITY: "sensor.power",
+    const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
+    const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
+    const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+    const.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower",
+    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
+}
+_r13_full_coord = FakeCoordinator({}, _config=_r13_full_cfg, language="en")
+_r13_full_sensor = sensor.SensorGapAdvisorSensor(_r13_full_coord, ENTRY)
+_r13_full_sensor.hass = _r13_full_coord.hass
+_r13_full_attrs = _r13_full_sensor.extra_state_attributes
+R.check(
+    "ranking is deterministic, omits configured sensors and absent plant features, and a fully wired install reports 0",
+    _r13_det == _r13_det2
+    and const.CONF_INDOOR_TEMP_ENTITY not in _r13_one_keys
+    and const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _r13_one_keys
+    and const.CONF_DHW_TEMP_ENTITY not in _r13_one_keys
+    and _r13_full_sensor.native_value == 0
+    and _r13_full_attrs == {"gaps": [], "top_slot": None},
+    repr((_r13_one_keys, _r13_full_sensor.native_value, _r13_full_attrs)),
 )
 
 # The building page owns the valve and wood entities (v4.0.0 merged the

@@ -2413,7 +2413,7 @@ R.check(
         _FL_C.CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.hp_alarm"}
     and not any("fault" in k for k in _fl_mp.infer(_fl_dev_snap, _fl_set))
     and not any("fault" in k for k in _fl_dp.resolve(_fl_records(drop={
-        f"{_FL_SLUG}_T4", f"{_FL_SLUG}_Tin", f"{_FL_SLUG}_night_mode", f"{_FL_SLUG}_DHWSET"}))),
+        f"{_FL_SLUG}_T4", f"{_FL_SLUG}_Tin", f"{_FL_SLUG}_night_mode", f"{_FL_SLUG}_DHWSET"})).roles),
     f"{_fl_mp.infer(_fl_dev_snap, {})} {_fl_mp.infer(_fl_gchv_snap, {})}",
 )
 

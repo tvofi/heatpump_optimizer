@@ -555,6 +555,13 @@ class FakeCoordinator:
         self._month_totals: dict[str, tuple[float, float]] = {}
         for key, value in extra.items():
             setattr(self, key, value)
+        from heatpump_optimizer import input_rank
+        from heatpump_optimizer.thermal_model import ThermalParameters
+        _cfg = getattr(self, "_config", None) or {}
+        _params = getattr(self, "_thermal_params", None)
+        if _params is None:
+            _params = ThermalParameters.from_config(dict(_cfg))
+        input_rank.cache(self, _cfg, _params)
 
     def month_channel_totals(self, line: str):
         """The real coordinator reads this from the monthly ledger."""

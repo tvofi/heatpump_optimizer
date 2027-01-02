@@ -1003,8 +1003,8 @@ _LOOP_RETURNS = {EMITTER_RADIATORS: "Radiator loop return", EMITTER_FAN_CONVECTO
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
     """Every slot's title on this install, by what its probe measures.
 
-    Setup-diagram slot titles (``rank_sensor_gaps`` reads ``_SLOTS``
-    directly). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
+    Setup-diagram slot titles (``word_missing`` reads them for the
+    ranked sensor list). The floor-loop return probe is drawn in the lower-zone box and sits on that zone's
     emitter loop, so an answer without floor heating names it as such. A buffer the model
     does not run as a store is the system's water, and its probe is titled
     by that role, as the card titles the box (R11 D12 G6).

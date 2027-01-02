@@ -61832,7 +61832,7 @@ _G7B_EXPECTED = {
     _g7_c.CONF_HEAT_PUMP_FAULT_ENTITY: (f"binary_sensor.{_G7B_SLUG}_fault_alarm", 1.0),
     _g7_c.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: (f"sensor.{_G7B_SLUG}_fault_description", 1.0),
 }
-_g7b_resolved = _g7b_dp.resolve(_g7b_records())
+_g7b_resolved = _g7b_dp.resolve(_g7b_records()).roles
 R.check(
     "the tuya_heat_pump table resolves each role to the fixture's own entity, at scale 1.0",
     {role: (r.entity_ids, r.scale) for role, r in _g7b_resolved.items()}
@@ -61884,7 +61884,7 @@ R.check(
     "a user-renamed entity id resolves to the renamed id, because the match is on unique_id",
     _g7b_dp.resolve(_g7b_records(rename={
         f"{_G7B_SLUG}_T4": "sensor.pump_outside_renamed_by_hand",
-    }))[_g7_c.CONF_OUTDOOR_TEMP_ENTITY].entity_ids == ("sensor.pump_outside_renamed_by_hand",),
+    })).roles[_g7_c.CONF_OUTDOOR_TEMP_ENTITY].entity_ids == ("sensor.pump_outside_renamed_by_hand",),
     f"{_g7b_dp.resolve(_g7b_records(rename={f'{_G7B_SLUG}_T4': 'sensor.pump_outside_renamed_by_hand'}))}",
 )
 # Read by name alone, the same records give up the supply slot: the Rotenso
@@ -61895,7 +61895,7 @@ _G7B_UNPLATFORMED = _g7b_records(platform="some_other_integration")
 R.check(
     "a device from an integration with no source table resolves nothing through "
     "the table, and is read by name alone (W1067-G7b-3)",
-    _g7b_dp.resolve(_G7B_UNPLATFORMED) == {}
+    _g7b_dp.resolve(_G7B_UNPLATFORMED).roles == {}
     and set(_g7b_dp.resolve_with_fallback(_G7B_UNPLATFORMED).roles) == {
         _g7_c.CONF_OUTDOOR_TEMP_ENTITY,
         _g7_c.CONF_DHW_TEMP_ENTITY,
@@ -61918,7 +61918,7 @@ R.check(
     "a device with no entity a table names resolves nothing through either stage",
     _g7b_dp.resolve([
         _g7b_dp.EntityRecord("tuya_heat_pump", "kitchen_plug_state", "switch.kitchen_plug_state"),
-    ]) == {} and _g7b_dp.resolve_with_fallback([
+    ]).roles == {} and _g7b_dp.resolve_with_fallback([
         _g7b_dp.EntityRecord("tuya_heat_pump", "kitchen_plug_state", "switch.kitchen_plug_state"),
     ]).roles == {},
     "resolved something",
@@ -61932,10 +61932,10 @@ _g7b_night = [
     _g7b_dp.EntityRecord("tuya_heat_pump", "heat_night_Tin", "sensor.heat_night_inlet"),
     _g7b_dp.EntityRecord("tuya_heat_pump", "heat_night_mode", "select.heat_night_operation_mode"),
 ]
-_g7b_night_only = _g7b_dp.resolve(_g7b_night)
+_g7b_night_only = _g7b_dp.resolve(_g7b_night).roles
 _g7b_night_switch = _g7b_dp.resolve(_g7b_night + [
     _g7b_dp.EntityRecord("tuya_heat_pump", "heat_night_night_mode", "switch.heat_night_night_mode"),
-])
+]).roles
 R.check(
     "a 'Heat Night' device's mode select does not fill the capacity-limited flag",
     _g7_c.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY not in _g7b_night_only
@@ -61967,7 +61967,7 @@ _G7B_UNPROVEN = _g7b_records(drop={
 R.check(
     "a tuya_heat_pump device carrying none of the model-unique keys resolves "
     "nothing through the table",
-    _g7b_dp.resolve(_G7B_UNPROVEN) == {}
+    _g7b_dp.resolve(_G7B_UNPROVEN).roles == {}
     and _g7_c.CONF_DHW_TEMP_ENTITY in _g7b_dp.resolve_with_fallback(
         _G7B_UNPROVEN).roles
     and _g7b_dp.resolve_with_fallback(_G7B_UNPROVEN).source[
@@ -62054,7 +62054,7 @@ def _g7b2_recover(rule, unique_id):
 
 
 # -- the tuya_local table --------------------------------------------------
-_g7b2_tl = _g7b_dp.resolve(_g7b2_records(_G7B2_TL))
+_g7b2_tl = _g7b_dp.resolve(_g7b2_records(_G7B2_TL)).roles
 R.check(
     "the tuya_local table resolves outdoor and return from the config's own two "
     "sensor entities, at scale 1.0",
@@ -62082,7 +62082,7 @@ R.check(
 # is in neither group -- shared with other configs, it proves nothing -- so
 # its absence is not a missing proof; the table then reads only what is there.
 _g7b2_tl_unproved = _g7b_dp.resolve(_g7b2_records(
-    _G7B2_TL, drop={_g7b2_key(_G7B2_TL, "sensor_outlet_temperature", "unique_id")}))
+    _G7B2_TL, drop={_g7b2_key(_G7B2_TL, "sensor_outlet_temperature", "unique_id")})).roles
 R.check(
     "a tuya_local device carrying only one of the config-proving pair resolves "
     "nothing: the table proves the config, then reads it",
@@ -62090,7 +62090,7 @@ R.check(
     f"{_g7b2_tl_unproved}",
 )
 _g7b2_tl_no_inlet = _g7b_dp.resolve(_g7b2_records(
-    _G7B2_TL, drop={_g7b2_key(_G7B2_TL, "sensor_inlet_temperature", "unique_id")}))
+    _G7B2_TL, drop={_g7b2_key(_G7B2_TL, "sensor_inlet_temperature", "unique_id")})).roles
 R.check(
     "…while a proved device whose inlet sensor is gone resolves the outdoor role "
     "alone: the proof is the config's identity, not the roles",
@@ -62102,7 +62102,7 @@ R.check(
     _g7b_dp.resolve([
         _g7b_dp.EntityRecord("tuya_local", "bf0-sensor_water_temperature",
                              "sensor.pump_water_temperature"),
-    ]) == {},
+    ]).roles == {},
     "resolved something",
 )
 
@@ -62146,7 +62146,7 @@ R.check(
 # platform is dispatched and has no table registered, so it resolves nothing
 # and W1067-G7b-3's fallback, which matches on type, unit and name and says
 # so on the page, carries it.
-_g7b2_lt = _g7b_dp.resolve(_g7b2_records(_G7B2_LT))
+_g7b2_lt = _g7b_dp.resolve(_g7b2_records(_G7B2_LT)).roles
 R.check(
     "a localtuya device resolves nothing: the DP-keyed table is refused, and the "
     "device goes to the fallback",
@@ -62231,7 +62231,7 @@ def _g7b3_fallback(device):
     composite's roles less the table's, which is what the corpus measures.
     """
     own = _g7b3_records(device)
-    tabled = _g7b_dp.resolve(own)
+    tabled = _g7b_dp.resolve(own).roles
     return (
         tabled,
         {
@@ -62344,7 +62344,7 @@ R.check(
 R.check(
     "a platform with no table resolves nothing through the table and the "
     "fallback's roles through the composite",
-    _g7b_dp.resolve(_g7b3_records(_g7b3_device("localtuya_owner_pump"))) == {}
+    _g7b_dp.resolve(_g7b3_records(_g7b3_device("localtuya_owner_pump"))).roles == {}
     and set(_g7b3_fallback(_g7b3_device("localtuya_owner_pump"))[1]) == {
         _g7_c.CONF_OUTDOOR_TEMP_ENTITY,
         _g7_c.CONF_DHW_TEMP_ENTITY,
@@ -62467,7 +62467,7 @@ _g7b3_brand_notes = _g7b_dp.disclaimer(_g7b3_brand_resolution)
 R.check(
     "a device from an unknown integration gets fallback suggestions only, each "
     "named in the disclaimer",
-    _g7b_dp.resolve(_g7b3_records(_g7b3_brand)) == {}
+    _g7b_dp.resolve(_g7b3_records(_g7b3_brand)).roles == {}
     and set(_g7b3_brand_resolution.source.values()) == {_g7b3_nm.SOURCE}
     and _g7b3_brand_notes["matched_sources"] == "–"
     and all(

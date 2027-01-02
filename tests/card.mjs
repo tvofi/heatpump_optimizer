@@ -4917,8 +4917,11 @@ check("the hand-scheduled reason has a label",
   // media query. A selector list that forgets the new control ships it
   // under the floor on day one. Anchored to the definition itself: the
   // name also appears in prose comments later in the file.
-  check("the advisor rows sit in the html target floor's selector list",
+  check("the advisor rows and assign button sit in the html target floor's selector list",
     /\.fact-row/.test(
+      cardSrc.slice(cardSrc.indexOf("const htmlTargetFloor"),
+        cardSrc.indexOf("const htmlTargetFloor") + 450))
+    && /\.fact-act/.test(
       cardSrc.slice(cardSrc.indexOf("const htmlTargetFloor"),
         cardSrc.indexOf("const htmlTargetFloor") + 450)),
     "a new HTML control joins the floor or ships below it");
