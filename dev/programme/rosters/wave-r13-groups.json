@@ -5422,7 +5422,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "steps 2 and 1 at 1cc8529dce74, last delta review queued; step 3 being built",
+    "next_step": "steps 2 and 1: one phrase and the README picture, then the delta and one pull request; step 3 being built",
     "note": "seeded at the round 13 switch; prepared at r13/card-polish/house/ | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs', 'tests/card_browser.mjs', 'docs/dashboard-card.md']; hot_files [] -> ['heatpump-optimizer-card.js'] | set-size L -> XL | set-field class ui -> production",
     "pr": null
    }
@@ -8788,7 +8788,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired ac48ebb63f27 on LEARN-EVIDENCE; final review queued",
+    "next_step": "one README sentence at Antigravity G40, then merge-ready after R13-SEAM-LEARN-EVIDENCE",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-DAY-RECORD, R13-SEAM-STEP-KERNEL, R13-SEAM-SOLVE-RECORD, R13-SEAM-HOLD-LEDGER, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-LEARNER-LAWS, R13-FIX-LOOP-READING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9497,7 +9497,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "frozen 3964a994e2f8; last delta review queued",
+    "next_step": "one block: a made-up forecast outlives its reading (frost); repair at Antigravity G41, then the delta",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-FIX-TIBBER-HOME): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11228,7 +11228,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design 1597c59d6340 done, review owed; its gate does not open yet",
+    "next_step": "waits for R13-NZONE-ACTUATION; the design is revised then (review of 1597c59d6340)",
     "note": "P3 draft, plan/r13; overlap admitted (R13-SEAM-SOLVE-RECORD, R13-EMITTER-KNOWN, R13-SENSOR-PLACEMENT, R13-ONE-ENGINE-END, R13-NZONE-ROOM-LAW): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11238,7 +11238,8 @@
    "issues": [],
    "findings": [],
    "after": [
-    "R13-NZONE-ROOM-LAW"
+    "R13-NZONE-ROOM-LAW",
+    "R13-NZONE-ACTUATION"
    ],
    "files": [
     "custom_components/heatpump_optimizer/room_alloc.py",
@@ -11251,7 +11252,8 @@
    "adr": "ADR-R13-013",
    "design": "owed",
    "carry": [
-    "Night findings of 2 January for this group (R13-NZONE-VALVE-HOUSES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The valve-houses design has open points on restart, idle thermostats, a layered tank and its order before the room law. Source: probe/pre-t-par-e-nzone-valve-houses@64f4347a0e9 RESULT.md."
+    "Night findings of 2 January for this group (R13-NZONE-VALVE-HOUSES). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The valve-houses design has open points on restart, idle thermostats, a layered tank and its order before the room law. Source: probe/pre-t-par-e-nzone-valve-houses@64f4347a0e9 RESULT.md.",
+    "Design review of 1597c59d6340: revise (probe/pre-t-review-design-r13-nzone-valve-houses). Decided by the orchestrator on the reviewer's recommendation: the group goes after R13-NZONE-ACTUATION, since before the first valve write it gives a home nothing and only runs a second learner each cycle. The design is revised then, against the room law that is on main: (1) judge (1 %, with the heat left over at its worth) and six-hour cadence from the room law, all 45 rows run again; (2) room 1 tested for separability like the others, and a row naming whom the gate lets in; (3) the sunny house with room 1 alone in the table at the product's cadence; (4) one owner for the outlet: main's least_gap_k function extended to return offset, corrected outlet and seen-open, stored over a restart, houses without zones bit for bit; (5) which readings today's plan uses after the first write, and when evidence is lost, with its row and test. Notes for the fixer stand in the review."
    ],
    "architect_note": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
    "brief": "Houses behind a mixing valve, where the zone's emitters are learned. No second learner: main's has the source already. What is missing is the proof: five cells at 30 minutes over the full weather set.",
