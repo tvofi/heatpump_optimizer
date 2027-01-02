@@ -15960,13 +15960,20 @@ R.check(
 
 
 def _r13b_price(readings, **given):
-    """The modes the price automation sets over ``readings``: (price, rank), a None price unavailable."""
+    """The modes the price automation sets over ``readings``: (price, rank), a None price unavailable.
+
+    A reading marked ``("start", price, rank)`` is Home Assistant's start with
+    the sensor already at that value.
+    """
     _, auto = _r13b_load("economy_mode_on_price_peak", price_sensor="p", **given)
     old, modes = None, []
-    for price, rank in readings:
+    for reading in readings:
+        start, (price, rank) = reading[0] == "start", reading[-2:]
         new = _r13b_State("unavailable", {}, _r13b_now) if price is None else _r13b_State(
             str(price), {"day_rank": rank}, _r13b_now)
-        ctx = {**auto["variables"], "trigger": type("T", (), {"from_state": old, "to_state": new})()}
+        trigger = type("T", (), {"platform": "homeassistant"} if start else {
+            "platform": "state", "from_state": old, "to_state": new})()
+        ctx = {**auto["variables"], "trigger": trigger, "states": {"p": new}}
         for name, text in auto["action"][0]["variables"].items():
             ctx[name] = str(_r13b_render(text, **ctx)) == "True"
         for branch in auto["action"][1]["choose"]:
@@ -15982,11 +15989,12 @@ if _r13b_Env is not None:
         _r13b_price([(1.0, 0.0), (2.0, 0.9), (2.0, 0.9), (1.0, 0.0)]),
         _r13b_price([(1.5, 0.7), (1.0, None)]),
         _r13b_price([(None, None), (1.0, 0.0)]),
+        _r13b_price([("start", 1.0, 0.0), (1.0, 0.0)]),
         _r13b_price([(90.0, 0.9), (900.0, 0.1), (90.0, 0.9)], price_high=500, price_back_down=100),
     )
     R.check(
         "economy is set once as the price turns dear and auto once as it returns, fixed prices overriding the level",
-        _r13b_days == (["auto", "economy", "auto"], [], ["auto"], ["auto", "economy", "auto"]),
+        _r13b_days == (["auto", "economy", "auto"], [], ["auto"], ["auto"], ["auto", "economy", "auto"]),
         repr(_r13b_days),
     )
 
@@ -16093,6 +16101,12 @@ def _r13b_branches(choose):
             for b in choose]
 
 
+R.check(
+    "source: the price blueprint also reads the price when Home Assistant starts",
+    any(t.get("platform") == "homeassistant" and t.get("event") == "start" for t in _r13b_peak["trigger"])
+    and all("else states[price_sensor]" in _r13b_price_text[k] for k in ("dear_now", "cheap_now")),
+    repr(_r13b_peak["trigger"]),
+)
 R.check(
     "source: a dear price sets the expensive mode, a cheap one the normal mode",
     _r13b_branches(_r13b_peak["action"][1]["choose"]) == [

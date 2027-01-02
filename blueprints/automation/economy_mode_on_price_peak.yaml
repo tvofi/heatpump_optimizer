@@ -111,9 +111,13 @@ trigger:
   # Every reading, and every change of the price's place in the day.
   - platform: state
     entity_id: !input price_sensor
+  # The sensor may have its value before this automation listens.
+  - platform: homeassistant
+    event: start
 mode: queued
 max_exceeded: silent
 variables:
+  price_sensor: !input price_sensor
   price_high: !input price_high
   price_back_down: !input price_back_down
   day_high_share: !input day_high_share
@@ -125,25 +129,25 @@ action:
   # a start, so a restart while the price falls still returns to normal.
   - variables:
       dear_now: >-
-        {% set s = trigger.to_state %}
+        {% set s = trigger.to_state if trigger.platform == 'state' else states[price_sensor] %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
         {{ s is not none and is_number(s.state)
         and (s.state | float > price_high if price_high > 0
         else rank is not none and rank * 100 >= day_high_share) }}
       dear_before: >-
-        {% set s = trigger.from_state %}
+        {% set s = trigger.from_state if trigger.platform == 'state' else none %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
         {{ s is not none and is_number(s.state)
         and (s.state | float > price_high if price_high > 0
         else rank is not none and rank * 100 >= day_high_share) }}
       cheap_now: >-
-        {% set s = trigger.to_state %}
+        {% set s = trigger.to_state if trigger.platform == 'state' else states[price_sensor] %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
         {{ s is not none and is_number(s.state)
         and (s.state | float < price_back_down if price_back_down > 0
         else rank is not none and rank * 100 <= day_low_share) }}
       cheap_before: >-
-        {% set s = trigger.from_state %}
+        {% set s = trigger.from_state if trigger.platform == 'state' else none %}
         {% set rank = s.attributes.get('day_rank') if s is not none else none %}
         {{ s is not none and is_number(s.state)
         and (s.state | float < price_back_down if price_back_down > 0
