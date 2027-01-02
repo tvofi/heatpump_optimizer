@@ -840,6 +840,7 @@
           "setup_overview": "Deine Anlage, wie konfiguriert",
           "setup_check": "Einrichtungsprüfung",
           "quick_setup": "Schnelleinrichtung",
+          "messages": "Nachrichten auf dein Telefon",
           "modbus_prefill": "Aus einem Wärmepumpengerät vorbefüllen",
           "all_settings": "Alle Einstellungen als Text",
           "back": "Zurück"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Heizkörper reagieren in Minuten, eine Fußbodenheizung in Stunden. Wird nur für ein Zwei-Zonen-Haus verwendet; dort legt sie den Wärmespeicher des Obergeschosses fest und wie dessen Wärme abgegeben wird. Ein Haus mit einer Zone wird allein aus der Heizungsangabe der unteren Etage modelliert.",
           "lower_floor_emitter": "Ein beheizter Estrich ist ein großer Speicher, der aktiv geladen wird – das Vorheizen wird dadurch wertvoller und zugleich notwendiger.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
+        }
+      },
+      "messages": {
+        "title": "Nachrichten auf dein Telefon",
+        "description": "Der Blueprint für Benachrichtigungen schickt diese Nachrichten auf dein Telefon. Hier wählst du, was geschickt wird und wann.",
+        "data": {
+          "message_urgency": "Was geschickt wird",
+          "message_hold_windows": "Zeiten, in denen Nachrichten warten"
+        },
+        "data_description": {
+          "message_urgency": "Dringend ist, wenn Heizung oder Warmwasser gerade ausfällt.",
+          "message_hold_windows": "In diesen Zeiten wird nur Dringendes geschickt. Der Rest kommt, wenn sie enden, ohne das, was sich inzwischen erledigt hat. Geschrieben wie die Warmwasser-Zeitfenster, zum Beispiel „22:00-07:00“. Leer lassen, um jede Nachricht sofort zu bekommen."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Sammeln starten",
         "stop": "Sammeln beenden",
         "status": "Status anzeigen"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "Dringendes und was warten kann",
+        "act_now": "Nur Dringendes"
       }
     }
   },

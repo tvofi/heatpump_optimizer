@@ -840,6 +840,7 @@
           "setup_overview": "Your system, as configured",
           "setup_check": "Set-up check",
           "quick_setup": "Quick setup",
+          "messages": "Messages to your phone",
           "modbus_prefill": "Pre-fill from a heat pump device",
           "all_settings": "All settings as text",
           "back": "Back"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
           "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
+        }
+      },
+      "messages": {
+        "title": "Messages to your phone",
+        "description": "The notification blueprint sends these messages to your phone. Here you choose what is sent, and when.",
+        "data": {
+          "message_urgency": "What is sent",
+          "message_hold_windows": "Hours when messages wait"
+        },
+        "data_description": {
+          "message_urgency": "What needs you now is heat or hot water that fails now.",
+          "message_hold_windows": "In these hours only what needs you now is sent. The rest is sent when they end, without what has ended in the meantime. Written like the hot water time frames, for example \"22:00-07:00\". Leave empty to get every message at once."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Start collecting",
         "stop": "Stop collecting",
         "status": "Show the status"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "What needs me now, and what can wait",
+        "act_now": "Only what needs me now"
       }
     }
   },

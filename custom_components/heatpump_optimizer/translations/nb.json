@@ -840,6 +840,7 @@
           "setup_overview": "Anlegget ditt, slik det er konfigurert",
           "setup_check": "Oppsettskontroll",
           "quick_setup": "Hurtigoppsett",
+          "messages": "Meldinger til telefonen din",
           "modbus_prefill": "Forhåndsutfyll fra en varmepumpeenhet",
           "all_settings": "Alle innstillinger som tekst",
           "back": "Tilbake"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene.",
           "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
+        }
+      },
+      "messages": {
+        "title": "Meldinger til telefonen din",
+        "description": "Blueprinten for varsler sender meldingene til telefonen din. Her velger du hva som sendes, og når.",
+        "data": {
+          "message_urgency": "Hva som sendes",
+          "message_hold_windows": "Tider da meldinger venter"
+        },
+        "data_description": {
+          "message_urgency": "Det som trenger deg nå, er varme eller varmtvann som svikter akkurat nå.",
+          "message_hold_windows": "I disse tidene sendes bare det som trenger deg nå. Resten sendes når tiden er over, bortsett fra det som har gått over i mellomtiden. Skrevet som tidsrommene for varmtvann, for eksempel \"22:00-07:00\". La feltet stå tomt for å få alle meldinger med en gang."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Start innsamling",
         "stop": "Stopp innsamling",
         "status": "Vis status"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "Det som trenger meg nå, og det som kan vente",
+        "act_now": "Bare det som trenger meg nå"
       }
     }
   },

@@ -12933,5 +12933,60 @@ def _brc_cf_pins() -> None:
     errs_cf = _combi_errs({C.CONF_DHW_ENABLED: True, C.CONF_COMBI_STORE: C.COMBI_STORE_LAYERED, C.CONF_MIXING_VALVE_MODE: "manual", C.CONF_BUFFER_TANK_VOLUME: 300.0, C.CONF_DHW_TANK_VOLUME: 100.0, C.CONF_BUFFER_MAX_TEMP: 55.0, C.CONF_DHW_SETPOINT: 50.0}, {})
     assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
 
+def _mf_cf_pins() -> None:
+    from heatpump_optimizer import config_flow as cf_mod, const as C, entry_config as ec_mod
+
+    async def _run() -> None:
+        flow, entry, hass = fresh_options()
+        overview = await flow.async_step_menu_overview_setup(None)
+        check("opt_messages", "happy", "messages is under menu_overview_setup",
+              "messages" in overview.get("menu_options", {}), str(overview.get("menu_options")))
+        shown = await flow.async_step_messages(None)
+        check("opt_messages", "happy", "messages page renders both fields",
+              shows(shown, "messages") and {C.CONF_MESSAGE_URGENCY, C.CONF_MESSAGE_HOLD_WINDOWS} <= rendered_keys(shown),
+              str(rendered_keys(shown)))
+        saved_same = await submit(flow, "messages", {
+            C.CONF_MESSAGE_URGENCY: C.DEFAULT_MESSAGE_URGENCY,
+            C.CONF_MESSAGE_HOLD_WINDOWS: C.DEFAULT_MESSAGE_HOLD_WINDOWS,
+            **SAVE_CLOSE,
+        })
+        check("opt_messages", "happy", "saving messages without a change stores nothing",
+              not saved_same.get("errors") and not entry.options and not hass.config_entries.updated,
+              f"errors={saved_same.get('errors')} options={entry.options}")
+        flow2, entry2, _ = fresh_options()
+        await flow2.async_step_messages(None)
+        bad = await submit(flow2, "messages", {
+            C.CONF_MESSAGE_URGENCY: C.DEFAULT_MESSAGE_URGENCY,
+            C.CONF_MESSAGE_HOLD_WINDOWS: "not a time",
+            **SAVE_CLOSE,
+        })
+        check("opt_messages", "error", "unreadable hold windows are refused on their field",
+              shows(bad, "messages") and C.CONF_MESSAGE_HOLD_WINDOWS in (bad.get("errors") or {}) and not entry2.options,
+              f"errors={bad.get('errors')}")
+        short = await submit(flow2, "messages", {
+            C.CONF_MESSAGE_URGENCY: C.DEFAULT_MESSAGE_URGENCY,
+            C.CONF_MESSAGE_HOLD_WINDOWS: "22:00-22:05",
+            **SAVE_CLOSE,
+        })
+        check("opt_messages", "happy", "a 5-minute hold window is accepted",
+              not short.get("errors") and entry2.options.get(C.CONF_MESSAGE_HOLD_WINDOWS) == "22:00-22:05",
+              f"errors={short.get('errors')} options={entry2.options}")
+        flow3, entry3, _ = fresh_options()
+        await flow3.async_step_messages(None)
+        empty = await submit(flow3, "messages", {
+            C.CONF_MESSAGE_URGENCY: "act_now",
+            C.CONF_MESSAGE_HOLD_WINDOWS: "",
+            **SAVE_CLOSE,
+        })
+        cfg3 = ec_mod.EntryConfig.from_mapping({**entry3.data, **entry3.options})
+        check("opt_messages", "happy", "emptied hours are stored as empty and read back as none",
+              not empty.get("errors") and entry3.options.get(C.CONF_MESSAGE_HOLD_WINDOWS) == ""
+              and cfg3.message_hold_windows == "" and cfg3.message_urgency == "act_now",
+              f"options={entry3.options} cfg=({cfg3.message_urgency!r}, {cfg3.message_hold_windows!r})")
+
+    asyncio.run(_run())
+
+
 _brc_cf_pins()
+_mf_cf_pins()
 sys.exit(asyncio.run(main()))

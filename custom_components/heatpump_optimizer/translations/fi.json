@@ -840,6 +840,7 @@
           "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
           "setup_check": "Asetusten tarkistus",
           "quick_setup": "Pika-asennus",
+          "messages": "Viestit puhelimeesi",
           "modbus_prefill": "Esitäytä lämpöpumppulaitteesta",
           "all_settings": "Kaikki asetukset tekstinä",
           "back": "Takaisin"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella.",
           "lower_floor_emitter": "Lämmitetty laatta on suuri varasto, jota ladataan aktiivisesti, joten se tekee esilämmityksestä sekä arvokkaampaa että tarpeellisempaa.",
           "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
+        }
+      },
+      "messages": {
+        "title": "Viestit puhelimeesi",
+        "description": "Ilmoitusten blueprint lähettää nämä viestit puhelimeesi. Tässä valitset, mitä lähetetään ja milloin.",
+        "data": {
+          "message_urgency": "Mitä lähetetään",
+          "message_hold_windows": "Ajat, jolloin viestit odottavat"
+        },
+        "data_description": {
+          "message_urgency": "Heti hoidettavaa on se, että lämmitys tai lämmin vesi ei juuri nyt toimi.",
+          "message_hold_windows": "Näinä aikoina lähetetään vain heti hoidettavat. Muut lähetetään, kun aika päättyy, paitsi ne, jotka ovat sillä välin menneet ohi. Kirjoitettuna kuten lämpimän veden aikajaksot, esimerkiksi \"22:00-07:00\". Jätä tyhjäksi, niin saat kaikki viestit heti."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Aloita keräys",
         "stop": "Lopeta keräys",
         "status": "Näytä tila"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "Heti hoidettavat ja ne, jotka voivat odottaa",
+        "act_now": "Vain heti hoidettavat"
       }
     }
   },

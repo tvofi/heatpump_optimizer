@@ -639,6 +639,12 @@ DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"
 #: (any entry that has it on switches the offer on). Read only by
 #: ``config_flow.py``; the plan reads nothing of it.
 CONF_PREFILL_OFFER: Final = "prefill_offer"
+# The messages to the phone (R13-MESSAGE-FORM): the least urgent kind that is sent, and the hours in which only the urgent are.
+CONF_MESSAGE_URGENCY: Final = "message_urgency"
+MESSAGE_URGENCIES: Final = ("look", "act_now")
+DEFAULT_MESSAGE_URGENCY: Final = "look"
+CONF_MESSAGE_HOLD_WINDOWS: Final = "message_hold_windows"
+DEFAULT_MESSAGE_HOLD_WINDOWS: Final = "22:00-07:00"
 DEFAULT_PREFILL_OFFER: Final = False
 CONF_OUTAGE_RECOVERY_ENABLED: Final = "outage_recovery_enabled"
 DEFAULT_OUTAGE_RECOVERY_ENABLED: Final = False

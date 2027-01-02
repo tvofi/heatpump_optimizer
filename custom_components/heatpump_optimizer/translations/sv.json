@@ -840,6 +840,7 @@
           "setup_overview": "Ditt system, som det är inställt",
           "setup_check": "Inställningskontroll",
           "quick_setup": "Snabb installation",
+          "messages": "Meddelanden till din telefon",
           "modbus_prefill": "Förifyll från en värmepumpsenhet",
           "all_settings": "Alla inställningar som text",
           "back": "Tillbaka"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Radiatorer svarar på minuter, golvvärme på timmar. Används bara för ett tvåzonshus, där den avgör övre våningens värmelager och hur dess värme levereras. Ett enzonshus modelleras enbart utifrån svaret för nedre våningens uppvärmning.",
           "lower_floor_emitter": "En värmd platta är ett stort lager som laddas aktivt, vilket gör förvärmning både mer värdefull och mer nödvändig.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
+        }
+      },
+      "messages": {
+        "title": "Meddelanden till din telefon",
+        "description": "Aviseringarnas blueprint skickar de här meddelandena till din telefon. Här väljer du vad som skickas och när.",
+        "data": {
+          "message_urgency": "Vad som skickas",
+          "message_hold_windows": "Tider då meddelanden väntar"
+        },
+        "data_description": {
+          "message_urgency": "Det som behöver dig nu är värme eller varmvatten som inte fungerar just nu.",
+          "message_hold_windows": "Under de här tiderna skickas bara det som behöver dig nu. Resten skickas när tiden är slut, utom det som har gått över under tiden. Skrivet som varmvattnets tidsfönster, till exempel \"22:00-07:00\". Lämna tomt för att få alla meddelanden direkt."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Börja samla in",
         "stop": "Sluta samla in",
         "status": "Visa status"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "Det som behöver mig nu och det som kan vänta",
+        "act_now": "Bara det som behöver mig nu"
       }
     }
   },

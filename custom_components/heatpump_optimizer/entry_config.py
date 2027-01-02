@@ -471,6 +471,8 @@ class EntryConfig(Mapping[str, Any]):
     pump_duty_mode: str = _setting(_OneOf(frozenset(const.PUMP_DUTY_MODES)))
     mode_leg_heat_min_minutes: float = _setting(_leg_minutes)
     mode_leg_dhw_min_minutes: float = _setting(_leg_minutes)
+    message_urgency: str = _setting(_OneOf(frozenset(const.MESSAGE_URGENCIES)))
+    message_hold_windows: str = _setting(_spec)
     silent_mode_windows: Any = _setting(_or_default)
     solar_forecast_source: str = _setting(_text)
     solar_location: Any = _key(None, _as_stored)

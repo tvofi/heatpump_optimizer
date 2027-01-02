@@ -840,6 +840,7 @@
           "setup_overview": "Dit system, som det er konfigureret",
           "setup_check": "Opsætningstjek",
           "quick_setup": "Hurtig opsætning",
+          "messages": "Beskeder til din telefon",
           "modbus_prefill": "Forudfyld fra en varmepumpeenhed",
           "all_settings": "Alle indstillinger som tekst",
           "back": "Tilbage"
@@ -1701,6 +1702,18 @@
           "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Bruges kun til et hus med to zoner, hvor det fastsætter øverste etages varmelager og hvordan dens varme afgives. Et hus med én zone modelleres alene ud fra svaret om opvarmning på nederste etage.",
           "lower_floor_emitter": "En opvarmet gulvplade er et stort lager, der aktivt bliver ladet op, så den gør forvarmning både mere værdifuld og mere nødvendig.",
           "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
+        }
+      },
+      "messages": {
+        "title": "Beskeder til din telefon",
+        "description": "Blueprintet til notifikationer sender beskederne til din telefon. Her vælger du, hvad der sendes, og hvornår.",
+        "data": {
+          "message_urgency": "Hvad der sendes",
+          "message_hold_windows": "Tider, hvor beskeder venter"
+        },
+        "data_description": {
+          "message_urgency": "Det, der kræver dig nu, er varme eller varmt vand, der svigter lige nu.",
+          "message_hold_windows": "I disse tider sendes kun det, der kræver dig nu. Resten sendes, når tiden er slut, undtagen det, der er ovre i mellemtiden. Skrevet som tidsrummene for varmt vand, for eksempel \"22:00-07:00\". Lad feltet være tomt for at få alle beskeder med det samme."
         }
       },
       "learning": {
@@ -2698,6 +2711,12 @@
         "start": "Start indsamling",
         "stop": "Stop indsamling",
         "status": "Vis status"
+      }
+    },
+    "message_urgency": {
+      "options": {
+        "look": "Det, der kræver mig nu, og det, der kan vente",
+        "act_now": "Kun det, der kræver mig nu"
       }
     }
   },

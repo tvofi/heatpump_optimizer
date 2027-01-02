@@ -75475,13 +75475,18 @@ R.check(
     "an event or one of its data keys is missing from the docs or the blueprint",
 )
 R.check(
-    "UX-4 the blueprint takes a notify target, a toggle for each kind of message and quiet "
-    "hours that what the owner must act on passes through",
+    "UX-4 the blueprint takes a notify target, optional phone action and a toggle for each group, with no quiet inputs left",
     "notify_entity:" in _ux4_bp
-    and _ux4_bp.count("selector:\n        boolean") >= 5
-    and "quiet_start:" in _ux4_bp and "quiet_end:" in _ux4_bp
-    and "act_now" in _ux4_bp,
-    "blueprints/automation/notifications.yaml lacks an input",
+    and "phone_action:" in _ux4_bp
+    and _ux4_bp.count("selector:\n        boolean") >= 7
+    and "quiet_start:" not in _ux4_bp and "quiet_end:" not in _ux4_bp
+    and "get_messages" not in _ux4_bp
+    and all(f"{sw}:" in _ux4_bp for sw in (
+        "notify_comfort", "notify_trouble", "notify_input_stale",
+        "notify_plan_stale", "notify_manual_release", "notify_receipt", "notify_settings"))
+    and all(f"'{grp}'" in _ux4_bp for grp in (
+        "house", "pump", "hot_water", "prices", "sensors", "plan", "manual", "money", "settings")),
+    "blueprints/automation/notifications.yaml lacks a group switch or still holds quiet hours",
 )
 
 

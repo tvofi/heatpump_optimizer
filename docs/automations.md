@@ -172,8 +172,13 @@ nothing, and what is new at the same moment comes as one message per group. Each
 thing is told once, and again only after it has ended and come back. One message is
 repeated: a house that is measured to be too cold is told again after an hour
 and then every 12 hours while it lasts, three messages in its first day. From the
-third on it is a reminder, which quiet hours hold back. To end that, ignore the
+third on it is a reminder, which the waiting hours hold back. To end that, ignore the
 notice in Repairs. A notice you ignored is never sent.
+
+In the hours you choose under System overview & setup, Messages to your phone,
+only what needs you now is sent. The rest waits in the integration and is sent
+when the hours end, one message for each group, without what has ended in the
+meantime. A restart of Home Assistant in those hours loses nothing.
 
 Nothing is sent before Home Assistant has started, because no automation would
 hear it: the first messages come a minute later. What already stood when this
@@ -256,5 +261,5 @@ Blueprints → Import Blueprint:
 - [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above.
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the message event to a notify target, one switch for each kind of message. During quiet hours only what needs you now is sent; the rest comes as one message when they end, or a quarter of an hour after a start if Home Assistant was off then. A measured cold house gets through quiet hours; a cold the plan only expects waits for the morning. Name your phone's own notify action to get a button that opens the right page. Import it again to get a new version: your automation keeps its choices. Do not add a second automation beside it, or each message comes twice.
+- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the message event to a notify target, one switch for each kind of message. Which urgency is sent and the hours when the rest waits are set under System overview & setup, Messages to your phone (22:00-07:00 by default); what needs you now goes at once, and the rest is sent when those hours end, without what has ended in the meantime. Requires the release that adds those settings; on earlier releases this blueprint has no hold hours and sends every message at once. Name your phone's own notify action to get a button that opens the right page. Import it again to get a new version: your automation keeps its choices. Do not add a second automation beside it, or each message comes twice.
 - [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump. It names the cheaper windows (`cheaper_windows` on the Wood Cheaper Than Heat Pump sensor) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time on **Heating system and heat storage**). An optional follow-up fires when a replan adds a new non-overlapping window that is not yet open; a moved or split window sends nothing. No follow-up is sent after a configurable cutoff, 21:00 by default. Silent on a day with none.

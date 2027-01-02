@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 31 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -366,7 +366,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **30 pages** in a three-level menu whose first level has seven
+There are **31 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Four of the pages save
@@ -388,6 +388,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Your system, as configured | A read-only picture of your setup, drawn from the same description the card's setup tab uses |
 | Set-up check | What ten days of your sensors' history say about what is entered: what does not fit, what fits, and what cannot be judged and why |
 | Quick setup | The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
+| Messages to your phone | Which urgency reaches your phone through the notification blueprint, and the hours in which the rest waits (`22:00-07:00` by default) |
 | Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
 | All settings as text | Every current setting, one line each, to read or copy |
 
@@ -670,6 +671,16 @@ only where their own answer changed, and a cleared wood tank sensor is removed.
 Submit without changing anything and nothing is written. The device pre-fill is not offered
 here: an existing entry's sensor slots are already answered, and that read
 stays on [Pre-fill from a heat pump device](#pre-fill-from-a-heat-pump-device).
+
+### Messages to your phone
+
+Under **System overview & setup**. Controls what the notification blueprint
+sends to your phone and when.
+
+| Setting | Default | Choices | What it means |
+|---|---|---|---|
+| What is sent | What needs me now, and what can wait | What needs me now, and what can wait / Only what needs me now | *What needs you now* is heat or hot water that fails now (`act_now`). Messages that only ask for a look wait during the hours below; `log` rows are never sent. |
+| Hours when messages wait | `22:00-07:00` | hot-water time frame grammar, or empty | In these hours only what needs you now is sent. The rest waits inside the integration and goes out when they end, without what has ended in the meantime. Written like the hot water time frames (weekly selectors allowed, no 15-minute minimum); leave empty to send every message at once. |
 
 ### Pre-fill from a heat pump device
 

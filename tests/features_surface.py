@@ -17647,7 +17647,7 @@ async def _st_life():
         for home in _st_homes:
             await _fl_setup_entry(_fl_integ, _st_hass, home)
         seen.append(_st_up())
-        texts = {kwargs["translation_key"] for (_domain, key), kwargs in _st_registry.async_get(_st_hass).issues.items() if key.startswith("setting_")}
+        texts = {issue.translation_key for (_domain, key), issue in _st_registry.async_get(_st_hass).issues.items() if key.startswith("setting_")}
         R.check("the notices of two homes stand under the texts of the catalogue", texts == {f"setting_{fault}" for fault in _st_both}
                 and texts <= _ST_WORDS["en"]["issues"].keys(), str(texts))
         await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[0])
@@ -18872,7 +18872,7 @@ def _dyr_erased(*, refused=False, live_refused=False, folder=True):
         failing = _dyr_mock.AsyncMock(side_effect=OSError("disk")) if live_refused else _ss_store.QuarantiningStore.async_remove
         with (_dyr_mock.patch("os.remove", remove), _dyr_mock.patch.object(_dyr._LOGGER, "warning") as warned,
               _dyr_mock.patch.object(_ss_store.QuarantiningStore, "async_remove", failing),
-              _dyr_mock.patch.object(_dyr_setup_history, "forget") as last_step):
+              _dyr_mock.patch.object(_sf_issues, "withdraw") as last_step):
             await _fl_integ.async_remove_entry(hass, entry)
         left = set(_dyr_os.listdir(store)) if folder else set()
         return len(left & own), left - own == (stay if folder else set()), any(tried), len(tried), warned.call_count, last_step.called
@@ -18881,7 +18881,6 @@ def _dyr_erased(*, refused=False, live_refused=False, folder=True):
         return _asyncio.run(body(config))
 
 
-from heatpump_optimizer import setup_history as _dyr_setup_history  # noqa: E402
 _dyr_wiped = [_dyr_erased(), _dyr_erased(refused=True), _dyr_erased(live_refused=True), _dyr_erased(folder=False)]
 R.check("removal also deletes set-aside copies of a damaged file, of the two stores it deletes and of no other store or entry",
         _dyr_wiped[0] == (0, True, False, 3, 0, True), f"(own left, others whole, on the loop, tried, warnings, went through) {_dyr_wiped[0]}")
@@ -19191,7 +19190,7 @@ class _MpHome:
 
     def __init__(self, entry_id, language="en", **config):
         self.entry_id, self.language, self.now = entry_id, language, _MP_T0
-        self.config = {"indoor_temp_entity": "sensor.indoor", **config}
+        self.config = {"indoor_temp_entity": "sensor.indoor", "message_hold_windows": "", **config}
         self.issues, self.ticks = [], 0.0
 
     async def start(self, state=_MpState.running, keep=False):
@@ -19956,6 +19955,98 @@ _mp_future = _mp_cw.Cold(readings=((_MP_T0 + _MP_H, 14.0),), since=_MP_T0 - 5 * 
 R.check("a reading stamped ahead of the clock is no reading: it does not count as measured, nor as a lower one the room has risen from",
         not _mp_cw.measured(_mp_future, _MP_T0) and _mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0).readings == ((_MP_T0, 15.0),),
         f"{_mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0)}")
+
+
+# -- R13-MESSAGE-FORM: the owner's two choices: what is sent, and the hours in which the rest waits --------------------
+R.section("R13-MESSAGE-FORM: what is sent, and the hours in which messages wait")
+from zoneinfo import ZoneInfo as _MfZone  # noqa: E402
+
+R.check("settings notices route to the settings group",
+        _mp_me.row_of("setting_valve_control_needs_entity").group == "settings",
+        f"{_mp_me.row_of('setting_valve_control_needs_entity')}")
+
+_mf_two = {"price_feed_stale": "up", "house_cold": "up"}
+_mf_wrong = [(hold, got) for hold, want in ((True, [["house_cold"]]), (False, [["house_cold"], ["price_feed_stale"]]))
+             if (got := _mp_me.due(_mf_two, {}, hold=hold)) != want]
+R.check("while messages wait only what needs the owner now is due; without the wait both are", not _mf_wrong, f"{_mf_wrong}")
+
+_MF_NIGHT = "22:00-07:00"
+_mf_held = (  # urgency, hours, local time, how much longer in real hours
+    ("look", _MF_NIGHT, (2027, 1, 11, 21, 59), 0.0),
+    ("look", _MF_NIGHT, (2027, 1, 11, 22, 0), 9.0),
+    ("look", _MF_NIGHT, (2027, 1, 11, 23, 0), 8.0),
+    ("look", _MF_NIGHT, (2027, 1, 12, 7, 0), 0.0),
+    ("look", _MF_NIGHT, (2027, 3, 27, 23, 0), 7.0),  # the clock goes forward in this night
+    ("look", _MF_NIGHT, (2027, 10, 30, 23, 0), 9.0),  # and back in this one
+    ("look", "", (2027, 1, 11, 23, 0), 0.0),
+    ("look", "not a time", (2027, 1, 11, 23, 0), 0.0),
+    ("look", "00:00-24:00", (2027, 1, 11, 12, 0), 24.0),
+    ("act_now", "", (2027, 1, 11, 12, 0), float("inf")),
+)
+_mf_wrong = [(row, got) for row in _mf_held
+             if round(got := _mp_me.held_h(row[0], row[1], _MpDt(*row[2], tzinfo=_MfZone("Europe/Stockholm"))), 3) != row[3]]
+R.check("the hours end in real time, in the nights the clock changes too; hours that cannot be read hold nothing", not _mf_wrong, f"{_mf_wrong}")
+
+
+async def _mf_nights():
+    out = {}
+    with _mp_world() as home:
+        h = await home("mf_night", message_hold_windows=_MF_NIGHT).start()  # 12:00
+        await h.cycle(10.5)  # 22:30
+        h.say("price_feed_stale"), h.say("freq_watchdog")
+        out["night"] = await h.cycle(0.5)  # 23:00
+        out["wake_h"] = round(h.hass.timers[-1][0] / 3600.0, 3)
+        h.say("freq_watchdog", up=False), h.say("pump_fault_hold")
+        out["now"] = await h.cycle(3.0)  # 02:00
+        h.pass_by(5.0)  # 07:00
+        before = len(h.hass.bus.fired)
+        await h.timer()
+        out["morning"], out["after"] = h.told(before), await h.cycle(0.5)
+        h = await home("mf_restart", message_hold_windows=_MF_NIGHT).start()
+        await h.cycle(10.5)
+        h.say("price_feed_stale")
+        await h.cycle(0.5)
+        h.pass_by(6.75)  # 05:45
+        await h.start()
+        h.say("price_feed_stale")
+        out["restart"] = [await h.cycle(0.5), await h.cycle(0.75), await h.cycle(0.5)]  # 06:15, 07:00, 07:30
+        h = await home("mf_urgent", message_hold_windows="", message_urgency="act_now").start()
+        h.say("price_feed_stale"), h.say("pump_fault_hold")
+        out["urgent"] = await h.cycle(0.5) + await h.cycle(24.0)
+        h = await home("mf_none", message_hold_windows="").start()
+        await h.cycle(10.5)
+        h.say("price_feed_stale")
+        out["none"] = await h.cycle(0.5)
+        # Same-end 07:00: the older blueprint asks get_messages in the same instant the form's hold ends.
+        h = await home("mf_same_end", message_hold_windows=_MF_NIGHT).start()
+        await h.cycle(10.5)
+        h.say("price_feed_stale")
+        await h.cycle(0.5)  # 23:00 (held)
+        h.pass_by(8.0)  # 07:00
+        began = h.now - 9 * _MP_H
+        before = len(h.hass.bus.fired)
+        await h.timer()
+        fired = h.told(before)
+        reply = _mp_no.waiting(h.entry, began, h.now, None, "old_bp")
+        out["same_end"] = (fired, [m["id"] for m in reply])
+        # Default (nothing stored in entry config): holds at 23:00.
+        hd = home("mf_default")
+        hd.config.pop("message_hold_windows")
+        await hd.start()
+        await hd.cycle(10.5)
+        hd.say("price_feed_stale")
+        out["default_night"] = await hd.cycle(0.5)
+    return out
+
+
+_mf_want = {
+    "night": [], "wake_h": 8.0, "now": ["pump_fault_hold"], "morning": ["price_feed_stale"], "after": [],
+    "restart": [[], ["price_feed_stale"], []], "urgent": ["pump_fault_hold"], "none": ["price_feed_stale"],
+    "same_end": (["price_feed_stale"], []), "default_night": [],
+}
+_mf_got = _mp_aio.run(_mf_nights())
+R.check("what can wait is told when the hours end, once and if it still stands, over a restart too; what needs the owner now goes at once",
+        not {k: v for k, v in _mf_got.items() if v != _mf_want[k]}, f"{_mf_got}")
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

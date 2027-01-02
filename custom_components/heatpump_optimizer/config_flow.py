@@ -73,7 +73,7 @@ from .const import (
     CONF_WOOD_FURNACE_ENABLED, CONF_WOOD_TYPE, CONF_WOOD_PACKING, WOOD_TYPES, WOOD_PACKINGS,
     CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW, CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY,
     CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS, CONF_PEAK_TARIFF_HOURS,
-    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER,
+    CONF_SILENT_MODE_WINDOWS, CONF_MESSAGE_HOLD_WINDOWS, CONF_MESSAGE_URGENCY, MESSAGE_URGENCIES, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER,
     DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, CONF_COMPRESSOR_FREQ_ENTITY, METER_SOURCE_AUTO,
     METER_SOURCE_ESTIMATE, METER_SOURCE_METER, PUMP_DUTY_MODES, CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES, DEFAULT_PV_ENABLED, COMPRESSOR_MODULATIONS, CONF_TWO_ZONE_MODE, TWO_ZONE_MODES,
@@ -1108,6 +1108,7 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     # whole questionnaire rather than a setting to revisit.
     _P("setup_check", "Set-up check", _OVERVIEW),
     _P("quick_setup", "Quick setup", _OVERVIEW),
+    _P("messages", "Messages to your phone", _OVERVIEW),
     _P("modbus_prefill", "Pre-fill from a heat pump device", _OVERVIEW),
     _P("all_settings", "All settings as text", _OVERVIEW),
     _P("comfort", "Comfort and temperatures", _COMFORT),
@@ -1196,6 +1197,7 @@ _CHOICES: Final[Mapping[str, Sequence[str]]] = {
     "freq_control_mode": (FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL),
     "dhw_disinfection_mode": (FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL),
     "pump_duty_mode": PUMP_DUTY_MODES,
+    "message_urgency": MESSAGE_URGENCIES,
     "heater_on_power_meter": (HEATER_ON_METER_YES, HEATER_ON_METER_NO),
     "mixing_valve_mode": mixing_valve.SELECTABLE_MODES,
     "mixing_valve_write_target_kind": mixing_valve.WRITE_TARGET_KINDS,
@@ -3109,6 +3111,15 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     # Main fuse, peak guards and the pump's silent-mode window.
     async_step_grid_connection = _registry_step("grid_connection", lambda _hass, _current: _WINDOW_PLACEHOLDERS)
 
+    # Which messages reach the phone, and when the rest waits.
+    async_step_messages = _registry_step("messages", lambda _hass, _current: _WINDOW_PLACEHOLDERS)
+
+    async def _message_window_errors(
+        self, submit: dict[str, Any], _current: dict[str, Any]
+    ) -> dict[str, str]:
+        problem = dhw_spec_problem(submit.get(CONF_MESSAGE_HOLD_WINDOWS, ""))
+        return {CONF_MESSAGE_HOLD_WINDOWS: problem} if problem and problem != DHW_ERROR_TOO_SHORT else {}
+
     async def _silent_window_errors(
         self, submit: dict[str, Any], _current: dict[str, Any]
     ) -> dict[str, str]:
@@ -3306,6 +3317,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "building_preset": _preset_save,
     "grid": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._peak_tariff_errors, finish=_peak_window_as_int),
     "grid_connection": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._silent_window_errors),
+    "messages": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._message_window_errors),
     "grid_fees": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._grid_fee_errors, finish=_apply_dso_catalog),
     "scenario_savings": partial(_registry_save, check=lambda flow, submit, stored: scenario_offer.async_validate_scenario_input(flow, submit, stored)),
     "solar_pv": partial(_registry_save, check=_pv_forecast_errors),

@@ -400,7 +400,7 @@ class Outbox:
 
     def sync(
         self, standing: Mapping[str, str], now: datetime, age_s: float, answered: Container[str], urging: Iterable[str] = (),
-        measured: bool = False,
+        measured: bool = False, hold: bool = False,
     ) -> tuple[list[list[str]], bool]:
         """What to tell now, a list of ids a message, and whether the kept state changed.
 
@@ -412,7 +412,8 @@ class Outbox:
         for oid in ended:
             del self.told[oid]
         late = {k for k in urging if k in self.told and self._wait_over(k, now)}
-        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late, self._fresh(standing, age_s, measured))
+        new = messages.due(standing, {k: told.key for k, told in self.told.items()}, late,
+                           self._fresh(standing, age_s, measured), hold)
         for oid in (o for message in new for o in message):
             self.told[oid] = Told(standing[oid], now, self.told[oid].times + 1 if oid in late else 1)
         return new, bool(new or ended)
@@ -495,10 +496,13 @@ class Notifier:
         entry_id: str,
         spawn: Callable[[Coroutine[Any, Any, None]], object],
         title: str = "",
+        held_h: Callable[[], float] = lambda: 0.0,
     ) -> None:
         self._hass = hass
         self._entry_id = entry_id
         self._title = title
+        #: how much longer only what needs the owner now goes out (``messages.held_h``)
+        self._held_h = held_h
         self._spawn = spawn
         self._store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass, NOTIFIER_STORE_VERSION, f"{DOMAIN}_{entry_id}_notifier",
@@ -625,12 +629,13 @@ class Notifier:
             return
         now, age_s = dt_util.utcnow(), time.monotonic() - self._born
         urging = (ISSUE_HOUSE_COLD,) if cold_watch.measured(self._cold, now) else ()
-        new, changed = self._outbox.sync(self._standing(), now, age_s, self._seen, urging, measured)
+        held_s = self._held_h() * 3600.0
+        new, changed = self._outbox.sync(self._standing(), now, age_s, self._seen, urging, measured, held_s > 0)
         for message in new:
             self._hass.bus.async_fire(EVENT_MESSAGE, dict(self._message(message)))
         if changed:
             self._spawn(self._async_save())
-        self._wake_later(self._outbox.next_s(age_s))
+        self._wake_later(min((s for s in (self._outbox.next_s(age_s), held_s) if s and s < math.inf), default=None))
 
     def _wake_later(self, wait_s: float | None) -> None:
         """Look again when the next notice is due: no listener is called while one update after another fails."""
@@ -731,6 +736,7 @@ async def async_setup_notifier(
             hass, coro, name="heatpump_optimizer_notifier_save"
         ),
         entry.title,
+        lambda: messages.held_h(coordinator.effective_config.message_urgency, coordinator.effective_config.message_hold_windows, dt_util.now()),
     )
     await notifier.async_load()
     note_unmeasured(hass, entry, coordinator.effective_config)

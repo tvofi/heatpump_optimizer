@@ -3,11 +3,14 @@ blueprint:
   description: >-
     Sends the optimizer's messages to your phone, trouble first: a house that
     is too cold, a heat pump fault, a sensor that stopped reporting, the
-    monthly receipt and more. During quiet hours only what needs you now is
-    sent. The rest comes when they end, in one message, without what has ended
-    in the meantime. One automation serves every config entry. Do not keep a
-    second automation made from this blueprint beside it: each message would
-    come twice.
+    monthly receipt and more. Requires the release that adds the message
+    settings under System overview & setup, Messages to your phone (after
+    v12.0.0); on earlier releases this blueprint has no hold hours and sends
+    every message at once, also at night. In the hours you choose there, only
+    what needs you now is sent; the rest waits in the integration and comes
+    when they end, without what has ended in the meantime. One automation
+    serves every config entry. Do not keep a second automation made from this
+    blueprint beside it: each message would come twice.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
@@ -34,9 +37,10 @@ blueprint:
       name: House cold or going cold
       description: >-
         When a thermometer has read more than 2 °C below your minimum for over
-        4 hours, sent through quiet hours, and repeated by day while it lasts.
-        And when the plan expects the house to fall half a degree or more below
-        your minimum, which waits for the morning.
+        4 hours, sent at once, also in the hours when other messages wait, and
+        repeated by day while it lasts. And when the plan expects the house to
+        fall half a degree or more below your minimum, which waits during those
+        hours.
       default: true
       selector:
         boolean: {}
@@ -46,7 +50,8 @@ blueprint:
         A fault of the heat pump, hot water below its minimum or not
         disinfected, prices that are missing. A heat pump that has stopped
         with a fault, or cools while heat is wanted, and a disinfection
-        switch that may still be on are sent through quiet hours.
+        switch that may still be on are sent at once, also in the hours when
+        other messages wait.
       default: true
       selector:
         boolean: {}
@@ -84,21 +89,6 @@ blueprint:
       default: false
       selector:
         boolean: {}
-    quiet_start:
-      name: Quiet hours start
-      description: >-
-        From this time only what needs you now is sent. Set the same time as
-        the end to turn quiet hours off.
-      default: "22:00:00"
-      selector:
-        time: {}
-    quiet_end:
-      name: Quiet hours end
-      description: Until this time, which may be after midnight.
-      default: "07:00:00"
-      selector:
-        time: {}
-# Parallel: the wait after a start must not hold back what needs the owner now.
 mode: parallel
 max: 20
 variables:
@@ -122,82 +112,36 @@ variables:
        + (['manual'] if notify_manual_release else [])
        + (['money'] if notify_receipt else [])
        + (['settings'] if notify_settings else []) }}
-  quiet_start: !input quiet_start
-  quiet_end: !input quiet_end
-  # Quiet hours may run past midnight; equal times mean none.
-  now_time: "{{ now().strftime('%H:%M:%S') }}"
-  quiet: >-
-    {{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)
-       or (quiet_start > quiet_end
-           and (now_time >= quiet_start or now_time < quiet_end)) }}
-  # The last quiet hours that have ended.
-  ended: "{{ today_at(quiet_end) - timedelta(days=0 if now_time >= quiet_end else 1) }}"
-  began: >-
-    {{ today_at(quiet_start) - timedelta(days=(0 if now_time >= quiet_end else 1)
-       + (1 if quiet_start > quiet_end else 0)) }}
 trigger:
   - platform: event
     event_type: heatpump_optimizer_message
     id: message
-  - platform: time
-    at: !input quiet_end
-    id: morning
-  - platform: homeassistant
-    event: start
-    id: start
+condition:
+  - condition: template
+    value_template: "{{ trigger.event.data.group in groups }}"
 action:
-  # Set here first: a variable set for the first time inside a block ends with it.
   - variables:
-      messages: []
-  - if: "{{ trigger.id == 'message' }}"
+      message: "{{ dict(trigger.event.data) }}"
+      title: "{{ message.title }}"
+      text: "{{ message.message }}"
+  - if: "{{ phone == '' }}"
     then:
-      - condition: >-
-          {{ trigger.event.data.group in groups
-             and (trigger.event.data.urgency == 'act_now' or not quiet) }}
-      - variables:
-          messages: "{{ [dict(trigger.event.data)] }}"
-    else:
-      - condition: "{{ quiet_start != quiet_end }}"
-      - if: "{{ trigger.id == 'start' }}"
-        then:
-          # Home Assistant may have been off when quiet hours ended. What this automation has been given is not given again.
-          - condition: "{{ not quiet }}"
-          - delay: "00:15:00"
-      - action: heatpump_optimizer.get_messages
+      - action: notify.send_message
+        target:
+          entity_id: !input notify_entity
         data:
-          since: "{{ began }}"
-          until: "{{ ended }}"
-          groups: "{{ groups }}"
-          reader: "{{ this.entity_id }}"
-        response_variable: waiting
-      - variables:
-          messages: "{{ waiting.messages }}"
-  # One message an entry: each is named in the title.
-  - repeat:
-      for_each: "{{ messages | map(attribute='entry_id') | unique | list }}"
-      sequence:
-        - variables:
-            mine: "{{ messages | selectattr('entry_id', 'eq', repeat.item) | list }}"
-            title: "{{ mine[0].title }}"
-            text: "{{ mine | map(attribute='message') | join('\n') }}"
-        - if: "{{ phone == '' }}"
-          then:
-            - action: notify.send_message
-              target:
-                entity_id: !input notify_entity
-              data:
-                title: "{{ title }}"
-                message: "{{ text }}"
-          else:
-            - action: "{{ phone }}"
-              data:
-                title: "{{ title }}"
-                message: "{{ text }}"
-                data:
-                  tag: "heatpump_optimizer_{{ repeat.item }}_{{ mine[0].id }}"
-                  url: "{{ mine[0].url }}"
-                  clickAction: "{{ mine[0].url }}"
-                  actions:
-                    - action: URI
-                      title: "{{ mine[0].button }}"
-                      uri: "{{ mine[0].url }}"
+          title: "{{ title }}"
+          message: "{{ text }}"
+    else:
+      - action: "{{ phone }}"
+        data:
+          title: "{{ title }}"
+          message: "{{ text }}"
+          data:
+            tag: "heatpump_optimizer_{{ message.entry_id }}_{{ message.id }}"
+            url: "{{ message.url }}"
+            clickAction: "{{ message.url }}"
+            actions:
+              - action: URI
+                title: "{{ message.button }}"
+                uri: "{{ message.url }}"

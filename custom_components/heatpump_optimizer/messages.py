@@ -9,9 +9,12 @@ Free of Home Assistant imports.
 from __future__ import annotations
 
 from collections.abc import Container, Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 from functools import lru_cache
+from math import inf
 from typing import Final, Literal, NamedTuple
+
+from .dhw_schedule import DHWWindowError, Window, hours_until_next_window, parse_weekly_windows, parse_windows, windows_for_day
 
 Urgency = Literal["act_now", "look", "log"]
 #: The page a message's button opens: Repairs, which has a notice's whole text, or the integration's own.
@@ -84,6 +87,7 @@ MESSAGES: Final[Mapping[str, Row]] = {
     "emitter_kind_unknown": _notice("look", "settings"),
     "combi_store_layered": _notice("look", "settings"),
     "scenario_external_offer": _notice("look", "settings"),
+    "setting_": _notice("look", "settings"),
 }
 
 #: A notice no row names, left by another version: its group is one no switch of the blueprint sends.
@@ -142,17 +146,41 @@ def urgency_of(key: str, times: int) -> Urgency:
     return "look" if urgency == "act_now" and times > URGED else urgency
 
 
+def _between(windows: list[Window]) -> list[Window]:
+    """The hours of a day outside ``windows``, which are in order and do not overlap."""
+    edges = [0.0, *(edge for window in windows for edge in window), 24.0]
+    return [(start, end) for start, end in zip(edges[::2], edges[1::2]) if end > start]
+
+
+def held_h(urgency: str, spec: str, now: datetime) -> float:
+    """How much longer only ``act_now`` goes out, in real hours: 0 while every message does.
+
+    ``urgency`` is the least urgent kind the owner wants on the phone; ``spec`` the hours in which the rest waits, in the hot
+    water time frames' grammar. What waits is not told, so at the end it goes out if it still stands.
+    """
+    if urgency == "act_now":
+        return inf
+    try:
+        every_day, weekly = parse_windows(spec), parse_weekly_windows(spec)
+    except DHWWindowError:  # a store edited by hand: what cannot be read holds nothing back
+        return 0.0
+    today, tomorrow = (_between(windows_for_day(weekly, day.weekday(), every_day)) for day in (now, now + timedelta(days=1)))
+    left = hours_until_next_window(now, today, tomorrow)
+    return 24.0 if left is None else left
+
+
 def due(
     standing: Mapping[str, str], sent: Mapping[str, str], late: Container[str] = (), fresh: Container[str] = (),
+    hold: bool = False,
 ) -> list[list[str]]:
     """What to send now, trouble first: each ``act_now`` by itself, and what else is new as one message a group.
 
     ``standing`` and ``sent`` map a message's id to the key of its occurrence; ``late`` are ids to tell again, ``fresh`` those
-    whose cause has not stood for its :func:`stands_for`.
+    whose cause has not stood for its :func:`stands_for`. ``hold``: only ``act_now`` goes out (:func:`held_h`); the rest stays due.
     """
     explained = {below for above in standing for below in EXPLAINS.get(above, ())}
     new = [k for k, occurrence in standing.items()
-           if row_of(k).urgency != "log" and k not in explained and (k in late or sent.get(k) != occurrence and k not in fresh)]
+           if row_of(k).urgency in (("act_now",) if hold else ("act_now", "look")) and k not in explained and (k in late or sent.get(k) != occurrence and k not in fresh)]
     urgent = [[k] for k in new if row_of(k).urgency == "act_now"]
     groups: dict[str, list[str]] = {}
     for k in new:

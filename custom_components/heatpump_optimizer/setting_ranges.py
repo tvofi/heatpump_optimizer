@@ -535,6 +535,9 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
     Row("grid_connection", c.CONF_PEAK_GUARD_MARGIN_KW, c.DEFAULT_PEAK_GUARD_MARGIN_KW, Number(0.0, 3.0, 0.1, "kW", slider=True), shown_if="peak_lever"),
     Row("grid_connection", c.CONF_SILENT_MODE_WINDOWS, Suggested(c.DEFAULT_SILENT_MODE_WINDOWS, ""), TEXT),
     Row("grid_connection", c.CONF_SILENT_MODE_FRACTION, c.DEFAULT_SILENT_MODE_FRACTION, Number(c.CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
+    # -- messages
+    Row("messages", c.CONF_MESSAGE_URGENCY, c.DEFAULT_MESSAGE_URGENCY, Choice("message_urgency")),
+    Row("messages", c.CONF_MESSAGE_HOLD_WINDOWS, Suggested(c.DEFAULT_MESSAGE_HOLD_WINDOWS, ""), TEXT),
     # -- grid_fees
     Row("grid_fees", c.CONF_DSO_PRODUCT, c.DEFAULT_DSO_PRODUCT, Choice("dso_product")),
     Row("grid_fees", c.CONF_GRID_FEE_MODE, c.DEFAULT_GRID_FEE_MODE, Choice("grid_fee_mode")),
