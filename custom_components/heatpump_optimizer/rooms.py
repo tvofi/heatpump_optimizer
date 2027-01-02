@@ -478,7 +478,7 @@ def _covers(rows: Sequence[tuple[float, float]]) -> bool:
     if len(rows) < 2 or any(math.isnan(value) for _, value in rows):
         return False
     steps = [after[0] - before[0] for before, after in zip(rows, rows[1:])]
-    return rows[0][0] <= 1.0 and max(steps) <= _ROW_HOURS and rows[-1][0] + steps[-1] - rows[0][0] >= AHEAD_HOURS - 1e-6
+    return rows[0][0] <= 1.0 and max(steps) <= _ROW_HOURS and round(rows[-1][0] + steps[-1] - rows[0][0], 6) >= AHEAD_HOURS
 
 
 def _rows_ahead(outlook: Outlook, now: datetime) -> list[tuple[float, float]]:

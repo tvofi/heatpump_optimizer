@@ -10876,8 +10876,8 @@ _bv_got = {
 R.check("no reading, no forecast, or one that is short, stale or holed is no weather at all", set(_bv_got.values()) == {None}, str(_bv_got))
 _bv_got = [_bv_cold(_bvr.Outlook(8.0, _bv_hole[:50] + _bv_hole[55:], False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 56, every=3), False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 55, every=3), False))]
 R.check("null: a hole of six hours stands, and so do three-hourly rows over seven days", _bv_got == [8.0, 8.0, None], str(_bv_got))
-_bv_got = [_bvr.coldest_ahead(_bvr.Outlook(8.0, _bv_rows(temps, begin=begin), False), _BV_HOUR) for begin, temps in ((1, [8.0] * 168), (-1, [-3.0] + [8.0] * 168))]
-R.check("on the hour a forecast that begins with the next one will do, and the row that ended is over", _bv_got == [8.0, 8.0], str(_bv_got))
+_bv_got = [_bvr.coldest_ahead(_bvr.Outlook(8.0, _bv_rows(temps, begin=begin), False), _BV_HOUR) for begin, temps in ((1, [8.0] * 168), (-1, [-3.0] + [8.0] * 168), (-1, [8.0] * 168 + [-3.0]))]
+R.check("on the hour a forecast that begins with the next one will do, the row that ended is over, and the seven days are counted from now", _bv_got == [8.0, 8.0, -3.0], str(_bv_got))
 _bv_steps = [_BV_NOW + timedelta(hours=h) for h in (0, 12, 30)]
 _bv_got = [_bvr.coldest_by_step(o, _bv_steps) for o in (_bv_sky(reading=1.0, at=(20, -4.0)), _bv_sky(hours=167))]
 R.check("each later step of a plan looks as far as the forecast reaches, and without one every step is as if cold", _bv_got == [[-4.0, -4.0, 8.0], [None] * 3], str(_bv_got))
