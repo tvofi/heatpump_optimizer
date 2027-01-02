@@ -2,6 +2,14 @@
 
 Base `4989674191` (main, the three hotfixes). Predecessor R13-SEAM-WRITE-DOOR, read at `ef20ecc172` of `handoff-wip/r13-write-door-wip`. Design only: `spike/sketch.patch` is not for merging. Finding D16-s2-71, #5064; ADR-R13-002. This is the plan's safe default alone: no new write under the water. Round 2 answers the review in *The limit wins*, *Which asks carry the level* and the last three rows of *Results*.
 
+## Changed since `05ec43724dbe`
+
+1. **The landing of a plan on a level (the open blocking point).** *Until the plan lands* is new, in the spike and measured at solves of 5, 60, 180 and 400 s. With it: one line in *Owners*, three landing tests first in commit 2 and their mutation targets, answer 0, and `solve_lead.py` among the files in *Cost and order*. `spike/rpl_lead.py`, `spike/landing.txt` and the landing in `spike/r13_power_loop.py` are new; `spike/sketch.patch` is the spike as it stands now.
+2. *The roster's carry*: where each of its eight points is answered; and what the 15 minutes were compared with, under *Commits*.
+3. From the last hand-off, `828b056ad5`, and unchanged here: the plan under the minimum (*The limit wins*, last but one paragraph); two rows of *Houses* (nearly full tank, climbing draw); what #5064 closes with; *Answers to the live review*; solves 60 and 120 minutes apart (`spike/rows.txt`).
+
+Everything else stands as it was reviewed.
+
 ## What was measured
 
 A pump on a water set-point in whole or half degrees comes down only while the set-point is under its water. Where the step has no value there, a run stays at what it draws: 3.9 kW whether the plan asks 3.0 or 0.6. The plan does not know, asks for a low level again every half hour, and the house gets the difference.
@@ -16,6 +24,7 @@ That level is a fact of **this run**, not of the pump: the same pump drew 3.3 kW
 | what one pass reads | `pump_arbiter.py`: builds the frozen `LoopPass`, writes the answer through the door |
 | whether a solve takes the level up | `solve_record.py`: `run_level(held_kw, config, params, caps)` |
 | what a solve on a level is | `solve_record.py`: `on_level(config, params, level)`; without a level, the same two objects |
+| what the pump runs until a plan lands | `solve_lead.py`, as today: `held_record` now also says whether the run reaches the landing |
 | the pump's own band | unchanged; `ThermalParameters.band_low_kw` keeps its low end beside a level |
 | which level a plan was solved on | `draw_range.py`: `SolveBand.held_kw`, stamped on the plan, read by `level_of(plan)` |
 
@@ -33,6 +42,45 @@ After: meter, water -> `LoopPass` -> `power_loop.step` -> set-point; `held_kw` -
 | 15 minutes, counted only while asked for less | early in a run the draw still falls, and a draw the plan asked for is no hold | valve house +0.48 of 17.5 on five runs, now +0.06 |
 | efficiency and curve displacement stay on the pump's own band | they are read off a share of it | part-load loss of 0.2: 16.0 kWh booked for 12.8; now 12.8 |
 | never where the plan writes the frequency | that draw is the plan's echo | as `solve_band` today |
+
+## Until the plan lands
+
+Where solves take a minute or more, `solve_lead` holds each plan to what runs before it lands. It read that off the plan in force. A pump on a level does not run that, so it asked 4.93 kW of a pump that drew 3.2, and a step that was over before the landing counted as a stop. Three rules, none of which reads the solve's time:
+
+| rule (`solve_lead.py`) | general reason | without it |
+|---|---|---|
+| `held_kw`: until the landing, heating that runs counts at the level, or at the plan's own figure where that is higher | what ran is the draw, not the ask | a step that is over is closed, as 0.6 lies under the lowest level: the plan starts with a stop that never was (both houses, minute 10, 400 s) |
+| `held_record`: the level stands only if the plan in force heats, and charges no hot water, in every step up to the landing; otherwise the solve is the house's own | the level is this run's, and that run is over | the next start is asked 3.2 for a run that has ended; now 1.96 (floor) and 2.72 (radiators), as today |
+| `landed`: on a level, heating keeps the mean it was booked at | a pump asked for more, to make up part of a step, does not come down again in its run | 4.93 on a booked 3.2 where the first rule is missing too; with it, closed loop, radiators, 400 s: level 1.6, booked 2.15, 4.01 asked for three minutes, 3.0 drawn ten minutes later |
+
+The third costs what the gone part of one step lacks, and only where the plan books over the level. `landed` knows a solve on a level by `band_low_kw`. Hot water, every solve without a level and every solve under a minute stay as they are: the nine pins of `solve_lead` in `tests/guard_pins.py` hold, two of their stand-ins given the new field. The second solve of *The limit wins* takes the record held without a level. It lengthens that cycle; what a plan on a level asks does not depend on how much of the step is gone, so a later landing does not change it.
+
+```
+solve asked --- expected_s ---> lands
+plan in force: 0.6   0.6   |         pump: 3.2   3.2
+held_kw:       3.2   3.2   | landed: 3.2, or the mean booked
+```
+
+One solve each, floor and radiators, on the product's own functions (`spike/rpl_lead.py`), kW asked where the plan lands; 3.2 held, 0.6 asked before:
+
+| solve takes | 5 s | 60 s | 180 s | 400 s |
+|---|---|---|---|---|
+| asked at minute 5: round 2; now | 3.20; 3.20 | **4.93**; 3.20 | 3.20; 3.20 or a stop | 3.20; 3.20 |
+| asked at minute 10: round 2; now | 3.20; 3.20 | 3.20; 3.20 | 3.20; 3.20 | floor a stop, radiators 3.53; 3.20 |
+
+Round 2's 3.20 at 180 s is no merit: there the rest of the step could not carry the missing part at full power, so `landed` left it. The one stop now (radiators, 180 s) is the solver's choice between two plans 1 % apart in cost (16.18 and 16.37); a plan on a level keeps the run or stops it.
+
+Closed loop with both calls of `solve_lead` and the plan landing that much later, 1 day, sums over floor, radiators, buffer and heavy house at solve minutes 5 and 10 (`spike/landing.txt`):
+
+| solve takes | kWh over the plan: main; round 2; now | landings on a level that ask over level and booking: round 2; now | cost against main: round 2; now | starts: main; round 2; now |
+|---|---|---|---|---|
+| 5 s | 39.9; as now; 14.8 | none; 0 of 33 | as now; -0.92 of 168 | 12; as now; 16 |
+| 60 s | 32.3; 16.1; 15.7 | 14 of 35, by up to 2.07 kW; 0 of 33 | +1.48; -0.53 of 155 | 16; 16; 17 |
+| 180 s | 42.3; 14.7; 13.2 | 7 of 25, 1.33 kW; 0 of 25 | -1.69; -2.32 of 172 | 12; 21; 21 |
+| 400 s | 36.4; 15.2; 17.0 | 6 of 25, 0.49 kW; 0 of 27 | -3.39; -3.30 of 160 | 20; 21; 25 |
+| radiators, hot water: 180 s; 400 s | 24.6; 19.0; 19.2 and 27.2; 17.1; 18.9 | 2 of 8 and 4 of 14, 2.31 kW; 0 of 8 and 0 of 12 | -3.30; -2.79 of 71 and -3.01; -5.21 of 76 | 7; 14; 11 and 7; 10; 10 |
+
+No hour under the minimum temperature or the hot-water minimum in any run. At 400 s the three rules gain nothing over round 2 in kWh or cost: what they take away is the push. Single rows cost from -3.22 to +0.33 against main; the +0.33 (heavy, 180 s, minute 5, of 20.2) is round 2's too. Null control: with no lead the floor house, 3 solves on a level, equals the tree of `828b056ad5` in every value. Not run with a slow solve: a second heat source, one tank for both, two zones, a valve.
 
 ## The limit wins
 
@@ -123,19 +171,21 @@ On updating there is nothing to set, nothing stored and no new text. The plan sh
    - `run_level`: none with one step limited to 3.1, a night window of 2.5, a level no higher than the band's low end, or a plan that writes the frequency; 3.2 with every limit at or over it;
    - a house with hot water at 3.0 kW all day has today's plan, step for step (round 1: 0.0 kWh, tank down to 23.3 °C);
    - `on_level` without a level returns the same objects; with one it moves neither `partload_factor` nor `_power_fraction`;
-   - a plan on 3.2 that lands with 0.4 of the step gone asks 3.2 for the rest (by the review's run 4.93); the closed loop makes both calls of `solve_lead`, at solve minute 5;
+   - **the landing, the first test to write:** the pump holds 3.2 on a plan of 0.6, the solve is asked at minute 5; with solves of 5, 60, 180 and 400 s the plan asks 3.2 where it lands (without the rules 4.93 at 60 s); asked at minute 10 with 400 s, the step that is over stands at 3.2, not 0;
+   - a plan on a level of 1.6 that books 2.15 asks 2.15 where it lands; without a level it makes up the gone part as today;
+   - a plan in force that stops, or charges hot water, before the landing: `held_record` gives the record of the house's own solve, `band.held_kw` none, so the stamp says so too;
    - a plan on a level at 16.84 where the house's own stays at 17.0: the house's own;
    - while the loop holds 3.2, the solves of the advisor, the 75 % tile, a held start and a what-if limited to 2.5 stay at the configured minimum, and the advisor keeps its date.
 3. **The learners' control.** A window of a pump that ignores its ask reads `does_not_follow` with every pair copied; the COP scale does not move.
 4. Docs: power feedback in `docs/configuration.md`, with a line on a meter that reads wrong; "A priced start" in `docs/how-it-works.md`.
 
-Mutation targets: what sets and ends `held_kw`, `HELD_AFTER` and its clock; each condition of `run_level`; `on_level`; the readers of `band_low_kw` and of the stamp; both `copied` refusals. The finder's harness must patch `SetpointGrid.bounded` for its perturbation. Null control: `spike/null_houses.py`. No golden should move, as no fixture is known to have a live loop run; the gate will say.
+Mutation targets: what sets and ends `held_kw`, `HELD_AFTER` and its clock; each condition of `run_level`; `on_level`; in `solve_lead` the larger of ask and level, both halves of "the run reaches the landing", and the mean kept on a level; the readers of `band_low_kw` and of the stamp; both `copied` refusals. The finder's harness must patch `SetpointGrid.bounded` for its perturbation. Null control: `spike/null_houses.py`. No golden should move, as no fixture is known to have a live loop run; the gate will say.
 
-For the fixer: 15 minutes is a chosen figure; count a late meter from its reports, as `FeedbackRun.heard` does; a level is the lowest of a hot-water charge too. #5064 closes with: the plan follows a run that stands at one draw, the pump does not come down, and a draw that climbs stays as it is.
+For the fixer: 15 minutes is a chosen figure, compared only with a rule from the fifth minute, never with 10, 20 or 30; count a late meter from its reports, as `FeedbackRun.heard` does; a level is the lowest of a hot-water charge too. #5064 closes with: the plan follows a run that stands at one draw, the pump does not come down, and a draw that climbs stays as it is.
 
 ## Answers to the live review (its page of 01:47Z, 0 and A to J)
 
-- **0, a slow machine: taken; not in the spike, not measured here.** Where a solve takes 60 seconds or more, `solve_lead.held_record` and `solve_lead.landed` fit the plan into the step that runs, and count its gone part at what the old plan asked, not at what the pump drew. By the review's run the first plan on a level of 3.2 kW then asks 3.49 to 5.80 for the rest of the step, and the level is lost. So the gone part of a running leg counts at the level the solve was given; the fix is not complete without it.
+- **0, a slow machine: taken, in the spike and measured**, in *Until the plan lands*.
 - **A, rows that never held a level: taken.** Solves on a level: second heat source 0 of 48, wood stove 1 of 48, one tank for both 0 of 36, floor at 2.5 kW and two zones at 4.0 kW 0 of 48, radiators at 4.0 kW 7 of 48; round 1's rows kept no count. The first three gain nothing: 10.6, 5.8 and 7.8 kWh over the plan stay. With the second heat source the draw climbs in each run and starts the 15 minutes again; with one tank 7.0 of the 7.8 kWh fall where the plan books nothing. Starting again only at a fall is open: the rows would have to be run again.
 - **B, a configured minimum that is right: not taken.** There the pump does what the plan's lowest level says; what is left is that the plan books part of a step. By the review's run a pump at its minimum of 2.5 kW draws 4.9 kWh more than the 10.7 booked (radiators), 1.4 more than 20.1 (floor). Whole runs stop that, and today only a pump planned as on/off gets them. Giving them to every house changes plans where no level was held and is not measured: open, for R13-CAPS-AND-FLOORS.
 - **C, plans under the minimum: taken**, in *The limit wins*.
@@ -148,8 +198,12 @@ For the fixer: 15 minutes is a chosen figure; count a late meter from its report
 - **I, the name: taken.** `SolveLimits.held_kw` is another fact: in the product the stamp and the loop's answer are called `run_level_kw`.
 - **J, the advisor's wait: no time limit.** After one it would judge a plan on a level by a solve without one, the error of round 1. The last verdict stands meanwhile. A cold day in one long run is not measured; the builder owes a test that it asks again there.
 
+## The roster's carry, 8 points (`9336ab8f8b`)
+
+1, the review's list: above, each with its disposition. 2, the 15 minutes: chosen, not swept, said under *Commits*. 3, a clock that counts passes: fixed in commit 2, from reports, as `FeedbackRun.heard` does. 4, a meter that reads high: a line in the docs, commit 4. 5, hot water: the level is the lowest of a charge too, 5.7 kWh for 5.6 without a limit by the first review's run. 6, the learners' control: commit 3, in the pull request of commit 2. 7, #5064: closes with the text under *Commits*; the finder's figure stays 0.960. 8, the slow machine: *Until the plan lands*.
+
 ## Cost and order
 
-Architecture score against `cac7ac6edc`: 0.0000, neutral; the coordinator's footprint stays at 2068; `tests/structure.py` finds no row over its budget and three better. Two pull requests: commit 1, then 2 to 4; after the hold ledger, before R13-SAFE-STOP. Needed from the write door: `_loop_due`, `_loop_landed` and `_note_sent` as at `ef20ecc172`, `SETPOINT_TOLERANCE` in `const.py`; from the hold ledger: `held.dropped` or its successor takes what a loop write replaced. After R13-SOLVE-INPUTS `run_level` reads the limits of the record (`solve_record.limits_for`), not `quiet.caps`; R13-CAPS-AND-FLOORS folds the outside limit into the same array; R13-SEAM-SOLVE-RECORD rewrites `optimizer.py` around `_realize_joint`, so the later of the two merges. The group's entry also needs `coordinator.py`, `solve_record.py`, `draw_range.py`, `optimizer.py`, `thermal_model.py`, `whatif.py` and `fuse_advisor.py`. R13-NZONE-ACTUATION gets a settled loop: the room shift enters `LoopPass.water_c`, nowhere else. Class `N-step-grid`: the sweep finds no unsnapped write before or after; the other writers hold no run, so the fault has no sibling there.
+Architecture score against `cac7ac6edc`: 0.0000, neutral; the coordinator's footprint stays at 2068; `tests/structure.py` finds no row over its budget and three better. Two pull requests: commit 1, then 2 to 4; after the hold ledger, before R13-SAFE-STOP. Needed from the write door: `_loop_due`, `_loop_landed` and `_note_sent` as at `ef20ecc172`, `SETPOINT_TOLERANCE` in `const.py`; from the hold ledger: `held.dropped` or its successor takes what a loop write replaced. After R13-SOLVE-INPUTS `run_level` reads the limits of the record (`solve_record.limits_for`), not `quiet.caps`; R13-CAPS-AND-FLOORS folds the outside limit into the same array; R13-SEAM-SOLVE-RECORD rewrites `optimizer.py` around `_realize_joint`, so the later of the two merges. The group's entry also needs `coordinator.py`, `solve_record.py`, `draw_range.py`, `optimizer.py`, `thermal_model.py`, `whatif.py`, `fuse_advisor.py` and `solve_lead.py`; no open design or group on record edits the last, and it is the same at the write door's head `a278a0e0cd`, the hold ledger's `9ad1a6536e` and main `33fe6194ce`. R13-NZONE-ACTUATION gets a settled loop: the room shift enters `LoopPass.water_c`, nowhere else. Class `N-step-grid`: the sweep finds no unsnapped write before or after; the other writers hold no run, so the fault has no sibling there.
 
-To run the spike: `spike/sketch.patch` at `cac7ac6edc` (at `ef20ecc172` only import lines and the old place of `SETPOINT_TOLERANCE` need merging), `spike/*.py` in `dev/audit/harnesses/`. The finished tree is `design/r13-power-loop-wip`.
+To run the spike: `spike/sketch.patch` (the product and the two stand-ins in `tests/guard_pins.py`) at `cac7ac6edc` (at `ef20ecc172` only import lines and the old place of `SETPOINT_TOLERANCE` need merging), `spike/*.py` in `dev/audit/harnesses/`. The finished tree is `design/r13-power-loop-wip`.
