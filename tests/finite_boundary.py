@@ -3191,10 +3191,12 @@ _HAND_READ_DISPOSITIONS: dict[str, tuple[int, str]] = {
     "draw_range.py::_cell": (1, "how a cell of our own row is spelled"),
     "entity.py::_finite_foreign": (1, "which leaves of a published tree are scrubbed"),
     "heat_price.py::_finite": (1, "one pass over a series of plain floats; any other goes to finite_float"),
+    "optimizer.py::HeatPumpOptimizer._stored_thermal_energy": (1, "the heat the model itself says a tank holds"),
+    "optimizer.py::_refused_heat": (1, "the solver's own hot-water schedule as an array"),
     "lockstep.py::ranked_starts": (1, "the solver's own scores; the handler is the objective's"),
     "replay_doc.py::_collect_strings": (1, _REPLAY_ALONE),
     "replay_doc.py::_number": (1, _REPLAY_ALONE),
-    "replay_doc.py::_pv_value": (1, _REPLAY_ALONE),
+    "replay_doc.py::_pv_value": (2, _REPLAY_ALONE),
     "replay_doc.py::_scan_leaf": (1, _REPLAY_ALONE),
     "replay_doc.py::clean_value": (1, _REPLAY_ALONE),
     "replay_doc.py::json_decimal_places": (2, _REPLAY_ALONE),
@@ -3237,7 +3239,8 @@ def _is_hand_read(node: ast.AST, numeric: set[str]) -> bool:
     A conversion whose failure is caught here (``try`` or ``suppress``; under a handler of
     everything only one that is a statement's whole value, as such a handler round a
     service call or a solve guards no read), a test of a value's type against a numeric one, or a conversion straight
-    off an entity's state or a ``raw``/``stored``/``saved`` value, which raises.
+    off an entity's state or a ``raw``/``stored``/``saved`` value, which raises. What it
+    cannot see is a bare ``float(x)`` of a value under any other name.
     """
     def converts(body: list[ast.stmt]) -> bool:
         # A builtin named but not called is handed on: ``map(float, raw)``, ``(int if whole else float)(raw)``.
@@ -3262,12 +3265,12 @@ def _is_hand_read(node: ast.AST, numeric: set[str]) -> bool:
                 and any(_names_in(s) & numeric for s in sides if not isinstance(s, ast.Call)))
     if isinstance(node, ast.MatchClass):
         return _last_name(node.cls) in numeric
-    if isinstance(node, ast.Call) and _last_name(node.func) in ("float", "int") and node.args:
+    if isinstance(node, ast.Call) and _last_name(node.func) in ("float", "int", "array", "asarray") and node.args:
         read = node.args[0].values[0] if isinstance(node.args[0], ast.BoolOp) else node.args[0]
         source = read.func.value if isinstance(read, ast.Call) and _last_name(read.func) == "get" else read
         source = source.value if isinstance(source, ast.Subscript) else source
         return _last_name(source) in ("state", "attributes") and isinstance(source, ast.Attribute) or (
-            isinstance(source, ast.Name) and source.id in ("raw", "stored", "saved") and source is not read)
+            isinstance(source, ast.Name) and source.id in ("raw", "stored", "saved"))
     return False
 
 
@@ -3323,6 +3326,9 @@ _HAND_READ_PLANTS = (
     "x = float(v.attributes['power'])",
     "raw = v\n    x = float(raw['kw'])",
     "stored = v\n    x = int(stored.get('n', 0))",
+    "raw = v\n    x = float(raw)",
+    "saved = v\n    x = int(saved)",
+    "raw = v\n    x = np.array(raw['precision'], dtype=float)",
 )
 #: None of these decides what a number is.
 _HAND_READ_CLEAN = (
