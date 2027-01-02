@@ -560,9 +560,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
         # Every kind of wish after those two (``wishes.KINDS``): its kind, its target, its record.
-        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R,
+        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R, "wishes/*/*/turned": _R,
         # Seconds since the epoch: v12.0 reads a stored date here as one of its own, and shortens it to eight hours.
         "wishes/*/*/until": Domain("real", null=True, epoch_s=1.0, ahead_h=10 * 366 * 24),
+        # thermostat.note_press: the days in a row a room was pressed the same way, warmer above zero, and the last of them.
+        "feel_days/~": _TEXT, "feel_days/*/days": Domain("real", -2.0, 2.0), "feel_days/*/last": _COUNT,
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,
         # The heat-source veto's owner override, written only while on.

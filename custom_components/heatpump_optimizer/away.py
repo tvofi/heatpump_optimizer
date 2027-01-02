@@ -504,7 +504,11 @@ def _planned_fields(
     if zones is None:
         zones = tuple(with_house_band(opt_config, zone) for zone in getattr(opt_config, "zones", ()))
     fields: dict[str, Any] = _solve_fields(opt_config, zones, state, widen_by)
-    if state is None or not state.active or (until := _planned_end(opt_config, state)) is None:
+    if _setback_target(opt_config, state) is None:
+        return fields
+    assert state is not None
+    fields["asked"] = {}  # nobody is home to be warm: what was asked waits
+    if (until := _planned_end(opt_config, state)) is None:
         return fields
     return {**_solve_fields(opt_config, zones, None, widen_by), "away_until": until, "away_band": fields}
 
@@ -516,7 +520,8 @@ def delivered_band(
     holds them: set back while away, the configured ones from the planned end of it."""
     config = replace(opt_config, holiday_dates=holidays, **_planned_fields(opt_config, state, ()))
     return config.max_temp, max(
-        config.in_force_at(when).get_comfort_temp(when.hour + when.minute / 60.0, when)
+        own.in_force_at(when).get_comfort_temp(when.hour + when.minute / 60.0, when)
+        for own in (config, *(zone_configs(config) if config.asked else ()))
         for when in utc_step_starts(now, 96, timedelta(minutes=15)))
 
 
@@ -684,6 +689,11 @@ async def _migrate_helpers(
         if updater is not None:
             updater(coord.entry, options=options)
     return payload
+
+
+def set_back(opt_config: OptimizationConfig, state: AwayState | None) -> bool:
+    """Whether the plan is set back now: away, and not yet heating for the return."""
+    return _setback_target(opt_config, state) is not None
 
 
 def comfort_lookup(

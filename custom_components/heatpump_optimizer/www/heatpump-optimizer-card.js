@@ -519,6 +519,36 @@ const STRINGS = {
     "away.toggle": "Away",
     "away.return": "Return",
     "away.status_presence": "Away (presence)",
+    "room.house": "Room",
+    "room.all": "All rooms",
+    "room.cold": "Too cold",
+    "room.warm": "Too warm",
+    "room.cold_in": "Too cold: {room}",
+    "room.warm_in": "Too warm: {room}",
+    "room.until": "{temp}° until {time}",
+    "room.stays": "{temp}° until you change it",
+    "room.ends": "How long",
+    "room.end": "Until {time}",
+    "room.always": "Always",
+    "room.back_all": "Follow the schedule",
+    "room.back": "Follow the schedule ({temp}°)",
+    "room.calculating": "Calculating when it gets there…",
+    "room.there": "There at about {time}.",
+    "room.late": "There only at about {time}, after it ends.",
+    "room.not_there": "Not quite there before it ends.",
+    "room.valve": "No warmer than {temp}°: the mixing valve is set there.",
+    "room.stopped": "{room} gets no warmer than {temp}°: {first} would pass its warmest, {max}°.",
+    "room.over": "{room} gets up to {temp}°, over its warmest.",
+    "room.upper": "Upstairs",
+    "room.lower": "Downstairs",
+    "room.not_in_plan": "Not quite there within a day.",
+    "room.more": "About {cost} {currency} more than without it.",
+    "room.less": "Saves about {cost} {currency}.",
+    "room.waits_off": "Waits: the optimizer is off",
+    "room.waits_away": "Waits until you are home",
+    "room.waits_boost": "Waits for the heating boost to end",
+    "room.waits_block": "Waits for the block to end",
+    "room.again": "Third day you ask for this. Choose Always to keep it.",
     "boost.dhw": "Hot water boost",
     "boost.space": "Heating boost",
     "boost.pill": "{hours} h",
@@ -2767,6 +2797,36 @@ const STRINGS = {
     "away.toggle": "Abwesend",
     "away.return": "Zurück",
     "away.status_presence": "Abwesend (Anwesenheit)",
+    "room.house": "Raum",
+    "room.all": "Alle Räume",
+    "room.cold": "Zu kalt",
+    "room.warm": "Zu warm",
+    "room.cold_in": "Zu kalt: {room}",
+    "room.warm_in": "Zu warm: {room}",
+    "room.until": "{temp}° bis {time}",
+    "room.stays": "{temp}°, bis du es änderst",
+    "room.ends": "Wie lange",
+    "room.end": "Bis {time}",
+    "room.always": "Immer",
+    "room.back_all": "Dem Zeitplan folgen",
+    "room.back": "Dem Zeitplan folgen ({temp}°)",
+    "room.calculating": "Berechnet, wann es warm wird…",
+    "room.there": "Erreicht gegen {time}.",
+    "room.late": "Erst gegen {time} erreicht, nach dem Ende.",
+    "room.not_there": "Bis zum Ende nicht ganz erreicht.",
+    "room.valve": "Nicht wärmer als {temp}°: dort steht das Mischventil.",
+    "room.stopped": "{room} wird nicht wärmer als {temp}°: {first} käme über sein Höchstes, {max}°.",
+    "room.over": "{room} wird bis zu {temp}° warm, über dem Höchsten.",
+    "room.upper": "Oben",
+    "room.lower": "Unten",
+    "room.not_in_plan": "Innerhalb eines Tages nicht ganz erreicht.",
+    "room.more": "Etwa {cost} {currency} mehr als ohne.",
+    "room.less": "Spart etwa {cost} {currency}.",
+    "room.waits_off": "Wartet: der Optimierer ist aus",
+    "room.waits_away": "Wartet, bis ihr zu Hause seid",
+    "room.waits_boost": "Wartet auf das Ende des Schnellheizens",
+    "room.waits_block": "Wartet auf das Ende der Sperre",
+    "room.again": "Zum dritten Tag gewünscht. Mit Immer bleibt es so.",
     "boost.dhw": "Warmwasser-Boost",
     "boost.space": "Heiz-Boost",
     "boost.pill": "{hours} h",
@@ -14586,6 +14646,123 @@ class BoostStrip {
   }
 }
 
+// ---- RoomStrip ------------------------------------------------------------
+// Too cold and too warm, above the boost row: one pair for the house, or one per heated zone group. After a
+// press, or a turn of the thermostat anywhere, the row says what was asked, until when, when the room is there
+// and the cost, and asks how long it shall last. All of it is the attributes of the pair's own button
+// (`thermostat.view`); the card keeps nothing but the text of a refused call.
+class RoomStrip {
+  constructor(host) {
+    this.host = host;
+    this.errors = {};
+  }
+
+  get plan() { return this.host.plan; }
+
+  /** `{ cold, warm, zone, label }` per pair: the button ids, and the group's id and name where the house has groups. */
+  rows() {
+    const plan = this.plan;
+    const house = planTwin(plan, "button", "_too_cold");
+    if (house) return [{ cold: house.entity_id, warm: house.entity_id.replace(/_too_cold$/, "_too_warm"), st: house, zone: null, label: L("room.house") }];
+    const states = (this.host.hass && this.host.hass.states) || {};
+    // Of this card's own heat pump alone: `planTwin` finds the switch beside its plan, whose id holds the rest.
+    const own = planTwin(plan, "switch", "_optimizer_active");
+    const base = own && own.entity_id.slice("switch.".length).replace(/_optimizer_active$/, "");
+    const rooms = Object.keys(states).filter((id) => base && id.startsWith(`button.${base}_too_cold_zone_`)).map((id) => ({
+      cold: id, warm: id.replace("_too_cold_", "_too_warm_"), st: states[id], zone: id.split("_too_cold_zone_")[1],
+      label: String(attrsOf(states[id]).friendly_name || "").replace(/^.*:\s*/, "") || id.split("_zone_")[1] }));
+    // What was asked of the whole house is one row above them, and a room that only follows it says nothing of its own.
+    const all = rooms.find((r) => attrsOf(r.st).asked_of === "house");
+    return all ? [{ st: all.st, zone: null, label: L("room.all") }, ...rooms.map((r) => ({ ...r, follows: attrsOf(r.st).asked_of === "house" }))] : rooms;
+  }
+
+  signature() {
+    return this.rows().map((r) => `${r.cold}:${JSON.stringify(attrsOf(r.st))}`).join(",") + JSON.stringify(this.errors);
+  }
+
+  html(prefix = "") {
+    const rows = this.rows();
+    if (!rows.length) return "";
+    return `${boostStyleBlock(isDarkMode(this.host.hass))}<div class="boost-strip room-strip">${rows.map((r) => this._row(r, prefix)).join("")}</div>`;
+  }
+
+  _row(r, prefix) {
+    const a = attrsOf(r.st);
+    const id = `${prefix}hpo-room-${r.zone || "house"}`;
+    const button = (way, text, label) =>
+      `<button type="button" class="boost-act" data-room-press="${esc(r[way])}" aria-label="${esc(label)}">${esc(text)}</button>`;
+    let out = !r.cold ? "" : button("cold", L("room.cold"), r.zone ? L("room.cold_in", { room: r.label }) : L("room.cold"))
+      + button("warm", L("room.warm"), r.zone ? L("room.warm_in", { room: r.label }) : L("room.warm"));
+    const asked = r.follows ? NaN : Number(a.asked_temperature);
+    const lines = [];
+    if (Number.isFinite(asked)) {
+      const end = a.asked_until ? fmtExpiry(new Date(a.asked_until)) : "";
+      const of = `data-room-zone="${esc(r.zone || "")}"`;
+      // The schedule's next night and next morning, each by its time, the one in force marked; then no end.
+      const ends = [...Object.entries(a.asked_ends || {}).sort((x, y) => x[1].localeCompare(y[1])), ["always", null]];
+      out += `<span class="boost-left">${esc(L(end ? "room.until" : "room.stays", { temp: fmtTemp(asked), time: end }))}</span>`
+        + `<div class="boost-pills" role="group" aria-label="${esc(L("room.ends"))}">${ends.map(([w, at]) => {
+          const on = (a.asked_until || null) === at;
+          return `<button type="button" class="boost-pill${on ? " busy" : ""}" aria-pressed="${on}" ${of} data-room-end="${w}">${
+            esc(at ? L("room.end", { time: fmtExpiry(new Date(at)) }) : L("room.always"))}</button>`;
+        }).join("")}</div>`
+        + `<button type="button" class="boost-act" ${of} data-room-back="1">${esc(r.cold ? L("room.back", { temp: fmtTemp(Number(a.scheduled_temperature)) }) : L("room.back_all"))}</button>`;
+      lines.push(this._answer(a, end));
+      if (a.asked_again) lines.push(L("room.again"));
+    }
+    if (this.errors[r.zone || ""]) lines.push(this.errors[r.zone || ""]);
+    return `<div class="boost-row" data-room-row="${esc(r.zone || "house")}"><span class="boost-label" id="${id}">${esc(r.label)}</span>${out}${
+      lines.filter(Boolean).map((t) => `<div class="boost-line">${esc(t)}</div>`).join("")}</div>`;
+  }
+
+  /** When the room is there and what it costs, or what it waits for. */
+  _answer(a, end) {
+    if (a.asked_waits_for) return L(`room.waits_${a.asked_waits_for}`);
+    if (a.asked_calculating) return L("room.calculating");
+    if (a.asked_reached_at === undefined) return "";  // no plan is made in this mode
+    const there = a.asked_reached_at ? L(a.asked_late ? "room.late" : "room.there", { time: fmtExpiry(new Date(a.asked_reached_at)) }) : L(end ? "room.not_there" : "room.not_in_plan");
+    const name = (room) => (room === "upper" || room === "lower" ? L(`room.${room}`) : room);
+    const stop = a.asked_stopped_by === "valve" ? L("room.valve", { temp: fmtTemp(Number(a.asked_stopped_at)) })
+      : a.asked_stopped_by ? L("room.stopped", { room: name(a.asked_stopped_room), temp: fmtTemp(Number(a.asked_stopped_at)), first: name(a.asked_stopped_by), max: fmtTemp(Number(a.asked_stopped_max)) }) : "";
+    const over = a.asked_over ? L("room.over", { room: name(a.asked_over), temp: fmtTemp(Number(a.asked_over_at)) }) : "";
+    const gets = [there, stop, over].filter(Boolean).join(" ");
+    const cost = Number(a.asked_cost);
+    // Under a hundredth of the plan's cost it is the solver's own spread; two figures, in any currency.
+    if (isUnset(a.asked_cost) || Math.abs(cost) <= 0.01 * Math.abs(planTotal(this.plan, "total_cost") || 0)) return gets;
+    return `${gets} ${L(cost > 0 ? "room.more" : "room.less", { cost: fmtNum(Number(Math.abs(cost).toPrecision(2)), Math.abs(cost) < 9.95 ? 1 : 0), currency: this.plan.currency() })}`;
+  }
+
+  /** Wire the row's buttons inside `root`. A tap never opens the dialog. */
+  bind(root) {
+    listen(root, ".room-strip", "click", stop);
+    onButton(root, "[data-room-press]", (b) => this._send("", () => this.host.hass.callService("button", "press", { entity_id: b.getAttribute("data-room-press") })));
+    const ask = (b, data) => {
+      const zone = b.getAttribute("data-room-zone");
+      return this._send(zone, async () => {
+        const entry_id = await configEntryId(this.host);
+        if (!entry_id) throw new Error(L("boost.no_entry"));
+        return callOwn(this.host.hass, "set_room_temperature", { ...data, ...(zone && { zone }), entry_id });
+      });
+    };
+    onButton(root, "[data-room-end]", (b) => {
+      const end = b.getAttribute("data-room-end");
+      return ask(b, { until: end });  // the end alone: the figure is the wish's
+    });
+    onButton(root, "[data-room-back]", (b) => ask(b, { active: false }));
+  }
+
+  async _send(zone, call) {
+    if (!canCall(this.host.hass)) return;
+    delete this.errors[zone];
+    try {
+      await call();
+    } catch (err) {
+      this.errors[zone] = serviceFailureText(this.host.hass, err);
+      this.host.renderForced();
+    }
+  }
+}
+
 /** The header's status pill: `{ key, tone, text, title }`, or null.
  *
  * Precedence is the order an owner asks in: a plan they pinned by hand, no
@@ -22482,6 +22659,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     this.histSource = new HistorySource(this);
     // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
     this.boostStrip = new BoostStrip(this);
+    this.roomStrip = new RoomStrip(this);
     // Whether the score breakdown panel is open (#2). Instance state, not
     // DOM state, so it survives the shadow-root rebuild every refresh does.
     this._scoreOpen = false;
@@ -22752,6 +22930,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       JSON.stringify(this.plan.attrRaw("wood_fuel", null)),
       this.plan.awaySignature(),
       this.boostStrip.signature(),
+      this.roomStrip.signature(),
       // A dark-mode toggle redraws the whatif result colours (D4-s1-01)
       // without any plan data changing.
       isDarkMode(this._hass),
@@ -22883,7 +23062,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
     // The boost row sits between the tiles and the chart, and on the dialog's
     // plan page after the away strip; "" with no boost switch.
-    const boost = this.boostStrip.html(Date.now());
+    const boost = this.roomStrip.html() + this.boostStrip.html(Date.now());
 
     // The dialog is a sibling of ha-card, not a child, so a click inside it
     // never bubbles into the card's own open-on-click handler. Rendered
@@ -22905,7 +23084,7 @@ class HeatpumpOptimizerCard extends PlanCard {
               : page === "health"
               ? healthPageHtml(this)
               : anyData
-                ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
+                ? `${stats}${this.plan.awayStripHtml()}${this.roomStrip.html("dlg-")}${this.boostStrip.html(Date.now(), "dlg-")}${this._chartBlock(built, true)}${this.whatIf.html()}`
                 : this.plan.noPlanHtml();
       dialog = this.dialog.html({
         title: this._title(),
@@ -22983,6 +23162,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     const card = this.shadowRoot.querySelector("ha-card");
     if (card && expandable) card.addEventListener("click", this._onCardClick);
     if (card) this.boostStrip.bind(card);
+    if (card) this.roomStrip.bind(card);
 
     this.dialog.sync(this.shadowRoot, {
       // The page inside is the host's: the setup page's own wiring, and its
@@ -22990,6 +23170,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       attachBody: (dlg) => {
         this.plan.bindAwayStrip(dlg);
         this.boostStrip.bind(dlg);
+        this.roomStrip.bind(dlg);
         this.layoutEditor.attach(dlg);
         this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
         this.setup.applyNote(dlg);

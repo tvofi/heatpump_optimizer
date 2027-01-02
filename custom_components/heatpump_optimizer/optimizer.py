@@ -77,7 +77,7 @@ from .fd_gradient import (
     run_once as _run_once,
 )
 from .manual_plan import _pin_is_free
-from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
+from .comfort_floor import BAND_GAP_C, HOUSE, Asked, FloorRaise, LoopTops, asked_of_step, mark_room_floor, solve_floor, stacked_raises
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
@@ -106,7 +106,7 @@ from .zone_physics import WalkTrail, end_state
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, held_zones, named_tracks,
     own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
-    zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
+    warmer_target, zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
 from .thermal_model import (
     charge_below_kw,
@@ -2671,6 +2671,14 @@ class OptimizationConfig:
     zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
     zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
     zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
+    #: What a person asked of a room, by zone group or ``HOUSE`` (``wishes.ROOM``), and whose this configuration reads, the nearest first.
+    asked: Mapping[str, Asked] = field(default_factory=dict)
+    asked_as: tuple[str, ...] = (HOUSE,)
+    house: OptimizationConfig | None = None  # of a zone group: the house's own, whose wish moves the group
+    asked_top_c: float = math.inf  # where a valve nobody writes stops a wish
+    asked_loop: LoopTops | None = None  # where the house's one loop does, and whose row this is (None: every one's)
+    asked_row: tuple[int, ...] | None = None
+    asked_gap_c: float = BAND_GAP_C  # how far under a warmer wish its floor lies: an open window widens it, economy does not
 
     horizon_hours: float = 24.0
     time_step_minutes: float = 15.0
@@ -2828,10 +2836,22 @@ class OptimizationConfig:
             return self
         return replace(self, **self.away_band, away_until=None)
 
-    def get_comfort_temp(
-        self, hour: float, when: datetime | None = None
-    ) -> float:
-        """Get comfort temperature for a given hour of day."""
+    def asked_at(self, hour: float, when: datetime) -> Asked | None:
+        """What a person asked of this room for a step, inside its band; None: nothing, or it has ended."""
+        return asked_of_step(self, when, lambda own: (own.scheduled_temp(hour, when), own._comfort_pair(when)[0]))
+
+    def lasting_target(self) -> float:
+        """The target heat is stored for beyond a plan: with what was asked for good, else the configured one."""
+        asked = asked_of_step(self, None, lambda own: (own.target_temp, own.target_temp))
+        return self.target_temp if asked is None else asked.over(self.target_temp)
+
+    def get_comfort_temp(self, hour: float, when: datetime | None = None) -> float:
+        """The comfort target at an hour of day: what a person asked for while that lasts, else the schedule's."""
+        asked, scheduled = self.asked_at(hour, when) if when is not None and self.asked else None, self.scheduled_temp(hour, when)
+        return scheduled if asked is None else asked.over(scheduled)
+
+    def scheduled_temp(self, hour: float, when: datetime | None = None) -> float:
+        """The schedule's own target for a given hour of day."""
         day, night, start, end = self._comfort_pair(when)
         if start <= hour < end:
             return day
@@ -2840,14 +2860,22 @@ class OptimizationConfig:
     def get_temp_bounds(
         self, hour: float, when: datetime | None = None
     ) -> tuple[float, float]:
-        """Get temperature bounds for a given hour; a holiday setback below the floor wins."""
+        """The floor and the ceiling at an hour of day, the floor just under a warmer wish while that lasts."""
+        low, high = self.scheduled_bounds(hour, when)
+        asked = self.asked_at(hour, when) if when is not None and self.asked else None
+        return low if asked is None else asked.floor(low, self.asked_gap_c), high
+
+    def scheduled_bounds(self, hour: float, when: datetime | None = None) -> tuple[float, float]:
+        """The schedule's own floor, and the ceiling; a holiday setback below the floor wins. What judges the
+        house reads this one: a room on its way to a wish has missed nothing."""
         _day, _night, start, end = self._comfort_pair(when)
         day = start <= hour < end
         under = 0.0 if day else self.night_min_offset
         floor = self.min_temp - under
         if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)
             floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - under))
-        return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
+        floor = floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback)
+        return floor, self.max_temp
 
     def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
         """The saved holiday target for ``hour``'s period on a holiday date, else None."""
@@ -3419,7 +3447,8 @@ def _comfort_bounds(
     margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
     unlifted = None if room_lifts is None else _padded_nonneg(  # the margins less the lift, clipped at 0
         (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
-    temp_min_bounds, floor_raise = solve_floor(low, temp_max_bounds, margins, unlifted, min_temp_floors, n_steps)
+    scheduled = np.array([own.scheduled_bounds(hour, when)[0] for own, hour, when in held])
+    temp_min_bounds, floor_raise = solve_floor(low, temp_max_bounds, margins, unlifted, min_temp_floors, n_steps, scheduled)
     return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
 
 
@@ -4491,7 +4520,7 @@ class HeatPumpOptimizer:
 
         # Per-step valve target schedule, set by the hold-candidate pass below
         # and read by every solve and re-simulation through the closure.
-        valve_targets: np.ndarray | None = None
+        valve_targets = asked_targets = mixing_valve.asked_targets(self.model.params, np.minimum(comfort_targets, temp_min_bounds + self.config.asked_gap_c), temp_min_bounds > floor_raise.unasked)
 
         # Solve, then check the solved trajectory against the hard safety lines,
         # release any forced-off pin that would breach one, and solve again.
@@ -4573,7 +4602,7 @@ class HeatPumpOptimizer:
             # released. Bounded so a physically infeasible plan cannot spin.
             for _ in range(_SAFETY_REPAIR_ROUNDS):
                 rel_s, rel_d = self._safety_release_steps(
-                    result, temp_min_bounds, release_space, release_dhw
+                    result, floor_raise.unasked, release_space, release_dhw
                 )
                 if not rel_s and not rel_d:
                     break
@@ -4590,7 +4619,7 @@ class HeatPumpOptimizer:
                 # leaves the house or the tank below its limit: the user asked
                 # for timing, not for the heating to be unsafe.
                 rel_s, rel_d = self._safety_release_steps(
-                    result, temp_min_bounds, release_space, release_dhw
+                    result, floor_raise.unasked, release_space, release_dhw
                 )
                 if rel_s or rel_d:
                     # Only the breaching channel is abandoned: the other's pins were never unsafe,
@@ -4638,7 +4667,7 @@ class HeatPumpOptimizer:
             and np.isfinite(result.objective_value)
         ):
             schedule = self._derive_hold_schedule(
-                np.asarray(result.power_schedule), prices, temp_min_bounds
+                np.asarray(result.power_schedule), prices, temp_min_bounds, asked_targets
             )
             if schedule is not None:
                 valve_targets = schedule
@@ -4648,7 +4677,7 @@ class HeatPumpOptimizer:
                                   result.objective_value, candidate.objective_value)
                     result = candidate
                 else:
-                    valve_targets = None
+                    valve_targets = asked_targets
 
         if repair_caps is not None:
             result = self._repair_throttled_buffer_caps(
@@ -4669,7 +4698,7 @@ class HeatPumpOptimizer:
 
         room_gaps = self._publish_breach_reports(
             result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
-            temp_min_bounds, off_steps, limits.quiet_actions,
+            floor_raise.unasked, off_steps, limits.quiet_actions,
         )
         tank_gaps = None if self._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
             self._dhw_requirement, result.dhw_temp_trajectory)
@@ -4748,8 +4777,8 @@ class HeatPumpOptimizer:
         """The comfort target the stored heat and the reference are held to: the
         house's, or with zone groups each group's own."""
         if not self.model.params.nzone_active:
-            return self.config.target_temp
-        return tuple(own.target_temp for own in zone_configs(self.config))
+            return self.config.lasting_target()
+        return tuple(own.lasting_target() for own in zone_configs(self.config))
 
     def _build_comfort_bounds(
         self,
@@ -4935,6 +4964,7 @@ class HeatPumpOptimizer:
         power: np.ndarray,
         prices: np.ndarray,
         temp_min_bounds: np.ndarray,
+        asked_targets: np.ndarray | None = None,
     ) -> np.ndarray | None:
         """A candidate valve-target schedule: hold between charging and peak.
 
@@ -4989,7 +5019,7 @@ class HeatPumpOptimizer:
 
         params = self.model.params
         default_target = params.mixing_valve_target or params.comfort_ceiling
-        targets = np.full(n, float(default_target))
+        targets = np.full(n, float(default_target)) if asked_targets is None else asked_targets.copy()
         floors = np.asarray(temp_min_bounds, dtype=float)
         if floors.ndim > 1:
             floors = floors.max(axis=0)
@@ -5576,7 +5606,7 @@ class HeatPumpOptimizer:
 
     def _settlement_caps(
         self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
-        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None,
+        humidity: np.ndarray | None = None, room_heat_kw: np.ndarray | None = None, target: Target | None = None,
     ) -> dict[str, float]:
         """Temperatures above which stored heat is worth nothing.
 
@@ -5593,7 +5623,7 @@ class HeatPumpOptimizer:
             tuple(float(np.mean(column)) for column in np.asarray(room_heat_kw, dtype=float).T)
             if room_heat_kw is not None and len(room_heat_kw) else None
         )
-        caps = zone_caps(p, self.target, out_mean, room_means)
+        caps = zone_caps(p, self.target if target is None else target, out_mean, room_means)
         slab_cap = max((caps[z.slab] for z in zone_table(p) if z.slab is not None), default=max(caps.values()))
         # The buffer tank needs its own ceiling, and it is much higher than the
         # slab's.
@@ -5923,6 +5953,9 @@ class HeatPumpOptimizer:
         held_over = self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
             caps=None, humidity=h.humidity, source_price=source_price)
+        if self.config.asked:  # the thermostat starts where it was asked to stand, and so does what its heat is worth
+            caps = self._settlement_caps(h.outdoor_temps, humidity=h.humidity, room_heat_kw=h.room_heat_kw,
+                                         target=warmer_target(self.target, _baseline_target(reference_targets, 0, self.target)))
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
             caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
