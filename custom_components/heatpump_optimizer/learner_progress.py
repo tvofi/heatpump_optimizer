@@ -285,11 +285,13 @@ def _split_rows(
 ) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
     """The row of every zone in ``splits``, and what holds its ratio back; off where the house has no such zone or reads it nowhere."""
     air, sensed = dict(zip(split_keys(params), zone_temperatures(params, state)[0][1:].tolist())), {z.zone_id for z in split_zones(params, config)}
+    # A group no thermometer reads says so itself: where none has one, the learner looks no further and holds nothing back.
+    bare = {key: f"no_sensor:{key}" for key in air if key not in sensed and key != LOWER}
     return {
         name: (LearnerInputs(
             key in sensed, count, None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
             _loss_wait(state, air[key]) if key in air else None, rates[name]), (why, None) if why else None)
-        for key, (count, why) in splits.items() for name in (_split_row(key),)}
+        for key, (count, held) in splits.items() for name, why in ((_split_row(key), bare.get(key, held)),)}
 
 
 def learner_progress_view(

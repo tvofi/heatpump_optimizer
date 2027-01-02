@@ -19965,7 +19965,12 @@ def _r13_one_engine_pins() -> dict[str, bool]:
         "the written flow's limit: a zone's slab behind the valve alone asks for the floor-heating one": [
             vs._written_flow_cap(p) for p in (kinds["radiators/radiators"], kinds["radiators/floor"], groups, replace(groups, zone_groups=groups.zone_groups[1:]),
                                               replace(groups, zone_groups=tuple(replace(g, bypasses_valve=g.emitter_kind == "slab") for g in groups.zone_groups)))] == [
-            55.0, 45.0, 45.0, 55.0, 55.0],
+            55.0, 45.0, 45.0, 55.0, 55.0] and [vs._written_flow_cap(replace(groups, zone_groups=groups.zone_groups[1:], **told)) for told in (
+                {"lower_floor_emitter": "floor"}, {"upper_floor_emitter": "floor"}, {"lower_floor_emitter": "radiators"})] == [45.0, 45.0, 55.0],
+        "learner rows: a group without a thermometer says so itself, one with it what holds it back, the lower floor nothing": [
+            {name: None if why is None else why[0] for name, (_inputs, why) in lp._split_rows(at, p, SimpleNamespace(lower_floor_temp_entity=None), told, {name: None for name in ("lower", "zone_b")}).items()}
+            for p, told in ((replace(groups, zone_groups=(groups.zone_groups[0], zg.ZoneGroupSpec("b", "b"))), {"b": (0, None)}), (groups, {"b": (0, "unread:b")}),
+                            (floors, {zl.LOWER: (0, None)}))] == [{"zone_b": "no_sensor:b"}, {"zone_b": "unread:b"}, {"lower": None}],
         "battery, tank memory and set-points: zone groups beside two floors run as groups": (
             view == [[("house", 5.0)], [("upper_floor", 3.0), ("lower_floor", 8.0)], [("house", one.room_thermal_mass)]]
             and stand == ["assumed", "assumed", None, None] and setpoints == [0, 2, 0]),

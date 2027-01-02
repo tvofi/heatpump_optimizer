@@ -161,6 +161,11 @@ def zone_entries(p: ThermalParameters) -> Told:
     return tuple([listed.get(zone) or (Emitter(kind),) for zone, kind in zip(zone_ids(p.two_zone_enabled), kinds)])
 
 
+def names_floor_heating(p: ThermalParameters) -> bool:
+    """Whether the house itself was told of floor heating, by a floor's answer or in its list of emitters, whatever its zone groups say."""
+    return EMITTER_FLOOR in (p.upper_floor_emitter, p.lower_floor_emitter, *(one.kind for _zone, entries in p.zone_emitters for one in entries))
+
+
 def _form_places(two_zone: bool) -> dict[str, str]:
     """The floor the form names each zone by: one zone is the lower floor's answer, as for its one kind."""
     return dict(zip(zone_ids(two_zone), ("upper", "lower") if two_zone else ("lower",)))

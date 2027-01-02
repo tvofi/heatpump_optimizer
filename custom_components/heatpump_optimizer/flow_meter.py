@@ -218,7 +218,7 @@ def read_house_heat_kw(reader: Any, config: Any, cooling: bool = False) -> float
 def house_probe_suggestions(config: Any) -> dict[str, Any]:
     """The house probe slots' pre-fill from entities already on the same water.
 
-    Behind a valve: the valve outlet, and on one zone the floor return. A
+    Behind a valve: the valve outlet, and where there is one zone the floor return. A
     probed buffer without a valve: its probe for the supply. Otherwise the
     pump's own probes, the house's water on a direct plant. A suggestion is
     rendered, never written (:func:`house_meter_page`).
@@ -229,7 +229,7 @@ def house_probe_suggestions(config: Any) -> dict[str, Any]:
     apart = waters_apart(cfg, params)
     if mixing_valve.is_throttling(params.mixing_valve_mode):
         return {supply: cfg.get(const.CONF_VALVE_OUTLET_TEMP_ENTITY),
-                ret: None if params.two_zone_enabled else cfg.get(const.CONF_FLOOR_RETURN_TEMP_ENTITY)}
+                ret: None if params.several_zones else cfg.get(const.CONF_FLOOR_RETURN_TEMP_ENTITY)}
     return {supply: cfg.get(const.CONF_BUFFER_TANK_TEMP_ENTITY if apart.supply else const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY),
             ret: None if apart.ret else cfg.get(const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
 

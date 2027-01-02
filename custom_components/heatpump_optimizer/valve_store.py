@@ -25,7 +25,7 @@ from .const import (
     TOPOLOGY_TWO_TANK_4WAY, WOOD_TANK_MAX_TEMP, WOOD_TANK_MIN_MARGIN,
 )
 from .emitters import (
-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
+    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, names_floor_heating, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -1000,8 +1000,10 @@ def _bent_flows(
 
 
 def _written_flow_cap(p: ThermalParameters) -> float:
-    """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise."""
-    has_floor = any(zone.emitter_kind == "slab" and not zone.bypasses_valve for zone in p.zones)
+    """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise.
+    Floor heating the house was told of and no zone group names may stand behind it too."""
+    around = [zone.bypasses_valve for zone in p.zones if zone.emitter_kind == "slab"]
+    has_floor = not all(around) if around else p.nzone_active and names_floor_heating(p)
     cap = FLOOR_FLOW_MAX_C if has_floor else RADIATOR_FLOW_MAX_C
     return min(cap, p.pump_max_outlet_c or cap)
 

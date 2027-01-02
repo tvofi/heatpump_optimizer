@@ -17021,9 +17021,10 @@ _oz_floors = {name: _oz_tm.ThermalParameters(two_zone_enabled=True, mixing_valve
 _oz_around = _oz_heated("direct", "slab")
 _oz_around = replace(_oz_around, zone_groups=(_oz_around.zone_groups[0], replace(_oz_around.zone_groups[1], bypasses_valve=True)))
 _oz_caps = {name: _oz_vs._written_flow_cap(p) for name, p in {
-    "radiator groups": _oz_heated("direct", "direct"), "a slab among them": _oz_heated("direct", "slab"), "a slab around the valve": _oz_around, **_oz_floors}.items()}
+    "radiator groups": _oz_heated("direct", "direct"), "a floor the house named and no zone does": _oz_heated("direct", "direct", lower_floor_emitter="floor"),
+    "one in its list": _oz_heated("direct", "direct", zone_emitters=(("house", (_oz_em.Emitter("radiators"), _oz_em.Emitter("floor"))),)), "a slab among them": _oz_heated("direct", "slab"), "a slab around the valve": _oz_around, **_oz_floors}.items()}
 R.check("the written flow is held to the floor-heating limit only where a zone's floor heating stands behind the valve, in groups as on floors",
-        _oz_caps == {"radiator groups": 55.0, "a slab among them": 45.0, "a slab around the valve": 55.0, "radiators": 55.0, "a floor": 45.0}, f"{_oz_caps}")
+        _oz_caps == {"radiator groups": 55.0, "a floor the house named and no zone does": 45.0, "one in its list": 45.0, "a slab among them": 45.0, "a slab around the valve": 55.0, "radiators": 55.0, "a floor": 45.0}, f"{_oz_caps}")
 
 
 def _oz_day(outdoor, p):
@@ -17040,6 +17041,21 @@ _oz_days = {name: [t for t in range(8, 21) if _oz_day(float(t), p) == "little_to
     "one zone on a slab": _oz_tm.ThermalParameters(room_thermal_mass=6.0, slab_thermal_mass=12.0, lower_floor_emitter="floor", **_oz_same)}.items()}
 R.check("a first day has little to heat from the same outdoor temperature on in zone groups as in one zone of their masses, slabs or none",
         _oz_days["radiator groups"] == _oz_days["one zone, radiators"] > _oz_days["groups on slabs"] == _oz_days["one zone on a slab"], f"{_oz_days}")
+
+# The real learner's own record, in a house none of whose later groups has a thermometer: the row says why it is off.
+_oz_bare = _oz_tm.ThermalParameters(zone_groups=tuple(_oz_zg.ZoneGroupSpec(f"g{k}", f"g{k}") for k in range(2)))
+_oz_unread = _oz_lp.learner_progress_view(_oz_tm.ThermalState(zone_temperatures=(21.0, 20.0)), _oz_bare, SimpleNamespace(
+    lower_floor_temp_entity=None, solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
+    [], datetime(2026, 1, 3, tzinfo=UTC), (400, 0, 0), {}, {"g1": (0, None)})["zone_g1"]
+R.check("where no zone group has a thermometer of its own, and so nothing is held back, each still says why it is off",
+        (_oz_unread["phase"], _oz_unread["waiting_for"]) == ("off", "no_sensor:g1"), f"{_oz_unread}")
+
+from heatpump_optimizer import flow_meter as _oz_fm  # noqa: E402
+
+_oz_ret = [_oz_fm.house_probe_suggestions({"mixing_valve_mode": "manual", "floor_return_temp_entity": "sensor.ret", **more}).get("house_return_temp_entity") for more in (
+    {}, {"two_zone_mode": "on"}, {"zone_groups": _oz_zg.serialize_zone_groups(_oz_groups)})]
+R.check("the floor's return is offered as the house's in a house of one zone alone: two floors and zone groups mix more water into it",
+        _oz_ret == ["sensor.ret", None, None], f"{_oz_ret}")
 
 # The hot-water trajectory reads the weather it is given, and copies none of it.
 class _OzWeather(np.ndarray):
