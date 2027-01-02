@@ -1,0 +1,19 @@
+MUTANT rename-while-old-stands: KILLED by 2: #5244: the value the old silent switch had goes to the old one, and never to its replacement  [('off', 'off', 'on')] (4 s)
+MUTANT null: survives (4 s)
+MUTANT follow-keeps-old-registry-id: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'the o
+MUTANT unload-no-second-timer: KILLED by 1: #5239: with the integration disabled an entity that is still away after five minutes is tried again after five more, and th (4
+MUTANT remove-forgets-left: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a remova (4 s)
+MUTANT row-off-waits-for-fault: KILLED by 1: Off gives the mode and the silent switch back at once, though a fault alarm holds the pump; null: while it is on and the op (
+MUTANT slot-restored-any-entity: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{"another (
+MUTANT everyday-with-disinfection: KILLED by 1: Off in the middle of a disinfection cycle gives the tank the everyday set-point, not the cycle's  [60.0] (4 s)
+MUTANT identify-not-left: survives (4 s)
+MUTANT identify-never: KILLED by 2: an entity renamed after an update from v12.0.0, before the plan moved it once, goes back to what it read before that releas (4 s)
+MUTANT identify-not-saved: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'the regi (4 s)
+MUTANT unknown-never-renamed: KILLED by 2: an entity renamed after an update from v12.0.0, before the plan moved it once, goes back to what it read before that releas (4 
+MUTANT unknown-always-renamed: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'nobody k (4
+MUTANT unknown-half-registry: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'nobody k (4 
+MUTANT unknown-half-registry-2: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'nor of o (
+MUTANT hung-not-last: survives (4 s)
+MUTANT hung-first: survives (4 s)
+MUTANT fault-does-not-hold-the-cycle: KILLED by 1: the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person  [{'a la
+MUTANT standdown-faulted-ignored: KILLED by 1: #5241: frequency control that stood down gives the register nothing while a fault alarm holds the pump, and gives it back o
