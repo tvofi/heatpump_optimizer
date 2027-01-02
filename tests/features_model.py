@@ -17058,9 +17058,12 @@ R.check("a scale first read at a clamp goes back to the configured one, and the 
 _cl_lost = _cl_pe.PlanEcho()
 _cl_fed(_cl_lost, [(1.0, 1.0)] * 30 + [(1.0, 0.8)] * 60)
 _cl_top = [_cl_pe.PlanEcho(echo=e) for e in (None, -0.32)]
-R.check("a share that leaves both the place it began at and the one the walk takes it to begins the walk again; a draw at the pump's maximum is no word of either",
-        0.09 < _cl_lost.share - math.log(0.8) < 0.12 and [(w.echoes(1.0, 1.0, 4.0, d, 3.0, _cl_plain), w.rows) for w in _cl_top for d in (2.91, 2.9)] == [(False, 0), (False, 1), (True, 0), (True, 1)],
+R.check("a share that leaves both the place it began at and the one the walk takes it to begins the walk again, on clean means; a draw at the pump's maximum is no word of either",
+        abs(_cl_lost.share - math.log(0.8)) < 1e-12 and _cl_lost.rows < 60 and [(w.echoes(1.0, 1.0, 4.0, d, 3.0, _cl_plain), w.rows) for w in _cl_top for d in (2.91, 2.9)] == [(False, 0), (False, 1), (True, 0), (True, 1)],
         f"{_cl_lost} {_cl_top}")
+_cl_strays = [_cl_pe.PlanEcho(echo=0.0, ratio=0.09, scale=0.0, rows=40, spread=s, reseeded=True) for s in (0.05, 0.04)]
+R.check("a finding stands while its share strays by no more than three standard errors of its own scatter, and a void one lets a clamp send the scale back anew",
+        [(w.echoes(1.0, 1.0, 1.0, math.exp(0.09), 6.0, _cl_plain), w.reseeded) for w in _cl_strays] == [(True, True), (False, False)], f"{_cl_strays}")
 _cl_held = _cl_pe.PlanEcho(rows=30, last=0.0)
 R.check("a held interval, asked at a scale long past, is not another hand's: the scale in force tells",
         not _cl_held.echoes(1.3, 1.0, 2.0, 2.0, 6.0, _cl_plain) and _cl_held.rows == 31 and _cl_held.last == 0.0)
