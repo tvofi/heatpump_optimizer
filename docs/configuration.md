@@ -2151,11 +2151,12 @@ from there; the plan is recalculated straight away. `learners` names which:
 `house_heat_loss_scale`, `lower_floor_loss_ratio`, or both when left empty. The
 comfort weight and the hot-water, COP and defrost learners are left alone. The
 **Learning Reset Heat Loss** button resets both. Replacing, adding or removing a
-temperature sensor a learner is fitted on, or replacing a meter it is fitted on,
+temperature or solar radiation sensor a learner is fitted on (apart from the
+pump's own return water sensor), or replacing a meter it is fitted on,
 resets that learner, because evidence fitted against one sensor says nothing
-about another. Adding or removing a power, heat or electricity meter or a COP
-sensor resets nothing by itself; the house circuit flow sensor counts as a
-temperature sensor does. A sensor that is moved or recalibrated keeps its name
+about another. Adding or removing a power, heat or electricity meter, the water
+flow sensor, the pump's return water sensor or a COP sensor resets nothing by
+itself; the house circuit flow sensor counts as a temperature sensor does. A sensor that is moved or recalibrated keeps its name
 and cannot be noticed: use this service, or the
 button, after moving the indoor or lower floor sensor. One exception: a room heat source keeps its learned
 surface coefficient and decay time when the indoor sensor changes.

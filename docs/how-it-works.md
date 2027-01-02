@@ -1302,14 +1302,16 @@ learner fitted on the old one, because evidence fitted against one sensor says
 nothing about another:
 
 * a temperature sensor or the house circuit flow sensor, also when it is added or removed (indoor, lower floor,
-  outdoor, supply, return, buffer, hot water, wood tank, house loop, or the air around the buffer);
+  outdoor, supply, floor loop return, mixing valve outlet, buffer, hot water, wood tank, house loop, or the air around the buffer);
 * the meter the heat is read from, which the house's heat loss, the radiator strength
-  and the pump's efficiency rest on together: a heat energy, thermal power or flow
-  meter, and without one the power meter and the COP sensor; beside a heat energy
+  and the pump's efficiency rest on together (replacing it resets them; adding or removing it resets nothing):
+  a heat energy meter, a thermal power meter, or the water flow sensor and the pump's return water sensor,
+  and without one the power meter and the COP sensor; beside a heat energy
   meter also the COP sensor or, without one, the electricity meter;
 * the COP sensor or, without one, the electricity the efficiency divides by, for
-  the pump's efficiency;
-* the solar radiation sensor, for the learned solar gain.
+  the pump's efficiency, and the power meter for defrost, frequency and draw
+  (again only when replaced);
+* the solar radiation sensor, for the learned solar gain (also when it is added or removed).
 
 For the supply sensor that includes the learned offset
 between the heat pump's outlet and the tank it charges. A sensor that is only
