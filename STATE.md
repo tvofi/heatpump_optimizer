@@ -3,7 +3,7 @@
 Code: refs/heads/handoff-wip/r13-owner-setup-tests-wip. Worktree: hpo-burst3, /srv/ci/fix/fst.
 Base: handoff-wip/r13-solve-record-wip 50cd7ce74c with handoff-wip/r13-stress-guard-wip 61c318de15 merged in. Nothing was measured on an older base.
 
-## What the setup tests do today (read and measured at the merged base)
+## What the setup tests did before this work (read and measured at the merged base)
 
 CPU seconds below were taken with 30 to 60 runnable processes on 12 cores: they are too high and are taken again on a quiet machine.
 
@@ -21,7 +21,7 @@ CPU seconds below were taken with 30 to 60 runnable processes on 12 cores: they 
 
 One list: the stress guard's `house_kind(params)`, three forms of zones by six stores, less the two that cannot be built: 16 kinds, read off the parameters production made of the settings. It moves from tests/stress.py to tests/profiles.py, beside SOLVE_SHAPES, and both files import it. A hand-made house does not write its kind down; the test derives it. `unswept_kinds` over the hand-made houses must be empty, as it must over the speed sweep: a new kind in the planner is refused in both until a house of it exists.
 
-| kind | speed sweep | work_budgets.json | hand-made today | generated |
+| kind | speed sweep | work_budgets.json | hand-made before | generated |
 |---|---|---|---|---|
 | one zone, no tank | yes | 0 | 14 | 13 |
 | one zone, a tank | yes | 2 | 4 | 14 |
@@ -78,7 +78,39 @@ A the one list and the nine houses. B devices, writes and releases judged. C set
 - The lines NOT COVERED and the wrongly booked time: R13-CHECKS-SAY-RED has them (handoff-wip/r13-checks-say-red-wip).
 
 ## Done
-Base merged (ec6ef7b421). The cut.
 
-## Next
-A, then B.
+- The cut.
+- A, 410c1ec938: one list of kinds (`house_kind` in tests/profiles.py), nine hand-made houses added, 16 of 16 kinds have a house.
+- B, begun, d44c95b8fb (work in progress):
+  - tests/house_devices.py: devices that take the call, change their state and refuse what Home Assistant would refuse. The integration's one-minute ticks and its timers run between two cycles. A judge holds each device against the published plan every minute, and after Off and unload against the state it was found in.
+  - One table of 14 devices in setup_curated.json that the hand-made houses name. Two houses name none: advice only.
+  - Three faults that were the test's own, repaired: the stand-in entry had no runtime, so the release of mode, tank set-point and silent switch returned at once; a step for both duties was judged as if both had to be asked for in the same minute; the score of a house with zone groups was built from two floors, which raised an error with three groups.
+  - The groups' stored day, night and lowest figures are held against the bands they were solved on. Before, every groups house that ran was refused for `zone_bands`.
+
+## What ran for B
+
+16 houses with their devices, without their twins: 13 on the tree before the last three edits (score and bands of the groups, curve rule), 3 on d44c95b8fb. 14 have no fault from the judge, 2 have (Open 1 and 2). `twin_missing` in these rows comes from the probe, which leaves the twin out.
+
+Not run: `setup_outcomes.py --self-test`, the twins, the other houses, any mutation, structure.py, closure.py, any suite or gate. So it is not shown yet that the judge goes red when production is wrong.
+
+## Open, cause not known
+
+1. groups_tank_for_both, 30 minutes from 06:00: the plan heats the rooms only, the mode stands at Heating + DHW and the water set-point at 25 °C, its do-not-heat value. Test or production: not decided.
+2. nv_dhw_power_tariff, 30 minutes from 06:45: curve offset 3.0 where the plan has 5. The peak guard's nudge is 2 K and would fit the number, but taking it off while the published `peak_guard_suppressing` is set did not clear the fault. That allowance is in the judge and no house is known to use it.
+3. nv_room_source_b_instant: nothing was commanded in the cycles run.
+4. The score of the houses with two groups was built from the two floors too. Whether it moves with the repair has not been compared.
+
+## Left
+
+- B: rules for the valve, the stored curve and the compressor frequency; a let-go by unload alone; devices of a kind the forms accept for the generated houses (today `sensor.matrix_*`); a printed line for a device no house commands; self-test arms, one of them a wrong device state the judge must refuse; the mutations.
+- tests/house_devices.py into the lists that name tests/house_plant.py: tests/closure.py 257 and 3987, tests/closures.json, tools/ci/selftest_closures.json, tools/ci/nightly_lanes.json 44, tests/setup_outcomes.py 142, tests/run.sh 584.
+- The bases have moved and are not merged in yet: solve-record 7e852f6f08, stress guard 75133833ce (seen 00:59Z).
+- C to G of the order above. The quiet measurement of the seconds. Everything the handoff asks for.
+
+## Next command
+
+Two probes were still running at 01:36Z on hpo-burst3: stv_store_hybrid_dhw_tank and two_tank_wood_store into /tmp/fst-log/b2.jsonl, groups_store, groups_wood_tank, groups_wood_coil and groups_small_tank into /tmp/fst-log/b3.jsonl, one JSON line for each house. Read those first. Then, for Open 1 and 2:
+
+    cd /srv/ci/fix/fst && /srv/ci/venv-ci/bin/python /tmp/fst-log/run1.py /tmp/fst-log/b4.jsonl groups_tank_for_both nv_dhw_power_tariff
+
+run1.py calls `setup_outcomes.run_curated_house(house, do_twin=False)` for each id named and writes its row. It is not in the repository.
