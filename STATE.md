@@ -1,3 +1,5 @@
-Read to the end at fc364c14c2: off_restore.py, hold_migration.py, pump_slots.py, number_restore.py, circulation.py, heat_curve.py, the arbiter's write, arm and restore functions, the entry's setup, unload and removal, the coordinator's hand-back.
-Run: p2_same_stands.py at the head and at the base.
-Next: the migration from v12.0.0 in Off, in observe and after a crash; a slot moved away and back while its device is silent; a setup that meets the unload's timer; the repair's end; the finder's harnesses at both ends; the null control.
+# State of the live review of R13-SEAM-HOLD-LEDGER
+Read to the end: the whole change of custom_components up to b0f0e2cc51, strings and five translations, README and docs, tools/audit, the budgets, tests/entities.py, finite_boundary.py and guard_pins.py. Of tests/features.py the changed checks, of tests/features_actuation.py the names of the checks removed and added.
+Settled: FOUND.tsv, all 11.
+Still running: nothing.
+Next, once the builder names its frozen head: the delta from b0f0e2cc51, then the last line of RESULT.md.
