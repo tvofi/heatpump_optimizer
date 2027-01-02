@@ -34,9 +34,8 @@ function allWellHtml(plan) {
   const at = (iso) => fmtExpiry(new Date(iso), "time.today");
   const figures = [
     !Array.isArray(a.next_day) ? "" : \`\${word("next_day")} \${fmtNum(a.next_day[0], 1)}\\u2013\${fmtTemp(a.next_day[1])}\`,
-    a.hot_water_ready ? \`\${word("hot_water_ready")} \${at(a.hot_water_ready)}\` : "",
-    a.heating_next === "resting" ? hass.formatEntityAttributeValue(st, "heating_next")
-      : a.heating_next ? \`\${word("heating_next")} \${at(a.heating_next)}\` : "",
+    ...["hot_water_ready", "heating_next"].map((name) => !a[name] ? "" : Number.isNaN(Date.parse(a[name]))
+      ? hass.formatEntityAttributeValue(st, name) : \`\${word(name)} \${at(a[name])}\`),     // a time beside its label, or the word itself
   ].filter(Boolean);
   const tone = HOUSE_TONE[st.state] || "ok";
   const go = because.length || learning ? \` role="button" tabindex="0"\` : "";

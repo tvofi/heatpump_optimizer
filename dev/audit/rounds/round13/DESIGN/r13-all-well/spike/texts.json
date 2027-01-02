@@ -17,7 +17,9 @@
     "next_day": "Next day indoors",
     "hot_water_ready": "Hot water ready",
     "heating_next": "Heating next",
-    "resting": "The heating rests"
+    "resting": "The heating rests",
+    "water_now": "Hot water ready now",
+    "heating_now": "Heating now"
   },
   "sv": {
     "name": "Husets läge",
@@ -37,7 +39,9 @@
     "next_day": "Inomhus nästa dygn",
     "hot_water_ready": "Varmvatten klart",
     "heating_next": "Värmer härnäst",
-    "resting": "Värmen vilar"
+    "resting": "Värmen vilar",
+    "water_now": "Varmvatten klart nu",
+    "heating_now": "Värmer nu"
   },
   "de": {
     "name": "Zustand des Hauses",
@@ -57,7 +61,9 @@
     "next_day": "Innen am nächsten Tag",
     "hot_water_ready": "Warmwasser bereit",
     "heating_next": "Heizt wieder",
-    "resting": "Die Heizung ruht"
+    "resting": "Die Heizung ruht",
+    "water_now": "Warmwasser jetzt bereit",
+    "heating_now": "Heizt jetzt"
   },
   "fi": {
     "name": "Talon tila",
@@ -77,7 +83,9 @@
     "next_day": "Sisällä seuraava vuorokausi",
     "hot_water_ready": "Lämmin vesi valmis",
     "heating_next": "Lämmittää seuraavaksi",
-    "resting": "Lämmitys lepää"
+    "resting": "Lämmitys lepää",
+    "water_now": "Lämmin vesi valmis nyt",
+    "heating_now": "Lämmittää nyt"
   },
   "nb": {
     "name": "Husets tilstand",
@@ -97,7 +105,9 @@
     "next_day": "Inne neste døgn",
     "hot_water_ready": "Varmtvann klart",
     "heating_next": "Varmer neste gang",
-    "resting": "Oppvarmingen hviler"
+    "resting": "Oppvarmingen hviler",
+    "water_now": "Varmtvann klart nå",
+    "heating_now": "Varmer nå"
   },
   "da": {
     "name": "Husets tilstand",
@@ -117,6 +127,8 @@
     "next_day": "Inde næste døgn",
     "hot_water_ready": "Varmt vand klar",
     "heating_next": "Varmer næste gang",
-    "resting": "Opvarmningen hviler"
+    "resting": "Opvarmningen hviler",
+    "water_now": "Varmt vand klar nu",
+    "heating_now": "Varmer nu"
   }
 }

@@ -3,14 +3,28 @@
 usage: PYTHONPATH=.:tests/hastub python3 test_line.py
 """
 import json, pathlib, sys, types
+from datetime import datetime, timedelta, timezone
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[6]
 SRC = (HERE / 'all_well.py').read_text('utf-8')
 ISSUES = json.loads((ROOT / 'custom_components/heatpump_optimizer/strings.json').read_text('utf-8'))['issues']
 TEXTS = json.loads((HERE / 'texts.json').read_text('utf-8'))
-from custom_components.heatpump_optimizer import messages
+from custom_components.heatpump_optimizer import const as K, messages
 
 CALM = {'well', 'learning', 'away', 'room_not_measured', 'off', 'starting'}
+
+
+NOW = datetime(2027, 1, 2, 2, 7, tzinfo=timezone.utc)
+T = [(datetime(2027, 1, 1, 22, tzinfo=timezone.utc) + timedelta(minutes=15 * i)).isoformat() for i in range(192)]
+AT = lambda hours: (datetime(2027, 1, 2, tzinfo=timezone.utc) + timedelta(hours=hours)).isoformat()
+
+
+def payload(tank=lambda h: 50.0, runs=((1, 5), (23, 24)), **kw):
+    """A plan made at 22:00 for two days; the line is read at 02:07."""
+    hour = lambda i: i / 4 - 2
+    return {"mode": "auto", "optimization_status": "optimal", "dhw_enabled": True, "dhw_min_temperature": 45.0, "reading_ok": {"dhw_temperature": True},
+            "horizon": {"t": T, "room": [15.0 if hour(i) < 2 or hour(i) >= 26.25 else 20.0 + (hour(i) == 9) - (hour(i) == 2) for i in range(192)], "dhw_temp": [tank(hour(i)) for i in range(192)]},
+            "space_plan": {"slots": [{"start": AT(a), "end": AT(b)} for a, b in runs]}, **kw}
 
 
 def rules(aw):
@@ -39,6 +53,30 @@ def rules(aw):
     yield 'what cannot be seen is said before what needs a look', say(silent=('x',), notices=up('freq_watchdog')) == 'cannot_see'
     yield 'away and learning are calm and in this order', say(away=True, learned=False) == 'away' and say(learned=False) == 'learning'
     yield 'the cause goes with the state', aw.line(F(notices=up('pump_fault_hold', 'freq_watchdog'))).because == ('pump_fault_hold',) and aw.line(F(silent=('a', 'b'))).because == ('a', 'b')
+    fig = lambda f=F(), **kw: aw.figures(payload(**kw), f, NOW)
+    yield 'the next day is this step to a day on', fig()["next_day"] == [19.0, 21.0]
+    yield 'a room nobody reads gives no figure of it', "next_day" not in fig(F(measured=None)) and "next_day" not in fig(F(measured=False))
+    yield 'a warm tank is ready now, whatever top-ups are planned', fig()["hot_water_ready"] == "now"
+    yield 'a tank that is cold is ready when the plan has it warm', fig(tank=lambda h: 45.0 if h >= 6 else 44.9)["hot_water_ready"] == AT(6)
+    yield 'a tank the plan never warms, none read, none at all: no figure', all("hot_water_ready" not in fig(**kw) for kw in (dict(tank=lambda h: 40.0), dict(reading_ok={}), dict(dhw_enabled=False)))
+    yield 'heating in this hour is now', fig()["heating_next"] == "now"
+    yield 'heating without a pause is now, never resting', fig(runs=((-2, 46),))["heating_next"] == "now"
+    yield 'heating later is its time', fig(runs=((0, 1), (14, 15)))["heating_next"] == AT(14)
+    yield 'no run ahead rests', fig(runs=())["heating_next"] == "resting" == fig(runs=((0, 2),))["heating_next"]
+    yield 'a payload without a planned step says nothing of heating', "heating_next" not in fig(horizon={})
+    yield 'comfort and boost plan no heating', "heating_next" not in fig(F(solving=False))
+    yield 'no figure without a plan in force or a fresh update', fig(F(planned=False)) == {} == fig(F(heard=False))
+    def got(data=None, config=None, **kw):
+        ask = dict(answered=True, limit_minutes=90.0, planned=True, room_c=20.0, unwatched=False) | kw
+        return aw.facts({**payload(), "input_ages_at": NOW - timedelta(minutes=89), **(data or {})}, {K.CONF_POWER_ENTITY: "sensor.p"} if config is None else config, {}, NOW, **ask)
+    yield 'an update counts until the limit of the plan, a failed one does not', got().heard and not got({"input_ages_at": NOW - timedelta(minutes=91)}).heard and not got(answered=False).heard
+    yield 'a house without a meter is learning nothing', not got().learned and got(config={}).learned and got({"house_heat_loss_learned": True}).learned
+    yield 'each silent input once, and the forecast', got({"input_problems": [{"input": "b"}, {"input": "a"}, {"input": "b"}], "weather_forecast_stale_hours": 7.0}).silent == ("a", "b", "weather_entity") and got().silent == ()
+    yield 'the mode says whether a plan is due', got().solving and not got({"mode": "comfort"}).solving and got({"mode": "off"}).off and not got().off
+    yield 'a room is measured, silent or not chosen', (got().measured, got(room_c=None).measured, got(room_c=None, unwatched=True).measured) == (True, False, None)
+    yield 'tried once a solve has run', got().tried and not got({"optimization_status": "not_run"}).tried
+    before = payload(); kept = json.dumps(before); aw.figures(before, F(), NOW); got(before)
+    yield 'reading changes nothing in the payload', json.dumps(before) == kept
     yield 'six languages have every state and no other', len(TEXTS) == 6 and all(set(t['state']) == set(aw.STATES) for t in TEXTS.values())
     yield 'calm and asking are the two halves', CALM | aw.ASKS == set(aw.STATES) and not CALM & aw.ASKS
 
@@ -56,11 +94,17 @@ MUTANTS = (
     ('none = f.solving and not f.planned', 'none = not f.planned'), ('not f.learned', 'False'), ('("away", f.away, ())', '("away", False, ())'),
     ('*by.get("cannot_see", ())', ''), ('("off", f.off, ())', '("off", False, ())'), ('"look" in by', 'False'), ('("no_plan", none,', '("no_plan", False,'),
     ('"cold_unwatched": None', '"cold_unwatched": "look"'), ('"price_feed_stale": "cannot_see"', '"price_feed_stale": None'),
-    ('(("room",) if f.measured is False else ())', '()'), ('"house_cold": "too_cold"', '"house_cold": "look"'), ('"pump_fault_hold": "act_now"', '"pump_fault_hold": "look"'),
+    ('(("room",) if f.measured is False else ())', '()'), ('if f.measured and (rooms', 'if (rooms'), ('now - PLAN_STEP <', 'now <'), ('now + timedelta(hours=24)]', 'now + timedelta(hours=48)]'),
+    ('t if i else "now"', 't'), ('>= data["dhw_min_temperature"]', '> data["dhw_min_temperature"]'), ('data.get("dhw_enabled") and ', ''), ('and (data.get("reading_ok") or {}).get("dhw_temperature")', ''),
+    ('(run["end"]) > now', '(run["start"]) > now'), ('if runs else "resting"', 'if runs else "now"'), ('"now" if runs and datetime.fromisoformat(opens) <= now else opens', 'opens'), ('if f.solving and h', 'if h'), ('if f.solving and h.get("t"):', 'if f.solving:'),
+    ('if not (f.heard and f.planned):', 'if not f.heard:'), ('if not (f.heard and f.planned):', 'if not f.planned:'), ('answered and not late', 'not late'), ('answered and not late', 'answered'),
+    (' or not (meter.measured_power or meter.measured_heat)', ''), ('*forecast),', '),'), ('None if unwatched else', ''), ('data.get("mode") in SOLVING_MODES', 'True'), ('data.get("mode") == MODE_OFF', 'False'), ('"house_cold": "too_cold"', '"house_cold": "look"'), ('"pump_fault_hold": "act_now"', '"pump_fault_hold": "look"'),
 )
 alive = []
 for a, b in MUTANTS:
     if SRC.count(a) != 1: print('no single place for', a, SRC.count(a)); continue
-    if all(ok for _, ok in rules(load(SRC.replace(a, b)))): alive.append((a, b))
+    try: lives = all(ok for _, ok in rules(load(SRC.replace(a, b))))
+    except (KeyError, IndexError, TypeError, ValueError): lives = False      # a figure that is missing is a refusal too
+    if lives: alive.append((a, b))
 print(len(MUTANTS), 'mutants of the prototype, still alive:', alive or 'none')
 sys.exit(bool(bad or alive))

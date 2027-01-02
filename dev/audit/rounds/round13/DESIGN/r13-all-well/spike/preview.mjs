@@ -30,7 +30,7 @@ const day = { next_day: [19.2, 21.1], hot_water_ready: iso(4), heating_next: iso
 const CASES = {
   well: { state: "well", attributes: day },
   summer: { state: "well", attributes: { next_day: [22.4, 24.0], hot_water_ready: iso(4), heating_next: "resting" } },
-  learning: { state: "learning", attributes: day },
+  learning: { state: "learning", attributes: { ...day, hot_water_ready: "now", heating_next: "now" } },
   no_room: { state: "room_not_measured", attributes: { hot_water_ready: day.hot_water_ready, heating_next: day.heating_next } },
   cannot_see: { state: "cannot_see", attributes: { because: [{ input: "outdoor_temp_entity" }, { input: "weather_entity" }] } },
   look: { state: "look", attributes: { because: [{ notice: "dhw_legionella_overdue_never", placeholders: {} }], ...day } },
@@ -44,17 +44,20 @@ async function open({ theme, lang = "en", width, height, scale = 1 }) {
   await ctx.clock.setFixedTime(NOW);
   const page = await ctx.newPage();
   await page.setContent("<!doctype html><html><head></head><body></body></html>");
+  // Home Assistant's own element paints the card's ground from inside; a page rule does not reach into the card's shadow root.
+  await page.evaluate(() => customElements.define("ha-card", class extends HTMLElement { constructor() { super();
+    this.attachShadow({ mode: "open" }).innerHTML = "<style>:host{display:block;background:var(--ha-card-background,var(--card-background-color,white));color:var(--primary-text-color);border-radius:12px}</style><slot></slot>"; } }));
   await page.addScriptTag({ path: CARD });
   await page.evaluate(([css, lang, t, issues, dark]) => {
     const st = document.createElement("style");
     st.textContent = `html{${css};background:var(--primary-background-color)}body{margin:0;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}` +
-      `heatpump-optimizer-card{display:block}ha-card{display:block;background:var(--card-background-color);border-radius:12px;padding:12px}`;
+      `heatpump-optimizer-card{display:block}`;
     document.head.appendChild(st);
     window.hassFor = (states) => ({ language: lang, locale: { language: lang }, themes: { darkMode: dark }, states, user: { is_admin: true },
       loadBackendTranslation: async () => {},
       formatEntityState: (s) => t.state[s.state] || s.state,
       formatEntityAttributeName: (s, a) => t[a],
-      formatEntityAttributeValue: (s, a) => s.attributes[a] === "resting" ? t.resting : String(s.attributes[a]),
+      formatEntityAttributeValue: (s, a) => s.attributes[a] === "resting" ? t.resting : s.attributes[a] === "now" ? t[a === "heating_next" ? "heating_now" : "water_now"] : String(s.attributes[a]),
       localize: (k, v) => { const m = k.match(/issues\.(.+)\.title$/); return m && issues[m[1]] ? issues[m[1]].title.replace(/\{(\w+)\}/g, (_, n) => (v || {})[n] ?? "") : ""; } });
     window.mount = (box, states, config = {}) => {
       const card = document.createElement("heatpump-optimizer-card");
@@ -92,11 +95,11 @@ for (const theme of ["light", "dark"]) for (const width of [320, 390, 900]) {
     const ratio = (x, y) => { const [a, b] = [lum(rgb(x)), lum(rgb(y))].sort((m, n) => n - m); return (a + 0.05) / (b + 0.05); };
     const bg = getComputedStyle(q("ha-card")).backgroundColor, css = (s) => getComputedStyle(q(s)).color;
     const out = { key, text: ratio(css(".aw-line"), bg), why: q(".aw-why") ? ratio(css(".aw-why"), bg) : 99, mark: ratio(css(".all-well svg"), bg),
-      above: box(".all-well").top - box(".header").bottom, below: box(".tiles").top - box(".all-well").bottom,
+      above: box(".aw-line").top - Math.max(...[...q(".header").children].map((e) => e.getBoundingClientRect().bottom)), below: box(".tiles").top - box(".aw-text").bottom,
       saving: box(".hl-savings").width / box(".hl-stats").width, score: !!q('[data-stat="score"]'), pill: q(".status-pill") ? q(".status-pill").dataset.status : null };
     c.remove(); return out; }), [Object.keys(CASES).map((k) => [k, statesOf(k)])]);
   const low = (k) => Math.min(...rows.map((r) => r[k])).toFixed(1);
-  console.log(`line ${theme} ${width}: contrast text ${low("text")}, cause ${low("why")}, mark ${low("mark")} | gap above ${low("above")}, below ${low("below")} px | saving's share of the row ${low("saving")}`
+  console.log(`line ${theme} ${width}: contrast text ${low("text")}, cause ${low("why")}, mark ${low("mark")} | text to the header above ${low("above")}, to the figures below ${low("below")} px | saving's share of the row ${low("saving")}`
     + ` | score on the front ${rows.some((r) => r.score)} | pill ${[...new Set(rows.map((r) => r.pill))].join(",")}`); await ctx.close();
 }
 // 2. the desktop, and the dialog's Health page with the score

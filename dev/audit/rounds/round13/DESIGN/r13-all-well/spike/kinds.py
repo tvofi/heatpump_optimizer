@@ -3,11 +3,13 @@
 usage: PYTHONPATH=.:tests/hastub:<this folder> python3 kinds.py
 """
 import itertools, json, pathlib, sys
+from datetime import datetime, timezone
 import all_well as aw
 from custom_components.heatpump_optimizer import const as K, messages, notifier
 from custom_components.heatpump_optimizer.entry_config import EntryConfig
 from custom_components.heatpump_optimizer.thermal_model import probe_install
 
+NOW = datetime(2027, 1, 2, tzinfo=timezone.utc)
 ROOT = pathlib.Path(__file__).resolve().parents[7]
 COMP = ROOT / 'custom_components' / 'heatpump_optimizer'
 texts = json.loads((pathlib.Path(__file__).parent / 'texts.json').read_text('utf-8'))
@@ -70,13 +72,10 @@ print(len(KINDS), 'kinds,', cases, 'healthy cases; that ask something of the own
 print('== 4. the six recorded payloads of the gate: what the line reads from each, the plan given and not given')
 for p in sorted((ROOT / 'tests' / 'golden').glob('coord_*.json')):
     d = json.loads(p.read_text('utf-8'))['data']
-    silent = tuple(sorted({q.get('key') or q.get('input') or '?' for q in d.get('input_problems') or []}))
-    weather = ('weather_entity',) if d.get('weather_forecast_stale_hours') is not None else ()
-    kw = dict(solving=d['mode'] in K.SOLVING_MODES, off=d['mode'] == 'off', silent=silent + weather, away=bool(d.get('away_active')),
-              measured=True if d.get('indoor_temperature') is not None else None,
-              learned=bool(d.get('house_heat_loss_learned')))
-    print(f'{p.stem:28s} mode {d["mode"]:8s} silent {silent + weather}',
-          '| no plan, not tried:', aw.line(aw.Facts(planned=False, tried=False, **kw)).state, '| a plan:', aw.line(aw.Facts(**kw)).state)
+    d['input_ages_at'] = None; kept = json.dumps(d)
+    got = [aw.facts(d, {K.CONF_POWER_ENTITY: 'sensor.p'}, {}, NOW, answered=True, limit_minutes=90.0, planned=p_, room_c=d.get('indoor_temperature'), unwatched=False) for p_ in (False, True)]
+    print(f'{p.stem:28s} mode {d["mode"]:8s} silent {got[0].silent}', '| no plan, not tried:', aw.line(got[0]).state, '| a plan:', aw.line(got[1]).state,
+          '| figures', aw.figures(d, got[1], NOW), '| payload untouched', json.dumps(d) == kept)
 
 print('== 5. all facts together: every state is reached, and "well" only when nothing asks')
 seen, wrong, n = set(), 0, 0
