@@ -255,7 +255,7 @@ def loaded(raw: Any) -> Ring:
             ring.cells[name] = array("i", [NONE if v is None else v for v in cells])
         elif name == "lap":  # no row has a time
             return Ring()
-    if isinstance(last, int) and last >= 0:
+    if type(last) is int and last >= 0:  # a bool is an int too
         ring.last, ring.open = last, {last} if ring.has(last) else set()
         ring.tally = (last, _tally(doc.get("tally"), ring.codes))
     return ring
@@ -273,15 +273,16 @@ def _tally(text: Any, codes: list[str]) -> dict[Codes, float]:
 _RECORDS: WeakKeyDictionary[Any, DayRecord] = WeakKeyDictionary()
 
 
-def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
-    return QuarantiningStore(hass, DAY_RECORD_STORE_VERSION, f"{DOMAIN}_{entry_id}_day_record")
+def _new_record(hass: HomeAssistant, entry_id: str) -> DayRecord:
+    """An empty record over the entry's store."""
+    return DayRecord(QuarantiningStore(hass, DAY_RECORD_STORE_VERSION, f"{DOMAIN}_{entry_id}_day_record"))
 
 
 def record_of(coord: Any) -> DayRecord:
     """The coordinator's record, made on first use."""
     rec = _RECORDS.get(coord)
     if rec is None:
-        rec = _RECORDS[coord] = DayRecord(_store(coord.hass, coord.entry.entry_id))
+        rec = _RECORDS[coord] = _new_record(coord.hass, coord.entry.entry_id)
 
         async def _stop(_event: Any) -> None:
             await async_flush(coord)
@@ -306,8 +307,9 @@ async def _load(rec: DayRecord) -> None:
     try:
         ring = loaded(await rec.store.async_load())
     except Exception as err:  # noqa: BLE001 - an unreadable record is read again next cycle
-        _LOGGER.debug("Could not load the day record: %s", err)
+        log_held(rec.store, "load_the_day_record", True, "Could not read the day record, and no save is made until it reads: %s", err)
         return
+    log_held(rec.store, "load_the_day_record", False)
     if not rec.loaded:  # an overlapping read may have landed first and hold a newer row
         rec.ring, rec.loaded, rec.saved_at = ring, True, ring.last
 
@@ -340,6 +342,6 @@ async def async_flush(coord: Any) -> None:
 async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     """``async_remove_entry``: the record tells when someone was home, so it goes with the entry."""
     try:
-        await _store(hass, entry_id).async_remove()
+        await _new_record(hass, entry_id).store.async_remove()
     except Exception as err:  # noqa: BLE001 - a removal goes through whatever the disk does
         _LOGGER.warning("Could not delete the day record of a removed entry: %s", err)

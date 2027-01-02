@@ -465,6 +465,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     restore_mod = await _async_lazy(hass, "off_restore")
     await restore_mod.async_expire(hass, entry)
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
-    for module in (restore_mod, await _async_lazy(hass, "day_record")):
-        await module.async_forget(hass, entry.entry_id)
+    await restore_mod.async_forget(hass, entry.entry_id)
+    await (await _async_lazy(hass, "day_record")).async_forget(hass, entry.entry_id)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)

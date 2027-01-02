@@ -15937,7 +15937,7 @@ def _ss_rooms_of(hass):
 
 def _ss_days_of(hass):
     async def make(entry_id, settle=True):
-        return _ss_day_record.DayRecord(_ss_day_record._store(hass, entry_id))
+        return _ss_day_record._new_record(hass, entry_id)
     return make
 
 
