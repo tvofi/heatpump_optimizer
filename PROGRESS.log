@@ -3,3 +3,4 @@
 1798863453 CKPT harness at both ends read; probes next snapshot 098b7ca21586
 1798863597 HB waits for done-mut1
 1798863922 HB alive
+1798864043 HB waits for done-mut2
