@@ -2,7 +2,7 @@ notice	comes	goes	a saved setting (reload)	a restart	true in which house	text a 
 accuracy_drift	the model's error alarm trips	alarm released or model restored	stays	stays; handed to a second house by the update it stands for good after one more start before the first whole cycle: N13	every house that learns	yes; names the service, the sensor and the card's tab
 accuracy_drift_rolled_back	with the automatic roll-back	alarm released	stays	stays	same	yes
 cop_degradation, _no_cost	the efficiency watch trips	watch released	stays	stays; handed to a second house by the update it stands for good after one more start before the first whole cycle: N13	power and heat measured; hot-water runs are not fed to it	yes
-freq_watchdog	three diverging ticks in control	mode not control or entity removed (not run again since the judging at load went)	stays	stays; handed to a second house by the update it stands for good after one more start before the first whole cycle: N13	frequency entity set	yes; says how to turn it on again
+freq_watchdog	three diverging ticks in control	mode not control or entity removed, after a restart too: the latch is stored	stays	stays; handed to a second house by the update it stands for good after one more start before the first whole cycle: N13	frequency entity set	yes; says how to turn it on again
 solve_failures	third failed solve in a row	next plan that lands	stays	stays	any; in Off it stays until the optimizer solves again	yes; {last_success} is an ISO time with offset
 solve_worker_fallback	once per cause	a solve through the separate process	stays	stays	any; in Off as above	yes
 solve_shortened	48 shortened plans in a row	first full plan	stays	again after 48 more, hours later	slow computers	yes

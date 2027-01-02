@@ -2,11 +2,12 @@ INCOMPLETE
 Live review of r13-seam-notices. Newest head read: 52fecf952d; its production is that of 54921e2a64, where the last runs were made. Merge base 33fe6194ce. No `Fix done:`, so no verdict.
 
 Findings (FOUND.tsv has times, commands and how each was closed)
-- N13 open, blocking, new with 54921e2a64: `issues.settle` (issues.py:262) judges what the update handed over only while `_HANDED` (issues.py:52, in memory) names it, at the end of a whole cycle. Two pumps updated from v12.0.0 with `accuracy_drift`, `cop_degradation` and `freq_watchdog` raised: if Home Assistant starts once more before the second pump's first whole cycle has ended, that well house shows all three on days 0, 1, 7 and 30; with one start, none (p_adopt5.py). At 123b499378 the same two starts leave none (my run).
-- N1 to N12 settled, each by my own run at the head FOUND.tsv names. Run again on the rework (54921e2a64) and still right: N4, N10, N11, N12 and the first case of N8.
+- N13 open, blocking, new with 54921e2a64: `issues.settle` (issues.py:262) judges what the update handed over only while `_HANDED` (issues.py:52, in memory) names it, at the end of a whole cycle. Two pumps updated from v12.0.0 with `accuracy_drift`, `cop_degradation` and `freq_watchdog` raised: if Home Assistant starts once more before the second pump's first whole cycle has ended, that well house shows all three on days 0, 1, 7 and 30; with one start, none (p_adopt5.py). Sent to the builder at 01:41Z. At 123b499378 the same two starts leave none (my run).
+- N1 to N12 settled, each by my own run at the head FOUND.tsv names. Run again on the rework (54921e2a64) and still right: N4, N8, N10, N11, N12. Not run again on it: N1, N2, N3, N5, N6, N7, N9.
 - tests/structure.py refused 01a849b88d (two functions without a seam, six budgets over); it passes at 54921e2a64 with no budget above the merge base.
 - Note, tests: the group's own tests do not see the call of `issues.adopt` at set-up or of `issues.withdraw` at a removal left out, nor N12's repair undone; the other six are in FOUND.tsv, T1. The rest of the suite was not run against them.
 - Note, text: fi.json:2965, 'Aseta pumpuksi {target} °C' says 'set as the pump'.
+- Note: `solve_failures` and `solve_worker_fallback` handed to a second house stay while that house is Off, and go when it solves (p_adopt3.py).
 - Note: four places write past `set_issue` (legionella.py for a lost switch, pump_arbiter, store.py, the hand-over); harmless, the registry is what is read.
 
 What the message path (design da1a06c1d66e) needs
@@ -19,6 +20,6 @@ What the message path (design da1a06c1d66e) needs
 Every notice: NOTICES.tsv (comes, goes, reload, restart, house, text), 32 rows for all ids. All six languages read whole.
 
 Followed to the end and found right
-price_feed_stale; solve_worker_fallback; solve_failures where the optimizer solves; the stored-configuration notices; plan_below_*; pump_fault_hold over a reload; withdraw at a removal; a light, failed or released cycle clears nothing; adopt runs before the coordinator; a disabled entry; the ignored mark over a reload and at the update; floor_return_silent over reloads and restarts in the message path; the finder's harness: three deletes are left, all its own calls and none an unload's.
+price_feed_stale; solve_worker_fallback; solve_failures where the optimizer solves; the stored-configuration notices; plan_below_*; pump_fault_hold over a reload; withdraw at a removal; a light, failed or released cycle clears nothing; adopt runs before the coordinator; a disabled entry; an entry's own freq_watchdog after a restart (the latch is stored and the tick clears it, coordinator.py:7642, read); the ignored mark over a reload and at the update; floor_return_silent over reloads and restarts in the message path; the finder's harness: three deletes are left, all its own calls and none an unload's.
 
-Left: N13; N1, N2, N3, N5, N6, N7, N9 and the rest of N8 run again on the reworked code; not probed there: an entry's own `freq_watchdog` after a change to observe, its own `accuracy_drift` after the release, `accuracy_drift_rolled_back` in the update's own run; scoped gate, mutation table, closures and the verdict once `Fix done:` names a head.
+Left: N13; N1, N2, N3, N5, N6, N7, N9 run again on the reworked code; `accuracy_drift_rolled_back` in the update's own run, not probed; the scoped gate, the mutation table, the closures and the verdict, once `Fix done:` names a head.
