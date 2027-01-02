@@ -525,7 +525,7 @@ def _local_day(now: Any) -> str:
 
 def writes_today(state: dict[str, Any], now: Any) -> int:
     """The record's writes on the local day of ``now``; a record with no count has none."""
-    return int(state.get("count") or 0) if state.get("day") == _local_day(now) else 0
+    return (state.get("count") or 0) if state.get("day") == _local_day(now) else 0
 
 
 def classify(state: dict[str, Any], reading: float, half_step: float, now: Any) -> str:
@@ -704,7 +704,7 @@ def diagnostics(entry: HeatPumpOptimizerConfigEntry, config: Any) -> dict[str, A
         held_record = off_restore.consumer_state(entry, CONSUMER)
         return {
             "written": held_record.get("written"),
-            "misses": int(held_record.get("misses", 0)),
+            "misses": held_record.get("misses") or 0,
             "writes_today": writes_today(held_record, dt_util.utcnow()),
             "writes_per_day": int(config.heat_curve_persistent_writes_per_day),
             "restore": off_restore.diagnostics(entry),

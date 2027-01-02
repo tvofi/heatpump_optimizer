@@ -98,7 +98,7 @@ from homeassistant.core import HassJob, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
 from . import entry_tasks
-from .const import DOMAIN, MODE_OFF, finite_float
+from .const import DOMAIN, MODE_OFF, finite_float, stored_count
 from .inputs import delivers_to, reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
@@ -276,6 +276,11 @@ def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, An
     return QuarantiningStore(hass, OFF_RESTORE_STORE_VERSION, f"{DOMAIN}_{entry_id}_off_restore")
 
 
+#: The figures in a consumer's stored state; one that cannot be read is one never written.
+_STATE_FIGURES: dict[str, Callable[[Any], float | None]] = {
+    "written": finite_float, "previous": finite_float, "count": stored_count, "misses": stored_count}
+
+
 async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> _Held:
     held = _RECORDS.get(entry)
     if held is None:
@@ -291,7 +296,9 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
                 held.deferred = {str(k) for k in deferred}
             state = raw.get("state")
             if isinstance(state, Mapping):
-                held.consumers = {str(k): dict(v) for k, v in state.items() if isinstance(v, Mapping)}
+                held.consumers = {
+                    str(k): {name: _STATE_FIGURES[name](x) if name in _STATE_FIGURES else x for name, x in v.items()}
+                    for k, v in state.items() if isinstance(v, Mapping)}
             held.loaded = True
     return held
 

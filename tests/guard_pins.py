@@ -19875,6 +19875,7 @@ def _r13_number_places_pins() -> dict[str, bool]:
     from heatpump_optimizer import const
     from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
     from heatpump_optimizer.store import _sanitize
+    import json
     NS, nan, inf = SimpleNamespace, float("nan"), float("inf")
     params = thermal_model.ThermalParameters.from_config({})
     model = thermal_model.ThermalModel(params)
@@ -19914,12 +19915,24 @@ def _r13_number_places_pins() -> dict[str, bool]:
         learner.apply_payload({"cooling_rate": value})
         return learner.standby.rate != was
 
-    def matrices(value):
+    def consumer(over):
+        from homeassistant.helpers import storage
+        from heatpump_optimizer import off_restore
+        entry = FakeEntry(entry_id="door")
+        key = f"{const.DOMAIN}_door_off_restore"
+        state = {"entity_id": "number.curve", "day": "2026-01-10", "written": 30, "previous": 29.5, "count": 2, "misses": 1, **over}
+        with mock.patch.dict(storage._DISK, {key: json.dumps({"armed": {}, "state": {"heat_curve": state}})}):
+            asyncio.run(off_restore._armed_record(FakeHass(), entry))
+        held = off_restore.consumer_state(entry, "heat_curve")
+        return [held[name] for name in ("entity_id", "written", "previous", "count", "misses")]
+
+    def matrices(value, leaf="precision"):
         spec = emitter_learning.zone_specs(params)[0]
         learner = emitter_learning.EmitterLearner()
         emitter_learning._load_learner(learner, {
             "zones": {spec.zone_id: {"fingerprint": list(spec.ua_fingerprint), "count": 5}},
-            "precision": [[value]], "rhs": [1.0], "prior_scales": [1.0], "pump_off_confirmed": True, "count": 5}, params)
+            "precision": [[value if leaf == "precision" else 1.0]], "rhs": [value if leaf == "rhs" else 1.0],
+            "prior_scales": [value if leaf == "prior_scales" else 1.0], "pump_off_confirmed": True, "count": 5}, params)
         return learner.count
 
     def derate(ratio=0.85, outdoor=1.0):
@@ -19998,6 +20011,10 @@ def _r13_number_places_pins() -> dict[str, bool]:
         "emitter evidence: no seed": (
             lambda v: emitter_learning.seed_scales_from_evidence({"position": v}, params) is not None, number_bad, False, 0.5, True),
         "emitter matrices: the learner starts afresh (D1-s3-76)": (matrices, (*typed_bad, False), 0, 2.0, 5),
+        "emitter right-hand side: the same": (lambda v: matrices(v, "rhs"), (*typed_bad, False), 0, 2.0, 5),
+        "emitter prior: the same": (lambda v: matrices(v, "prior_scales"), (*typed_bad, False), 0, 2.0, 5),
+        "a heat curve's stored figure: never written": (
+            lambda v: consumer({"written": v, "previous": v, "count": v, "misses": v}), ("x", "nan", "1e400", True, None), ["number.curve"] + [None] * 4, 3, ["number.curve", 3.0, 3.0, 3, 3]),
         "numeric entity: not numeric": (input_state, [v for v in number_bad if v is not None], (None, True), "4", (4.0, False)),
         "scenario form: an error": (lambda v: scenario_offer._finite_field({}, {"x": v}, "x"), number_bad, None, "2", 2.0),
         "thermal mass: the floor": (mass("room_thermal_mass"), number_bad, thermal_model.THERMAL_MASS_FLOOR, 9, 9.0),
