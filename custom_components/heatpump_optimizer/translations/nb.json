@@ -523,6 +523,9 @@
     "set_thermal_params_house_field_two_zone": {
       "message": "{field} gjelder bare for en modell med én sone; denne installasjonen kjører to soner. Sett upper_floor_thermal_mass og lower_floor_thermal_mass på denne handlingen, og hver sones varmetap på alternativenes side Tosonemodell."
     },
+    "set_thermal_params_house_field_turns_two_zone": {
+      "message": "{field} gjelder bare for en modell med én sone, og en etasjeverdi i samme kall slår på to soner. Utelat etasjenes verdier for å beholde én sone, eller utelat {field}."
+    },
     "set_thermal_params_zone_field_one_zone": {
       "message": "{field} gjelder bare for en modell med to soner; denne installasjonen kjører én sone. Sett house_thermal_mass og house_heat_loss_coefficient på denne handlingen, eller slå på alternativenes side Tosonemodell."
     },

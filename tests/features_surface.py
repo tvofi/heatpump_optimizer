@@ -16118,8 +16118,8 @@ def _st_refused(coord, params):
 
 _st_calls = ({"house_thermal_mass": 9.0}, {"upper_floor_thermal_mass": 9.0}, {"house_thermal_mass": 9.0, "upper_floor_thermal_mass": 9.0}, {"window_area": 9.0})
 _st_zones = [[_st_refused(coord, call) for call in _st_calls] for coord in _st_zone]
-R.check("a call is judged on the zones it leaves: a house figure beside the floor figure that turns two zones on is refused (#5111)",
-        _st_zones == [[None, None, "house_field_two_zone", None], ["house_field_two_zone", None, "house_field_two_zone", None],
+R.check("a call is judged on the zones it leaves: a house figure beside the floor figure that turns two zones on is refused, and told that it does (#5111)",
+        _st_zones == [[None, None, "house_field_turns_two_zone", None], ["house_field_two_zone", None, "house_field_two_zone", None],
                       [None, "zone_field_one_zone", "zone_field_one_zone", None]], str(_st_zones))
 
 

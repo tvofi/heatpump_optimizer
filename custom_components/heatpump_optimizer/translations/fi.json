@@ -523,6 +523,9 @@
     "set_thermal_params_house_field_two_zone": {
       "message": "{field} koskee vain yhden vyöhykkeen mallia; tämä asennus käyttää kahta vyöhykettä. Aseta upper_floor_thermal_mass ja lower_floor_thermal_mass tässä toiminnossa ja kunkin vyöhykkeen lämpöhäviö asetusten Kaksivyöhykemalli-sivulla."
     },
+    "set_thermal_params_house_field_turns_two_zone": {
+      "message": "{field} koskee vain yhden vyöhykkeen mallia, ja kerroksen arvo samassa kutsussa ottaa käyttöön kaksi vyöhykettä. Jätä kerrosten arvot pois, jos haluat pitää yhden vyöhykkeen, tai jätä {field} pois."
+    },
     "set_thermal_params_zone_field_one_zone": {
       "message": "{field} koskee vain kahden vyöhykkeen mallia; tämä asennus käyttää yhtä vyöhykettä. Aseta house_thermal_mass ja house_heat_loss_coefficient tässä toiminnossa tai ota käyttöön asetusten Kaksivyöhykemalli-sivu."
     },

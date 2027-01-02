@@ -638,7 +638,9 @@ def _refuse_unread_zone_fields(targets: list[tuple[str, Any]], params: Mapping[s
         two_zones = two_zone_from_config({**coord.effective_config, **asked})
         if field := next((key for key in (SINGLE_ZONE_HOUSE_FIELDS if two_zones else TWO_ZONE_FIELDS) if key in asked), None):
             raise _invalid_call(
-                "set_thermal_params_house_field_two_zone" if two_zones else "set_thermal_params_zone_field_one_zone",
+                "set_thermal_params_zone_field_one_zone" if not two_zones
+                else "set_thermal_params_house_field_two_zone" if two_zone_from_config(coord.effective_config)
+                else "set_thermal_params_house_field_turns_two_zone",
                 {"field": field})
 
 

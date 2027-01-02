@@ -523,6 +523,9 @@
     "set_thermal_params_house_field_two_zone": {
       "message": "{field} gælder kun for en model med én zone; denne installation kører to zoner. Sæt upper_floor_thermal_mass og lower_floor_thermal_mass på denne handling, og hver zones varmetab på siden Model med to zoner i indstillingerne."
     },
+    "set_thermal_params_house_field_turns_two_zone": {
+      "message": "{field} gælder kun for en model med én zone, og en etageværdi i samme kald slår to zoner til. Udelad etagernes værdier for at beholde én zone, eller udelad {field}."
+    },
     "set_thermal_params_zone_field_one_zone": {
       "message": "{field} gælder kun for en model med to zoner; denne installation kører én zone. Sæt house_thermal_mass og house_heat_loss_coefficient på denne handling, eller slå siden Model med to zoner i indstillingerne til."
     },
