@@ -3,3 +3,4 @@
 1798883783 HB both faults reproduced at 08c114 and closed at 632f6d; suites and mutants running
 1798883795 HB waits for done-mut
 1798883991 HB waits for done-run3
+1798884266 HB waits for done-suite
