@@ -60,7 +60,13 @@
   product/machinery column: on a push run, `tools/ci/gate.py`'s `status` over
   that attempt's jobs (`product <v>, machinery <v>`, each green, red or
   unread); on any other run `unread`, because `status` takes an event class
-  and `pr` or `pr-cc` is not derivable from a cached run row. Limits: a fork's run whose `pull_requests[]` is empty at every run of
+  and `pr` or `pr-cc` is not derivable from a cached run row. When a cached
+  `gate` job entry (or the run's listing at its latest attempt) carries a
+  `GATE-REASON:` line (`reason` or `gate_reason`), `loop_ledger.py` parses it
+  through `gate.parse_reason`: a `waiting:` line is reported as a `pending`
+  (neutral) row excluded from `gate_reds`, while `check:` and `condition:`
+  lines print as `; gate_reason ...` on the red row; a gate-only red with no
+  recorded line prints `; gate_reason gate-only (no GATE-REASON recorded)`. Limits: a fork's run whose `pull_requests[]` is empty at every run of
   its sha reads `unread`; a main red spell already open at the first main run
   in the directory reads `unread` on every row it reaches until a green main
   run is read, because the run that opened it is before the window `produce`

@@ -364,6 +364,8 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
+    outputs:
+      reason: ${{ steps.judge.outputs.reason }}
     steps:
       # Full history: D-2's three-dot diff against origin/<base>.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -386,6 +388,7 @@ jobs:
           fi
       # The API read is the program's last step and this job's (rev3, R3-1).
       - name: Judge this head
+        id: judge
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.prelude.outputs.pr }}

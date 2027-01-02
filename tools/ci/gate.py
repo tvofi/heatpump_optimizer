@@ -55,6 +55,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -448,11 +449,59 @@ def refresh(ctx: dict, get, post) -> tuple[int, list[str]]:
     return rc, log
 
 
-def summary(outcome: str, why: list[str], notes=()) -> None:
+REASON_PREFIX = "GATE-REASON: "
+_CHECK_REASON_RE = re.compile(r"^[A-Za-z0-9._-]+ / .+?: ")
+_DEFERRAL_RE = re.compile(r"^run\(s\) \[[^\]]*\] at this head are still being judged; their gate decides$")
+_NO_SOURCE_RE = re.compile(r"^[A-Za-z0-9._-]+: no run at this head judged base ")
+
+
+def reason_line(outcome: str, why: list[str]) -> str:
+    """One machine-read line for gate's verdict: pass, waiting: <what>, check: <what>, or condition: <what>."""
+    if outcome == "PASS":
+        return f"{REASON_PREFIX}pass"
+    if outcome.startswith("RATE-LIMITED"):
+        reset = next((p for p in outcome.split() if p.startswith("reset_epoch=")), "")
+        return f"{REASON_PREFIX}waiting: rate-limited {reset}".rstrip()
+    first = (why[0] if why else outcome.removeprefix("FAIL ")).replace("\r", " ").replace("\n", " ").strip()
+    if _DEFERRAL_RE.match(first):
+        return f"{REASON_PREFIX}waiting: deferral {first}"
+    if ": PENDING (" in first:
+        return f"{REASON_PREFIX}waiting: pending {first}"
+    if _NO_SOURCE_RE.match(first):
+        return f"{REASON_PREFIX}waiting: no-source {first}"
+    if _CHECK_REASON_RE.match(first):
+        return f"{REASON_PREFIX}check: {first}"
+    return f"{REASON_PREFIX}condition: {first}"
+
+
+def parse_reason(line: str) -> tuple[str, str] | None:
+    """Parse a GATE-REASON line into (kind, detail); kind is pass|waiting|check|condition."""
+    s = (line or "").strip()
+    if not s.startswith(REASON_PREFIX):
+        return None
+    body = s[len(REASON_PREFIX):].strip()
+    if body == "pass":
+        return ("pass", "")
+    kind, sep, detail = body.partition(": ")
+    if sep and kind in ("waiting", "check", "condition") and detail.strip():
+        return (kind, detail.strip())
+    return None
+
+
+def _write_output(env, key: str, value: str) -> None:
+    path = env.get("GITHUB_OUTPUT")
+    if path:
+        clean = value.replace("\r", " ").replace("\n", " ")
+        with open(path, "a") as fh:
+            fh.write(f"{key}={clean}\n")
+
+
+def summary(outcome: str, why: list[str], notes=(), reason: str = "") -> None:
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if path:
+        gr = reason or reason_line(outcome, why)
         with open(path, "a") as fh:
-            fh.write(f"### gate: {outcome.split()[0]}\n\n" + "".join(f"- {w}\n" for w in why)
+            fh.write(f"### gate: {outcome.split()[0]}\n\n{gr}\n\n" + "".join(f"- {w}\n" for w in why)
                      + ("\nNot gating:\n" + "".join(f"- {x}\n" for x in notes) if notes else ""))
 
 
@@ -495,14 +544,23 @@ def main(argv: list[str], get=ghapi.get, post=ghapi.post, env=os.environ) -> int
         outcome, why, notes = judge(ctx, claim, get)
     except ghapi.RateLimited as e:
         outcome, why = f"RATE-LIMITED reset_epoch={e.reset_epoch} {e.path}", [str(e)]
+        reason = reason_line(outcome, why)
         # The annotation is how the sweep tells this red from any other (check-runs/<job>/annotations).
-        print(f"{outcome}\n::error title=RATE-LIMITED::reset_epoch={e.reset_epoch}")
-        summary(outcome, why)
+        print(f"{outcome}\n::error title=RATE-LIMITED::reset_epoch={e.reset_epoch}\n{reason}")
+        _write_output(env, "reason", reason)
+        summary(outcome, why, reason=reason)
         return 3
     except ghapi.ApiError as e:
         outcome, why, notes = f"FAIL {e}", [str(e)], []
-    print("\n".join([outcome] + why[1:]))
-    summary(outcome, why, notes)
+    reason = reason_line(outcome, why)
+    lines = [outcome] + why[1:] + [reason]
+    if outcome != "PASS":
+        parsed = parse_reason(reason)
+        level = "notice" if parsed and parsed[0] == "waiting" else "error"
+        lines.append(f"::{level} title=GATE-REASON::{reason.removeprefix(REASON_PREFIX)}")
+    print("\n".join(lines))
+    _write_output(env, "reason", reason)
+    summary(outcome, why, notes, reason=reason)
     return 0 if outcome == "PASS" else 1
 
 
@@ -1166,6 +1224,40 @@ def self_test() -> int:
             if want == 3:
                 check("the sweep's annotation", buf.getvalue().split("\n")[1], "::error title=RATE-LIMITED::reset_epoch=1700000000")
         check("the 403's reason is printed", "HTTP 403 Resource not accessible" in first, True)
+        check("GATE-REASON: 403 emits condition and error annotation",
+              "GATE-REASON: condition: " in buf.getvalue() and "::error title=GATE-REASON::condition: " in buf.getvalue(), True)
+        go_path = Path(d, "gh_out")
+        def_runs = [{"id": 200, "title": title("code", "7", "main"), "status": "in_progress",
+                     "run_attempt": 1, "head_sha": head}]
+        base_get = fake(runs=def_runs)
+        def def_get(path, params=None):
+            if path.endswith("/runs/200/jobs"):
+                return 200, {}, {"jobs": [{"name": "prelude", "status": "in_progress", "conclusion": None, "id": 201}]}
+            return base_get(path, params)
+        def_buf = io.StringIO()
+        with contextlib.redirect_stdout(def_buf):
+            def_rc = main(args, def_get, None, {**menv, "GITHUB_OUTPUT": str(go_path)})
+        check("GATE-REASON: deferral stays exit 1, emits waiting notice and GITHUB_OUTPUT",
+              (def_rc, "GATE-REASON: waiting: deferral " in def_buf.getvalue(),
+               "::notice title=GATE-REASON::waiting: deferral " in def_buf.getvalue(),
+               "reason=GATE-REASON: waiting: deferral " in go_path.read_text()),
+              (1, True, True, True))
+        check("GATE-REASON: pass/waiting/check/condition and invalid parse",
+              (parse_reason(reason_line("PASS", [])),
+               parse_reason(reason_line("FAIL tests / fast: failure (this run)", ["tests / fast: failure (this run)"])),
+               parse_reason(reason_line("FAIL tests / fast: PENDING (this run)", ["tests / fast: PENDING (this run)"])),
+               parse_reason(reason_line("FAIL tests: no run at this head judged base 'main'",
+                                        ["tests: no run at this head judged base 'main'"])),
+               parse_reason(reason_line("RATE-LIMITED reset_epoch=99 p", [])),
+               parse_reason("GATE-REASON: bogus: x"),
+               parse_reason("plain line")),
+              (("pass", ""),
+               ("check", "tests / fast: failure (this run)"),
+               ("waiting", "pending tests / fast: PENDING (this run)"),
+               ("waiting", "no-source tests: no run at this head judged base 'main'"),
+               ("waiting", "rate-limited reset_epoch=99"),
+               None,
+               None))
         import types
         calls, saved = [], sys.modules.get("sweep")
         try:

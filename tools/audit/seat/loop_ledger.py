@@ -669,17 +669,31 @@ def gate_reds(d: Path, subject) -> "tuple[list[dict], int] | None":
             continue
         gates = _gates(docs[r["id"]])
         for attempt in sorted(a for a, c in gates.items() if c == "failure"):
+            at = [j for j in docs[r["id"]]["jobs"] if j.get("run_attempt") == attempt]
+            gate_job = next((j for j in at if j.get("name") == "gate" and j.get("conclusion") == "failure"), None)
+            raw_reason = ((gate_job or {}).get("reason") or (gate_job or {}).get("gate_reason")
+                          or (docs[r["id"]].get("gate_reason") if attempt == max(gates) else None) or "")
+            parsed_reason = gate.parse_reason(raw_reason)
+            if parsed_reason and parsed_reason[0] == "waiting":
+                rows.append({**base, "attempt": attempt, "pending": True, "cause": "waiting",
+                             "why": f"waiting: {parsed_reason[1]}", "gate_reason": f"waiting: {parsed_reason[1]}"})
+                continue
             word, why = cause(r, attempt, gates)
             if word not in (UNREAD, UNCLEARED) and not roster_lib.is_cause(word, ()):
                 word, why = UNREAD, f"derived {word} is no caused_by cause"
-            at = [j for j in docs[r["id"]]["jobs"] if j.get("run_attempt") == attempt]
             failed = sorted({j["name"] for j in at
                              if j.get("conclusion") == "failure" and j.get("name") != "gate"})
+            if parsed_reason and parsed_reason[0] in ("check", "condition"):
+                gr = f"{parsed_reason[0]}: {parsed_reason[1]}"
+            elif not failed:
+                gr = "gate-only (no GATE-REASON recorded)"
+            else:
+                gr = ""
             # gate.status over the attempt's jobs in run_jobs' shape; "push" is the one class a row names (gate.event_class)
             pair = gate.status({j["name"]: ("completed" if j.get("conclusion") else "in_progress", j.get("conclusion"))
                                 for j in at}, "push") if r.get("event") == "push" else None
             rows.append({**base, "attempt": attempt, "cause": word, "why": why, "status": pair,
-                         "required": [n for n in failed if n in owed],
+                         "required": [n for n in failed if n in owed], "gate_reason": gr,
                          "machinery": gate.machinery_line({n: ("completed", "failure") for n in failed}, owed)})
     return rows, len(runs)
 
@@ -692,8 +706,9 @@ def red_lines(d: "Path | None", subject) -> list[str]:
     if got is None:
         return ["gate_reds unread (no ci_runs.json in the --runs directory)"]
     rows, n = got
-    reds = [x for x in rows if not x.get("blind")]
-    blind = len(rows) - len(reds)
+    pending = [x for x in rows if x.get("pending")]
+    blind = len([x for x in rows if x.get("blind")])
+    reds = [x for x in rows if not x.get("blind") and not x.get("pending")]
     caused = collections.Counter(x["cause"] for x in reds if x["cause"] not in (UNREAD, UNCLEARED))
     value = (f"(main {sum(x['main'] for x in reds)}, heads {sum(not x['main'] for x in reds)}) "
              f"caused {_counts(caused)}; cause unread {sum(x['cause'] == UNREAD for x in reds)}; "
@@ -702,17 +717,22 @@ def red_lines(d: "Path | None", subject) -> list[str]:
     column = (f"product red {sum(a == _gate().RED for a, _ in pairs)}, machinery red {sum(b == _gate().RED for _, b in pairs)} "
               f"of {len(pairs)} push reds (gate.status); "
               f"product/machinery unread on {len(reds) - len(pairs)} {NO_CLASS}")
+    pend_note = f"; pending {len(pending)} (waiting, not failed)" if pending else ""
     out = [f"gate_reds unread ({blind} of {n} runs have no job listing at their latest attempt; beside: "
-           f"{len(reds)} reds read {value}; {column})" if blind else f"gate_reds {len(reds)} {value}; {column}"]
+           f"{len(reds)} reds read {value}; {column}{pend_note})" if blind else f"gate_reds {len(reds)} {value}; {column}{pend_note}"]
     for x in rows:
         where = f"{'main' if x['main'] else 'head'} {x['sha']}"
         if x.get("blind"):
             out.append(f"  run {x['id']} attempt {x['attempt']} {where} cause {UNREAD} "
                        "(no job listing at the run's latest attempt)")
             continue
+        if x.get("pending"):
+            out.append(f"  pending run {x['id']} attempt {x['attempt']} {where} ({x['why']})")
+            continue
+        gr = f"; gate_reason {x['gate_reason']}" if x.get("gate_reason") else ""
         out.append(f"  red run {x['id']} attempt {x['attempt']} {where} cause {x['cause']} ({x['why']})"
                    + (f" found_by {FOUND_MAIN}" if x["main"] else "")
-                   + f"; required failed: {', '.join(x['required']) or 'none'}; {x['machinery']}; "
+                   + f"; required failed: {', '.join(x['required']) or 'none'}; {x['machinery']}{gr}; "
                    + ("product {}, machinery {}".format(*x["status"]) if x["status"] else f"product/machinery unread {NO_CLASS}"))
     return out
 
@@ -1053,6 +1073,25 @@ def _self_test_reds(check, tmp: Path, repo: Path) -> None:
     check("reds: the summary's unread column counts the reds read, never a run with no job listing",
           got[0].startswith("gate_reds unread (1 of 2 runs have no job listing at their latest attempt; beside: 1 reds read")
           and got[0].endswith("; product/machinery unread on 1 " + NO_CLASS + ")"))
+    # Card E13-GATE-RED-CAUSE: GATE-REASON waiting reports pending (not failed); check/condition/gate-only stay reds.
+    wait_doc = {"attempt": 1, "jobs": [{"name": "gate", "conclusion": "failure", "run_attempt": 1,
+                                        "reason": "GATE-REASON: waiting: deferral run(s) [9] at this head are still being judged; their gate decides"}]}
+    check_doc = {"attempt": 1, "jobs": [{"name": "gate", "conclusion": "failure", "run_attempt": 1,
+                                         "reason": "GATE-REASON: check: tests / fast (3.14): failure (this run)"},
+                                        {"name": "tests / fast (3.14)", "conclusion": "failure", "run_attempt": 1}]}
+    cond_doc = {"attempt": 1, "jobs": [{"name": "gate", "conclusion": "failure", "run_attempt": 1,
+                                        "reason": "GATE-REASON: condition: attempt 45 of this run is at the cap"}]}
+    gate_only_doc = {"attempt": 1, "jobs": [{"name": "gate", "conclusion": "failure", "run_attempt": 1}]}
+    got_gr = lines([run(80, 1, sha=A, pr=8), run(81, 2, sha=M, event="push", branch="main"),
+                    run(82, 3, sha=B, pr=9), run(83, 4, sha=C, pr=10)],
+                   {80: wait_doc, 81: check_doc, 82: cond_doc, 83: gate_only_doc})
+    check("reds: GATE-REASON waiting reports pending excluded from gate_reds; check, condition, and gate-only stay reds",
+          got_gr[0].startswith("gate_reds 3 ") and "; pending 1 (waiting, not failed)" in got_gr[0]
+          and "product red 1, machinery red 0 of 1 push reds" in got_gr[0]
+          and any(ln.startswith("  pending run 80 attempt 1 ") and "waiting: deferral " in ln for ln in got_gr)
+          and "; gate_reason check: tests / fast (3.14): failure (this run); product red, machinery unread" in row(got_gr, 81)
+          and "; gate_reason condition: attempt 45 of this run is at the cap; " in row(got_gr, 82)
+          and "; gate_reason gate-only (no GATE-REASON recorded); " in row(got_gr, 83))
     from throwaway_git import throwaway_git_environ  # self_test put tests/ on the path
     with throwaway_git_environ():
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
@@ -1148,6 +1187,11 @@ MUTANTS = {
                     "reds: the same run with no job listing"),
     "failed jobs per attempt": ('if j.get("run_attempt") == attempt]', "if True]", "reds: a red attempt's failed jobs"),
     "required split": ('"required": [n for n in failed if n in owed],', '"required": failed,', "reds: a red attempt's failed jobs"),
+    "gate reason waiting": ('if parsed_reason and parsed_reason[0] == "waiting":', "if False:",
+                            "reds: GATE-REASON waiting reports pending"),
+    "gate reason check/cond": ('if parsed_reason and parsed_reason[0] in ("check", "condition"):', "if False:",
+                               "reds: GATE-REASON waiting reports pending"),
+    "gate reason gate-only": ('elif not failed:', 'elif False:', "reds: GATE-REASON waiting reports pending"),
     "found_by on main alone": (' if x["main"] else "")', ")", "reds: found_by ci-main on a main row"),
     "subject of a missing commit": ("if r is not None and r.returncode == 0 else None", "if r is not None else None",
                                     "reds: git_subject reads"),
