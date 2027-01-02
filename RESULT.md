@@ -23,11 +23,8 @@ Base: 4fca91e5d5025e455d6a15dc4378147d3332b0b3. Lines are in www/heatpump-optimi
 3. Savings table: a sideways scroll and the keyboard's place are lost at every plan update. Line 16764 keeps only scrollTop, and the box is rebuilt at 0.
    Who: a phone or keyboard reader in that table when a plan arrives. The base loses it too (there the page body scrolls), so it is no regression.
    scrollLeft 98 (de, 320 px), 125 (fi, 320), 56 (en, 320) and 45 (de, 375) all return to 0; focus moves from the box to the first tab.
+   The same update takes the focus out of a what-if time field while the day window is being set (head and base, events sent by script).
    Should: keep both, as the process card keeps its scrollLeft (line 24061). Proven: browser probe at head and base.
-
-## Named, not settled
-- What-if, day window: a time set to 05:15 reads 05:00 after the next plan update, and the focus leaves the field. One probe at head, events sent by
-  script. Whether the field is meant for whole hours only, and the base, are not checked.
 
 ## Would the step's own check fail without the change
 Its grid check run on the base's card (one home, non-administrator, German, 320 px): red in all six views; no fault at head for the same home.
@@ -39,6 +36,8 @@ Its grid check run on the base's card (one home, non-administrator, German, 320 
 
 ## The group's carries at this head
 - `_resolve` with an unavailable sensor: closed for configured and remembered ids, and two checks in tests/card.mjs cover it. By reading.
+  Suspicion, not run: two pumps, nothing configured, the page loaded while the home's own renamed sensor is unavailable: the other pump's sensor
+  is picked and remembered (line 11495).
 - Refused diagnostics download: closed. A non-administrator gets the text and no button; one button, one caller. By reading.
 - Readings in Fahrenheit: closed in the base (`absorb` converts by unit); tests/card.mjs 6878 to 6914 cover it. By reading.
 - Reason shown for disinfection: unbuilt. manual_plan.py 272 and 302 still give `safety`, and the card's texts are unchanged in six languages.
@@ -49,6 +48,7 @@ Its grid check run on the base's card (one home, non-administrator, German, 320 
   larger, a non-administrator. No fault beyond rows such a home does not have. No page error.
 - Before the first plan and after a restart only the empty line stands 12 px in; it is centred text with the same rule as in the base, so no fault.
 - The zoom buttons cover no chart label, by touch (320 to 1100 px) or by mouse (430 to 1100 px): they get a row of their own at every width tried.
+- A what-if draft of the day window survives a plan update. The field takes whole hours (step 3600), so 05:15 is drawn as 05:00.
 - The step changes no backend file and no browser storage, so it brings nothing of its own to the first day after v12.0.0. By the diff.
 
-Left: the what-if draft above; 5284 traced to its row; duplicates in the neighbouring reviews beyond a word search; a missing price inside the replay's cost; the same walk in two zones.
+Left: 5284 traced to its row; controls outside the floor check (process card, slot menu, picker) and fields outside the shared rule (the picker's filter, the assistant's choice); duplicates in the neighbouring reviews beyond a word search; a missing price inside the replay's cost; the same walk in two zones.
