@@ -13444,7 +13444,20 @@ async def _hl_reading():
     _HL_U["the arbiter"] = 50.0, None, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
-for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+async def _hl_begun():
+    """A start hands back at once where the last run left something owed, also on an entity its slot names no more."""
+    back = []
+    for what in ({"armed": {"_hl_u": _hl_or.Hold("number.u", 5.0)}}, {"left": [("_hl_u", _hl_or.Hold("number.old", 5.0))]}, {}):
+        async with _HlUnit() as u:
+            _hl_or._RECORDS[u.entry] = _hl_or._Held(_hl_or._store(u.hass, u.entry.entry_id), loaded=True, **what)
+
+            async def _hand_back(what=tuple(what)):
+                back.append(what)
+            await _hl_or.async_begin(u.hass, u.entry, u.cfg, _hand_back, lambda: True)
+    _hl_u["a start's hand-back"], _HL_U["a start's hand-back"] = back, [("armed",), ("left",)]
+
+
+for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_disinfection, _hl_closing, _hl_kept, _hl_owing, _hl_reading, _hl_begun):
     _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
 R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
