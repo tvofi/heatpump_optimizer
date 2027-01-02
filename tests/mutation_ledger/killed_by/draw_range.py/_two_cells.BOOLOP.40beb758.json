@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_two_cells BOOLOP 40beb758",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (pair[0], pair[1]) if pair is not None and len(pair) == 2 else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (pair[0], pair[1]) if pair is not None or len(pair) == 2 else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

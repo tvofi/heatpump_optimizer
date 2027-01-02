@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.from_dict BOOLOP 9b72c097",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0 < ratio <= FREQ_MAX_KW_PER_HZ and decile < FREQ_DECILES:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if 0 < ratio <= FREQ_MAX_KW_PER_HZ or decile < FREQ_DECILES:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

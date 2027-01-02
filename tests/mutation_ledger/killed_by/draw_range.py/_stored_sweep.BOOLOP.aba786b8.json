@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_stored_sweep BOOLOP aba786b8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "              if (row := finite_floats(level)) is not None and len(row) == 4]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (row := finite_floats(level)) is not None or len(row) == 4]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:MeasuredCop._stored_measurement GUARD_OFF 550347b2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if (temp is None and raw.get(\"dhw_temp\") is not None) or (raw.get(\"at\") is not None and at is None):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

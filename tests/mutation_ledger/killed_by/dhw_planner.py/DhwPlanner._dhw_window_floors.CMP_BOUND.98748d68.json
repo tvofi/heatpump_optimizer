@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CMP_BOUND 98748d68",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    p90, count = (finite_float(entry[0]), stored_count(entry[1])) if len(entry) >= 2 else (None, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`p90, count = (finite_float(entry[0]), stored_count(entry[1])) if len(entry) > 2 else (None, None)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

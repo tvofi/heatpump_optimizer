@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wear.py:StartCounter.from_dict GUARD_OFF 4109ec49",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                if starts := stored_count(value):  # a month is written at its first start",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a month is written at its first start`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

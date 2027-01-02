@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:Cusum.load CLAMP_DROP 6cea5a8c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        self.stat = min(max(0.0, finite_float(data.get(\"stat\"), 0.0)), self.threshold * STAT_CAP_FACTOR)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.stat = (max(0.0, finite_float(data.get(\"stat\"), 0.0)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

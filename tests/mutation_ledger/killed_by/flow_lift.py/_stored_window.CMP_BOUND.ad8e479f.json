@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:_stored_window CMP_BOUND ad8e479f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if samples is None or not all(0.0 <= x <= high for x in samples):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if samples is None or not all(0.0 < x <= high for x in samples):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_parse_ecl110_state GUARD_OFF 5cc5b89a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    elif not isinstance(data, (bool, str, list)):  # a bare number; a JSON bool is a flag (D1-s3-02)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:  # a bare number; a JSON bool is a flag (D1-s3-02)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

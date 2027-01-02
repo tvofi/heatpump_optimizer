@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._solar_location RETURN_DEL 7082b59e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return coordinate(getattr(self.hass.config, \"latitude\", None), getattr(self.hass.config, \"longitude\", None))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

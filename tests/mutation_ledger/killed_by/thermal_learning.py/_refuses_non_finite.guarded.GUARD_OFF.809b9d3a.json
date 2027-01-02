@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_learning.py:_refuses_non_finite.guarded GUARD_OFF 809b9d3a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if finite_float(value) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=6."
+}

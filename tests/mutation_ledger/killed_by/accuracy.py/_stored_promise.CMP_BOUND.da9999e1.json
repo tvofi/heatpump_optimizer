@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:_stored_promise CMP_BOUND da9999e1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if (start is None or start.tzinfo is None or step is None or step <= 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (start is None or start.tzinfo is None or step is None or step < 0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

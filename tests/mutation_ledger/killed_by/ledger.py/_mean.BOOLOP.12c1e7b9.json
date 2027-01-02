@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_mean BOOLOP 12c1e7b9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return {\"sum\": total, \"count\": count} if total is not None and count else None  # the first fold writes 1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {\"sum\": total, \"count\": count} if total is not None or count else None  # the first fold writes 1`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

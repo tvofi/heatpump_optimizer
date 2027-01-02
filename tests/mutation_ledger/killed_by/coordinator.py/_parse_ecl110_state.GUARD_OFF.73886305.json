@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_parse_ecl110_state GUARD_OFF 73886305",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if any(v is None and raw is not None for v, raw in zip(parsed, numbers)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

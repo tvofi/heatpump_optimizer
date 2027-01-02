@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_poisoned BOOLOP f1b63a75",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    size: Any = abs(value) if isinstance(value, Real) and not isinstance(value, bool) else 0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`size: Any = abs(value) if isinstance(value, Real) or not isinstance(value, bool) else 0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

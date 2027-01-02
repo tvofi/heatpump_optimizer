@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_restored_length GUARD_OFF 718ec7bf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if hours is not None and admitted(\"boost\", {channel: {\"hours\": hours}}):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

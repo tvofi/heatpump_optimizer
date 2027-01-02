@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_stored_floor RETURN_DEL 3c6609f8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (floor if keep else None), min(max(since or 0, 0), rows)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

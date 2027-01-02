@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:writable BOOLOP 13872702",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return slot in SLOTS and typed_number(value) is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return slot in SLOTS or typed_number(value) is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

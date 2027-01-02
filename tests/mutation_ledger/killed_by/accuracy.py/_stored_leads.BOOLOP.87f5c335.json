@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:_stored_leads BOOLOP 87f5c335",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if (lead := finite_float(k)) is not None and (value := read(v)) is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (lead := finite_float(k)) is not None or (value := read(v)) is not None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

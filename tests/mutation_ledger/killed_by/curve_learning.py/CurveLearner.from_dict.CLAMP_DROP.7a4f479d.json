@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.from_dict CLAMP_DROP 7a4f479d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        learner.bias = float(np.clip(finite_float(data.get(\"bias\"), 0.0), BIAS_MIN, BIAS_MAX))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`learner.bias = float((finite_float(data.get(\"bias\"), 0.0)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

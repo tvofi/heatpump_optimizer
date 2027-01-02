@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.from_dict CMP_BOUND 62b45ac8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        tracker.lead_counts = {k: n for k, n in _stored_leads(data.get(\"lead_counts\"), stored_count).items() if n >= 1}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`tracker.lead_counts = {k: n for k, n in _stored_leads(data.get(\"lead_counts\"), stored_count).items() if n > 1}`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

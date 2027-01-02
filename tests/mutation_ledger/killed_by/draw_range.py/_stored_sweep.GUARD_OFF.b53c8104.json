@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_stored_sweep GUARD_OFF b53c8104",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not isinstance(raw, dict) or not isinstance(raw.get(\"levels\"), list):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

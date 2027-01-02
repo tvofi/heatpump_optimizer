@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_due_inside_horizon CMP_BOUND 28762241",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return due is not None and horizon is not None and due < horizon",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return due is not None and horizon is not None and due <= horizon`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

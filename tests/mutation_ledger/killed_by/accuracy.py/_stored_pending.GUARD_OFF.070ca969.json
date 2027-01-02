@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:_stored_pending GUARD_OFF 070ca969",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if when is not None and when.tzinfo is not None and lead is not None and predicted is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

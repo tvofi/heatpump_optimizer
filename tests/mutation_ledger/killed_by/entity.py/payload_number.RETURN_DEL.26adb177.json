@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:payload_number RETURN_DEL 26adb177",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return number if isinstance(number, types) else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

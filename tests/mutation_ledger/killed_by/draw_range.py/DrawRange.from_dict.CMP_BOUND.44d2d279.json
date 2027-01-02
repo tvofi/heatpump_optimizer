@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:DrawRange.from_dict CMP_BOUND 44d2d279",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if pair is not None and pair[0] > RUNNING_FLOOR_KW and pair[1] >= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if pair is not None and pair[0] >= RUNNING_FLOOR_KW and pair[1] >= 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

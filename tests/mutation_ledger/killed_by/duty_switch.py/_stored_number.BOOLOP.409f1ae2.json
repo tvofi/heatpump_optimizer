@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:_stored_number BOOLOP 409f1ae2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (number := typed_number(value)) is not None and 0.0 <= number <= hi",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return (number := typed_number(value)) is not None or 0.0 <= number <= hi`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

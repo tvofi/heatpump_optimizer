@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:delivered_ratio RETURN_DEL a38f0629",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return predicted / actual",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:_readable_row RETURN_DEL 013f4abf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return all(typed_number(row.get(k)) is not None for k in _ROW_NUMBERS)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

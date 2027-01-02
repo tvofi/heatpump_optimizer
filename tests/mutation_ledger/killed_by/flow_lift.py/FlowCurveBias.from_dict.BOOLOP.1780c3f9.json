@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.from_dict BOOLOP 1780c3f9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if bias is not None and samples:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if bias is not None or samples:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

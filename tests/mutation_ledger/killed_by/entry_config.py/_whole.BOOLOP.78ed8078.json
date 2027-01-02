@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entry_config.py:_whole BOOLOP 78ed8078",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if number is None or (isinstance(value, str) and not number.is_integer()):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if number is None or (isinstance(value, str) or not number.is_integer()):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

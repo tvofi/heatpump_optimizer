@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_stored_idle CMP_BOUND 716b4b83",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if (idle := finite_float(typed_number(v))) is not None and idle >= 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if (idle := finite_float(typed_number(v))) is not None and idle > 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

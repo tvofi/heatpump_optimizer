@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:DefrostDerate.observe CLAMP_DROP 1763faeb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        target = min(max(ratio, DERATE_MIN), DERATE_MAX)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`target = (max(ratio, DERATE_MIN))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

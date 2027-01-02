@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_draws.py:DrawStats.from_dict CLAMP_DROP 05f8efed",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        stats._open_kwh = max(0.0, finite_float(data.get(\"open_kwh\"), 0.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`stats._open_kwh = (0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
