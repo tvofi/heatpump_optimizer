@@ -11,7 +11,7 @@ refs/jobs/done/<id>, which no clone fetches unasked, and a design review's verdi
 
 lead:  add <id> <file> | tell <id> <text> | close <id> <tip|-> <how> [<pr>] | board | show <id>
 brief: Kind, Model, Subject (group or pull request), Head (the commit a review judges), Rank (1 goes first), Silent (minutes)
-seat:  take <model> | say <id> <text> [<folder>] | done <id> <folder>
+seat:  take <model> | say <id> <text> [<folder> [<commit>]] | done <id> <folder>
 Exit codes: 0 done or nothing owed, 1 refused or something owed, 2 unread: an unread origin is never an empty board.
 """
 import hashlib
@@ -219,8 +219,9 @@ def take(model):
     return None, "NO-JOB"
 
 
-def say(jid, text, folder=None, result=False):
-    """One sign of life: writes what the folder holds, and gives back the messages this seat has not read."""
+def say(jid, text, folder=None, result=False, work=None):
+    """One sign of life: writes what the folder holds, and gives back the messages this seat has not read. `work` is a commit of the
+    seat's unfinished work: as a second parent it lives as long as the record does."""
     ref = JOB + jid
     at = refs(Q, ref, "refs/heads/design/*")
     if ref not in at:
@@ -235,7 +236,7 @@ def say(jid, text, folder=None, result=False):
         verdict(first_line(new), read(names[jid + ".md"]), at)
     read_to = int((re.findall(r"^Read: (\d+)$", git("log", "--format=%B", at[ref]), re.M) or ["0"])[0])
     said = read(names[jid + ".say"]).splitlines() if jid + ".say" in names else []
-    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}", at[ref])
+    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}", at[ref], work)
     if not push((ref, at[ref], c)):
         raise Refused(f"{jid}'s record moved under this seat: another writer, or it was closed")
     return said[read_to:]
@@ -247,7 +248,7 @@ def main(a):
             jid, brief = take(a[1])
             print(f"CLAIMED {jid}\n\n{brief}" if jid else brief)
         elif a[0] in ("say", "done"):
-            for m in say(a[1], a[2] if a[0]=="say" else "done", a[3] if a[0]=="say" and len(a) > 3 else a[2] if a[0]=="done" else None, a[0]=="done"):
+            for m in say(a[1], a[2] if a[0]=="say" else "done", a[3] if a[0]=="say" and len(a) > 3 else a[2] if a[0]=="done" else None, a[0]=="done", a[4] if a[0]=="say" and len(a) > 4 else None):
                 print("MESSAGE", m)
         elif a[0]=="board":
             lines = board()

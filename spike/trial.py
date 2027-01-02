@@ -196,10 +196,12 @@ def t_deliver():
     print("close on a moved design:", refused(jobs.close, jid, tip(jid), "x"))
     print("the same, called void:", refused(jobs.close, jid, tip(jid), "void: the design moved") or "closed", "| verdict branches:", list(jobs.refs("refs/heads/design-verdict/*")), "| board:", jobs.board())
     jobs.add("review-topic", brief(d, "t", Kind="review", Subject="some-topic", Head=main, Model="opus"))
-    jid, _ = jobs.take("opus"); jobs.say(jid, "done", folder(d, "t", RESULT=f"Fix review: merge {main}\n"), True)
+    jid, _ = jobs.take("opus"); work = jobs.commit(jobs.tree({"half.py": jobs.blob("half done")}), "unfinished work")
+    jobs.say(jid, "half way", None, False, work); jobs.say(jid, "done", folder(d, "t", RESULT=f"Fix review: merge {main}\n"), True)
     print("asked before its pull request:", refused(jobs.close, jid, tip(jid), "posted", "8"), end=" | ")
     assert jobs.push(("refs/heads/verdict/8", None, jobs.commit(jobs.tree({"VERDICT.md": jobs.files(tip(jid))["RESULT.md"]}), "signed verdict")))
     print("once signed on verdict/8:", refused(jobs.close, jid, tip(jid), "posted", "8") or "closed")
+    at = jobs.refs("refs/*"); print("unfinished work kept by the archive:", jobs.git("merge-base", "--is-ancestor", work, at[jobs.DONE + jid], ok=True)[0]==0, "| by a branch:", any(jobs.git("merge-base", "--is-ancestor", work, s, ok=True)[0]==0 for r, s in at.items() if r.startswith("refs/heads/")))
     print("the log:", jobs.git("log", "-1", "--skip=2", "--format=%s", jobs.refs(jobs.Q)[jobs.Q]))
 
 

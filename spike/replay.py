@@ -33,7 +33,7 @@ trial.sh("git", "init", "-q", "--bare", before)
 with open(before + "/objects/info/alternates", "w") as f:
     f.write(f"{common}/objects\n")
 subprocess.run(["git", "-C", before, "update-ref", "--stdin"], input="".join(f"create refs/heads/{r} {s}\n" for _, v in picked for r, s in v.values()), text=True, check=True)
-t0 = time.time(); took = []; origs = {}; kinds = collections.Counter()
+t0 = time.time(); took = []; origs = {}; refusals = []; kinds = collections.Counter()
 for k, v in picked:
     jid = re.sub(r"[^a-z0-9.-]", "-", k.lower())
     c = v["claim"][1]
@@ -56,11 +56,17 @@ for k, v in picked:
     tr = jobs.git("rev-parse", res[1] + "^{tree}") if res else jobs.tree({})
     rec = jobs.commit(tr, f"record {jid}", *[s for _, s in v.values()])
     jobs.push((f"refs/heads/job/{jid}", None, rec))
-    t = time.time(); jobs.close(jid, rec, "trial"); took.append(time.time() - t)
+    t = time.time()
+    try:
+        jobs.close(jid, rec, "trial")
+    except jobs.Refused as e:                     # a real result the seat's own check would have refused
+        refusals.append(f"{jid}: {first[:60]!r}: {str(e)[:80]}"); print("refused:", refusals[-1], file=sys.stderr)
+        jobs.close(jid, rec, "void: " + str(e)[:60])
+    took.append(time.time() - t)
     if len(took) % 25==0:
         print(f"... {len(took)} closed, {time.time() - t0:.0f} s", file=sys.stderr)
     origs[jid] = [s for _, s in v.values()], res
-took.sort()
+took.sort(); print(f"results a close refused, then called void: {len(refusals)}", *refusals, sep="\n   ")
 done = jobs.refs(jobs.DONE + "*")
 inside = set(jobs.git("rev-list", "--stdin", text="\n".join(done.values())).split())
 lost = [s for ss, _ in origs.values() for s in ss if s not in inside]
