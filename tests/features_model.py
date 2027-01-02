@@ -14706,6 +14706,28 @@ R.check("shifted_flow_set applies only where all rooms are strictly under target
         and np.array_equal(_p4_u, np.array([45.0, 35.0]))
         and _p4_vs.shifted_flow_set(35.0, _oe_replace(_p4_p, valve_curve_shift_k=0.0), (20.0, 20.5), 21.0) == 35.0)
 
+# An open valve passes the tank's own water, and a probe that reads low shows it as mixed. The plan keeps the tank no warmer than it
+# believes reaches the rooms, so a curve moved down on such a reading is confirmed by the next one.
+def _p4_probe_day(error_k, set_k=0.0, mode="manual", curve=40.0, tank=46.0):
+    """Lowest and last shift over twelve hours in which the tank cools, 1 K a quarter, to the curve the plan believes."""
+    sh, lowest = _p4_vs.ValveCurveShift(), 0.0
+    for k in range(48):
+        sh.observe(min(tank, curve + set_k) + error_k, tank, (20.0,), 21.0, curve, mode=mode, max_flow_c=60.0, now_h=k / 4)
+        lowest = min(lowest, sh.current(k / 4))
+        tank = max(tank - 1.0, curve + sh.current(k / 4))
+    return lowest, sh.current(47 / 4)
+
+_p4_open = _p4_vs.ValveCurveShift()
+_p4_open.observe(28.0, 30.0, (20.0,), 23.0, 40.0, mode="manual", max_flow_c=60.0, now_h=0.0)
+_p4_days = {(m, e): _p4_probe_day(e, mode=m) for m in ("manual", "smart_read") for e in (0.0, -1.0, -2.0, -3.0, -5.0, 2.0)}
+R.check("a probe that reads low behind an open valve never moves the curve by more than its own error, and the tank is not left cold",
+        _p4_open.shift_k == 0.0 and all(lo >= min(e, 0.0) and abs(end) <= abs(e) for (m, e), (lo, end) in _p4_days.items()),
+        f"{_p4_open.shift_k} {_p4_days}")
+_p4_true = _p4_vs.ValveCurveShift()
+_p4_true.observe(32.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=60.0, now_h=0.0)
+R.check("null control: a valve that mixes under the planned curve, the tank above that curve, keeps its learnt shift",
+        _p4_true.current(0.5) == -8.0, f"{_p4_true.shift_k}")
+
 # R2 blocker 4: observe_valve_shift checks reader.read(...).ok instead of falling back to cached state temps.
 class _P4Reader:
     def __init__(self, readings):

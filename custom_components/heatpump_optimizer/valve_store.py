@@ -1214,11 +1214,16 @@ class ValveCurveShift:
         if owner != "shift" or outlet is None or tank is None:
             return owner
         lb = outlet - curve
-        regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K
+        mixed = outlet <= tank - VALVE_REGULATING_MARGIN_K
+        # An open valve passes the tank's own water, which a probe that reads low shows as mixed. Under the planned curve the
+        # gap moves the curve only where that curve would itself be mixing; elsewhere a reading that repeats the shift keeps it.
+        regulating = mixed and curve <= tank - VALVE_REGULATING_MARGIN_K
         active = self.current(now_h)
         if not regulating and lb <= 0.0:
             if active < lb:
                 self.shift_k = float(max(VALVE_SHIFT_MIN_K, lb))
+            if mixed and active < 0.0 and abs(lb - active) <= VALVE_REGULATING_MARGIN_K / 2:
+                self.updated_at_h = now_h
             return "shift"
         raw = lb if regulating else max(active, lb)
         if max_flow_c is not None and curve + raw > max_flow_c:
