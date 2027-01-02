@@ -1,6 +1,23 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "8eb07517a82082ab77e2f6ca94cbc86609e485e1",
+  "pushed_refs": [
+    "refs/heads/probe/r13-D3-twin-lot8"
+  ],
+  "note": "0 judged, 470 not judged, 0 not run (258 features.py + 212 features_plan.py baselines timed out at 1800s and 3600s under 4-CPU VM load)",
+  "checks": [
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features.py (baseline, 1800s timeout)",
+      "rc": 124,
+      "last_line": "[TIMEOUT after 1800s]"
+    },
+    {
+      "cmd": "PYTHONPATH=tests/hastub python3 tests/features_plan.py (baseline, 3600s timeout)",
+      "rc": 124,
+      "last_line": "[TIMEOUT after 3600s]"
+    }
+  ],
+  "not_run": [],
   "worker": "cloud-1",
-  "updated_at": "2027-01-02T12:03:44Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T14:08:04Z"
 }
