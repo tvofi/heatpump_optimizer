@@ -11099,4 +11099,152 @@ _sp_out = _af_try(_sp_outage)
 R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
         abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
+# A crash runs no unload and no stop job: the store still names the switch the last run put off, and the next run gives it
+# back only if something runs before a plan does. ``_cr_scn`` is two runs over one store and one set of states.
+async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False):
+    """A run that starts after a crash and ``meets`` a fault: "solve fails", "solve hangs", "read hangs", "read fails" or "plan".
+    Returns the switch at each minute of ``at``, its writes, the arbiter's passes, and the ticks armed by the setup and left."""
+    _ca_dt.freeze(_R11AR_T0)
+    hass, last, coord, _landed = await _lc_setup()
+    if cut:
+        await _lc_cut(hass, last, coord)
+    if off:
+        hass.states.set("switch.hp", FakeState("off"))
+    if unload:
+        await _lc_unload(hass, last)
+        hass.states.set("switch.hp", FakeState("off"))  # a person's, after the unload
+    entry, never = FakeEntry(entry_id=last.entry_id, data=dict(last.data)), _asyncio.Event()
+    hass.config_entries.entries.clear()
+    clock, ticks, passes, runs, seen = {"m": 0.0}, [], [], [], []
+    writes, real = [], hass.services.async_call
+
+    async def _call(domain, service, payload=None, **kw):
+        if "switch.hp" in str((payload or {}).get("entity_id")):
+            writes.append((clock["m"], service))
+        return await real(domain, service, payload, **kw)
+
+    async def _read(self):
+        if meets == "read hangs":
+            await never.wait()
+        if meets == "read fails":
+            raise _lc_cm.UpdateFailed("no price")
+        return {}
+
+    async def _solve(self):
+        if meets == "solve hangs":
+            await never.wait()
+        if meets == "solve fails":
+            raise _lc_cm.UpdateFailed("no plan")
+        self._optimization_result, self._last_optimization = _r11ar_plan("-" * 24), _ca_dt.now()
+        self._cut_action()
+
+    async def _pass(_coord, now=None):
+        passes.append(clock["m"])
+
+    def _every(_hass, action, _each, **_kw):
+        ticks.append(action)
+        return lambda: ticks.remove(action)
+
+    async def _go(coro):
+        runs.append(_asyncio.ensure_future(coro))
+        await _asyncio.wait(runs[-1:], timeout=0.3)
+
+    async def _start():
+        try:
+            await _rb_setup(_rb_integ, hass, entry)
+        except _lc_cm.ConfigEntryNotReady:
+            pass
+
+    hass.services.async_call = _call
+    co = _lc_cm.HeatPumpOptimizerCoordinator
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True), \
+            _lc_mock.patch.object(_rb_or, "async_track_time_interval", _every, create=True), _lc_mock.patch.object(_ca_pa, "apply", _pass), \
+            _lc_mock.patch.object(co, "_async_first_refresh_light", _read), _lc_mock.patch.object(co, "async_run_optimization", _solve):
+        if unavailable:
+            hass.states.set("switch.hp", FakeState("unavailable"))
+        await _go(_start())
+        armed = len(ticks)
+        for clock["m"] in at:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=clock["m"] + ahead))
+            _rb_prices(hass)
+            if unavailable:
+                hass.states.set("switch.hp", FakeState("off"))
+            if meets == "read fails":
+                await _go(_start())  # Home Assistant tries the setup again
+            elif meets != "read hangs" and runs[-1].done():
+                await _go(entry.runtime_data.async_refresh())
+            for tick in list(ticks):
+                await _go(tick())
+            seen.append(hass.states.get("switch.hp").state)
+        left = len(ticks)
+        for run in runs:
+            run.cancel()
+        await _asyncio.gather(*runs, return_exceptions=True)
+    return seen, [w for w in writes if w[1] == "turn_on"], passes, armed, left
+
+
+def _cr(meets, *args, **kw):
+    return _af_try(lambda: _lc_run(_cr_scn(meets, *args, **kw)))
+
+
+_CR_FAULTS = ("solve fails", "solve hangs", "read hangs", "read fails")
+_cr_got = {m: _cr(m) for m in _CR_FAULTS}
+R.check("a crash while the plan held the pump off, then no plan: 91 minutes after the start, not 89, the switch the last run put off goes "
+        "back on in one write, where solves fail, the first cycle hangs, the setup's own read hangs or that read fails on every try",
+        all(g[0] == ["off", "on"] and g[1] == [(91, "turn_on")] for g in _cr_got.values()), f"{_cr_got!r}")
+R.check("... and the pass a stale plan gets runs with it, for the mode and set-points the crash left; not before",
+        all(g[2] and min(g[2]) == 91 for g in _cr_got.values()), f"{_cr_got!r}")
+_cr_left = [_cr(m, (89,)) for m in _CR_FAULTS]
+R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where it failed",
+        [g[4] for g in _cr_left] == [1, 1, 1, 0], f"{_cr_left!r}")
+_cr_kept = {(m, n): _cr(m, (89, 91, 300), **kw) for m in _CR_FAULTS for n, kw in {
+    "a person's off before the crash": dict(cut=False), "a person's off after an unload": dict(unload=True)}.items()}
+R.check("... null control: a switch the last run did not put off stays off for five hours without a plan, and the start arms no tick",
+        all(g[0] == ["off"] * 3 and not g[1] and g[3] == 0 for g in _cr_kept.values()), f"{_cr_kept!r}")
+_cr_odd = {n: _cr("read hangs", **kw) for n, kw in {
+    "clock on 3 h": dict(ahead=180), "clock back 3 h": dict(ahead=-180), "unavailable at the start": dict(unavailable=True)}.items()}
+R.check("... a clock that jumps three hours either way moves nothing, and a switch unavailable at the start is given back the same",
+        all(g[0] == ["off", "on"] for g in _cr_odd.values()), f"{_cr_odd!r}")
+_cr_plan = _cr("plan", (1, 89, 91))
+R.check("... null control: a plan solved in time keeps the switch as that plan has it, and the start's own tick ends",
+        _cr_plan[0] == ["off"] * 3 and not _cr_plan[1] and _cr_plan[3:] == (1, 0), f"{_cr_plan!r}")
+
+
+async def _cr_begun():
+    """Minutes counted at 50: after a first try at 0 and a second at 40, and after an unload between them."""
+    out, clock = [], {"m": 0.0}
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True):
+        for unload in (False, True):
+            clock["m"] = 0.0
+            hass, entry, coord, _landed = await _lc_setup()
+            clock["m"] = 40.0
+            if unload:
+                await _rb_or.async_unload(hass, entry, coord.effective_config, final=True)
+            await _rb_or.async_setup(hass, entry, coord.effective_config)
+            clock["m"] = 50.0
+            out.append(clock["m"] - _rb_or._RECORDS[entry].begun / 60.0)
+    return out
+
+
+async def _cr_modes():
+    """Minutes counted after each mode chosen at 200, the start at 0."""
+    out, clock = [], {"m": 0.0}
+    with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: clock["m"] * 60.0), create=True):
+        hass, entry, coord, _landed = await _lc_setup()
+        clock["m"] = 200.0
+        for old, new in (("auto", "economy"), ("auto", "comfort"), ("comfort", "auto")):
+            await _rb_or.async_mode_change(hass, entry, coord.effective_config, old, new)
+            out.append(clock["m"] - _rb_or._RECORDS[entry].begun / 60.0)
+    return out
+
+
+_cr_moded = _af_try(lambda: _lc_run(_cr_modes()))
+R.check("the minutes since a plan was first asked for begin again where a plan mode is entered from one that asks for no plan, so hours in Comfort are no failed plans",
+        _cr_moded == [200.0, 200.0, 0.0], f"{_cr_moded!r}")
+
+
+_cr_count = _af_try(lambda: _lc_run(_cr_begun()))
+R.check("the minutes since the start run on over a setup tried again, and begin again after an unload",
+        _cr_count == [50.0, 10.0], f"{_cr_count!r}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
