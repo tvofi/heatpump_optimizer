@@ -1,0 +1,34 @@
+## off
+1 pause: off 120, stale at 122, hang sw=[[1, 'on'], [120, 'off']] calls=2 stuck=1 running=True armed=True
+1 pause: same, solves fail sw=[[1, 'on']] calls=0 stuck=0 running=False armed=False
+2 switch OFF call never returns (30) sw=[[1, 'on'], [31, 'off'], [180, 'on'], [240, 'off'], [300, 'on'], [360, 'off']] calls=17 stuck=1 running=False armed=True
+2 switch ON call never returns (180) sw=[[1, 'on'], [30, 'off'], [181, 'on'], [240, 'off'], [300, 'on'], [360, 'off']] calls=17 stuck=1 running=False armed=True
+2 switch OFF never returns, Off at 60 sw=[[1, 'on'], [31, 'off']] calls=2 stuck=2 running=False armed=True
+2 valve call never returns (60) sw=[[1, 'on']] calls=0 stuck=1 running=True armed=False
+3 comfort, both blocked at 45 sw=[[1, 'on'], [45, 'off'], [181, 'on']] calls=15 stuck=0 running=False armed=False
+3 auto, both blocked at 45, to comfort at 60 sw=[[1, 'on'], [45, 'off'], [151, 'on']] calls=15 stuck=0 running=False armed=False
+4 crash off, first cycle hangs sw=[[1, 'off']] calls=0 stuck=1 running=True armed=True
+4 crash off, every solve fails sw=[[1, 'off']] calls=0 stuck=0 running=False armed=True
+J owed OFF (away 28-130), cycle hangs at 61 sw=[[1, 'on'], [28, 'unavailable'], [130, 'on']] calls=2 stuck=1 running=True armed=True
+J raise+arrive OFF from 30, cycle hangs at 61 sw=[[1, 'on'], [30, 'off']] calls=2 stuck=1 running=True armed=True
+J restore ON refused 150-170, hang at 61 sw=[[1, 'on'], [30, 'off']] calls=2 stuck=1 running=True armed=True
+J restore ON away 140-170, hang at 61 sw=[[1, 'on'], [30, 'off'], [140, 'unavailable'], [170, 'off']] calls=2 stuck=1 running=True armed=True
+J owed ON 180-, cycle hangs at 181 sw=[[1, 'on'], [30, 'off']] calls=8 stuck=1 running=True armed=True
+J solves fail, OFF owed sw=[[1, 'on'], [28, 'unavailable'], [140, 'on']] calls=2 stuck=0 running=False armed=False
+## control
+1 pause: off 120, stale at 122, hang sw=[[1, 'on'], [120, 'off']] calls=2 stuck=1 running=True armed=True
+1 pause: same, solves fail sw=[[1, 'on']] calls=0 stuck=0 running=False armed=False
+2 switch OFF call never returns (30) sw=[[1, 'on'], [31, 'off'], [180, 'on'], [240, 'off'], [300, 'on'], [360, 'off']] calls=17 stuck=1 running=False armed=True
+2 switch ON call never returns (180) sw=[[1, 'on'], [30, 'off'], [181, 'on'], [240, 'off'], [300, 'on'], [360, 'off']] calls=17 stuck=1 running=False armed=True
+2 switch OFF never returns, Off at 60 sw=[[1, 'on'], [31, 'off']] calls=2 stuck=2 running=False armed=True
+2 valve call never returns (60) sw=[[1, 'on']] calls=0 stuck=1 running=True armed=False
+3 comfort, both blocked at 45 sw=[[1, 'on'], [45, 'off'], [181, 'on']] calls=15 stuck=0 running=False armed=False
+3 auto, both blocked at 45, to comfort at 60 sw=[[1, 'on'], [45, 'off'], [151, 'on']] calls=15 stuck=0 running=False armed=False
+4 crash off, first cycle hangs sw=[[1, 'off']] calls=0 stuck=1 running=True armed=True
+4 crash off, every solve fails sw=[[1, 'off']] calls=0 stuck=0 running=False armed=True
+J owed OFF (away 28-130), cycle hangs at 61 sw=[[1, 'on'], [28, 'unavailable'], [130, 'on']] calls=2 stuck=1 running=True armed=True
+J raise+arrive OFF from 30, cycle hangs at 61 sw=[[1, 'on'], [30, 'off']] calls=2 stuck=1 running=True armed=True
+J restore ON refused 150-170, hang at 61 sw=[[1, 'on'], [30, 'off']] calls=2 stuck=1 running=True armed=True
+J restore ON away 140-170, hang at 61 sw=[[1, 'on'], [30, 'off'], [140, 'unavailable'], [170, 'off']] calls=2 stuck=1 running=True armed=True
+J owed ON 180-, cycle hangs at 181 sw=[[1, 'on'], [30, 'off']] calls=8 stuck=1 running=True armed=True
+J solves fail, OFF owed sw=[[1, 'on'], [28, 'unavailable'], [140, 'on']] calls=2 stuck=0 running=False armed=False

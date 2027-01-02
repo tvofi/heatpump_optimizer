@@ -1,0 +1,16 @@
+late-call-ever KILLED 319 s FAIL an outage ends once the entity shows our value again, and a value somebody set before it stays theirs; an earlier command that lands late, and a 
+supply-not-owed SURVIVED 339 s 
+all-writers-again KILLED 321 s FAIL the tick's run of a step again is the owing writer's alone, so what landed is not sent each minute; a new step runs them all  [(['abc', 'abc', 'a
+loop-not-booked SURVIVED 273 s 
+held-clears-theirs KILLED 316 s FAIL an outage ends once the entity shows our value again, and a value somebody set before it stays theirs; an earlier command that lands late, and a 
+valve-by-hand KILLED 337 s FAIL a thermostat and a pump are sent a command again that never arrived, and one lost to a power cut, back with the old value or the default; what is
+topics-each-minute KILLED 329 s FAIL an offset entity that is away is owed its displace, sent once it is back (D16-s2-02); beside a topic that took its own the next step sends it, so
+no-retry-bound KILLED 270 s FAIL a pump command that fails on 48 passes is sent on each and logged once (D10-s1-01), and owed to the next minute for the day's first 15 only  [[(4
+unheard-never KILLED 317 s FAIL an early cut-off the switch did not hear is sent again at each warm reading and counted once; null: one that arrived, its call raised or not, and
+valve-drift KILLED 333 s FAIL a valve that loses each write is sent its standing value within the day's bound, whatever the plan moves inside the write threshold  [([22.0, 22.
+band-dropped KILLED 324 s FAIL a heat-curve write stays inside the household's band after the step rounded it, and the record is the value sent (D16-s1-76); null: a baseline on
+door-open KILLED 258 s FAIL the door calls nothing for an entity that cannot hear it and says the command is owed; an unknown entity and a topic take it; only a landed comma
+pump-owed-lost SURVIVED 326 s 
+curve-resend-miss KILLED 337 s FAIL an offset the entity lost is sent once more and then left for six hours; a resend that raised or was not armed is no miss and is sent again next 
+under-minimum KILLED 318 s FAIL a range that holds no multiple of the entity's step is not written, where the value under its minimum was (D16-s1-75); null: one that holds a ste
+freq-booked-unsent SURVIVED 276 s 
