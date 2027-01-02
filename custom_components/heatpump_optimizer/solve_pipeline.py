@@ -115,7 +115,7 @@ class SolvePipeline:
 
     def _inputs(self, record: SolveRecord) -> Any:
         """The record's inputs, with the plan in hand as it was made (#1295)."""
-        return replace(record.inputs, plan=PlanInHand.of(self.hub.result))
+        return replace(record.inputs, plan=PlanInHand.of(self.hub.result, record.params))
 
     async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
