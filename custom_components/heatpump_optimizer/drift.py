@@ -144,13 +144,17 @@ class DriftDays:
     #: Every interval since this instant let the house's loss show, as far as the watch has
     #: seen; ``None``: unwatched. In memory: what ran over a restart is unknown.
     clean_since: datetime | None = None
+    #: Whether the home was away at the last interval's close.
+    away: bool = False
 
-    def follow(self, now: datetime, clean: bool, decided: bool) -> None:
+    def follow(self, now: datetime, clean: bool, decided: bool, away: bool) -> None:
         """Close one interval: ``clean``, the room moved in it by the plan's heat and the house's
         loss alone; ``decided``, the plan decides the pump's heat in this house: where it does
-        not, the pump's own choices would be most of a long promise's error."""
+        not, the pump's own choices would be most of a long promise's error. Leaving and coming home
+        (``away`` turns) put a new plan in force, which the promises before it do not know."""
         since = not_ahead(self.clean_since, now)
-        self.clean_since = since if clean and since is not None else now
+        self.clean_since = since if clean and away == self.away and since is not None else now
+        self.away = away
         self.leads_h = DRIFT_LEADS_H if decided else DRIFT_LEADS_H[1:]
 
     def settle(self, target: datetime, lead_h: float, today: date, error_c: float) -> None:

@@ -53796,6 +53796,7 @@ _R11_CL_REGISTRY = {
     ('duty_ledger.py', 'observe'): ('non_parameter', 'heat/DHW duty fraction counter for telemetry; learns no parameter'),
     ('duty_switch.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('fabric_learning.py', 'StandbyDecay.fold'): ('guarded', ('bounds[0]', 'bounds[1]'), 'features_surface.py', 'StandbyDecay'),
+    ('fabric_learning.py', 'fold_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_SAMPLES',), 'features_model.py', 'D2-s4-73'),
     ('fabric_learning.py', 'fold_house_heat_loss'): ('routed', (('thermal_model.py', 'learner_newton_step'),), 'one trust-region Newton step'),
     ('fabric_learning.py', 'fold_house_heat_loss_step'): ('routed', (('fabric_learning.py', 'fold_joint_heat_loss_and_gains'), ('fabric_learning.py', 'fold_house_heat_loss')), 'dispatches to joint (dT, z) OLS when enabled and ready, else the legacy gains and heat-loss folds'),
     ('fabric_learning.py', 'fold_internal_gains'): ('guarded', ('np.isfinite(y)', 'capacity <= 1e-06'), 'features.py', 'fold_internal_gains'),
