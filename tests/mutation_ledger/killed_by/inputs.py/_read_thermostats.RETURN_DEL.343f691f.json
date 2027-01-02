@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_read_thermostats RETURN_DEL 343f691f",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return [read_room(reader, entity) for entity in dict.fromkeys([*slot, *(room for room in group.rooms if room.startswith(\"climate.\"))])]",
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_plan.py, its header and the second R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

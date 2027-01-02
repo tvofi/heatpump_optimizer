@@ -2663,11 +2663,11 @@ class OptimizationConfig:
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
     unwidened_min_temp: float | None = None  # °C before solve_bands widening; None: unwidened
-    #: The comfort fields in force before ``away_until`` (``away.solve_bands``); None: no return in the plan.
-    away_until: datetime | None = None
-    away_band: Mapping[str, Any] = field(default_factory=dict)
+    away_until: datetime | None = None  # the return in the plan (``away.solve_bands``); None: there is none
+    away_band: Mapping[str, Any] = field(default_factory=dict)  # the comfort fields in force before it
     zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
     zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
+    home_fields: Mapping[str, Any] = field(default_factory=dict)  # a house with groups: its comfort fields before any mode
     zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 
     horizon_hours: float = 24.0

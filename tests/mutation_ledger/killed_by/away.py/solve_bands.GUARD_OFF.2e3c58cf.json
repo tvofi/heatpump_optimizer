@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/away.py:solve_bands GUARD_OFF 2e3c58cf",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_plan.py",
   "old": "    if zones:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, the R13-NZONE-ROOM-LAW sections' new bounds checks run alone): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=2."
 }
