@@ -44,7 +44,7 @@ The browser lane's five reds there are the P9 grid, the P40 page figures and thr
 
 ## For the reviewer to judge
 
-- The card now calls a step running above 0.1 kW for each circuit, as the arbiter does. The program also has 0.05 kW for one circuit's share of a running step (CHANNEL_ACTIVE_KW), which grades a step's reason and not whether it runs.
+- A circuit runs where both draws together are above 0.1 kW and its own is above 0.05 kW. The card derives the first half from the two published draws, because the forecast rows carry no heat_pump_on; that is the rule heat_pump_on is made by.
 - The chart has a ground of its own colour over its whole area. In Home Assistant's own themes nothing changes; in a theme whose card colour differs, the area around the three panels now has the panels' colour.
 - The pictures in docs/img/card are redrawn except card-plan-chart.png. That one was already out of date on main, its description fits the old view, and a new one has another height.
 - The program's own sentences (narrative.py) still print a decimal point. The card shows them only where a line carries no figures of its own. No group owns this.
