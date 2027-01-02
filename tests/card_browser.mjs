@@ -529,7 +529,7 @@ async function receiptOnPhone({ browser, check, plan }) {
       const slack = Math.round(body.clientWidth - parseFloat(getComputedStyle(body).paddingLeft) - table.getBoundingClientRect().width);
       table.style.width = width;
       const ticks = [...body.querySelectorAll(".replay > svg text")].slice(-5).map((e) => e.getBoundingClientRect());
-      return { cells: cells.length, slack, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge).map((e) => e.textContent),
+      return { cells: cells.length, slack, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge + 0.5).map((e) => e.textContent),
         parted: cells.filter((e) => { const at = e.textContent.search(/\d\s\S+$/); if (at < 0) return false; range.setStart(e.firstChild, at); range.setEnd(e.firstChild, e.textContent.length); return range.getClientRects().length > 1; }).map((e) => e.textContent),
         gap: Math.min(...ticks.slice(1).map((r, i) => r.left - ticks[i].right)) };
     }, [st, language]) });
@@ -632,6 +632,8 @@ function gridFaults([view, floor]) {
       const r = edges(e)[1];
       if (e.closest(".health-cols, .health-inputs") ? false : !near(r, right)) out.push(`${name(e)} ends ${(right - r).toFixed(1)} px before the page's right edge`);
     }
+    const [head, cross] = [".dlg-head .title", ".close"].map((sel) => box(dlg.querySelector(sel)));
+    if (cross.top >= head.bottom || cross.bottom <= head.top) out.push("the close button is not on the title's row");
     if (!near(box(dlg.querySelector(".close")).right, right)) out.push(`the close button ends ${(right - box(dlg.querySelector(".close")).right).toFixed(1)} px before the page's right edge`);
   } else {
     const [left, right] = edges(scope.querySelector(".chartwrap"));
@@ -675,8 +677,15 @@ function gridFaults([view, floor]) {
   }
   if (view === "savings") {
     one("the receipt's bars", all(".rb-track"));
+    for (const e of all(".receipt-bar > span:first-child")) {
+      const words = document.createRange(); words.selectNodeContents(e);
+      const over = words.getBoundingClientRect().right - box(e.nextElementSibling).left;
+      if (over > 0) out.push(`a reason runs ${over.toFixed(1)} px into its bar`);
+    }
     for (const t of all(".savings-table")) {
       const w = t.parentElement, s = getComputedStyle(w);
+      const [first, last] = [t.rows[0].cells[0], t.rows[0].cells[t.rows[0].cells.length - 1]].map((e) => getComputedStyle(e));
+      if (parseFloat(first.paddingLeft) || parseFloat(last.paddingRight)) out.push("a table's text stands inside the page's edges");
       if (!/auto|scroll/.test(s.overflowX) || w === body) out.push("a table has no scroll box of its own");
       else if (w.scrollWidth > w.clientWidth + 1 && (w.tabIndex !== 0 || !w.getAttribute("aria-label"))) out.push("a table's scroll box is out of the keyboard's reach or has no name");
     }

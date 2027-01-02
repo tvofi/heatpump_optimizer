@@ -10525,6 +10525,9 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font-variant-numeric: tabular-nums;
       }
       .savings-table th, .savings-table td { padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); }
+      .savings-table :is(th, td):first-child { padding-left: 0; }
+      .savings-table :is(th, td):last-child { padding-right: 0; }
+      .savings-table:not(.receipt-table) td:first-child { white-space: nowrap; }
       .savings-table th { text-align: left; font-weight: 600; }
       .savings-table th.num, .savings-table td.num { text-align: right; }
       .savings-table td.num { position: relative; }
@@ -10884,9 +10887,11 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
            the reader's own, or the editor) scrolls sideways rather than
            shrinking its rows. */
         .dlg-head { flex-wrap: wrap; row-gap: var(--hpo-space-1, 4px); }
-        /* The title and the close button on one row, the tabs under them. */
-        .dlg-head .dlg-tabs { order: 1; flex: 1 1 100%; }
-        .dlg-head .close { margin-left: auto; }
+        /* The title and the close button fill one row; what is wrong and the tabs stand under them. */
+        .dlg-head > * { order: 1; }
+        .dlg-head > :is(.title, .close) { order: 0; }
+        .dlg-head .title { flex: 1 1 calc(100% - 56px); }
+        .dlg-head .dlg-tabs { flex: 1 1 100%; }
         .setup-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         /* R9-UI-3: the legend's chips one row that scrolls sideways instead
            of five wrapped rows. */
@@ -16118,7 +16123,7 @@ const RECEIPT_CSS = `
 .receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
 /* One grid for all its bars, so each starts where the one above it does. */
-.receipt-reasons { display: grid; grid-template-columns: minmax(0, 1fr) 7em auto; column-gap: 8px; align-content: start; }
+.receipt-reasons { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(2em, 7em) auto; column-gap: 8px; align-content: start; }
 .receipt-reasons > * { grid-column: 1 / -1; }
 .receipt-bar {
   display: grid; grid-template-columns: subgrid;
