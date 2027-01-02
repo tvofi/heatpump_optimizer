@@ -13507,11 +13507,51 @@ def _sr_descent_heat(start_price):
 
 R.check("a descent of a solve that prices no start takes the heat of the learned approach as the objective does; one that prices starts leaves it out",
         [_sr_descent_heat(0.0), _sr_descent_heat(0.5)] == [[False, False], [False, True]], repr([_sr_descent_heat(0.0), _sr_descent_heat(0.5)]))
-_sr_ends_of = lambda count, dhw: _dsp_om._commit_runs(
-    _DspOpt(_DspTM(_DspTP()), _DspCfg(peak_price_per_kw=60.0, peak_count=count, peak_distinct_days=False)), None,
-    (None, None, lambda rows, *plan: np.sum(rows, axis=1) + len(plan), None), [np.array([[3.0, 3.0], [1.0, 2.0]]), np.zeros(2)], dhw, 1)[0].tolist()
-R.check("of a multi-start's ends the plan the true objective scores lowest is committed, beside hot water and without (#5259)",
-        [_sr_ends_of(3, dhw) for dhw in (None, np.zeros(2))] == [[1.0, 2.0]] * 2, repr(_sr_ends_of(3, None)))
+
+
+# #5259: where no start has a price the count of starts is a bound, the winner's own, and not a cost the bill may outweigh.
+def _sr_ends_of(ends, dhw=None, polish=lambda plan: plan):
+    """The plan committed of ``ends`` on a solve that prices no start, its score the plan's sum, and the bounds each re-solve had."""
+    boxes, priced = [], lambda rows, *_plan, **_how: np.sum(np.atleast_2d(rows), axis=1)
+
+    def run(_one, _rows, plan, bounds, *_rest):
+        boxes.append(bounds)
+        return SimpleNamespace(x=np.clip(polish(plan), *np.array(bounds).T))
+    with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", run):
+        out = _dsp_om._commit_runs(
+            _DspOpt(_DspTM(_DspTP()), _DspCfg(peak_price_per_kw=60.0, peak_count=3, peak_distinct_days=False)), SimpleNamespace(compressor_running=False),
+            ([(0.0, 4.0)] * len(ends[0]), priced, priced, None), [np.array(ends), np.zeros(len(ends[0]))], dhw, 1)[0]
+    return out.tolist(), boxes
+
+
+_sr_first, _sr_cheap, _sr_cheapest = [3.0, 3.0, 3.0, 0.0], [0.0, 1.0, 1.0, 0.0], [1.0, 0.0, 0.5, 0.0]
+R.check("of a multi-start's ends the plan the true objective scores lowest with no more starts than the winner is committed, beside hot water and without (#5259)",
+        [_sr_ends_of([_sr_first, _sr_cheapest, _sr_cheap], dhw)[0] for dhw in (None, np.zeros(4))] == [_sr_cheap] * 2
+        # a charge in the pause joins the cheapest plan's two runs into one: nothing is then added
+        and _sr_ends_of([_sr_first, _sr_cheapest, _sr_cheap], np.array([0.0, 2.0, 0.0, 0.0]))[0] == _sr_cheapest,
+        repr(_sr_ends_of([_sr_first, _sr_cheapest, _sr_cheap])))
+_sr_lowered = _sr_ends_of([_sr_first, _sr_cheap], polish=np.zeros_like)
+R.check("an end's levels are re-solved with its running steps running and its pauses kept (#5259)",
+        [[tuple(round(v, 3) for v in b) for b in box] for box in _sr_lowered[1]] == [[(0.0, 0.0), (0.1, 4.0), (0.1, 4.0), (0.0, 0.0)], [(0.1, 4.0)] * 3 + [(0.0, 0.0)]]
+        and _dsp_om.runs.edge_count(_sr_lowered[0]) == 1 and 0.2 < sum(_sr_lowered[0]) < 0.21, repr(_sr_lowered))
+
+
+def _sr_billed_hours(dhw):
+    """A cold day billed on its five highest hours, one zone, 15-minute steps, no price for a start: the plan's starts and its objective."""
+    day, (out, wind, rain, sun) = datetime(2026, 1, 15), _un_weather("winter_cold", datetime(2026, 1, 15))
+    plan = _DspOpt(_DspTM(_DspTP.from_config(_un_house(two_zone=False, dhw=dhw, dhw_enabled=dhw, two_zone_mode="off", buffer_tank_volume=0.0, mixing_valve_mode="none"))), _DspCfg(
+        horizon_hours=24.0, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, baseline_load_kw=np.full(96, 0.5),
+        peak_price_per_kw=60.0, peak_threshold_kw=2.0, peak_count=5, peak_distinct_days=False)).optimize(inputs=solve_inputs(
+            initial_state=_UnState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]), dhw_temperature=50.0),
+            prices=np.asarray(_un_prices("winter_typical", day)), outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun, start_time=day))
+    return _dsp_om.runs.edge_count(np.array(plan.power_schedule) + (np.array(plan.dhw_power_schedule) if dhw else 0.0)), plan.objective_value
+
+
+_sr_kept = [_sr_billed_hours(dhw) for dhw in (False, True)]
+with _sa_mk.patch.object(_dsp_om, "_within_starts", lambda _o, _s, ends, *_a: ends[0]):
+    _sr_winner = [_sr_billed_hours(dhw) for dhw in (False, True)]
+R.check("five billed hours, one zone, a cold day in 15-minute steps: no more starts than v12.0.0's one, two with hot water, and a lower objective than its plan's (#5259)",
+        all(got[0] <= most and got[1] < first[1] - 5.0 for got, most, first in zip(_sr_kept, (1, 2), _sr_winner)), repr((_sr_kept, _sr_winner)))
 
 # #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
 _sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(s.result, track)[-1]) for field, track in (
@@ -13559,7 +13599,7 @@ R.check("a hot-water re-plan that repeats, raises or ranks no lower hands back t
 def _sr_space(objective):
     opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=1, time_step_minutes=15))
     h = SimpleNamespace(n_steps=4, dt=0.25, prices=np.ones(4), space_blocked=False, space_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None)
-    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a: np.sum(rows, axis=1))
+    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a, **_k: np.sum(rows, axis=1))
 
 
 _sr_failed, _sr_sound = _sr_space(_sr_boom), _sr_space(lambda x, *_a: float(np.sum(x)))

@@ -11,7 +11,8 @@ energy, comfort at the product's weights, the stores' end heat and the peak.
 Arms, each a tariff function swapped in the running program:
   tree    the tree as it is
   null    the tree again: must read 0 on every row
-  exact   the score's top-k is the billed sum; the descent keeps its smoothing
+  exact   the score's top-k is the billed sum; the descent keeps its smoothing (the
+          tree's own rule where several peaks are billed, since R13-SEAM-SOLVE-RECORD)
   blend   the descent takes the score's top-k: one rule, the smooth descent gone
   smooth  the score takes the descent's top-k: one rule, the tie blend gone
   hard    PLANTED: the descent takes the billed sum, which must read worse; only a
@@ -61,19 +62,24 @@ ROWS = {
 }
 
 
-def hard_rows(x, k):
-    return np.array([T._exact_topk_sum(row, k) for row in x])
+def hard_rows(x, k, **_how):
+    """The billed top-k of each row."""
+    return np.sum(np.sort(x, axis=1)[:, -k:], axis=1)
 
 
+_TIED, _DESCENT = T._plateau_aware_topk_sum_batch, T._descent_topk_sum_batch
 ARMS = {
     "tree": {}, "null": {},
-    "exact": {"_plateau_aware_topk_sum": T._exact_topk_sum, "_plateau_aware_topk_sum_batch": hard_rows},
-    "blend": {"_descent_topk_sum": lambda x, k: T._plateau_aware_topk_sum(x, k),
-              "_descent_topk_sum_batch": lambda x, k: T._plateau_aware_topk_sum_batch(x, k)},
-    "smooth": {"_plateau_aware_topk_sum": lambda x, k: T._descent_topk_sum(x, k),
-               "_plateau_aware_topk_sum_batch": lambda x, k: T._descent_topk_sum_batch(x, k)},
-    "hard": {"_descent_topk_sum": T._exact_topk_sum, "_descent_topk_sum_batch": hard_rows},
+    "exact": {"_plateau_aware_topk_sum_batch": hard_rows},
+    "blend": {"_descent_topk_sum_batch": lambda x, k: _TIED(x, k, blend_several=True)},
+    "smooth": {"_plateau_aware_topk_sum_batch": lambda x, k, **_how: _DESCENT(x, k)},
+    "hard": {"_descent_topk_sum_batch": hard_rows},
 }
+
+
+def solver_charge(power, house, bill, hinge_kw=None):
+    """The solver's charge of one plan: row 0 of its own batch."""
+    return float(T.peak_cost_batch(np.asarray(power, float)[None], house, bill, hinge_kw)[0])
 
 
 def solve(task):
@@ -112,7 +118,7 @@ def solve(task):
         if len(r.dhw_power_schedule):
             power = power + np.asarray(r.dhw_power_schedule, float)
         billed = T.peak_cost(power, peaks["base"], peaks["bill"])
-        scored = T.peak_cost_smooth(power, peaks["base"], peaks["bill"])
+        scored = solver_charge(power, peaks["base"], peaks["bill"])
         house = power + peaks["base"]
         return (name, arm, draw, r.objective_value - scored + billed, r.predicted_cost, r.deferred_energy_cost,
                 billed, r.peak_cost, scored, float(house.max()))
@@ -166,8 +172,8 @@ def day_peak(cases=4000):
         plans, house = rng.uniform(0, 9, (3, 96)).round(int(rng.integers(0, 4))), np.ones(96)
 
         def charges(b):
-            return [T.peak_cost(plans[0], house, b), T.peak_cost_smooth(plans[0], house, b),
-                    T.peak_cost_smooth(plans[0], house, b, T.DESCENT_HINGE_KW), *T.peak_cost_batch(plans, house, b),
+            return [T.peak_cost(plans[0], house, b), solver_charge(plans[0], house, b),
+                    solver_charge(plans[0], house, b, T.DESCENT_HINGE_KW), *T.peak_cost_batch(plans, house, b),
                     *T.peak_cost_batch(plans, house, b, T.DESCENT_HINGE_KW)]
 
         here = charges(bill)

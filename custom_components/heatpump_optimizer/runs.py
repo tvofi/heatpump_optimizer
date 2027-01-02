@@ -180,6 +180,20 @@ def edge_count(total: Any, running: bool = False) -> int:
     return int(np.sum(on & ~np.r_[bool(running), on[:-1]]))
 
 
+def starting_no_more(plans: np.ndarray, beside: Any, running: bool = False) -> list[np.ndarray]:
+    """The ``plans``, a row each, with no more :func:`edge_count` starts beside the draw ``beside`` than the first."""
+    starts = [edge_count(plan + beside, running) for plan in plans]
+    return [plan for plan, count in zip(plans, starts) if count <= starts[0]]
+
+
+def held_runs(plan: np.ndarray, beside: Any, lo: np.ndarray, hi: np.ndarray) -> list[tuple[float, float]]:
+    """Bounds inside ``lo`` and ``hi`` that hold every start of ``plan`` beside the draw ``beside``:
+    a running step keeps running, a hair over the running rule at the least, and every other stays as it is."""
+    on = plan + beside > MIN_RUNNING_DRAW_KW
+    least = np.clip(1.001 * MIN_RUNNING_DRAW_KW - beside, lo, plan)
+    return list(zip(np.where(on, least, plan).tolist(), np.where(on, np.maximum(hi, plan), plan).tolist()))
+
+
 def _mean_excess(levels: np.ndarray, bin_h: float, age_h: float, dt: float, shipped: float) -> float:
     """The mean over ``[age_h, age_h + dt)`` of ``levels`` (one per ``bin_h``
     bin, none past the last) above ``shipped``, kW."""
