@@ -246,7 +246,7 @@ V13_KEYDOWN_CREATE_FORM_UPPER = card(
 # name position, so a value that merely equals `"action"` is not a name; the
 # submit row keys on a member, so an identifier that begins with `submit` is
 # not one. Expected rc=0 fails=0 -- the opposite verdict from every other
-# plant in this file, and the reason the rows are anchored.
+# plant in this file (a few other controls are also expected green), and the reason the rows are anchored.
 F1_KEYDOWN_ACTION_AS_A_VALUE = card(
     KEYDOWN, '      try { const d = document.createElement("div"); d.setAttribute("aria-label", key === "action" ? "a" : "b"); } catch (_e) {}\n' + KEYDOWN)
 # F1 and F2 compare the handler's own `key`: F1 once read `sensor`, a name

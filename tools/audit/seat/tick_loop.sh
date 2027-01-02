@@ -99,7 +99,7 @@ case $PATH in "$SEAT_BIN":*) ;; *) PATH=$SEAT_BIN:$PATH ;; esac  # mut:seatbin
 export PATH
 
 # The relay holder: takes <out>.relay.lock (flock, non-blocking; 75 when held), runs
-# the relay with its output in <out>.relay.log, then writes "<rc> <started-utc>" to
+# the relay with its output in <out>.relay.log, then writes "<rc> <started-utc> <end-epoch>" to
 # <out>.relay.rc. Only this process holds the lock fd, so it frees on the holder's
 # exit however that comes. 76: a finished relay's rc is not yet reaped; start none.
 RELAY_HOLDER='import fcntl, os, subprocess, sys, time

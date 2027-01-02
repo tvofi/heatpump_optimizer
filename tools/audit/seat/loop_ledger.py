@@ -810,7 +810,7 @@ def main(argv: list[str]) -> int:
 # ------------------------------------------------------------------ self-test
 
 def _fixture() -> list:
-    """Every owing group recorded: two escapes, one hotfix, two countermeasures, a child and a grandchild."""
+    """Every owing group recorded: two escapes, one hotfix, three countermeasures, a child and a grandchild."""
     rca = "R10-N-log-flood"
     cb = lambda c: {"cause": c, "rca": rca}  # noqa: E731
     return [
@@ -1331,7 +1331,7 @@ def self_test(mutants: bool = True) -> int:
               generation({"group": "A", "parent": "B"}, {"B": {"group": "B", "parent": "A"},
                                                          "A": {"group": "A", "parent": "B"}}) is None
               and generation({"group": "A", "parent": "Z"}, {}) is None)
-        # history: a two-commit repository, so the week split is driven, not assumed
+        # history: a three-commit repository, so the week split is driven, not assumed
         sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
         from throwaway_git import throwaway_git_environ, throwaway_git_init
         repo = Path(tmp, "repo")

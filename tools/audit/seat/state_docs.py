@@ -386,7 +386,7 @@ def beat_pass(a, recorded: str | None) -> tuple[int, str | None]:
     """One pass: `(return code, the tip to record)`.
 
     An unchanged tip returns at once, having written nothing -- the pass
-    costs one `ls-remote` and no generation at all. A moved tip refreshes
+    costs up to two `ls-remote` calls (main and roster ref) and no generation at all. A moved tip refreshes
     the roster ref and regenerates through `main()`'s own guarded path.
 
     With `--apply` the roster-sync step runs FIRST, every pass, because a

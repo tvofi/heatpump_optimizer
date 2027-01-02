@@ -64,11 +64,8 @@ git -C "$W/seat" -c user.name=t -c user.email=t@t commit -q --allow-empty -m bas
 git -C "$W/seat" push -q origin HEAD:refs/heads/main
 MAIN=$(git -C "$W/origin.git" rev-parse refs/heads/main)
 
-# The dispatch row gate (#1990 class E, #2107): a `dispatch` refuses a head
-# that carries no dev/programme/delivery/<pr>.md of its own. The dispatching
-# arms (race, ootree) dispatch pull request 21. So H1 is a REAL head carrying
-# 21's row, not the literal sha it stood in for before the gate existed. The
-# append case plants its dispatch record and needs no object.
+# Historical fixture (dispatch no longer checks dev/programme/delivery/<pr>.md):
+# the dispatching arms (race, ootree) dispatch PR 21 with H1 carrying 21's row.
 mkdir -p "$W/seat/dev/programme/delivery"
 printf -- '- [#21](https://github.com/o/r/pull/21) — **open**\n' > "$W/seat/dev/programme/delivery/21.md"
 git -C "$W/seat" -c user.name=t -c user.email=t@t add -A
@@ -184,11 +181,10 @@ if [ "$MODE" = race ]; then
   exit 0
 fi
 
-# ---- bodypush: the same predicate in body_push.sh ----
-# body_push.sh appends a body commit onto handoff-body/<topic>, reading that
-# ref's tip back through FETCH_HEAD to parent it. The arm plants a fetch of the
-# OTHER topic's body ref in the window, so FETCH_HEAD names the wrong ref exactly
-# when the instrument reads it, and asserts the built commit's parent.
+# ---- bodypush: regression guard for body_push.sh ----
+# Guards against reading the parent tip from FETCH_HEAD (body_push.sh now reads
+# the ls-remote answer). The arm plants a fetch of the OTHER topic's body ref
+# in the window and asserts the built commit's parent.
 if [ "$MODE" = bodypush ]; then
   a1=$(bodycommit A "body: A round 1")
   b1=$(bodycommit B "body: B round 1")
@@ -228,12 +224,10 @@ if [ "$MODE" = bodypush ]; then
   exit 0
 fi
 
-# ---- handoffpush: the same predicate in handoff_push.sh, with a worse outcome ----
-# It reads the pull request's BODY.md out of handoff-body/<topic> through
-# FETCH_HEAD, from the MAIN checkout where fetches are constant. An intervening
-# fetch of another topic's body ref therefore publishes ANOTHER TOPIC'S body as
-# this pull request's -- a wrong artifact, not a refusal. The arm plants exactly
-# that and asserts on the body file the instrument wrote.
+# ---- handoffpush: regression guard for handoff_push.sh ----
+# Guards against reading BODY.md through FETCH_HEAD (handoff_push.sh now reads
+# the ls-remote sha). Plants a fetch of another topic's body ref and asserts
+# the body file written matches this topic.
 if [ "$MODE" = handoffpush ]; then
   a1=$(bodycommit A "body: A round 1")
   b1=$(bodycommit B "body: B round 1")

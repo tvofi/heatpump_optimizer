@@ -283,7 +283,7 @@ def resolve_batches(roster: dict, plan: dict, snap: dict | None,
                     rows: list) -> tuple[list[dict], dict[str, dict]]:
     """Collect visual merge batches from PR titles, roster fields, and `plan.json`.
 
-    Solo single-group `plan.json` batches with no explicit name stay unbatched
+    Solo single-group `plan.json` batches with no name or PR stay unbatched
     so the chart highlights genuine multi-group or named batches without noise.
     Returns `(batches, batch_by_group)` over scheduled open rows.
     """

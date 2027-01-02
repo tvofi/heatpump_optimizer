@@ -593,7 +593,7 @@ def self_test() -> int:
         x = tally(vlist, a, c, lambda v: stratum("kind+prior-merge", v, {}))
         check("crossed strata key on both: local+after-a-merge-verdict holds PR 1's re-review",
               x["local+after-a-merge-verdict"]["verdicts"] == 1 and "cloud+no-merge-yet" in x)
-        # Perturbation: re-shape PR 2's block out of the grammar -> one fewer bookkeeping block.
+        # Perturbation: re-shape PR 2's block out of the grammar -> one more bookkeeping block.
         verdict(rv(2), f"verdict: #2 Fix review: blocked {H} carry-missing no colon", N[8], "2026-10-01T06:00:00Z")
         e2 = tally(load(R, "origin", aliases={})[0], a, b, lambda v: "all")["all"]
         check("a class word without its colon is a block of class '' (bookkeeping), not real",
@@ -995,7 +995,7 @@ def _self_test_vocabulary(R: Path, g, verdict, check) -> None:
 
 
 def _self_test_seams(R: Path, g, mk, verdict, lines, m1: str, RP: str, r2: str, check) -> None:
-    """PRs 16-18: the literal, regex, ref-scope and merge-walk seams the mutation sweep found unpinned."""
+    """PRs 16-23, 119, 219: the literal, regex, ref-scope and merge-walk seams the mutation sweep found unpinned."""
     rv = lambda pr: f"refs/remotes/origin/review/{pr}"
     N16, N17 = "09abcdef1234567876543210fedcba98", "90fedcba" * 4
     # PR 16: 145 lines plus one each in files a prefix cut would wrongly read: the delivery

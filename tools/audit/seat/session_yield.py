@@ -479,7 +479,7 @@ def validate_cloud_yield(doc: object, files: set[str] | None = None) -> dict:
 
 def cloud_counts(projects: list[Path], repo: Path, session_id: str = "",
                  since: str = "", until: str = "", sessions_fn=None) -> dict:
-    """Extract count-only yield JSON for one cloud session (and its subagents), omitting all text."""
+    """Extract count-only yield JSON for one cloud session (or all when empty), omitting all text."""
     files = tracked(repo)
     rules = sorted(f for f in files if f.startswith(RULES_DIR) and f.endswith(".md"))
     loads: collections.Counter = collections.Counter(dict.fromkeys(rules, 0))

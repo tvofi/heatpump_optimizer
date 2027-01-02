@@ -30,7 +30,7 @@ afterwards, so this file is P3's measuring half:
   score does not contain them or must not be traded against them. They are
   `tests/structure.py`'s budget metrics, the archscore gate-only tripwires, a behaviour inventory
   (entities, services, options and the card's pages), the mutation ledger's
-  kill rate, and change coupling over the last `--window` first-parent PR
+  kill rate, and change coupling over the last 200 first-parent PR
   merges. `compare` fails on any regression. The fork is snapshotted with
   `--instrument <fork>`, so both sides are read by the base's scorer and the
   base's `tests/structure.py`. `--allow structure:<metric>` (or tripwire:) is

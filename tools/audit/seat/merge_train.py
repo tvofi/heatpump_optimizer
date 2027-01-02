@@ -699,7 +699,7 @@ def gate_busy(ci_runs, check_runs) -> list:
 
 def gate_rerunning(ci_runs, check_runs) -> list:
     """The unfinished ci.yml run ids at a head whose check suite's latest GATE
-    run is completed: `gate` is ci.yml's last job, so such a run is a re-run
+    run is completed: such a run is a re-run
     attempt (gate-sweep's) whose gate is not yet listed again, and gate.py's
     `busy` reads it judging. Its red is the one being re-judged."""
     done = {(c.get("check_suite") or {}).get("id") for c in gate_suites(check_runs or ())
@@ -1219,10 +1219,7 @@ def job_log(run, repo: str, job_id) -> "str | None":
     id): `gh api <ESCAPES_FLAG>`, and on a gh that does not know the flag the
     same read without it. None when the read fails, so no caller judges an
     unread log. `run` None is the train's own subprocess runner; a shell
-    caller reads it as `merge_train.py job-log <job id> <owner/repo>`. Every
-    Actions job-log read in the tree goes through here (`git grep -nE
-    'actions/jobs/[^ ]*/logs' -- '*.py' '*.sh'` names this module, fixtures
-    and the mutant harness alone)."""
+    caller reads it as `merge_train.py job-log <job id> <owner/repo>`."""
     run = run or Train._run
     path = f"repos/{repo}/actions/jobs/{job_id}/logs"
     code, text = run(["gh", "api", ESCAPES_FLAG, path])
@@ -2381,7 +2378,7 @@ def rollup_states(entries) -> "dict[str, str]":
 
 
 def rollup_red_after_pass(entries, name: str) -> bool:
-    """True when every `name` entry that passed AND the newest failed one carry a
+    """True when every `name` entry that passed or failed carries a
     stamp (`completedAt`, else `startedAt`) and the failure is strictly newer than
     every pass: a red that landed after the last green, never a deferral."""
     def stamp(c):

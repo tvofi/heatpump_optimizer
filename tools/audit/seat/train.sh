@@ -86,7 +86,7 @@ add_pr="" add_verdict="" add_comment="" add_prio="" add_front="" add_only="" add
 if [ "${1:-}" = add ]; then
   [ $# -ge 3 ] || die "add needs <pr> <verdict>"
   add_pr=$2; add_verdict=$3; shift 3
-  # The flags a started train gets: everything given but --verdict-comment.
+  # Flags forwarded to a started train: everything except --verdict-comment, --priority, --front, --only.
   rest=("$@"); set --
   while [ ${#rest[@]} -gt 0 ]; do
     if [ "${rest[0]}" = --verdict-comment ]; then

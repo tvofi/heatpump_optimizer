@@ -1124,7 +1124,7 @@ def self_test() -> int:
                roster=None)] == [2060])
         # ------------------------------------------------ R9-ROW-STALE ----
         # A row's STATUS is part of what it records. A pre-merge row -- the
-        # shape `open_pr.sh`, `handoff_push.sh` and `self_row` all write --
+        # shape `open_pr.sh` and `self_row` write --
         # anchors its number, so `has_row` answers for it forever, and a merge
         # that landed after it is never recorded. These arms are the tree the
         # next beat actually meets; the two controls at the end are what the
@@ -1288,7 +1288,7 @@ def self_test() -> int:
            and (root / "dev/programme/delivery/2109.md").read_text()
            == prose_row)
         # The generator adds no closing keyword of its own: the row it writes
-        # carries the API's title untouched, and a title that closes nothing
+        # carries the API's title (with `|` replaced by `/`), and a title that closes nothing
         # rows a merge that closes nothing.
         ok("the rewrite adds no closing keyword",
            not CLOSING_KEYWORD.search(row_line(2110, "fix: a plain title",

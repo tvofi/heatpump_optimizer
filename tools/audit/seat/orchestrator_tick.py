@@ -802,7 +802,7 @@ class Tick:
         return out
 
     def _heads(self) -> "dict[str, str] | None":
-        """One `ls-remote` over the handoff families: {ref: sha}; None when it fails."""
+        """One `ls-remote` per handoff family (three): {ref: sha}; None when any fails."""
         if getattr(self, "_handoff_heads", False) is not False:
             return self._handoff_heads
         got = {}
@@ -1816,7 +1816,7 @@ class Tick:
         """The age of the newest predecessor dispatch, read from the committer
         date of `origin/dispatch/fixer-<topic>` (the roster keeps no dispatch
         instant); `age unknown` when no predecessor's dispatch ref is readable
-        and `n/a` for a group with no predecessor."""
+        and `(no predecessor)` for a group with no predecessor."""
         preds = [groups[a] for a in (g.get("after") or []) if a in groups]
         if not preds:
             return "(no predecessor)"
@@ -2645,8 +2645,7 @@ class Tick:
         code alone cannot tell them apart: rc 1 with ORPHAN lines and a
         summary is the finding, and any output without a summary is the
         instrument unavailable -- ONE finding, never usage text parsed as
-        refs. Each ORPHAN line is printed whole: it carries the topic, tip,
-        age and the repair word (`opener`, `update`, `review`)."""
+        refs. Each ORPHAN line is printed (held topics rewrite the repair word to `held by ruling`)."""
         try:
             rc, out = self.bus()
         except OSError as e:

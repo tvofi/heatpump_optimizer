@@ -31,7 +31,7 @@ stale stages. This step is that comparison, run every pass by
 
 It never overwrites a human disposition. Only a stage in DERIVABLE_STAGES is
 rewritten; every other stage -- `deferred`, `refused`, `refuted`, `absorbed`,
-`carries-open`, `rca-done`, and any wording a later roster introduces -- is left alone and
+`carries-open`, and any wording a later roster introduces -- is left alone and
 printed as skipped. The self-test refuses a stage the tree's rosters carry
 that neither tuple classifies, so a new wording is classified deliberately.
 
@@ -1704,7 +1704,7 @@ def self_test() -> int:
 
     # The same rule for the size vocabulary: the durations model IS the
     # vocabulary, so a roster size the model does not carry breaks the planner
-    # (`size_hours[...]` raises KeyError) with no gate to see it. Driven first
+    # (`replan` raises PlanError) with no gate to see it. Driven first
     # on a planted roster, so the tree's green is a measurement, not a scan
     # that could have returned the same nothing while reading nothing.
     model = roster_lib.sizes(roster_lib.read_durations(root))

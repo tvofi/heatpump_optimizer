@@ -8,7 +8,7 @@
 # resumes instead of starting over. The slug is ref_privacy.py's (#2310) and its guard, --strict, reads the names, the
 # messages and the content of everything the push publishes. A refused worktree is kept in <state>/bundles/<slug>.bundle and
 # named in <state>/refused.txt.
-# <state> defaults to wt-sync in the repository's git directory. <state>/status, for loop_effect.py:
+# <state> defaults to wt-sync in the repository's git directory. <state>/status:
 #   <epoch> scratch=ok|FAILED|none walked=<n> of=<n> pushed=<n> refused=<n> failed=<n>
 set -uo pipefail
 RP="$(cd "$(dirname "$0")" && pwd)/ref_privacy.py"; KEEP=8

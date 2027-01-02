@@ -401,7 +401,7 @@ SELF_TEST_MARK = "# " + "-" * 78 + " self-test"
 
 def _world(arm: str, grace0: bool):
     """A planted world: one critical-path group CPG (PR #11) and one outside group OUT (PR #12),
-    every timestamp 60 min before now. `arm` plants exactly one owed step; "none" plants none."""
+    base timestamp `t` 60 min before now (with later event offsets). `arm` plants exactly one owed step; "none" plants none."""
     now, t = 1_800_000_000.0, 1_800_000_000.0 - 3600
     h = {k: c * 40 for k, c in (("h11", "1"), ("h12", "2"), ("d", "d"), ("v", "e"), ("x", "f"))}
     groups = {"CPG": {"gid": "CPG", "topic": "r11-cpg", "tags": ["CP"], "rank": 1, "prs": [11]},

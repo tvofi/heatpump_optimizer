@@ -9,7 +9,7 @@ WHY (owner ruling 2026-11-13, cards P3 and P8; the round-10 process convergence
 audit d5d7ff81, section 6 row a3): the scorecard had no producer for its inputs,
 and the audit's per-round and per-week figures came from out-of-tree scratch
 scripts. `produce` refreshes D (the beat's `<state>/scorecard/`); `report` reads
-only D and, for windows and gate checks, the checkout's git.
+only D and, for windows, gate checks, and coverage reports, the checkout's git.
 
 THE WINDOW of round N runs from tag v(N-1).0.0 to tag vN.0.0 (decision 0016, a
 major version is a closed round), or to now while vN.0.0 does not exist; a round

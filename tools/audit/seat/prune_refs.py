@@ -1225,7 +1225,7 @@ def _self_test_git(results: list) -> None:
 
         # a ref that moves after the plan read it: the lease refuses its delete
         # (#3085 verdict). fix/n3 and fix/n4 share one delete chunk; fix/n3 is
-        # advanced past the planned sha after its tag is on the remote.
+        # advanced past the planned sha before apply_plan_push pushes its tag.
         refs = heads()
         lease = [("tag", "archive/fix/n3", refs["fix/n3"]), ("tag", "archive/fix/n4", refs["fix/n4"]),
                  ("delete", "fix/n3", refs["fix/n3"]), ("delete", "fix/n4", refs["fix/n4"])]
@@ -1608,8 +1608,6 @@ def self_test() -> int:
     _check("open handoff ref keeps",
            classify("handoff/z", orphan_sha, p, reachable) == KEEP, results)
 
-    # rule 2 via the roster: a handoff ref that is a DONE group's branch is
-    # deleted even with no same-named pull request
     _check("handoff ref that is a done group's branch deletes",
            classify("handoff/r9-ux-money", orphan_sha, {}, reachable,
                     frozenset({"handoff/r9-ux-money"})) == DELETE_HANDOFF_PR,

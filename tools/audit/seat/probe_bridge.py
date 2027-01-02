@@ -75,7 +75,7 @@ def references(scripts: dict) -> tuple[dict, float]:
 
 
 def log_seconds(text: str) -> dict:
-    """Script seconds from a tests/run.sh log: its `ok` lines, else its
+    """Script seconds from a tests/run.sh log: merges `ok` lines over its
     wall-clock table (a 5000-line tail holds only the table)."""
     out, table = {}, {}
     for line in text.splitlines():

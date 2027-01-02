@@ -189,7 +189,6 @@ def _self_test() -> int:
     # D 2; F (mixed edges) 3.
     check("open waves", "open waves: 3 (depths 1, 2, 3)" in text)
 
-    # PR rows, pipe-safe.
     check("pr row", "| #1946 | fix/r9-fr-8 | OPEN |" in text)
     check("pr row pipe-safe", "| #1940 | fix//odd | OPEN |" in text)
 
@@ -202,7 +201,6 @@ def _self_test() -> int:
           ready.find("R9-B") < ready.find("R9-C")
           and "R9-D" not in ready and "R9-F" not in ready)
 
-    # traps verbatim.
     check("traps verbatim", "TRAP one: never re-derive the wave math by "
           "hand." in text and "## Traps" in text)
 
