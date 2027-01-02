@@ -1,0 +1,32 @@
+import fs from "fs"; import path from "path";
+const [tree, dir] = process.argv.slice(2);
+const rig = await import(path.join(tree, "tests/card_rig.mjs"));
+const src = fs.readFileSync(path.join(tree, rig.CARD_PATH), "utf8");
+const read = (n) => JSON.parse(fs.readFileSync(path.join(dir, `${n}.json`), "utf8"));
+const H = 3600000, Q = 900000, Z = (s) => Date.parse(s);
+const planFrom = (t0, kw, n = 96) => { const mk = (i) => ({ t: new Date(t0 + i * Q).toISOString(), price: 1.25, price_known: true, outdoor: 1, reason: kw ? "cheap_hours" : "idle", pv_surplus: null, heat_price: 0.4 });
+  return { space_plan: { slots: [], total_energy_kwh: 1, total_cost: 1, active_now: false, forecast: Array.from({ length: n }, (_, i) => ({ ...mk(i), space_power: kw, room: 20.0, upper: 20.0, lower: 20.0 })) },
+    dhw_plan: { slots: [], total_energy_kwh: 1, total_cost: 1, active_now: false, forecast: Array.from({ length: n }, (_, i) => ({ ...mk(i), dhw_power: 0, dhw_temp: 48, dhw_temp_lo: null, dhw_temp_hi: null })) } }; };
+function make(answers, plan, clock) {
+  const box = rig.makeCardContext();
+  box.ctx.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [clock.t])); } static now() { return clock.t; } };
+  box.ctx.setTimeout = (f, ms) => (ms > 1000 ? 0 : setTimeout(f, ms));
+  const Card = rig.loadCard(box.ctx, src); const asked = [];
+  const hass = { user: { is_admin: false }, callWS: async () => ({ config_entry_id: "e1" }), callApi: async (m, p) => { throw new Error("recorder " + p); },
+    callService: async (_d, _s, data) => { asked.push(`${data.day || "today"}@${new Date(clock.t).toISOString().slice(11, 16)}`); return { response: { days: { e1: answers.now[data.day || "2027-01-13"] } } }; } };
+  const c = rig.buildCard(Card, rig.planStates(plan), {}, hass);
+  return { c, asked, hass };
+}
+const pts = (c, k) => { const s = c._series.find((x) => x.key === k); return s ? s.lines.map((l) => [l.field, l.points]) : []; };
+const between = (c, k, a, b) => pts(c, k).flatMap(([f, p]) => p.filter((x) => x.t >= a && x.t < b).map((x) => x.v));
+const bridge = (c, k, a, b) => pts(c, k).some(([f, p]) => p.some((x, i) => i && p[i - 1].t < a && x.t >= b));
+const settle = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 15)); };
+const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const hover = (c, t) => { const s = c.shadowRoot.querySelectorAll(".chartwrap svg"); c._onPointerMove({ currentTarget: s[s.length - 1], clientX: c._plot.scaleX(t) }); return plain(rig.collect(c.shadowRoot).filter((h) => h.includes("tt-")).pop() || ""); };
+const dlg = (c) => { const h = rig.collect(c.shadowRoot).join("\n"); return h.slice(h.indexOf("<dialog")); };
+{
+  const a = read("clock"); const t0 = Z(a["2026-10-26"].through); const { c, asked } = make({ now: a }, planFrom(t0, 1), { t: t0 + 7 * 60000 });
+  c._onCardClick({});
+  for (const by of [-1, -1, -1, 1, 1, 1]) { await c.dayBar.go(by); await settle(); const h = dlg(c); const at = h.indexOf("day-name"); const w = c.dayBar.window();
+    console.log("H ", by, c.dayBar.day, "| hours in the window", w ? (w.end - w.start) / H : "plan", "|", plain(h.slice(at, at + 420)).slice(16, 190)); }
+}

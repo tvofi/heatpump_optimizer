@@ -10,7 +10,7 @@ No verdict yet. As the note stands it would be `revise` (`class-open`), for 1 an
    A remedy of five lines in `joined` (`remedy.py`: empty rows from `through` to the clock, the plan from the clock's quarter) was run: it cures 1 and 2.
 4. **A day still running is judged as a finished one.** Every house, every day: "recorded for 14 of 24 hours" at 14:07 with every quarter recorded; "Nothing was recorded on this day." at 00:20. Proven: probes E and F.
 5. **The cost does not say which hours it rests on**, against rule 6: 18 of 24 hours priced shows "7.20 SEK" alone; `priced_h` is never read by the card. Proven: probe E.
-6. **The `sun` column sits in this group, two releases after the record**, so every home opens the page with two weeks and no sun, and the store changes shape twice (a file without the column does load whole: 288 of 288 quarters). R13-DAY-RECORD is still being built. By reading. decision: orchestrator.
+6. **The `sun` column sits in this group, two releases after the record**, so every home opens the page with two weeks and no sun, and the store changes shape twice (a file without the column does load whole: 288 of 288 quarters). R13-DAY-RECORD is still being built. With the column there, this group leaves `store_schema.py`, `coordinator.py` and `day_record.py` alone; the designs for comfort-money, honest-saving and learn-evidence name the first two as hot files as well. By reading. decision: orchestrator.
 7. **No rendered previews** on the branch; `design-review.md` step 4 wants them before an approve. By listing the branch.
 8. **The table of houses lacks no switch and no room sensor.** Without the sensor the record writes no room value and the curve is absent, which is right. By reading.
 9. **A record that was not read answers as an empty one**: `handle_get_day` does not ask `loaded`, so the card would say that nothing has been recorded yet. By reading, not run.
@@ -30,10 +30,11 @@ No verdict yet. As the note stands it would be `revise` (`class-open`), for 1 an
 - Price is spot plus fee on both sides of the seam; `readings` puts a reading at the quarter it was taken, also over midnight; the first day stays inside two weeks. All by reading.
 - The design's `measure.py` runs clean here (at d0806b57d0): 0.0001 kWh and 0.0 in cost at the most over 30 runs; the drawn temperature 7 minutes off in place of 36 at 30 min, 20 in place of 84 at 120 min.
 - Yesterday's cost on the Savings tab and here: the note measures one figure for the same hours and says why the spans differ.
-- No clash in the lines read of the designs for one-record, honest-saving and first-hour.
+- A clock change in the card: days of 24, 25 and 24 hours, stepped back and forward, each once (`clock.mjs`).
+- No other open design names this seam: every note on a `design/r13-*` branch searched for the record, the day bar and the history source.
 
 ## Unread or not run
 
-`card_drift.mjs` (the null control, 51 states), `card_browser.mjs`, a clock change in the card, the notes of all-well and message-path.
+`card_drift.mjs` (the null control, 51 states), `card_browser.mjs`, zone curves on real rooms, a screen reader on the bar.
 
 Left: the design's own measurements at the new head, the frozen note if it comes, then the verdict.
