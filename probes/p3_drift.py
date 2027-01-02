@@ -7,11 +7,13 @@ and each midnight the tree's own SnapshotRing judges the day, exactly as the coo
 
 houses: summer (none), airing (windows open 22-07 while the room is above 22 C), blinds (half the sun gets in),
         april, april_shade (half the sun), april_glass (1.5 x the sun), winter, winter_guests (0.5 kW more for the stay),
-        airing_cool (a rainy July: windows open 22-07 above 22 C)
+        airing_cool (a rainy July: windows open 22-07 above 22 C), fire (winter; a stove no sensor sees, [3] kW for [4] hours
+        from 18 in the evenings named in [5], 1111111 = every one), vent (winter; windows open 07-08 at [3] kW/K)
 """
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace as NS
 
 import numpy as np
 import profiles
@@ -33,6 +35,8 @@ cost = np.tile(profiles.prices(price, start.replace(tzinfo=None))[::2], 3)
 sun_true = {"blinds": 0.5, "april_shade": 0.5, "april_glass": 1.5}.get(WHAT, 1.0)
 extra_kw = 0.5 if WHAT == "winter_guests" else 0.0
 OPEN_KW_K = float(sys.argv[3]) if len(sys.argv) > 3 else 0.10
+FIRE_H = float(sys.argv[4]) if len(sys.argv) > 4 else 4.0
+EVENINGS = sys.argv[5] if len(sys.argv) > 5 else "1111111"
 
 planner = HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig(horizon_hours=24, time_step_minutes=30))
 closed, opened = ThermalModel(ThermalParameters()), ThermalModel(ThermalParameters(
@@ -62,7 +66,9 @@ for h in range(24 * (DAYS + WARM)):
         vent.release_if_starved(now, const.VENT_CUSUM_STARVE_HOURS)
         open_h[day] = open_h.get(day, 0) + int(vent.tripped)
         if head:
-            tracker.settle_room(now, room, 1.0, "ventilation" if vent.tripped else None, False, CONFIG)
+            tracker.settle_room(now, room, 1.0, "ventilation" if vent.tripped else None, False, CONFIG,
+                                *([NS(solar_radiation=float(sun[2 * (h % 24)]), outdoor_temperature=float(t[2 * (h % 24)]))]
+                                  if "state" in AccuracyTracker.settle_room.__code__.co_varnames else []))
             bias = tracker.drift.closed_day_error(now.date())
         else:
             tracker.score_lead_predictions(now, room, window_hours=1.0)
@@ -90,10 +96,11 @@ for h in range(24 * (DAYS + WARM)):
             (float(np.sum(plan.power_schedule[:2])) * 0.5, float(np.sum(sun[k:k + 2])) * 0.5 / 1000.0))
     for j in range(2):
         hour = (h % 24) + j / 2
-        window = WHAT.startswith("airing") and (hour >= 22 or hour < 7) and state.room_temperature > 22.0
+        window = (WHAT.startswith("airing") and (hour >= 22 or hour < 7) and state.room_temperature > 22.0) or (WHAT in "vent" and 7 <= hour < 8)
+        burning = WHAT in "fire" and day >= 0 and 18.0 <= hour < 18.0 + FIRE_H and EVENINGS[day % 7] in "1"
         state = (opened if window else closed).simulate_step(
             state, float(plan.power_schedule[j]), float(t[k + j]), float(wind[k + j]), float(rain[k + j]), float(sun[k + j]) * sun_true,
-            dt_hours=0.5, hour_of_day=hour, room_heat_kw=(extra_kw, 0.0) if extra_kw else None)
+            dt_hours=0.5, hour_of_day=hour, room_heat_kw=(OPEN_KW_K, 0.0) if burning else (extra_kw, 0.0) if extra_kw else None)
 print(f"{WHAT}: tree {'head' if head else 'base'}, {DAYS} days, {time.time() - began:.0f} s")
 days = range(DAYS)
 print("   room low/high by day  ", [f"{min(rooms[d]):.1f}/{max(rooms[d]):.1f}" for d in days])
