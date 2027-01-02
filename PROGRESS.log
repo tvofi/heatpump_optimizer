@@ -70,3 +70,4 @@
 1798894965 CKPT gate probe: a run that always fails starves the price tile 0 of 48; reading the floors snapshot 9f471f0fa768
 1798895164 CKPT three blocking points published; own plant next snapshot fe1277da58a2
 1798895193 HB alive
+1798895337 HB waits for done-plant
