@@ -1,5 +1,7 @@
 INCOMPLETE
 
+**Not for v12.0.1: read STATE.md first.** The suites described below were stopped and do not start by themselves; the heads below change again.
+
 Joined head, the tree that merges: 6b117bc4d6bab2d1e49d14c79e00610ed807afd7 on handoff-wip/r13-freq-split-joined
 (c30f79a4c5020cd7af2eb1f7c7b33f1435351133, the joined repairs, first; this branch on top; main 33fe6194ce in it).
 This branch alone: 38e8ece3d670dcb26a6155bd89bf3eff0a321a4c on handoff-wip/r13-freq-split-ready.
