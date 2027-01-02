@@ -492,6 +492,7 @@ def _healthy_payloads() -> dict[str, dict]:
     _off.armed.update({"heat_curve": None, "stand_in": 21.5})
     run(off_restore._save(_off))
     run(_save_room_history(coord))
+    run(_save_day_record(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
@@ -726,6 +727,23 @@ async def _save_room_history(coord):
     await room_record._persist(rec)
 
 
+async def _save_day_record(coord):
+    """Seed every column over four quarters."""
+    from types import SimpleNamespace
+    from heatpump_optimizer import day_record, ledger
+    rec, at = day_record.record_of(coord), _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc)
+    rec.loaded = True
+    for k in range(3):
+        now = at + _dt.timedelta(minutes=30 * k)
+        rec.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, now)
+        rec.note_run((now, k % 2 == 0))
+        if k:
+            rec.note_settled(SimpleNamespace(actual_power_kw=1.0, actual_temp=21.0), ledger.interval_parts({"when": now - _dt.timedelta(minutes=30), "spot_price": 1.0, "grid_fee": 0.1}, 0.5),
+                             ledger.Metered(0.5, 0.1, 0.2, ("", 0.0), 1.0), None, SimpleNamespace(read=lambda _k: SimpleNamespace(ok_value=20.0)))
+    rec.take()
+    await day_record._persist(rec)
+
+
 _FAULT_LOG_CONFIG = {const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: ["sensor.fault_description"]}
 
 
@@ -837,6 +855,7 @@ LOADERS = {
     "notifier": _load_notifier,
     "debug": _load_debug,
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
+    "day_record": lambda c: (lambda m: m._load(m.record_of(c)))(__import__("heatpump_optimizer.day_record", fromlist=["x"])),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c), _dt_util.now()))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
     "slab_state": _load_slab_state,
@@ -1653,6 +1672,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
                        "earlier": 20.5})
     run(off._save(held))
     run(_save_room_history(coord))
+    run(_save_day_record(coord))
     run(_save_fault_log(coord))
     run(_save_slab_state(coord))
     run(_save_tank_memory(coord))
@@ -2357,6 +2377,7 @@ def _a6_savers():
         "notifier": _save_notifier,
         "debug": _save_debug,
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
+        "day_record": lambda c: mod("day_record")._persist(mod("day_record").record_of(c)),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
         "slab_state": _save_slab_state,
@@ -3092,7 +3113,7 @@ def _domain_arm() -> None:
         "no stored field substituted just outside its declared domain is held live, and "
         "no one bad grid cell costs its neighbours (class P1, card C1)",
         not out["refused"],
-        f"refused={len(out['refused'])}",
+        f"refused={sorted(out['refused'])}",
     )
     R.check(
         "every whole= declaration is used: some bad value of the field costs more than its own "
