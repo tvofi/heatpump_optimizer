@@ -1,0 +1,44 @@
+=== START ast_check 2027-01-02T13:17:12Z ===
+CMD: env PYTHONDONTWRITEBYTECODE=1 TMPDIR=<tmp> PATH=<venv-bin>:$PATH <venv-python> <work>/ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 b23403f34ee0bc4bc089eb25f54cde1b73355051
+OK   tests/card_rig.mjs: comment-only diff (2 hunks); code/strings untouched
+OK   tests/case_select.py: AST equal without docstrings; 1290 non-docstring strings and 425 printed/check strings identical
+OK   tests/ci_ratchet.py: AST equal without docstrings; 1170 non-docstring strings and 43 printed/check strings identical
+OK   tests/closure.py: AST equal without docstrings; 2691 non-docstring strings and 216 printed/check strings identical
+OK   tests/comment_ratchet.py: AST equal without docstrings; 340 non-docstring strings and 14 printed/check strings identical
+OK   tests/config_flow_steps.py: AST equal without docstrings; 7066 non-docstring strings and 3958 printed/check strings identical
+OK   tests/coverage_ratchet.py: AST equal without docstrings; 205 non-docstring strings and 62 printed/check strings identical
+OK   tests/delivery_status.py: AST equal without docstrings; 278 non-docstring strings and 46 printed/check strings identical
+OK   tests/doc_claims.py: AST equal without docstrings; 4388 non-docstring strings and 1016 printed/check strings identical
+OK   tests/dom_stub.mjs: comment-only diff (1 hunks); code/strings untouched
+OK   tests/edge.py: AST equal without docstrings; 184 non-docstring strings and 125 printed/check strings identical
+OK   tests/env_drift.py: AST equal without docstrings; 810 non-docstring strings and 203 printed/check strings identical
+OK   tests/features_dhw.py: AST equal without docstrings; 1581 non-docstring strings and 374 printed/check strings identical
+OK   tests/ha_contract.py: AST equal without docstrings; 1501 non-docstring strings and 120 printed/check strings identical
+OK   tests/ha_floor.py: AST equal without docstrings; 320 non-docstring strings and 25 printed/check strings identical
+OK   tests/hastub/homeassistant/components/binary_sensor.py: AST equal without docstrings; 5 non-docstring strings and 0 printed/check strings identical
+OK   tests/hastub/homeassistant/components/sensor.py: AST equal without docstrings; 30 non-docstring strings and 0 printed/check strings identical
+OK   tests/hastub/homeassistant/data_entry_flow.py: AST equal without docstrings; 2 non-docstring strings and 0 printed/check strings identical
+OK   tests/hastub/homeassistant/helpers/entity.py: AST equal without docstrings; 6 non-docstring strings and 0 printed/check strings identical
+OK   tests/hastub/homeassistant/helpers/selector.py: AST equal without docstrings; 21 non-docstring strings and 0 printed/check strings identical
+OK   tests/hastub/homeassistant/util/dt.py: AST equal without docstrings; 2 non-docstring strings and 0 printed/check strings identical
+OK   tests/host_probe.py: AST equal without docstrings; 72 non-docstring strings and 16 printed/check strings identical
+OK   tests/issue996_count.py: AST equal without docstrings; 39 non-docstring strings and 5 printed/check strings identical
+OK   tests/lane_skip.py: AST equal without docstrings; 379 non-docstring strings and 26 printed/check strings identical
+OK   tests/layout.py: AST equal without docstrings; 773 non-docstring strings and 66 printed/check strings identical
+OK   tests/manual_plan.py: AST equal without docstrings; 864 non-docstring strings and 470 printed/check strings identical
+OK   tests/md_tables.mjs: comment-only diff (1 hunks); code/strings untouched
+OK   tests/nightly_ha.py: AST equal without docstrings; 1151 non-docstring strings and 324 printed/check strings identical
+OK   tests/nightly_status.py: AST equal without docstrings; 301 non-docstring strings and 0 printed/check strings identical
+OK   tests/open_meteo.py: AST equal without docstrings; 396 non-docstring strings and 185 printed/check strings identical
+OK   tests/plan_view.py: AST equal without docstrings; 220 non-docstring strings and 40 printed/check strings identical
+OK   tests/plants.py: AST equal without docstrings; 449 non-docstring strings and 0 printed/check strings identical
+OK   tests/profiles.py: AST equal without docstrings; 101 non-docstring strings and 0 printed/check strings identical
+OK   tests/requirements-ci.txt: comment-only diff (1 hunks); code/strings untouched
+OK   tests/rolling.py: AST equal without docstrings; 242 non-docstring strings and 133 printed/check strings identical
+OK   tests/throwaway_git.py: AST equal without docstrings; 368 non-docstring strings and 96 printed/check strings identical
+OK   tests/typing_ruler.py: AST equal without docstrings; 464 non-docstring strings and 141 printed/check strings identical
+OK   tests/validate.py: AST equal without docstrings; 184 non-docstring strings and 38 printed/check strings identical
+OK   tests/wood_advisor.py: AST equal without docstrings; 337 non-docstring strings and 160 printed/check strings identical
+OK   tests/worker_deadlines.py: AST equal without docstrings; 305 non-docstring strings and 191 printed/check strings identical
+Checked 40 file(s) (36 .py, 4 non-.py), strings identical: 40/40: PASS
+=== END ast_check rc=0 2027-01-02T13:17:43Z ===

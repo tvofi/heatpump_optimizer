@@ -1,0 +1,4 @@
+=== START closure_no_copies 2027-01-02T13:17:02Z ===
+CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin:/usr/games <venv-python> tests/closure.py no-copies
+closure: no test file defines a symbol production also defines
+=== END closure_no_copies rc=0 2027-01-02T13:17:08Z ===
