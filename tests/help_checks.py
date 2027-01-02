@@ -889,7 +889,7 @@ _hp_when = "2026-01-15T10:00:00+00:00"
 R.check("the sentence says since when in the home's own clock, and says the start where nothing was ever published",
         [_hp_since_say.say("x", _hp_checks.part("cannot_tell", "old", read=v), False) for v in (None, _hp_when)]
         == ["since the start", f"since {_hp_dt.as_local(_hp_dt.parse_datetime(_hp_when)).strftime('%Y-%m-%d %H:%M')}"], "")
-_hp_unplanned = _hp_page.source_of(_hp_fresh)._replace(data={"current_action": {"space_reason": "x"}}, mode="comfort")
+_hp_unplanned = _hp_page.source_of(_hp_fresh)._replace(data={"current_action": {"space_reason": "x"}})
 _hp_comf_ans = _hp_asyncio.run(_hp_page.troubleshoot(_hp_unplanned, "a", "en", True))
 _hp_yours = next(line for line in _hp_comf_ans["text"].split("\n\n") if "name_your_choice" in line)
 R.check("a sentence that several parts of one row share is written once in the page's text",
