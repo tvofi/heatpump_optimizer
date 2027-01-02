@@ -13,7 +13,7 @@ running_level.py runs the card's own function and the program's on the same 64 o
 | main | 0 | 4 |
 | card helpers 013acfd5ac, and joined | 20 | 0 |
 
-The 20 are the steps where the pump runs and space heating's share is above 0.05 and at most 0.1 kW. The change cures main's 4 and opens these. Not measured yet: how often a real plan has such a share. The builder has not been told.
+The 20 are the steps where the pump runs and space heating's share is above 0.05 and at most 0.1 kW. The change cures main's 4 and opens these. In the 50 plans stored under tests/golden (share_count.py: 3864 steps, the pump runs in 1839) the new level hides 7 steps in 4 plans, all of them space heating, and cures 27 steps in 6 plans where main shows heat with the pump off. So the branch is better than main here and still not the program's rule. Counted before the published values are rounded. The builder has not been told.
 Smallest change: show a channel's step where the published `heat_pump_on` is true and its own draw is above 0.05, and hold that number to `CHANNEL_ACTIVE_KW`. The plan's row step-counts-as-running names one owner, const.py at 0.05 kW; the tree has two lines for two questions, 0.1 in const.py and 0.05 in thermal_model.py.
 
 ## 2. The group's score is already earned by the settings table
@@ -36,21 +36,21 @@ one_fact_checks.py, with the same result on the joined tree and on the settings 
 | wood-price-min (R13-SETTINGS-TABLE) | differs on main (form 1 to 10000, action 0 to 10000 times the money scale); cured on the settings branch |
 | zone-names-and-traces (R13-NZONE-PUBLISH) | still read by the card and written by nobody |
 
-Planted moves are found on both sides for the defaults, the modes and channels and the nine text numbers, and on the form's side for the boost length.
+Every check finds a planted move: on both sides for the defaults, the modes and channels, the nine text numbers, the wood price and the compressor text, on one side for the rest.
 The text rows have the shape of `flow_number_pins()` in tests/doc_claims.py and are judged by that file's own function. The placeholders the plan asks for in strings.json are then not needed, and the group's edits come down to optimizer.py, boost.py and tests.
 Translations: of 252 English texts with a number in digits, da, de, fi and nb differ in 1 and sv in 4, none of them a fact of this group (translated_numbers.py). I found no existing check of this; a rule with four named exceptions would hold it.
-In no row of the plan: sensor.py 2971 to 2973 types the peak tariff's defaults 45.0, 60 and 3 again as fallbacks.
+In no row of the plan: sensor.py 2971 to 2973 types the peak tariff's defaults 45.0, 60 and 3 again as fallbacks; equal today, check written. The docs repeat the 32 (configuration.md 293, 1339) and the solar range (configuration.md 1743, how-it-works.md 1529); they agree, check written.
 
 ## 4. First failing tests
 No field of `OptimizationConfig` types a number a constant holds: red, 13 fields. boost.py reads the channel names from manual_plan.py: red, 2 names. The comparison of section 1: red on card helpers (20 steps) and on main (4). Every other check is green the day it is written, because nothing differs, so only a planted move proves it.
 
 ## 5. Repeated rows (lines in the joined tree)
-Joined on the settings branch, one fact each by its diff: the Fahrenheit conversion, the temperature sensor and temperature number roles, the defrost bin counts, the weekdays, the empty totals, the elapsed time, the emitter and pair bounds in store_schema.py. One name is loose there: `_EMITTER_TOTAL` also bounds `excess_max`, which is not a total.
+Joined on the settings branch, one fact each by its diff: the Fahrenheit conversion, the temperature sensor and temperature number roles, the defrost bin counts, the weekdays, the empty totals, the elapsed time, the emitter and pair bounds in store_schema.py, and the comfort temperatures and day hours, one row each in setting_ranges.py. One name is loose there: `_EMITTER_TOTAL` also bounds `excess_max`, which is not a total.
 Left, and only alike: thermal_model 396, 700, 752, 841, 844, 847 cache fields; setting_ranges 475, 477, 528 three different shares from 0 to 1; 411 and 502 a temperature and a displacement; 385 and 566 the idle and the away hot-water minimum, the closest call; store_schema 147 and 319 two limits of equal value; `__init__` 163 and store 384 a clock reading; coordinator 5673 and dhw_learning 832 today's date in two ledgers; emitter_learning 791 and 1029 an empty matrix; sysid 174 and 396 an open interval; zone_physics 657 and 658 slices.
 A bare 0.05 kW in accuracy.py 391 and 682, freq_control.py 187 and room_source.py 688 is, by reading, not one fact: two guards on a ratio, a stopped compressor and a room's own heat source.
 
 ## 6. Traps
-- Nothing in production sets `time_step_minutes`, so its typed 15.0 is what every solve uses. plan_step.py says its own grid is deliberately not this field. Read that before joining the two: my check counts them as one fact.
+- Nothing in production sets `time_step_minutes`, so its typed 15.0 is what every solve uses. plan_step.py keeps its grid apart from this field on purpose, should the two ever differ. So only the field's default may read `PLAN_STEP_MINUTES`; the field stays.
 - `PLAN_STEP_MINUTES` is an int and the field a float; joined as it is, a published 15.0 could become 15. Not measured.
 - `buffer_cooling_rate` 0.0 against the constant's 6.0 is not a difference: 0.0 asks the model to work the rate out from the tank.
 - The settings branch and one fit both rewrite the refusals in sysid.py, two conflicts. With one fit's side kept the count is still 25.
