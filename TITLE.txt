@@ -1,0 +1,1 @@
+fix: an outlet thermometer that reads low no longer moves the mixing valve's curve

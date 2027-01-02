@@ -1,0 +1,81 @@
+A1_keep_o-2_t0 cost 49.0 kWh 46.0 coldest -1.49 K under20 7.48 Kh under21 35.1 Kh tank mean 32.7 end 30.6 shift min -1.9 max +0.0 moved 16/60 rooms end 19.72 errors 0
+A1_keep_o0_t-6 cost 41.1 kWh 38.0 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.5 end 40.7 shift min -6.0 max +0.0 moved 59/60 rooms end 18.33 errors 0
+A1_main_o-2_t0 cost 49.3 kWh 43.0 coldest -1.82 K under20 12.86 Kh under21 40.7 Kh tank mean 31.8 end 30.5 shift min -7.7 max -0.7 moved 60/60 rooms end 19.33 errors 0
+A1_main_o0_t-6 cost 42.8 kWh 38.2 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.0 end 42.7 shift min -6.0 max -5.1 moved 60/60 rooms end 18.33 errors 0
+A1_main_o0_t0 cost 49.4 kWh 46.3 coldest -1.50 K under20 7.50 Kh under21 35.1 Kh tank mean 32.9 end 31.0 shift min +0.0 max +0.3 moved 24/60 rooms end 19.74 errors 0
+A1_moved_o-2_t0 cost 49.0 kWh 46.0 coldest -1.49 K under20 7.48 Kh under21 35.1 Kh tank mean 32.7 end 30.6 shift min -1.9 max +0.0 moved 15/60 rooms end 19.72 errors 0
+A1_moved_o0_t-6 cost 42.8 kWh 38.2 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.0 end 42.7 shift min -6.0 max -5.1 moved 60/60 rooms end 18.33 errors 0
+A1_moved_o0_t0 cost 49.4 kWh 46.3 coldest -1.50 K under20 7.50 Kh under21 35.1 Kh tank mean 32.9 end 31.0 shift min +0.0 max +0.3 moved 24/60 rooms end 19.74 errors 0
+A2_keep_o-2_t0 cost 49.0 kWh 46.0 coldest -1.49 K under20 7.48 Kh under21 35.1 Kh tank mean 32.7 end 30.6 shift min -1.9 max +0.0 moved 16/60 rooms end 19.72 19.72 errors 0
+A2_keep_o0_t-6 cost 41.1 kWh 38.0 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.5 end 40.7 shift min -6.0 max +0.0 moved 59/60 rooms end 18.33 18.33 errors 0
+A2_main_o-2_t0 cost 49.3 kWh 43.0 coldest -1.82 K under20 12.86 Kh under21 40.7 Kh tank mean 31.8 end 30.5 shift min -7.7 max -0.7 moved 60/60 rooms end 19.33 19.33 errors 0
+A2_main_o0_t-6 cost 42.8 kWh 38.2 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.0 end 42.7 shift min -6.0 max -5.1 moved 60/60 rooms end 18.33 18.33 errors 0
+A2_main_o0_t0 cost 49.4 kWh 46.3 coldest -1.50 K under20 7.50 Kh under21 35.1 Kh tank mean 32.9 end 31.0 shift min +0.0 max +0.3 moved 24/60 rooms end 19.74 19.74 errors 0
+A2_moved_o-2_t0 cost 49.0 kWh 46.0 coldest -1.49 K under20 7.48 Kh under21 35.1 Kh tank mean 32.7 end 30.6 shift min -1.9 max +0.0 moved 15/60 rooms end 19.72 19.72 errors 0
+A2_moved_o0_t-6 cost 42.8 kWh 38.2 coldest -2.67 K under20 27.74 Kh under21 56.7 Kh tank mean 36.0 end 42.7 shift min -6.0 max -5.1 moved 60/60 rooms end 18.33 18.33 errors 0
+A2_moved_o0_t0 cost 49.4 kWh 46.3 coldest -1.50 K under20 7.50 Kh under21 35.1 Kh tank mean 32.9 end 31.0 shift min +0.0 max +0.3 moved 24/60 rooms end 19.74 19.74 errors 0
+B1_keep_o-2_t0 cost 26.2 kWh 27.5 coldest -1.27 K under20 2.13 Kh under21 26.7 Kh tank mean 30.1 end 25.3 shift min -1.8 max +0.0 moved 29/60 rooms end 20.17 errors 0
+B1_keep_o0_t-6 cost 21.9 kWh 23.1 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 41.8 end 45.2 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 errors 0
+B1_main_lag_o0 cost 26.2 kWh 27.4 coldest -1.35 K under20 3.06 Kh under21 27.9 Kh tank mean 30.0 end 25.4 shift min -0.0 max +0.7 moved 36/60 rooms end 20.13 errors 0
+B1_main_noise_o-3 cost 26.5 kWh 27.3 coldest -1.31 K under20 3.10 Kh under21 28.6 Kh tank mean 29.7 end 30.1 shift min -9.9 max -1.5 moved 60/60 rooms end 19.95 errors 0
+B1_main_o-2_t0 cost 26.8 kWh 27.5 coldest -1.21 K under20 1.44 Kh under21 26.4 Kh tank mean 29.9 end 26.4 shift min -8.2 max -1.0 moved 60/60 rooms end 20.11 errors 0
+B1_main_o-5 cost 25.5 kWh 25.5 coldest -1.47 K under20 6.12 Kh under21 31.1 Kh tank mean 28.9 end 28.7 shift min -13.6 max -2.9 moved 60/60 rooms end 19.73 errors 0
+B1_main_o0_t-6 cost 21.9 kWh 22.5 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 40.7 end 45.6 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 errors 0
+B1_main_o0_t0 cost 25.7 kWh 27.2 coldest -1.30 K under20 2.59 Kh under21 27.6 Kh tank mean 30.2 end 25.1 shift min -0.0 max +0.6 moved 39/60 rooms end 20.12 errors 0
+B1_main_t-3_o0 cost 24.8 kWh 26.0 coldest -1.44 K under20 6.87 Kh under21 33.6 Kh tank mean 32.5 end 34.6 shift min -3.0 max +0.0 moved 50/60 rooms end 19.57 errors 0
+B1_main_t-6_o-3 cost 17.2 kWh 19.6 coldest -2.58 K under20 23.80 Kh under21 51.8 Kh tank mean 35.8 end 36.0 shift min -10.6 max -7.9 moved 60/60 rooms end 18.42 errors 0
+B1_main_t5_o-3 cost 28.4 kWh 28.8 coldest -1.13 K under20 0.56 Kh under21 24.1 Kh tank mean 29.8 end 25.7 shift min -8.3 max +1.1 moved 60/60 rooms end 20.37 errors 0
+B1_moved_lag_o-3 cost 25.8 kWh 27.3 coldest -1.30 K under20 2.54 Kh under21 27.4 Kh tank mean 29.9 end 25.6 shift min -7.2 max +0.0 moved 39/60 rooms end 20.12 errors 0
+B1_moved_lag_o0 cost 26.2 kWh 27.4 coldest -1.35 K under20 3.06 Kh under21 27.9 Kh tank mean 30.0 end 25.4 shift min -0.0 max +0.7 moved 36/60 rooms end 20.13 errors 0
+B1_moved_noise_o-3 cost 26.8 kWh 27.9 coldest -1.27 K under20 2.24 Kh under21 27.0 Kh tank mean 30.0 end 26.7 shift min -3.2 max +0.0 moved 30/60 rooms end 20.16 errors 0
+B1_moved_o-2_t0 cost 25.5 kWh 26.9 coldest -1.29 K under20 2.45 Kh under21 27.2 Kh tank mean 29.9 end 24.7 shift min -1.8 max +0.0 moved 26/60 rooms end 20.13 errors 0
+B1_moved_o-5 cost 27.3 kWh 28.1 coldest -1.17 K under20 1.13 Kh under21 25.6 Kh tank mean 30.2 end 28.2 shift min -4.8 max +0.0 moved 28/60 rooms end 20.12 errors 0
+B1_moved_o0_t-6 cost 21.9 kWh 22.5 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 40.7 end 45.6 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 errors 0
+B1_moved_o0_t0 cost 25.7 kWh 27.2 coldest -1.30 K under20 2.59 Kh under21 27.6 Kh tank mean 30.2 end 25.1 shift min -0.0 max +0.6 moved 39/60 rooms end 20.12 errors 0
+B1_moved_t-3_o0 cost 24.8 kWh 26.0 coldest -1.44 K under20 6.87 Kh under21 33.6 Kh tank mean 32.5 end 34.6 shift min -3.0 max +0.0 moved 50/60 rooms end 19.57 errors 0
+B1_moved_t-6_o-3 cost 16.8 kWh 19.6 coldest -2.56 K under20 23.38 Kh under21 51.4 Kh tank mean 36.5 end 33.6 shift min -9.0 max +0.0 moved 58/60 rooms end 18.44 errors 0
+B1_moved_t5_o-3 cost 27.4 kWh 28.4 coldest -1.27 K under20 1.60 Kh under21 25.1 Kh tank mean 29.6 end 25.5 shift min -0.9 max +0.8 moved 15/60 rooms end 20.32 errors 0
+B2_keep_o-2_t0 cost 26.2 kWh 27.5 coldest -1.27 K under20 2.13 Kh under21 26.7 Kh tank mean 30.1 end 25.3 shift min -1.8 max +0.0 moved 29/60 rooms end 20.17 20.17 errors 0
+B2_keep_o0_t-6 cost 21.9 kWh 23.1 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 41.8 end 45.2 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 18.45 errors 0
+B2_main_o-2_t0 cost 26.8 kWh 27.5 coldest -1.21 K under20 1.44 Kh under21 26.4 Kh tank mean 29.9 end 26.4 shift min -8.2 max -1.0 moved 60/60 rooms end 20.11 20.11 errors 0
+B2_main_o0_t-6 cost 21.9 kWh 22.5 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 40.7 end 45.6 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 18.45 errors 0
+B2_main_o0_t0 cost 25.7 kWh 27.2 coldest -1.30 K under20 2.59 Kh under21 27.6 Kh tank mean 30.2 end 25.1 shift min -0.0 max +0.6 moved 39/60 rooms end 20.12 20.12 errors 0
+B2_moved_o-2_t0 cost 25.5 kWh 26.9 coldest -1.29 K under20 2.45 Kh under21 27.2 Kh tank mean 29.9 end 24.7 shift min -1.8 max +0.0 moved 26/60 rooms end 20.13 20.13 errors 0
+B2_moved_o0_t-6 cost 21.9 kWh 22.5 coldest -2.55 K under20 23.20 Kh under21 51.2 Kh tank mean 40.7 end 45.6 shift min -6.0 max -5.3 moved 60/60 rooms end 18.45 18.45 errors 0
+B2_moved_o0_t0 cost 25.7 kWh 27.2 coldest -1.30 K under20 2.59 Kh under21 27.6 Kh tank mean 30.2 end 25.1 shift min -0.0 max +0.6 moved 39/60 rooms end 20.12 20.12 errors 0
+C1_keep_o-2_t0 cost 79.1 kWh 78.5 coldest -1.64 K under20 6.91 Kh under21 36.2 Kh tank mean 33.1 end 29.2 shift min -2.0 max +0.0 moved 39/60 rooms end 19.98 errors 0
+C1_keep_o0_t-6 cost 73.2 kWh 72.1 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 44.0 end 47.5 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 errors 0
+C1_main_lag_o0 cost 80.5 kWh 79.2 coldest -1.66 K under20 7.12 Kh under21 36.1 Kh tank mean 33.3 end 29.1 shift min -3.7 max +0.2 moved 38/60 rooms end 20.13 errors 0
+C1_main_noise_o-3 cost 87.7 kWh 76.6 coldest -2.29 K under20 16.96 Kh under21 46.5 Kh tank mean 32.6 end 30.1 shift min -11.6 max -1.3 moved 60/60 rooms end 19.70 errors 0
+C1_main_o-2_t0 cost 86.8 kWh 77.5 coldest -1.69 K under20 8.80 Kh under21 38.3 Kh tank mean 32.7 end 29.2 shift min -6.3 max -1.3 moved 60/60 rooms end 19.88 errors 0
+C1_main_o-5 cost 53.7 kWh 50.0 coldest -4.13 K under20 61.09 Kh under21 90.6 Kh tank mean 26.7 end 26.6 shift min -15.0 max -5.7 moved 60/60 rooms end 16.87 errors 0
+C1_main_o0_t-6 cost 70.5 kWh 70.8 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 43.5 end 45.7 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 errors 0
+C1_main_o0_t0 cost 80.9 kWh 80.0 coldest -1.62 K under20 6.34 Kh under21 35.0 Kh tank mean 33.6 end 29.2 shift min -0.2 max +0.1 moved 43/60 rooms end 20.21 errors 0
+C1_main_t-3_o0 cost 82.5 kWh 79.6 coldest -1.95 K under20 19.69 Kh under21 49.2 Kh tank mean 37.8 end 47.1 shift min -3.0 max +0.0 moved 56/60 rooms end 19.19 errors 0
+C1_main_t-6_o-3 cost 62.0 kWh 55.4 coldest -3.66 K under20 54.13 Kh under21 83.7 Kh tank mean 31.5 end 33.1 shift min -12.5 max -7.5 moved 60/60 rooms end 17.34 errors 0
+C1_main_t5_o-3 cost 85.6 kWh 76.0 coldest -2.07 K under20 14.77 Kh under21 44.3 Kh tank mean 31.7 end 31.3 shift min -11.3 max +3.2 moved 60/60 rooms end 19.66 errors 0
+C1_moved_lag_o-3 cost 81.4 kWh 79.9 coldest -1.52 K under20 5.43 Kh under21 34.7 Kh tank mean 33.9 end 30.0 shift min -5.9 max +0.0 moved 50/60 rooms end 19.96 errors 0
+C1_moved_lag_o0 cost 80.5 kWh 79.2 coldest -1.66 K under20 7.12 Kh under21 36.1 Kh tank mean 33.3 end 29.1 shift min -3.7 max +0.2 moved 38/60 rooms end 20.13 errors 0
+C1_moved_noise_o-3 cost 81.9 kWh 80.8 coldest -1.53 K under20 5.27 Kh under21 34.2 Kh tank mean 33.8 end 29.7 shift min -3.6 max +0.0 moved 36/60 rooms end 20.18 errors 0
+C1_moved_o-2_t0 cost 80.1 kWh 79.4 coldest -1.62 K under20 6.61 Kh under21 35.7 Kh tank mean 33.3 end 29.6 shift min -2.0 max +0.0 moved 34/60 rooms end 20.07 errors 0
+C1_moved_o-5 cost 90.6 kWh 82.9 coldest -1.51 K under20 4.46 Kh under21 32.7 Kh tank mean 34.2 end 33.7 shift min -5.0 max +0.0 moved 35/60 rooms end 20.30 errors 0
+C1_moved_o0_t-6 cost 70.5 kWh 70.8 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 43.5 end 45.7 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 errors 0
+C1_moved_o0_t0 cost 80.9 kWh 80.0 coldest -1.62 K under20 6.34 Kh under21 35.0 Kh tank mean 33.6 end 29.2 shift min -0.2 max +0.1 moved 43/60 rooms end 20.21 errors 0
+C1_moved_t-3_o0 cost 82.5 kWh 79.6 coldest -1.95 K under20 19.69 Kh under21 49.2 Kh tank mean 37.8 end 47.1 shift min -3.0 max +0.0 moved 56/60 rooms end 19.19 errors 0
+C1_moved_t-6_o-3 cost 62.9 kWh 58.5 coldest -3.43 K under20 48.99 Kh under21 78.6 Kh tank mean 34.9 end 31.8 shift min -9.0 max +0.0 moved 57/60 rooms end 17.57 errors 0
+C1_moved_t5_o-3 cost 81.0 kWh 80.7 coldest -1.56 K under20 4.21 Kh under21 31.5 Kh tank mean 32.9 end 28.4 shift min -0.7 max +2.0 moved 18/60 rooms end 20.40 errors 0
+C2_keep_o-2_t0 cost 79.1 kWh 78.5 coldest -1.64 K under20 6.91 Kh under21 36.2 Kh tank mean 33.1 end 29.2 shift min -2.0 max +0.0 moved 39/60 rooms end 19.98 19.98 errors 0
+C2_keep_o0_t-6 cost 73.2 kWh 72.1 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 44.0 end 47.5 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 17.63 errors 0
+C2_main_o-2_t0 cost 86.8 kWh 77.5 coldest -1.69 K under20 8.80 Kh under21 38.3 Kh tank mean 32.7 end 29.2 shift min -6.3 max -1.3 moved 60/60 rooms end 19.88 19.88 errors 0
+C2_main_o0_t-6 cost 70.5 kWh 70.8 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 43.5 end 45.7 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 17.63 errors 0
+C2_main_o0_t0 cost 80.9 kWh 80.0 coldest -1.62 K under20 6.34 Kh under21 35.0 Kh tank mean 33.6 end 29.2 shift min -0.2 max +0.1 moved 43/60 rooms end 20.21 20.21 errors 0
+C2_moved_o-2_t0 cost 80.1 kWh 79.4 coldest -1.62 K under20 6.61 Kh under21 35.7 Kh tank mean 33.3 end 29.6 shift min -2.0 max +0.0 moved 34/60 rooms end 20.07 20.07 errors 0
+C2_moved_o0_t-6 cost 70.5 kWh 70.8 coldest -3.37 K under20 47.51 Kh under21 77.1 Kh tank mean 43.5 end 45.7 shift min -6.0 max -5.5 moved 60/60 rooms end 17.63 17.63 errors 0
+C2_moved_o0_t0 cost 80.9 kWh 80.0 coldest -1.62 K under20 6.34 Kh under21 35.0 Kh tank mean 33.6 end 29.2 shift min -0.2 max +0.1 moved 43/60 rooms end 20.21 20.21 errors 0
+L_main_o-3 cost 189.2 kWh 180.0 coldest -3.04 K under20 69.52 Kh under21 141.0 Kh tank mean 31.6 end 31.9 shift min -11.8 max +0.0 moved 117/144 rooms end 19.31 errors 0
+L_main_o-3_2z cost 189.2 kWh 180.0 coldest -3.04 K under20 69.52 Kh under21 141.0 Kh tank mean 31.6 end 31.9 shift min -11.8 max +0.0 moved 117/144 rooms end 19.31 19.31 errors 0
+L_main_o-3_noswap cost 181.3 kWh 165.6 coldest -3.14 K under20 82.04 Kh under21 153.5 Kh tank mean 30.9 end 25.6 shift min -14.4 max -0.4 moved 144/144 rooms end 18.08 errors 0
+L_main_o0 cost 184.3 kWh 191.3 coldest -1.55 K under20 11.93 Kh under21 80.1 Kh tank mean 33.5 end 31.7 shift min -5.2 max +0.4 moved 71/144 rooms end 19.77 errors 0
+L_main_o0_2z cost 184.3 kWh 191.3 coldest -1.55 K under20 11.93 Kh under21 80.1 Kh tank mean 33.5 end 31.7 shift min -5.2 max +0.4 moved 71/144 rooms end 19.77 19.77 errors 0
+L_main_o0_noswap cost 183.2 kWh 191.9 coldest -1.51 K under20 11.54 Kh under21 79.8 Kh tank mean 33.6 end 31.9 shift min -5.2 max +0.4 moved 71/144 rooms end 19.80 errors 0
+L_moved_o-3 cost 188.0 kWh 190.7 coldest -1.91 K under20 21.46 Kh under21 90.7 Kh tank mean 32.9 end 31.8 shift min -4.7 max +0.0 moved 51/144 rooms end 19.95 errors 0
