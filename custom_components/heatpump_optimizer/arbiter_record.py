@@ -257,7 +257,7 @@ class ArbiterState:
     @property
     def supply_owed(self) -> bool:
         """Whether the last supply write is still to arrive."""
-        return self.supply_told.asked is not None
+        return self.supply_told.asked is not None and not self.supply_told.under_way
 
     def end_hold(self, now: datetime | None = None) -> None:
         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""

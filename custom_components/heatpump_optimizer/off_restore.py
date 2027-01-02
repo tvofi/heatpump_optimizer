@@ -695,7 +695,12 @@ async def tell_switch(
     where it is owed until the switch shows it or a person sets another value (:meth:`.Standing.saw`)."""
     told.sending(float(on))
     watch_switch(hass, entry, entity_id, lambda: told)
-    if await write is not Sent.OWED:
+    told.under_way += 1
+    try:
+        sent = await write
+    finally:
+        told.under_way -= 1
+    if sent is not Sent.OWED or switch_reads(hass, entity_id) is on:
         told.asked = None
 
 
