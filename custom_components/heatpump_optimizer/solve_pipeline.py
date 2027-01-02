@@ -24,7 +24,13 @@ if TYPE_CHECKING:
     from .optimizer import HeatPumpOptimizer, OptimizationResult
     from .solve_record import SolveRecord
 
+    _Solved = tuple[SolveRecord, HeatPumpOptimizer, OptimizationResult]
+
 _LOGGER = logging.getLogger(__name__)
+
+#: How far under the comfort floor a plan on a held level may go, K, before the house's own is solved beside it: what the
+#: fuse advisor allows a smaller fuse.
+UNDER_K = 0.05
 
 
 @dataclass
@@ -119,6 +125,17 @@ class SolvePipeline:
             optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
         return optimizer
 
+    def _under_minimum(self, result: OptimizationResult) -> bool:
+        """Whether a plan still wanted goes more than :data:`UNDER_K` under the comfort floor."""
+        return result.room_gap_k > UNDER_K and not self.reads.released() and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode())
+
+    async def _warmer(self, on_level: _Solved, own: SolveRecord) -> _Solved:
+        """``on_level``, or the house's ``own`` solve where that stays closer to the comfort floor."""
+        optimizer = self._optimizer(own)
+        result = await self.effects.run_solver(optimizer, own.inputs)
+        closer = result.room_gap_k < on_level[2].room_gap_k and not str(result.status).startswith("failed")
+        return (own, optimizer, result) if closer else on_level
+
     async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
@@ -163,11 +180,14 @@ class SolvePipeline:
         await self.effects.prepare()  # away resolves before the record reads it
         pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
         # #5065: nothing is booked in what is over of a step when this plan lands, but what runs there already.
-        record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
-                                        solve_gate.expected_s(self.reads.gate()))
+        built, lead_s = self.reads.build_record(solve_now, horizon), solve_gate.expected_s(self.reads.gate())
+        record = solve_lead.held_record(built, self.hub.result, now, lead_s)
         self.effects.planning(record.inputs.limits)
         optimizer = self._optimizer(record)
         result = await self.effects.run_solver(optimizer, record.inputs)
+        if record.band.run_level_kw is not None and self._under_minimum(result):  # the level is one run's, the minimum the house's
+            record, optimizer, result = await self._warmer((record, optimizer, result), solve_lead.held_record(
+                built.own(), self.hub.result, now, lead_s))
         # #237: the await is seconds wide, and an options save inside it unloads the entry.
         if self.reads.released():
             _LOGGER.debug("Solve finished after shutdown; discarding it")

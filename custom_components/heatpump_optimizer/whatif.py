@@ -342,6 +342,8 @@ class WhatIfSnapshot:
     moved_from_c: float
     #: When it was taken: a solve built from it later judges the age of ``quiet_states`` at this instant. None: at its own.
     taken_at: datetime | None = None
+    #: The level the plan in force was solved on, kW, since the answer is a difference from that plan; ``None`` for a background ask.
+    run_level_kw: float | None = None
 
     def mold_cap_c(self, overrides: Mapping[str, Any]) -> float:
         """Where the ask caps its mold floor, °C: at the configured target like the live plan, moved

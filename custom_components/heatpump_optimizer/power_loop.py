@@ -33,6 +33,9 @@ FEEDBACK_DOWN_K = 0.3
 FEEDBACK_START_RUN = timedelta(minutes=3)
 #: The most a sensor and the pump's own reading are taken to differ, K.
 FEEDBACK_OFFSET_K = 1.5
+#: How far over its aim a draw counts as held, and how far it may move and be the same level: the share the metered range
+#: calls agreement (``draw_range.AGREE_TOLERANCE``). A draw moving further in one plan step is still on its way.
+HELD_SHARE, HELD_AFTER = 0.15, timedelta(minutes=15)
 #: The coarsest supply sensor taken into account, K: whole degrees. A reading does not tell its own resolution.
 SENSOR_STEP_K = 1.0
 #: How long a stop on a value the loop kept gives the plain rounding up back: a pump that stops on such a value may stop on each.
@@ -76,6 +79,12 @@ class FeedbackRun:
     #: The loop's target of this pass where it is to be sent whatever the tolerance, and today's target beside it.
     due: float | None = None
     base_c: float | None = None
+    #: The level the draw has kept within :data:`HELD_SHARE` while over the plan, and since when.
+    near_kw: float = 0.0
+    near_at: datetime | None = None
+    #: That draw, kW, once it has stood for :data:`HELD_AFTER` (:func:`_note_level`). A plan that takes it up asks for no
+    #: less, so it stands until the pump stops or moves off it.
+    level_kw: float | None = None
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
@@ -113,6 +122,12 @@ class LoopState:
     offset_k: float = 0.0
     #: When the pump stopped on a :attr:`FeedbackRun.low` value; persisted.
     low_stop: datetime | None = None
+
+    def run_level_kw(self, now: datetime) -> float | None:
+        """The level this run keeps until it stops, kW, or ``None``, as of the last pass: the entity's step has no value
+        under the water, and a pump over its plan stays at what it draws."""
+        rec = self.run
+        return None if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() else rec.level_kw
 
     def coarse_gap_k(self, hyst_k: float | None, step_k: float, now: datetime) -> float:
         """How far the water may rise over a value the loop keeps on a coarse step, K (#5064); 0 keeps none.
@@ -195,7 +210,7 @@ def _stopped(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
         rec.start = p.now
     if rec.low:
         state.low_stop, rec.low = p.now, False
-    rec.sent_c = rec.loop_c = rec.due = None  # a start is an ordinary write: a cut of it is no limit of the loop's
+    rec.sent_c = rec.loop_c = rec.due = rec.level_kw = rec.near_at = None  # a start is an ordinary write: a cut of it is no limit of the loop's
     if p.start_c is None or utc_elapsed_seconds(p.now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():
         return p.base_c
     return min(p.base_c, p.start_c if p.limits.least_c is None else max(p.start_c, p.limits.least_c))
@@ -211,9 +226,23 @@ def _running(state: LoopState, rec: FeedbackRun, p: LoopPass) -> float:
     rec.w_c = min(max(level + FEEDBACK_K_PER_KW * short_kw, least), hi)
     out = rec.loop_c = _on_step(state, rec, p, level, floor, hi, short_kw)
     wanted = rec.w_c - level
+    _note_level(rec, p, level <= min(out, p.grid.bounded(least, lo=least, hi=hi)))
     rec.ask_k = wanted if wanted * (out - level) > 0 and level >= p.limits.clear_c else 0.0
     rec.due, rec.base_c = None if p.written_c == out else out, p.base_c
     return out
+
+
+def _note_level(rec: FeedbackRun, p: LoopPass, stuck: bool) -> None:
+    """Hold the level a draw keeps for :data:`HELD_AFTER` over the plan with ``stuck``: no value asks the pump for less.
+
+    The time runs to the meter's last report, not to the pass: one report of a slow meter, read at each pass, is no level.
+    One stamped over :data:`METER_EVERY` ahead of the clock counts for nothing (:meth:`FeedbackRun.heard`)."""
+    age = p.meter_age or timedelta(0)
+    over, moved = stuck and p.draw_kw > (1 + HELD_SHARE) * p.aim_kw, abs(p.draw_kw - rec.near_kw) > HELD_SHARE * rec.near_kw
+    if rec.near_at is None or moved or not (over or rec.level_kw):
+        rec.near_kw, rec.near_at, rec.level_kw = p.draw_kw, p.now, None
+    if over and age >= -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:
+        rec.level_kw = p.draw_kw
 
 
 def _on_step(state: LoopState, rec: FeedbackRun, p: LoopPass, level: float, floor: float, hi: float, short_kw: float) -> float:

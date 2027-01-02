@@ -314,6 +314,11 @@ class ThermalParameters:
         self.cop_partload_derate = _partload_derate(self.cop_partload_derate, self)
 
     @property
+    def band_floor_kw(self) -> float:
+        """The low end of the pump's own band, kW: its efficiency and the curve displacement are read off it, on a level too."""
+        return self.min_electrical_power if self.band_low_kw is None else self.band_low_kw
+
+    @property
     def buffer_is_store(self) -> bool:
         """Whether the buffer tank is worth planning around as a store.
 
@@ -592,6 +597,8 @@ class ThermalParameters:
     cop_reference_temp: float = 7.0  # °C
     max_electrical_power: float = DEFAULT_HEAT_PUMP_MAX_POWER  # kW
     min_electrical_power: float = DEFAULT_HEAT_PUMP_MIN_POWER  # kW
+    #: The pump's own minimum where one solve books from a higher level (``solve_record.on_level``); ``None``: the two are one (:attr:`band_floor_kw`).
+    band_low_kw: float | None = None
     cop_partload_derate: float = DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE
     # Learned multiplicative correction to the modelled COP curve. 1.0 leaves
     # the nameplate-derived curve untouched; the coordinator moves it only when
@@ -2337,10 +2344,11 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     with the heat rate. The hot-water schedule takes it too, on top of its own
     tank lift (``compute_cop_dhw``). Elementwise, so the batch twin's rows and
     the scalar step share it: 1 at every draw of a fixed-speed pump."""
-    band = params.max_electrical_power - params.min_electrical_power
+    low = params.band_floor_kw
+    band = params.max_electrical_power - low
     if band <= 0.0:
         return 1.0 if type(electrical_power) in (int, float) else np.ones_like(electrical_power, dtype=float)[()]
-    x = (electrical_power - params.min_electrical_power) / band
+    x = (electrical_power - low) / band
     # min/max keep a scalar a float; np.clip is the same IEEE op per row.
     x = (0.0 if x < 0.0 else (1.0 if x > 1.0 else x)) if type(x) in (int, float) else (min(max(float(x), 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0))
     return 1.0 - params.cop_partload_derate * x
@@ -2399,10 +2407,11 @@ def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hour
     law as the forward's does: the draw is never more than the heat itself.
     Beside another leg's ``beside_kw`` the band starts that much lower."""
     d = params.cop_partload_derate
-    band = (params.max_electrical_power - params.min_electrical_power) * hours
+    low = params.band_floor_kw
+    band = (params.max_electrical_power - low) * hours
     if not d or band <= 0.0:
         return heat_per_cop
-    p_min, p_max = ((edge - beside_kw) * hours for edge in (params.min_electrical_power, params.max_electrical_power))
+    p_min, p_max = ((edge - beside_kw) * hours for edge in (low, params.max_electrical_power))
     h = np.asarray(heat_per_cop, dtype=float)
     a = d / band
     b = 1.0 + a * p_min
