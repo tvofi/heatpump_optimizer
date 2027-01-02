@@ -90,3 +90,4 @@
 1798855571 CKPT parts 1-3 green alone; 4-7 running; head frozen snapshot 3a90e55ed352
 1798855575 HB waits for done-parts
 1798855709 HB alive
+1798855848 HB waits for done-parts
