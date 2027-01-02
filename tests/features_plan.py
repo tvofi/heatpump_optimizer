@@ -14053,6 +14053,24 @@ R.check("#5490: a month gets back no peak dated after the reading that opens it"
         _hs_strayed() == (5.0, 2.0), str(_hs_strayed()))
 
 
+def _hs_strayed_back():
+    """The same two bills after one November reading is dated 5 October, before October's peak."""
+    tar = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0, peaks_averaged=1)
+    tracker, got = _hs_tariff.PeakTracker(), {}
+    reads = [(_hs_t(2026, 10, 10, 9), 5.0), (_hs_t(2026, 10, 10, 10), 1.0), (_hs_t(2026, 11, 1, 10), 2.0),
+             (_hs_t(2026, 11, 1, 11), 2.0), (_hs_t(2026, 10, 5, 10), 1.0), (_hs_t(2026, 11, 2, 10), 2.0),
+             (_hs_t(2026, 11, 2, 11), 2.0)]
+    for when, kw in reads + [(_hs_t(2026, 12, 1, h), 1.0) for h in (0, 1)]:
+        tracker.close_ended(tar, when)
+        got.update(tracker.billing_statements(tar))
+        tracker.observe(when, kw, tar)
+    return got["2026-10"], got["2026-11"]
+
+
+R.check("#5490: a reading dated back into last month drops none of that month's peaks",
+        _hs_strayed_back() == (5.0, 2.0), str(_hs_strayed_back()))
+
+
 def _hs_receipt(window, order):
     """December as booked when its receipt freezes; S settles, C is the cycle's reading, M the meter's, both in January."""
     tar = _hs_tariff.CapacityTariff(enabled=True, price_per_kw=1.0, peaks_averaged=1, window_minutes=window)

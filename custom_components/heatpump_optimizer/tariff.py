@@ -289,7 +289,7 @@ class PeakTracker:
             # nothing in it.
             self._close_window(tariff)
             self._clear_window()
-            held = _dated_by(self.closed_peaks, self.closed_days, when) if month == self.closed_month else ([], [])
+            held = ([], []) if month != self.closed_month else (self.closed_peaks, self.closed_days) if month < self.month else _dated_by(self.closed_peaks, self.closed_days, when)
             if self.month:
                 self.closed_month, self.closed_peaks, self.closed_days = self.month, self.peaks, self.peak_days
             self.month, (self.peaks, self.peak_days) = month, held
