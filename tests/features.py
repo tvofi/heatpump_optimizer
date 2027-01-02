@@ -5118,6 +5118,7 @@ class _BlockFloorCoord:
         self.data = data or {}
         self.hass = FakeHass()
         self._current_action = {}
+        self.mode = "auto"
 
     def arbiter_inputs(self):
         return self._snap
