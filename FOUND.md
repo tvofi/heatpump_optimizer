@@ -1,4 +1,4 @@
-# Live design review of R13-THERMOSTAT, at 831e49ed933b (whole note of 00:56Z) and its prototype with the 01:19Z commit
+# Live design review of R13-THERMOSTAT, at 831e49ed933b (whole note of 00:56Z) its prototype with the 01:19Z commit, and the draft note of 01:39Z
 
 Numbers stay. By weight: F6, F1, F2, F12, F9, F4, F3, F10, F11, F13, F14, F7, F5, F8. "Fix" is what the note or the prototype should say. Houses are those of the note's own sweep.
 
@@ -6,7 +6,7 @@ Numbers stay. By weight: F6, F1, F2, F12, F9, F4, F3, F10, F11, F13, F14, F7, F5
 Section 1: "Up: a step's target is the warmer of wish and schedule, its floor 0.5 K under that." The prototype raises the floor only in steps where the wish is *warmer* than the schedule (`comfort_floor.asked_floor`, `target > scheduled`). Two people meet it:
 - 21 until tonight, by the action, the card or an automation, while 21 is shown: kept as a wish, no step of the plan moves in 4 of 4 houses, the room stays at 19.51 / 19.51 / 18.64 / 20.55. 21.3 gives 20.76 / 20.79 / 20.88 / 21.06. On the events rig at 12:07 the answer is **"there 12:00, costs 0"** while the same plan has the room at 20.1 at 21 h; four hours on, "there" again. `_reached_at` is the first step near the wish, not that the room stays there.
 - 21 asked at 22:30 (19.5 shown), until changed: the night is held, and by day, where the schedule also says 21, the floor falls back to the lowest temperature. everything_on, next day 12 to 22 h: **20.09**, colder than the night's 21.39; asked 21.5: 21.98.
-Fix: the floor follows *asked, and not a turn down* (the kept way), not the comparison of the two figures: 20.5 in every step of the wish. Your row "21 asked where 21 is shown: +45 on 31" prices it. The 0.3 K rule can stay for the climate entity, which gives no end; a call with an end did ask. Tests: 21 until 22:00 at a shown 21 gives a floor of 20.5; 21 asked at night for good gives 20.5 by day too.
+Fix: in every step of a wish that is not a turn down the floor is `max(low, asked.value - gap)`, from the wish's own figure and not from a comparison with the schedule. **Tried in the prototype:** 21 until tonight gives 20.59 and 20.52 in the evening (18.64 and 19.51 before), for +22 on 58 and +43 on 31; 1.5 up and 1.5 down plan exactly as before (0.000 kW apart) in both houses. The 0.3 K rule can stay for the climate entity, which gives no end; a call with an end did ask. Tests: 21 until 22:00 at a shown 21 gives a floor of 20.5; 21 asked at night for good gives 20.5 by day too.
 
 ## F2. The echo rule also eats automations, and every start arms it (weak point 4 names only a person at 22:00)
 Climate entity of the prototype, day 21, night 19.5; the coordinator's update 10 s before the call, or after it:
@@ -57,8 +57,8 @@ Asked for good at night, 20.5: at 14:00 it shows 20.5, the plan aims at 21.0. As
 ## F10. `tonight`, asked after the night has begun, is tomorrow evening
 `end_of(..., "tonight")` at 22:30 or 23:59 gives tomorrow 22:00: a night and a day of warmth for somebody who said "tonight". The buttons do it right (07:00). Fix: once the night runs, `tonight` ends with it, as `rest_of` does, or the action refuses and names both clock times.
 
-## F11. What the builder asks on the first day: the budgets
-Structure after the 01:19Z commit, rows over the budget that the base does not have: class_excess_loc +39, max_class_loc +22, inherited_excess_loc +16, module_excess_loc +85 of its own, functions_cc_over_15 +1, functions_cc_over_25 +1, unloaded_package_imports 0 to 2. (seam_cut_total +3 is the base's.) The first architecture run was inadmissible on four rows. Seven rows at once is more than a fixer pays by the way: the note must say for each what pays it (the removed `async_set_target_temperature` does not), or that it asks for a raise.
+## F11. The budgets: settled in the draft of 01:39Z
+Architecture score -0.027 with one figure moved, and a payment named for each structure row. Left, as the draft says itself: the payments are not measured, and what remains of two rows needs the owner before the push. Put that in "For the owner", with the figure, or it waits on the builder's last day.
 
 ## F12. The cost of a wish without an end is its first day's, and it stays on the card
 `owes_price` prices a wish once, when it changes (the rig: 4.87, an hour on still 4.87), and the row reads "22.5 until you change it. About 94 more than without it." Three days in a row, each starting where the day before ended, same weather and prices, beside the same days without the wish:
@@ -69,10 +69,11 @@ Structure after the 01:19Z commit, rows over the budget that the base does not h
 | heavy with tank, +1.5 | +94 | +21 | +12 |
 | heavy without, +0.5 | +73 on 23 | +30 on 47 | +17 on 55 |
 | heavy without, +1.5 | +96 | +27 | +20 |
+| everything on, +0.5 | +68 on 58 | +26 on 80 | +25 on 80 |
 
-(Each day is planned by itself and coasts at its end, so read the direction, not the last krona.) The climb is paid once; what stays is a quarter to an eighth of the figure the card keeps showing, and people take back a wish that costs them little.
+(Each day is planned by itself and coasts at its end, so read the direction, not the last krona.) The climb is paid once; what stays is a third to an eighth of the figure the card keeps showing, and people take back a wish that costs them little.
 Fix: for a wish without an end the row says "the first day", and it is priced again each morning. Weak point 1 needs the later days beside the first.
-decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it: +73 to +76 on the first winter day, +9 to +17 on the third. Recommended: yes.
+decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it: +68 to +76 on the first winter day, +9 to +25 on the third. Recommended: yes.
 
 ## F13. Two rows of "Houses" say something their own table does not
 - Valve set by hand: "the room stops half a degree over that figure (21.5 for 21)". Run with the valve at 21: until 22:00, asked 21.5, 22, 22.5 and 23, the evening is 20.75 each time, 21.04 at most, for +29, +32, +35 and +52 on 39. For good: 20.75, 21.23 at most, +75 whatever was asked. So a wish past the valve is paid and not met, and the answer, "not quite there", does not name the valve; the person turns further. Fix: the true figure in the table, and the valve's setting as the reason in the row.
