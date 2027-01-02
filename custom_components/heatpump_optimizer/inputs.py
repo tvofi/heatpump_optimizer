@@ -1603,26 +1603,6 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
 
 
-#: How long a lost valve target stands where no number was configured, minutes: as long as a room reading may be old.
-TARGET_HELD_MINUTES: Final = 360.0
-
-
-def valve_target_c(reader: InputReader, reading: InputReading, config: EntryConfig, last: float) -> float:
-    """The mixing valve's target: the entity's, or the configured one while it is lost (D1-s2-03).
-
-    With none configured (0, the comfort ceiling) the ``last`` one stands for :data:`TARGET_HELD_MINUTES`.
-    """
-    if reading.ok_value is not None:
-        return reading.ok_value
-    configured = config.mixing_valve_target
-    if configured or reading.problem != "unavailable":
-        return configured
-    lost = getattr(reader.hass.states.get(reading.entity_id), "last_changed", None)
-    if lost is None or utc_instant(reader._utcnow()) - utc_instant(lost) > timedelta(minutes=TARGET_HELD_MINUTES):
-        return configured
-    return last
-
-
 def read_groups(
     reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None, rooms: Sequence[RoomReading] = (),
 ) -> list[tuple[float | None, bool]]:
