@@ -88,7 +88,7 @@ index 3b1ec5f313..eb77290896 100644
          """Drop the open switch and approach episodes uncounted."""
          self.learner.episode = self.approach_ep = None
 diff --git a/custom_components/heatpump_optimizer/hybrid_source.py b/custom_components/heatpump_optimizer/hybrid_source.py
-index aac1acb17c..0d66bf44b8 100644
+index aac1acb17c..9c4d4c4890 100644
 --- a/custom_components/heatpump_optimizer/hybrid_source.py
 +++ b/custom_components/heatpump_optimizer/hybrid_source.py
 @@ -27,6 +27,7 @@ import numpy as np
@@ -108,7 +108,7 @@ index aac1acb17c..0d66bf44b8 100644
  from .valve_store import SecondSource, SourceStep
  from .wood_fuel import cheaper_steps, wood_furnace_on
  
-@@ -124,6 +125,23 @@ class Observed:
+@@ -124,6 +125,27 @@ class Observed:
      reading: Any = None
      interval: tuple[float, float] | None = None
      settled: tuple[float, float] | None = None
@@ -119,6 +119,8 @@ index aac1acb17c..0d66bf44b8 100644
 +    hot_water: str | None = "not_asked"
 +    #: a tank the source let fall: (the tank at the pump's last charge since, the coldest after it); ``None``: trusted
 +    fall: tuple[float, float] | None = None
++    #: a first short reading, C: an ordinary dip until the next reading says otherwise
++    dip: float | None = None
 +
 +    @property
 +    def makes_hot_water(self) -> bool:
@@ -128,11 +130,13 @@ index aac1acb17c..0d66bf44b8 100644
 +    @property
 +    def tank_fields(self) -> dict[str, Any]:
 +        """The solve's hot-water parameters: ``HELD_TANK`` while the source makes it, else none."""
-+        return HELD_TANK if self.makes_hot_water else {}
++        if not self.makes_hot_water:
++            return {}
++        return HELD_TANK if self.dip is None else {**HELD_TANK, "dhw_min_temp": self.dip, "dhw_idle_min_temp": self.dip}
  
  
  _DEFAULT_OBSERVED = Observed()
-@@ -177,6 +195,47 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
+@@ -177,6 +199,53 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
      return settled
  
  
@@ -147,8 +151,8 @@ index aac1acb17c..0d66bf44b8 100644
 +
 +    It is trusted again once the tank, charged by the pump since, has cooled, turned above the need and risen
 +    ``SEEN_RISE_K`` with no hot water from the pump: a source that starts only under the need never is."""
-+    if tank_c is None:
-+        return fall
++    if tank_c is None:  # a charge nobody could read proves nothing: a new charge and a new turn are asked for
++        return (-math.inf, fall[1]) if fall is not None and pump_heats else fall
 +    if short:
 +        return -math.inf, tank_c
 +    if fall is None:
@@ -158,7 +162,7 @@ index aac1acb17c..0d66bf44b8 100644
 +
 +
 +def cycle_fields(seen: Observed, config: Mapping[str, Any] | None, flags: HybridFlags, params: Any, reader: Any, *,
-+                 cooling: bool, pump_heats: bool) -> dict[str, Any]:
++                 cooling: bool, pump_heats: bool, unasked: bool = False) -> dict[str, Any]:
 +    """What a cycle writes into :class:`Observed` before its solve: the season switch's reading, and on it whether
 +    the source makes the hot water now. ``pump_heats``: the pump made hot water since the reading before."""
 +    if not configured(config):
@@ -170,17 +174,23 @@ index aac1acb17c..0d66bf44b8 100644
 +        return source
 +    tank = reader.read(CONF_DHW_TEMP_ENTITY).ok_value
 +    short = tank is not None and store_short_of_tap(params, tank)
-+    fall = None if why is not None else fall_after(seen.fall, tank, short, pump_heats)
++    dip = tank if short and seen.fall is None and seen.dip is None and not store_short_of_tap(params, tank + SEEN_RISE_K) else None
++    if why in (REASON_OFF, REASON_DISABLED) or (why is not None and seen.fall is None):
++        fall = None  # a person's or the season's word, or the tank was the pump's
++    elif unasked and seen.fall is None:
++        fall = (-math.inf, tank) if tank is None or short else (tank, tank)
++    else:
++        fall = fall_after(seen.fall, tank, short and dip is None, pump_heats)
 +    if why is None:
 +        why = ("no_hot_water" if not params.dhw_enabled else "shared_tank" if params.one_store else "tank_unread" if tank is None
-+               else "tank_short" if short else "handed_back" if fall is not None else None)
-+    return {**source, "hot_water": why, "fall": fall}
++               else "pump_heats" if unasked else "tank_short" if short and dip is None else "handed_back" if fall is not None else None)
++    return {**source, "hot_water": why, "fall": fall, "dip": dip if why is None else None}
 +
 +
  def refusal(config: Mapping[str, Any] | None) -> str | None:
      """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
  
-@@ -253,28 +312,15 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
+@@ -253,28 +322,15 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
      return reading, cost
  
  
@@ -216,7 +226,7 @@ index aac1acb17c..0d66bf44b8 100644
  
  
  def pending_settlement(
-@@ -286,7 +332,7 @@ def pending_settlement(
+@@ -286,7 +342,7 @@ def pending_settlement(
      reading, cost = _read_inputs(config, reader)
      return {
          "hybrid_basis": True,
@@ -225,7 +235,7 @@ index aac1acb17c..0d66bf44b8 100644
          "hybrid_cost": cost,
      }
  
-@@ -503,6 +549,9 @@ def view_from_parts(
+@@ -503,6 +559,9 @@ def view_from_parts(
          "cost_per_kwh": cost,
      }
      out.update(metrics)

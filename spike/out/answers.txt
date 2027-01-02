@@ -1,0 +1,21 @@
+minimum 45.0
+held by the source
+    52.0: SOURCE | 48.0: SOURCE | 55.0: SOURCE | 50.0: SOURCE
+1 an ordinary dip
+    48.0: SOURCE | 44.2: SOURCE (dip) | 47.0: SOURCE | 50.0: SOURCE | 46.0: SOURCE
+1 a boiler that is out, slowly
+    48.0: SOURCE | 44.2: SOURCE (dip) | 43.0: tank_short | 55.0 pump: handed_back | 52.0: handed_back
+1 a boiler that is out, one deep draw
+    48.0: SOURCE | 41.5: tank_short | 55.0 pump: handed_back | 52.0: handed_back
+2 fallen, then the season switch reads unknown once
+    52.0: SOURCE | 41.0: tank_short | 54.0 pump: handed_back | 53.0 avail=unknown: unknown | 52.5: handed_back | 50.0: handed_back | 44.5: tank_short
+2 fallen, then the season switch reads stale once
+    52.0: SOURCE | 41.0: tank_short | 54.0 pump: handed_back | 53.0 avail=stale: stale | 52.5: handed_back | 50.0: handed_back | 44.5: tank_short
+2 fallen, then the season switch reads off once
+    52.0: SOURCE | 41.0: tank_short | 54.0 pump: handed_back | 53.0 avail=off: off | 52.5: SOURCE | 50.0: SOURCE | 44.5: SOURCE (dip)
+3 the pump's own thermostat charges, nobody asked
+    52.0: SOURCE | 50.0 unasked: pump_heats | 54.0 pump: handed_back | 52.0: handed_back | 50.0: handed_back | 53.5: SOURCE | 52.0: SOURCE
+4 a charge while the sensor is unread
+    52.0: SOURCE | 41.0: tank_short | 50.0 pump: handed_back | 46.0: handed_back | None pump: tank_unread | 55.0: handed_back | 53.0: handed_back
+seen at work again
+    52.0: SOURCE | 41.0: tank_short | 54.0 pump: handed_back | 50.0: handed_back | 54.0: SOURCE | 52.0: SOURCE

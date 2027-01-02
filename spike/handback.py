@@ -4,7 +4,9 @@ Command (root of a tree with prototype.patch): PYTHONPATH=tests:tests/hastub pyt
 Arms: always (the pump plans all of it, the option ignored: today), none (no memory), finish (the pump ends the charge it
 began), rise (the source is trusted again once the tank rises 3 K with no hot water from the pump), latch (the prototype,
 hybrid_source.fall_after: the same rise, but from a turning point above the minimum after a charge of the pump),
-latch@N (that rule with a rise of N K), above@N (that rule, handed back N K above the minimum), window (that rule, the minimum asked only inside the use windows).
+latch@N (that rule with a rise of N K), above@N (that rule, handed back N K above the minimum), window (that rule, the minimum asked only inside the use windows),
+dip (the shape after the live review: a first short reading within 3 K of the minimum waits for the next one).
+--lag M: the burner gives no heat in the first M minutes of the quarter it starts in.
 Sources: ok (50 to 60 C), out (stops at hour 4), back (out from hour 4 to 28), low (42 to 55 C: starts under the 45 C minimum),
 weak (3 kW, 48 to 56 C).
 Metrics: the pump's hot-water kWh, SEK and starts; K h of tank under the minimum inside the use windows; lowest tank; source kWh.
@@ -26,7 +28,7 @@ from heatpump_optimizer.thermal_model import ThermalModel, WeatherSeries, store_
 DT, START = 0.25, datetime(2026, 1, 15, 0, 0)
 #: starts at, stops at (C), hours it is out, its kW into the tank
 SOURCES = {"ok": (50.0, 60.0, (), 12.0), "weak": (48.0, 56.0, (), 3.0), "out": (50.0, 60.0, ((4, 999),), 12.0),
-           "back": (50.0, 60.0, ((4, 28),), 12.0), "low": (42.0, 55.0, (), 12.0)}
+           "back": (50.0, 60.0, ((4, 28),), 12.0), "low": (42.0, 55.0, (), 12.0), "near": (45.0, 50.0, (), 12.0)}
 
 
 def series(seed, out_c, n):
@@ -75,7 +77,8 @@ def record_after(arm, rec, tank, short, pump):
     return None if arm == "finish" or rec is None or tank - rec >= 3.0 else min(rec, tank)
 
 
-def life(arm, source, seed, hours, windows, out_c, every, note=1):
+def life(arm, source, seed, hours, windows, out_c, every, note=1, lag=0.0):
+    dip = None
     p, cfg, st = house(windows, out_c)
     price, outdoor = series(seed, out_c, hours * 4 + 96)
     on_c, off_c, gaps, source_kw = SOURCES[source]
@@ -87,11 +90,16 @@ def life(arm, source, seed, hours, windows, out_c, every, note=1):
         tank = round(st.dhw_temperature * 2) / 2
         charged = charged or pump
         in_use = (not windows) or 6.0 <= (k / 4) % 24 < 9.0 or 17.0 <= (k / 4) % 24 < 23.0
-        if arm != "always" and k % note == 0:
+        if arm in ("dip",) and k % note in (0,):
+            short = store_short_of_tap(p, tank)
+            dip = tank if short and lowest is None and dip is None and not store_short_of_tap(p, tank + 3.0) else None
+            lowest, charged = hs.fall_after(lowest, tank, short and dip is None, charged), False
+            now_held = lowest is None
+        elif arm != "always" and k % note == 0:
             lowest, charged = record_after(arm, lowest, tank, store_short_of_tap(p, tank - (float(arm.split("@")[1]) if arm.startswith("above@") else 0.0)) and (in_use or arm != "window"), charged), False
             now_held = lowest is None
         if plan is None or now_held != held or age >= every:
-            q = replace(p, **hs.HELD_TANK) if now_held else p
+            q = replace(p, **{**hs.HELD_TANK, **({} if dip is None else dict(dhw_min_temp=dip, dhw_idle_min_temp=dip))}) if now_held else p
             opt = HeatPumpOptimizer(ThermalModel(q), cfg)
             t = time.process_time()
             plan = opt.optimize(inputs=solve_inputs(initial_state=replace(st, dhw_charge_under_way=pump), prices=price[k:k + 96], outdoor_temps=outdoor[k:k + 96],
@@ -104,9 +112,10 @@ def life(arm, source, seed, hours, windows, out_c, every, note=1):
                                                step_hours=np.array([hour]), dt_hours=DT, dhw_draw_rates=use[k:k + 1], end_state=end)
         temp, fuel = float(w.dhw[-1]), 0.0
         alive = not any(a * 4 <= k < b * 4 for a, b in gaps)
+        was = firing
         firing = alive and (firing or temp <= on_c)
         if firing:
-            fuel = min(source_kw * DT, c * max(0.0, off_c - temp))
+            fuel = min(source_kw * DT * (1.0 if was else 1.0 - lag / 15.0), c * max(0.0, off_c - temp))
             temp += fuel / c
             firing = temp < off_c - 0.05
         st = replace(st, room_temperature=float(w.room[-1]), slab_temperature=float(w.slab[-1]), buffer_tank_temperature=float(w.buffer[-1]),
@@ -128,11 +137,11 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument("--arms", default="always,none,finish,rise,latch"); a.add_argument("--sources", default="ok,weak,out,back,low")
     a.add_argument("--hours", type=int, default=48); a.add_argument("--seeds", type=int, default=1); a.add_argument("--windows", default="day,set")
     a.add_argument("--out", type=float, default=8.0); a.add_argument("--every", type=int, default=2); a.add_argument("--note", type=int, default=1, help="steps between two readings of the record")
-    a = a.parse_args()
+    a.add_argument("--lag", type=float, default=0.0); a = a.parse_args()
     for win in a.windows.split(","):
         for src in a.sources.split(","):
             for arm in a.arms.split(","):
-                rows = [life(arm, src, s, a.hours, win == "set", a.out, a.every, a.note) for s in range(a.seeds)]
+                rows = [life(arm, src, s, a.hours, win == "set", a.out, a.every, a.note, a.lag) for s in range(a.seeds)]
                 print(f"{win:4s} {src:5s} {arm:7s} " + " ".join(f"{k}={np.mean([r[k] for r in rows]) if k != 'low' else min(r[k] for r in rows):.2f}" for k in rows[0]), flush=True)
 
 
