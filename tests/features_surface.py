@@ -16930,6 +16930,58 @@ R.check(
 R.check("the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait",
         (_dyr.QUARTERS, _dyr.SAVE_EVERY, _dyr.DAY_RECORD_STORE_VERSION, _dyr_tie.waiting.maxlen, _dyr_tie.settled.maxlen) == (1344, 24, 1, 512, 512))
 
+
+def _dyr_handed_back(mode="auto", hours_old=4, ticks=0, told=True):
+    """Two valid hours, then two in which no solve lands and the plan is ``hours_old``; (record, the longest queue)."""
+    longest = 0
+
+    async def body():
+        nonlocal longest
+        c = _dyr_meter_house()
+        c._mode = mode
+        rec = _dyr.record_of(c)
+        for k in range(9):
+            at = _DYR_T0 + timedelta(minutes=30 * k)
+            if k < 4:
+                c._pipeline.hub.hand_over(at)
+                await _dyr_cycle(c, at)
+                if mode != "auto":  # the mode's own action, not a plan's
+                    _dyr_co.boost.adopt_plan(c, c._current_action, mode)
+            else:
+                _ss_dt.freeze(at)
+                c._pipeline.hub.hand_over(at - timedelta(hours=hours_old))
+                await c._update_current_state()
+                c._measured_power = 1.9
+                c._record_accuracy()
+                await _dyr.async_note_cycle(c, at)
+            if told:
+                await _dyr_co._async_hand_back(c)
+            for minute in range(ticks * (k == 4)):
+                _ss_dt.freeze(at + timedelta(seconds=2 * minute))
+                await _dyr_co._async_hand_back(c)
+                longest = max(longest, len(rec.waiting))
+        return rec
+
+    return _dyr_run(body), longest
+
+
+_dyr_old, _ = _dyr_handed_back()
+_dyr_hung, _dyr_queue = _dyr_handed_back(ticks=800)
+_dyr_same = [(_dyr_handed_back(m, h)[0], _dyr_handed_back(m, h, told=False)[0]) for m, h in (("auto", 0), ("comfort", 4))]
+R.check(
+    "once the plan is too old and the pump was given back, the record holds no step: no mode and no reason, the energy still; "
+    "a give-back told each minute of a hung cycle is heard once; null: with a plan in force, and in a mode that runs "
+    "without one, the record is the same to the byte",
+    all([_dyr_cells(r, n, _DYR_T0, 16) for n in _dyr.WHY]
+        == [[v] * 8 + [None] * 8 for v in ("optimizing", "cheap_price", "idle")] for r in (_dyr_old, _dyr_hung))
+    and all(_dyr_cells(_dyr_old, "space", _DYR_T0, 16)) and _dyr_queue < 5
+    and _dyr.loaded(_dyr.stored(_dyr_old.ring)).tally == _dyr_old.ring.tally and (None,) * 3 in _dyr_old.ring.tally[1]
+    and all(_ss_json.dumps(_dyr.stored(a.ring)) == _ss_json.dumps(_dyr.stored(b.ring))
+            and _dyr_cells(a, "why_space", _DYR_T0, 16) == ["cheap_price"] * 16 for a, b in _dyr_same),
+    f"{[_dyr_cells(r, n, _DYR_T0, 16) for r in (_dyr_old, _dyr_hung) for n in _dyr.WHY]} queue={_dyr_queue} "
+    f"{[_dyr_cells(a, 'why_space', _DYR_T0, 16) for a, _b in _dyr_same]} {_dyr_old.ring.tally}")
+
+
 _dyr_ahead = _dyr.DayRecord(None)
 for _dyr_at, _dyr_what in ((0, "a"), (15, "b"), (31, "c")):
     _dyr_ahead.note_action({"mode": _dyr_what}, _DYR_T0 + timedelta(minutes=_dyr_at))

@@ -57,6 +57,8 @@ COLUMNS: dict[str, tuple[int, int, int]] = {
 HELD_MAX_S = 3 * 3600.0
 #: Facts waiting for the settlement that opens their rows: more than a day of them, whatever the interval.
 WAITING = 512
+#: What the record holds of an action while none runs.
+NO_STEP = (None, None, None)
 WHY = ("mode", "why_space", "why_dhw")
 #: One action's three codes, in the order of ``WHY``.
 Codes = tuple[Any, ...]
@@ -168,6 +170,11 @@ class DayRecord:
         self.waiting.extend((q, self._acted, seconds, was) for q, seconds, was in self.action.until(at.timestamp()))
         if action is not None:
             self.action.value = (action.get("mode"), action.get("space_reason"), action.get("dhw_reason"))
+
+    def note_let_go(self, at: datetime) -> None:
+        """No step runs from ``at``: the plan is too old and the pump was given back. Told each cycle or minute, heard once."""
+        if self.action.value != NO_STEP:
+            self.note_action({}, at)
 
     def _ran(self, q: int, seconds: float, on: bool) -> None:
         self.ring.put("on", q, seconds * on, add=True)

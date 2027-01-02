@@ -2543,6 +2543,8 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
     stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
     frost_hold.let_go(pump_arbiter.state_for(coord), coord.arbiter_inputs, stale)
+    if stale:
+        day_record.hear(coord, day_record.DayRecord.note_let_go, dt_util.now())
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
     await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
     await number_restore.async_release_on_off(coord.hass, coord.entry, config)
