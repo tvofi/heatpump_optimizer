@@ -168,6 +168,7 @@ def _fd_divide(
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 import ctypes
+import logging
 from dataclasses import dataclass
 import os
 import sys
@@ -224,6 +225,9 @@ def _matches_target(path: str) -> bool:
     return any(key in low for key in _LIB_SUBSTRINGS)
 
 
+_LOGGER = logging.getLogger(__name__)
+
+
 def _linux_loaded_libraries() -> list[str]:
     seen: set[str] = set()
     try:
@@ -235,8 +239,8 @@ def _linux_loaded_libraries() -> list[str]:
                 path = parts[5]
                 if path.startswith("/") and ".so" in path and _matches_target(path):
                     seen.add(path)
-    except OSError:
-        return []
+    except OSError as err:
+        _LOGGER.debug("Loaded libraries not read: %s", err)
     return sorted(seen)
 
 
@@ -258,8 +262,8 @@ def _darwin_loaded_libraries() -> list[str]:
             path = os.fsdecode(raw)
             if _matches_target(path):
                 seen.add(path)
-    except (OSError, AttributeError):
-        return []
+    except (OSError, AttributeError) as err:
+        _LOGGER.debug("Loaded libraries not read: %s", err)
     return sorted(seen)
 
 
@@ -278,7 +282,8 @@ def _bind_handle(path: str) -> _ThreadHandle | None:
         mode = 0
     try:
         lib = ctypes.CDLL(path, mode=mode)
-    except OSError:
+    except OSError as err:
+        _LOGGER.debug("Library %s not bound: %s", path, err)
         return None
     for get_name, set_name in _SYMBOL_PAIRS:
         try:

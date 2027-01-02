@@ -1971,7 +1971,6 @@ def _rc_cycle(sees_dhw):
            "dhw_temp_entity": "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat",
            _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw}
     coord, got = Coord(FakeHass(), FakeEntry(data=cfg)), []
-    coord._snapshots_loaded = True
 
     async def _spy(temp, heat=None):
         got.append(heat)
@@ -4647,10 +4646,14 @@ _R12RH_T0 = _r12rh_dt(2026, 1, 5, tzinfo=_r12rh_tz.utc)
 _R12RH_M0 = int(_R12RH_T0.timestamp()) // 60
 
 
+from heatpump_optimizer.entry_tasks import EntryTasks  # noqa: E402
+
+
 class _R12RhOwner:
     def __init__(self, entry_id):
         self.hass = FakeHass({})
         self.entry = type("E", (), {"entry_id": entry_id, "async_on_unload": lambda self, func: None})()
+        self.tasks = EntryTasks(self.hass, self.entry)
 
 
 async def _r12rh_off_loop(history):
@@ -5036,6 +5039,7 @@ _rf_storage._DISK["heatpump_optimizer_rf_fail_room_history"] = _rf_json.dumps(_r
 class _RfOwner:
     hass = FakeHass({})
     entry = type("E", (), {"entry_id": "rf_fail", "async_on_unload": lambda self, func: None})()
+    tasks = EntryTasks(hass, entry)
 
 
 _rf_owner = _RfOwner()
@@ -5206,16 +5210,21 @@ R.check("a settings reset keeps every supported setup's zones, tanks, plumbing a
 
 R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, and a reset's kept entity lists")
 from harness import FakeEntry as _st_entry  # noqa: E402
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _ST_STOP  # noqa: E402
+
+
+class _StHass(FakeHass):
+    def async_create_task(self, coro, name=None, eager_start=True):
+        return _rf_aio.get_running_loop().create_task(coro)
 
 
 class _StOwner:
     def __init__(self, entry_id):
-        self.hass, self.entry = FakeHass({}), _st_entry(entry_id=entry_id)
+        self.hass, self.entry = _StHass({}), _st_entry(entry_id=entry_id)
+        self.tasks = EntryTasks(self.hass, self.entry)
 
 
 async def _st_stop(rooms: int, failed_read: bool = False) -> tuple[int, int]:
-    """(rows on disk, stop listeners) after three closed half hours and Home Assistant's stop."""
+    """(rows on disk, shutdown jobs) after three closed half hours and Home Assistant's stop."""
     owner, key = _StOwner(f"st_{rooms}"), f"heatpump_optimizer_st_{rooms}_room_history"
     _rf_storage._DISK.pop(key, None)
     readings = [_RfReading(f"climate.{i}", 20.0) for i in range(rooms)]
@@ -5223,9 +5232,9 @@ async def _st_stop(rooms: int, failed_read: bool = False) -> tuple[int, int]:
         await _rf_rr.async_note_cycle(owner, _RF_T0 + timedelta(minutes=30 * k), readings, _rf_house)
     if failed_read:
         _rf_rr.record_of(owner).loaded = False
-    listeners = owner.hass.bus.listeners_for(_ST_STOP)
-    for listener in listeners:
-        await listener(None)
+    listeners = list(owner.hass.shutdown_jobs)
+    for job, args in listeners:
+        await job.target(*args)
     stored = _rf_storage._DISK.pop(key, None)
     return (0 if stored is None else len(_rf_rh.loaded(_rf_json.loads(stored)).times)), len(listeners)
 
@@ -5239,10 +5248,8 @@ R.check(
 )
 _st_reload = _StOwner("st_reload")
 _rf_aio.run(_rf_rr.async_note_cycle(_st_reload, _RF_T0, [_RfReading("climate.0", 20.0)], _rf_house))
-for _st_release in _st_reload.entry._on_unload:
-    _st_release()
-R.check("an unload drops the room record's stop listener, so reloads stack none",
-        not _st_reload.hass.bus.listeners_for(_ST_STOP))
+_rf_aio.run(_st_reload.tasks.end(_rf_aio.sleep(0)))
+R.check("an unload drops the room record's shutdown job, so reloads stack none", not _st_reload.hass.shutdown_jobs)
 
 from heatpump_optimizer import entry_config as _st_ec  # noqa: E402
 _st_lists = {f.name: [f"sensor.{f.name}_1", f"sensor.{f.name}_2"] for f in dataclasses.fields(EntryConfig)
@@ -5603,6 +5610,7 @@ async def _lc_rooms():
     from heatpump_optimizer.rooms import RoomReading
     coord = type("C", (), {})()
     coord.hass, coord.entry = FakeHass(), FakeEntry(entry_id="lc_rooms")
+    coord.tasks = EntryTasks(coord.hass, coord.entry)
     rec, gates = _lc_rr._record_for(coord), [_lc_aio.Event(), _lc_aio.Event()]
     waiting = iter(gates)
 

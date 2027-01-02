@@ -47,6 +47,7 @@ import asyncio
 import dataclasses
 import inspect
 import json
+import logging
 import math
 import statistics
 import time
@@ -130,6 +131,9 @@ _HEALTH = ("problem_inputs", "input_ages_minutes", "learners_frozen")
 _COLLECTORS: WeakKeyDictionary[Any, DebugCollector] = WeakKeyDictionary()
 
 _IDLE = {"active": False, "final": False, "rows": 0, "bytes": 0, "started_at": None}
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
@@ -263,7 +267,8 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
     for key in keys:
         try:
             text = (folder / key).read_text(encoding="utf-8")
-        except (OSError, ValueError):
+        except (OSError, ValueError) as err:
+            _LOGGER.debug("Store %s not read for the bundle: %s", key, err)
             continue
         doc = _parsed(text)
         if isinstance(doc, dict):
@@ -963,7 +968,7 @@ class DebugCollector:
 
     async def async_save(self) -> None:
         await save_held(
-            self._store, "the debug collection", lambda: self._store.async_save(self.as_dict()),
+            self._store, "the debug collection", lambda: self._store.async_save(self.as_dict),
         )  # a lost save costs at most an hour of rows
 
     def _due(self, data: Any, running: bool) -> bool:
@@ -1155,6 +1160,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
     await collector.async_load()
     collector.begin(entry, coordinator.integration_version)
     attach(coordinator, collector)
+    coordinator.tasks.at_end("the debug collection", lambda: async_unload_debugger(coordinator))
     entry.async_on_unload(coordinator.async_add_listener(lambda: collector.observe(coordinator)))
     # Each minute with the arbiter's newest pass record: none off a flow set-point install,
     # and before its first pass under Control.
@@ -1163,7 +1169,7 @@ async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConf
 
 
 async def async_unload_debugger(coordinator: Any) -> None:
-    """Flush the rows written since the last hourly save; record nothing more."""
+    """The collection's last save: the rows since the hourly one; record nothing more."""
     collector = _COLLECTORS.pop(coordinator, None)
     issued_forecasts.listen(coordinator, None)
     if collector is not None:

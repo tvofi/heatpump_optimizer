@@ -6413,7 +6413,7 @@ class _ApStore:
     saved = None
 
     async def async_save(self, data):
-        self.saved = data
+        self.saved = data()
 
 
 def _ap_ctx(t, sup, tank, **over):

@@ -5,7 +5,7 @@ the slab at room + 1 K, on a restart and on a reload alike, whatever the
 running install had estimated. One :class:`SlabKeep` per coordinator holds each
 slab's last estimate and the instant it held, in its own ``QuarantiningStore``: glue
 beside a pure rule, as ``room_record.py`` is. It is noted every cycle, saved
-every :data:`SAVE_EVERY_H` and at unload, and read by the first cycle that has
+every :data:`SAVE_EVERY_H` and at the entry's end, and read by the first cycle that has
 no better seed. Whether a saved estimate may seed, and what it reads after the
 offline interval, is :func:`slab_seed.kept`'s.
 """
@@ -25,7 +25,7 @@ from .store import EntryRecord, QuarantiningStore, save_held
 _LOGGER = logging.getLogger(__name__)
 
 SLAB_STATE_STORE_VERSION = 1
-#: Saved hourly and at unload. A restart or a reload writes it at unload, so
+#: Saved hourly, at unload and at Home Assistant's stop (``EntryTasks.at_end``), so
 #: the hour bounds only a crash, inside the restore's age bound (6.25 h at the
 #: default slab). The cost is one small file every fourth 15-minute cycle.
 SAVE_EVERY_H = 1.0
@@ -79,6 +79,6 @@ class SlabKeep(EntryRecord):
             await self._persist(slabs_c, now)
 
     async def async_flush(self) -> None:
-        """Save the last noted estimate at unload. A Home Assistant stop unloads nothing: it loses up to :data:`SAVE_EVERY_H`."""
+        """The last save: the last noted estimate."""
         if self.noted is not None and self.saved_at != self.noted[1]:
             await self._persist(*self.noted)

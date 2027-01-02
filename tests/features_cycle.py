@@ -1441,7 +1441,7 @@ import sys
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as C
 c = object.__new__(C)
 for name in ("_optimization_result", "_last_optimization", "_solve_failures", "_next_optimization",
-             "_current_action", "_fuse_advisor", "_fuse_advisor_due"):
+             "_current_action", "_fuse_advisor"):
     try:
         setattr(c, name, None)
     except AttributeError:
@@ -1473,34 +1473,31 @@ _FA_THIS = {**_FA_OLD, "month": "2026-01"}
 
 
 def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admit=True, stored=None):
-    """One ``_maybe_run_fuse_advisor``: (verdict, days until it is due, caps asked, loads). ``age``: days since asked."""
+    """One ``_maybe_run_fuse_advisor``: (verdict, days until it is due, caps asked). ``age``: days since asked; ``stored``: a ledger file's, in its place."""
     _fh_dt.freeze(_R9F13_NOW)
     c = _r9f13_make("fa_" + name.replace(" ", "_").replace(",", ""), {
         "fuse_guard_enabled": True, "main_fuse_amperes": amps, "main_fuse_phases": 1})[2]
     c._measured_house_power, c._measured_power = 1.0, 0.0
-    asked, loads = [], []
+    asked = []
 
     async def simulate(overrides, **_kw):
         asked.append(round(overrides["power_cap_kw"], 3))
         return {"overrides": dict(overrides), **answer}
 
-    async def load(_store):
-        loads.append(1)
-        return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
-
     c.async_simulate = simulate
     if verdict is not None:
         c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
+    if stored is not None:
+        c._fuse.restore({"fuse_advisor": stored[0], "fuse_advisor_due": (_R9F13_NOW + timedelta(days=7 - stored[1])).isoformat()}, _fh_dt.DEFAULT_TIME_ZONE, c._ctx._config.main_fuse_amperes)
     if blocked:
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
-        with _sp_mock.patch.object(_fh_coordinator, "_stored_fuse_advisor", load), \
-                _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
+        with _sp_mock.patch.object(_fh_coordinator.solve_gate, "admit_background", lambda _gate, _name: _fh_coordinator.solve_gate.Turn() if admit else None):
             _asyncio.run(c._maybe_run_fuse_advisor(None))
     finally:
         _fh_dt.freeze(None)
     at = c._fuse_advisor_due
-    return c._fuse_advisor, None if at is None else (at - _R9F13_NOW) / timedelta(days=1), asked, len(loads)
+    return c._fuse_advisor, None if at is None else (at - _R9F13_NOW) / timedelta(days=1), asked
 
 
 def _fa_verdict(feasible=True, shortfall=0.0):
@@ -1527,13 +1524,9 @@ _FA_CASES = [  # name, arguments, (verdict, days until due, caps asked)
     ("smallest fuse", (_FA_OK,), {"amps": 6}, ({}, None, [])),
 ]
 _fa_bad = [(name, got, want) for name, args, kw, want in _FA_CASES
-           if (got := _fa_house(name, *args, **kw)[:3]) != want]
+           if (got := _fa_house(name, *args, **kw)) != want]
 R.check("the fuse advisor's fourteen cases: verdict, due instant and caps asked", not _fa_bad,
         f"differing (case, got, want): {_fa_bad}")
-_fa_got = _fa_house("no fuse stored", _FA_OK, amps=0, stored=(_FA_OLD, 9))
-R.check("a house with no fuse asks nothing, not even the store", _fa_got == ({}, None, [], 0), repr(_fa_got))
-_fa_got = _fa_house("verdict over store", _FA_OK, _FA_THIS, 2, stored=(_FA_OLD, 9))
-R.check("a verdict in hand is not replaced from the store", _fa_got == (_FA_THIS, 5, [], 0), repr(_fa_got))
 
 
 def _fa_stored(entry):
@@ -1542,11 +1535,11 @@ def _fa_stored(entry):
     c = _r9f13_make("fa_disk_" + "_".join(entry), {})[2]
     _fa_storage._DISK[c._ledger_store._key] = _fa_json.dumps({"fuse_advisor": _FA_THIS, **entry})
     try:
-        got = _asyncio.run(_fh_coordinator._stored_fuse_advisor(c._ledger_store))
+        _asyncio.run(c._async_load_ledger())
     finally:
         _fh_dt.freeze(None)
         _fa_storage._DISK.clear()
-    return None if got is None or got[1] is None else (got[1] - _R9F13_NOW) / timedelta(days=1)
+    return c._fuse.due and (c._fuse.due - _R9F13_NOW) / timedelta(days=1)
 
 
 _fa_days = [_fa_stored({key: (_R9F13_NOW + timedelta(days=d)).isoformat()})
@@ -1578,15 +1571,12 @@ def _fa_run(answer=_FA_OK, verdict=None, age=None, *, baseline=1.0, blocked=None
     if verdict is not None:
         watch.verdict, watch.due = dict(verdict), _R9F13_NOW - age + timedelta(days=7)
 
-    async def load():
-        return None
-
     async def simulate(cap, _turn):
         asked.append(cap)
         return {"overrides": {"power_cap_kw": cap}, **answer}
 
     _asyncio.run(watch.review(FuseQuestion(
-        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, stored=load, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
+        now=_R9F13_NOW, amps=22, smaller=20, candidate_kw=4.6, take_turn=lambda: _fh_coordinator.solve_gate.Turn(),
         baseline_kw=lambda: baseline, simulate=simulate, steady_key="steady"), blocked=blocked))
     return watch, asked
 
@@ -1721,7 +1711,7 @@ def _sp_run_time_imports(source):
 _sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record", "solve_lead")}
 R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
-    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
+    _sp_reached == {"solve_pipeline": {"issued_forecasts", "ledger", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
                     "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},

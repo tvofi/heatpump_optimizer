@@ -4,12 +4,13 @@ from __future__ import annotations
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, tzinfo
 from typing import TYPE_CHECKING, Any
 
-from .drift import utc_elapsed_seconds, utc_shift
+from .drift import stored_instant, utc_elapsed_seconds, utc_shift
 from .ledger import month_key
 from .payload import FuseAdvisor
+from .store_schema import admitted
 
 if TYPE_CHECKING:
     from .solve_gate import Turn
@@ -53,7 +54,6 @@ class FuseQuestion:
     amps: float
     smaller: float
     candidate_kw: float
-    stored: Callable[[], Awaitable[tuple[FuseAdvisor, datetime | None] | None]]
     take_turn: Callable[[], Turn | None]
     baseline_kw: Callable[[], float]
     simulate: Callable[[float, Turn], Awaitable[Mapping[str, Any]]]
@@ -69,9 +69,28 @@ class FuseWatch:
 
     failed_in: str | None = None
 
+    def as_stored(self) -> dict[str, Any]:
+        """The ledger document's fields for :meth:`restore`."""
+        return {"fuse_advisor": dict(self.verdict), "fuse_advisor_due": self.due and self.due.isoformat()}
+
+    def restore(self, stored: Mapping[str, Any], zone: tzinfo, amps: float) -> None:
+        """The verdict and its due instant as the ledger document holds them; neither where it holds no admitted verdict.
+
+        Restored with the rest of that document: a save before the next review would write
+        over what only memory lacks (D15-s1-04). A naive instant is read in ``zone``. A verdict
+        on another main fuse than the configured ``amps`` is no advice on this one: asked anew.
+        """
+        advisor: FuseAdvisor | None = stored.get("fuse_advisor")
+        if (not isinstance(advisor, dict) or not admitted("ledger", {"fuse_advisor": advisor})
+                or advisor.get("current_fuse_a", int(amps)) != int(amps)):
+            return
+        due = stored_instant(stored.get("fuse_advisor_due"), zone)
+        if due is None:  # written before the due instant was: due a week after its stamp
+            at = stored_instant(stored.get("fuse_advisor_at"), zone)
+            due = at and utc_shift(at, EVERY)
+        self.verdict, self.due = {**advisor}, due
+
     async def review(self, ask: FuseQuestion, *, blocked: str | None) -> None:
-        if self.due is None and (loaded := await ask.stored()) is not None:
-            self.verdict, self.due = loaded
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand
             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
                           "horizon is not evidence about the house's demand", blocked)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_record.py:_refresh GUARD_OFF 3b01bc20",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if _key(rec.history) == key:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

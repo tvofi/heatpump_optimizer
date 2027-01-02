@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_first_solve_marker RETURN_DEL 83e95784",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := data.get(key)) is not None}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

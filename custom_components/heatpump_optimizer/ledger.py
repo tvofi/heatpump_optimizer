@@ -464,6 +464,11 @@ def savings_pct(baseline_sek: float, savings_sek: float | None) -> float | None:
     return savings_sek / baseline_sek * 100.0
 
 
+def pct_text(percent: float | None) -> str:
+    """``percent`` for a log line: one decimal, or "no" where :func:`savings_pct` has none."""
+    return "no" if percent is None else f"{percent:.1f}"
+
+
 def applied_calibration(
     measured: float | None, wood_free: float | None, wood_configured: bool
 ) -> tuple[float | None, str | None]:

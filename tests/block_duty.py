@@ -118,7 +118,7 @@ def _panel_coord(*, dhw=True, snap=None, config=None, states=None):
         coord._snap = _snap(config=config or {})
         coord._snap = replace(coord._snap, hass=coord.hass)
     coord.persists = []
-    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close(), EndedTask())[2]
+    coord.hass.async_create_task = lambda coro, **_k: (coord.persists.append(1), coro.close(), EndedTask())[2]
     return coord
 
 

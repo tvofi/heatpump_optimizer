@@ -28,6 +28,7 @@ from harness import FakeCoordinator, FakeEntry, FakeHass, Results
 from heatpump_optimizer import button as button_mod
 from heatpump_optimizer import debugger
 from heatpump_optimizer.const import CONF_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS
+from heatpump_optimizer.entry_tasks import EntryTasks
 from heatpump_optimizer.store_schema import (
     Domain,
     _scalar_domain,
@@ -50,6 +51,7 @@ class _Coord:
         self.optimization_running = False
         self.data = None
         self.integration_version = None
+        self.tasks = EntryTasks(FakeHass(), FakeEntry())
         for key, value in kw.items():
             setattr(self, key, value)
 
@@ -4127,7 +4129,7 @@ async def _reloaded_at_the_end():
     """A collection finalized just before the unload, then the setup after it."""
     storage._DISK.clear()
     entry = FakeEntry(entry_id="cut", options={CONF_DEBUG_COLLECT: True})
-    hass, coord, heard = _disk_hass(tempfile.gettempdir()), FakeCoordinator(), []
+    hass, coord, heard = _disk_hass(tempfile.gettempdir()), FakeCoordinator(tasks=EntryTasks(FakeHass(), entry)), []
     coord.integration_version, coord.async_add_listener = "0", lambda listener: heard.append(listener) or (lambda: None)
     left = debugger.DebugCollector(hass, "cut", lambda coro: coro.close())
     left.started_at, left.rows = T0, [_row()]

@@ -14,7 +14,7 @@ Static rule (custom_components/heatpump_optimizer):
      Clean iff some function in the module removes entries (``.pop``,
      ``.clear``, ``.discard``, ``.remove``, ``.popitem``, ``del reg[...]``)
      AND that function (or a transitive caller within 3 hops) is registered via
-     ``async_on_unload`` or is one of ``async_unload_entry``,
+     ``async_on_unload`` or ``EntryTasks.at_end``, or is one of ``async_unload_entry``,
      ``async_remove_entry``, ``async_shutdown``, ``_release_registrations``.
   2. ``hass.data.setdefault(KEY, {})`` buckets written with a lifecycle key
      (``entry_id``, ``eid``, ``entry``, ``coord``, ``coordinator``).
@@ -189,8 +189,8 @@ def unload_reach(trees: dict[Path, ast.Module]) -> Callable[[str], bool]:
                 elif isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load):
                     fn_calls[bare].add(n.attr)
         for n in ast.walk(t):
-            if isinstance(n, ast.Call) and _call_name(n) in ("async_on_unload", "on_unload") and n.args:
-                arg = n.args[0]
+            if isinstance(n, ast.Call) and _call_name(n) in ("async_on_unload", "on_unload", "at_end") and n.args:
+                arg = n.args[-1]  # ``EntryTasks.at_end(name, save)`` names its module first
                 if isinstance(arg, ast.Name):
                     unload_hooks.add(arg.id)
                 elif isinstance(arg, ast.Attribute):

@@ -25,13 +25,12 @@ The pure core -- :func:`note`, :func:`code_text`, :func:`flag_text`,
 from __future__ import annotations
 
 import time
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
@@ -43,6 +42,7 @@ from .store_schema import admitted
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .entry_tasks import EntryTasks
 
 FAULT_LOG_STORE_VERSION = 1
 #: Closed rows kept, oldest evicted first (a row is at most ~361 B in memory).
@@ -222,8 +222,6 @@ class _Record:
     releases: list[Callable[[], None]] = field(default_factory=list)
     timer: Callable[[], None] | None = None
     saved_at: float | None = None
-    #: The save a failed setup's on_unload callback leaves running.
-    ending: Awaitable[None] | None = None
 
 
 _RECORDS: WeakKeyDictionary[Any, _Record] = WeakKeyDictionary()
@@ -291,15 +289,13 @@ async def _save(rec: _Record) -> None:
     rec.saved_at = time.monotonic()
     # A lost save never breaks its caller (the next open or close saves again);
     # D1-s3-05: its failure is held on the kept store, not logged at DEBUG.
-    await save_held(rec.store, "the fault record", lambda: rec.store.async_save(stored(rec.log)))
+    await save_held(rec.store, "the fault record", lambda: rec.store.async_save(lambda: stored(rec.log)))
 
 
-async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, spawn: Callable[..., Any],
+async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, tasks: EntryTasks,
 ) -> None:
-    """Build the entry's record afresh, load it, read once, subscribe, hook the stop."""
-    old = _RECORDS.pop(entry, None)
-    if old is not None and old.ending is not None:
-        await old.ending  # the previous record's last save lands before this load
+    """Build the entry's record afresh, load it, read once, subscribe, and leave the entry its last save."""
+    _RECORDS.pop(entry, None)
     source = sources(config)
     if source is None:
         return
@@ -308,7 +304,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         hass, FAULT_LOG_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_fault_log")
     raw = await load_mapping(store, "the fault record")
     rec = _RECORDS[entry] = _Record(
-        hass, store, kind, entities, loaded(raw, _now_s()), spawn)
+        hass, store, kind, entities, loaded(raw, _now_s()), tasks.spawn)
     _apply(rec, [(e, s) for e in entities if (s := hass.states.get(e)) is not None])
 
     @callback
@@ -317,19 +313,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
             _apply(rec, [(event.data.get("entity_id"), event.data.get("new_state"))])
 
     rec.releases.append(async_track_state_change_event(hass, entities, _changed))
-
-    async def _stop(_event: Any) -> None:
-        await async_close(entry)
-
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
-
-    @callback
-    def _ended() -> None:
-        """A setup that fails after this one runs only these callbacks, never the unload."""
-        if _release(rec):
-            rec.ending = rec.spawn(_save(rec))
-
-    entry.async_on_unload(_ended)
+    tasks.at_end("the fault record", lambda: async_close(entry, rec))
 
 
 def _release(rec: _Record) -> bool:
@@ -343,10 +327,11 @@ def _release(rec: _Record) -> bool:
     return True
 
 
-async def async_close(entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Unsubscribe, cancel the deferred save, then save; a second call does nothing."""
-    rec = _RECORDS.get(entry)
-    if rec is not None and _release(rec):
+async def async_close(entry: HeatPumpOptimizerConfigEntry, rec: _Record) -> None:
+    """Unsubscribe ``rec``, cancel its deferred save, then save, and let it go, never a later run's; a second call does nothing."""
+    if _RECORDS.get(entry) is rec:
+        del _RECORDS[entry]
+    if _release(rec):
         await _save(rec)
 
 

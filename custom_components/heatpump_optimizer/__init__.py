@@ -321,6 +321,7 @@ async def async_setup_entry(
     # with the entry at unload. Assigned once the first refresh has
     # succeeded, so a ``ConfigEntryNotReady`` leaves nothing half-built behind.
     entry.runtime_data = coordinator
+    coordinator_module.keep_last_saves(coordinator)
     # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
     # armed for a plan mode's first plan to retake the pump, else written now.
     await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)
@@ -343,7 +344,7 @@ async def async_setup_entry(
         hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
-        hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
+        hass, entry, EntryConfig.from_mapping(config), coordinator.tasks)
 
     # Serve and register the Lovelace dashboard card (idempotent; runs once).
     await (await _async_lazy(hass, "frontend")).async_register_frontend(
@@ -360,6 +361,8 @@ async def async_setup_entry(
     # on a fresh start — while the cold solve runs here in the background and
     # replaces it within the first update cycle. An entry background task is
     # cancelled at unload by Home Assistant itself.
+    # A request before this one started no solve inside setup (``SolveGate.setting_up``).
+    (await _async_lazy(hass, "solve_gate")).gate_for(coordinator).setting_up = False
     entry.async_create_background_task(
         hass,
         coordinator.async_request_refresh(),
@@ -432,7 +435,6 @@ async def async_unload_entry(
         if coordinator.data is not None:
             _plan_handovers(hass)[entry.entry_id] = coordinator.data
             _handover_stamps(hass)[entry.entry_id] = dt_util.now()
-        await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
         # wrote is restored as it lets go. A Home Assistant stop runs no
         # unload; off_restore's own stop hook hands back the power switch. The
@@ -441,12 +443,6 @@ async def async_unload_entry(
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
-        await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
-        await (await _async_lazy(hass, "boost")).persist_room_source(
-            coordinator, coordinator.effective_config, throttle=False,
-        )
-        await coordinator.slab_keep.async_flush()
-        await (await _async_lazy(hass, "fault_log")).async_close(entry)
         (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
 
     return unload_ok

@@ -360,6 +360,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
         # System identification on: without it a stored armed phase is refused.
         const.CONF_SYSID_ENABLED: True,
+        # The fuse the seeded advice is about: advice about another one is not taken back.
+        const.CONF_MAIN_FUSE_A: 25,
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 
@@ -733,7 +735,7 @@ async def _load_fault_log(coord):
     """The fault record's one loader: setup, which loads before it reads or subscribes."""
     from heatpump_optimizer import fault_log
     from heatpump_optimizer.entry_config import EntryConfig
-    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG), coord.tasks.spawn)
+    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG), coord.tasks)
 
 
 async def _load_slab_state(coord):
@@ -2378,9 +2380,6 @@ def _a6_roundtrip(store: str, payload, savers) -> tuple[object, list[str]]:
     escapes = []
     try:
         asyncio.run(LOADERS[store](coord))
-        if store == "ledger":  # the fuse advisor's own reader of this store
-            loaded = asyncio.run(_coord_mod._stored_fuse_advisor(coord._ledger_store))
-            coord._fuse_advisor, coord._fuse_advisor_due = loaded or ({}, None)
         if store == "snapshots":  # the ring is opaque until a restore reads it
             asyncio.run(coord.async_restore_learned_snapshot())
         _storage._DISK.clear()
@@ -3713,7 +3712,7 @@ def _kept_document_arm(by_name) -> None:
                 await asyncio.sleep(0)
 
         def _start(who):
-            tasks[who] = asyncio.create_task(_own() if who == "owner" else cm._stored_fuse_advisor(store), name=who)
+            tasks[who] = asyncio.create_task(_own() if who == "owner" else store.async_peek(), name=who)
 
         async def _end(who):
             if ends[who] == "cancelled":
@@ -3740,13 +3739,19 @@ def _kept_document_arm(by_name) -> None:
         await store.async_save({"a": 1})
         return ended is True
 
+    async def _peeked(store):
+        try:
+            return await store.async_peek()
+        except Exception:  # noqa: BLE001 -- the failed read is the case
+            return None
+
     got = {}
     _BaseStore.async_load = _faulty
     try:
         coord, key, stored = _unread("ledger")
-        asyncio.run(cm._stored_fuse_advisor(coord._ledger_store))
+        asyncio.run(_peeked(coord._ledger_store))
         asyncio.run(coord._async_save_ledger())
-        got["the fuse advisor's read, then the ledger's save"] = _storage._DISK[key] == stored
+        got["a peek, then the ledger's save"] = _storage._DISK[key] == stored
 
         coord, key, stored = _unread("accuracy")
         docs = asyncio.run(cm._async_store_documents(coord))
@@ -3765,7 +3770,7 @@ def _kept_document_arm(by_name) -> None:
         done = asyncio.run(cm.async_factory_reset(coord, cm.FACTORY_RESET_SCOPES[-1]))
         got["a reset with a store unread is refused whole"] = (
             done is False and _storage._DISK == before and not coord._snapshot_ring.snapshots)
-        asyncio.run(cm._async_rewrite_entry(coord, _written, None))
+        asyncio.run(cm._async_rewrite_entry(coord, _written, lambda: None))
         got["an undo's own write lands"] = _storage._DISK[key] == json.dumps({"mode": "auto"})
         health = []
         for reading in (None, "dead sensor"):
@@ -3788,8 +3793,7 @@ def _kept_document_arm(by_name) -> None:
         coord, key, stored = _unread("ledger")
         asyncio.run(LOADERS["ledger"](coord))
         failing.add(key)
-        advice = cm._stored_fuse_advisor(coord._ledger_store)
-        got["a failed read that installs nothing blocks no healthy store"] = asyncio.run(advice) is None
+        got["a failed read that installs nothing blocks no healthy store"] = asyncio.run(_peeked(coord._ledger_store)) is None
         told: list[str] = []
         tap = logging.Handler()
         tap.emit = lambda record: told.append(record.getMessage())

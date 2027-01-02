@@ -944,7 +944,7 @@ async def restore_room_source(coord: Any, config: Mapping[str, Any]) -> None:
 
 
 async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle: bool = True) -> None:
-    """Persist room-source stored state hourly during cycles or at unload."""
+    """Persist room-source stored state hourly during cycles or at the entry's end."""
     if not room_source.configured(config):
         return
     await session_restored(coord)

@@ -51387,6 +51387,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
         # Once per unload, or per setup, that work outlives its bound.
         ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
+        ("entry_tasks.py", "_last_save"): 1,  # each runs once in a run
         ("off_restore.py", "_warn_waiting"): 1,
         # Once per stop or removal the switch did not answer, and once per setup after one.
         ("off_restore.py", "async_let_go"): 1, ("off_restore.py", "async_setup"): 1,
@@ -51694,7 +51695,7 @@ _R12_LATCH_OWNERS = {
     "self._issue_hass",
     # a store ``save_held`` writes, built with the record or coordinator that holds it, never None
     "store", "self.store", "self._store", "rec.store", "held.store",
-    "self._ledger_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
+    "self._ledger_store", "self._price_model_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
     "self._snapshot_store", "self.profile_store", "self.draws_store",
 }
 
@@ -53675,12 +53676,9 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_price_shape'): ('non_parameter', 'exogenous spot-price day profile; not coupled to thermal/DHW covariates'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_accuracy.save'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_ledger'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_ledger.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model'): ('non_parameter', _R11_CL_WHY["sink"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_price_model.save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_save_snapshots'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_update_data'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_watch_learning_drift'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -53715,6 +53713,8 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', '_book_open_interval'): ('non_parameter', _R11_CL_WHY["ledger"]),
+    ('coordinator.py', '_book_open_interval.book'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
@@ -53756,13 +53756,11 @@ _R11_CL_REGISTRY = {
     ('curve_learning.py', 'CurveLearner.observe'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.record_day'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.record_miss'): ('learner', _R11_CL_WHY["learn"]),
-    ('debugger.py', 'DebugCollector.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('debugger.py', 'DebugCollector._async_finish'): ('non_parameter', _R11_CL_WHY["view"]),
     ('debugger.py', 'DebugCollector.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('debugger.py', 'DebugCollector.finalize'): ('non_parameter', _R11_CL_WHY["view"]),
     ('debugger.py', 'DebugCollector.observe'): ('non_parameter', 'diagnostic state ring buffer; learns no model parameter'),
     ('debugger.py', 'DebugCollector.record'): ('non_parameter', _R11_CL_WHY["view"]),
-    ('debugger.py', 'DebugCollector.sample'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('debugger.py', '_solver_smoke'): ('non_parameter', _R11_CL_WHY["view"]),
     ('debugger.py', 'cycle_row'): ('non_parameter', _R11_CL_WHY["view"]),
     ('defrost.py', 'DefrostDerate.observe'): ('guarded', ('delivered_ratio <= 0',), 'features.py', 'DefrostDerate'),
@@ -53993,7 +53991,7 @@ _R11_CL_REGISTRY = {
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),
-    ('tank_memory.py', 'TankMemory.async_note'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
+    ('tank_memory.py', 'TankMemory._persist'): ('non_parameter', 'the last real tank reading; learns no physical parameter'),
     ('running_cycle.py', 'SensorStep.observe'): ('non_parameter', "whether the tank sensor shows whole degrees; learns no physical parameter"),
     ('wear.py', 'StartCounter.fold'): ('non_parameter', 'compressor starts counter; learns no physical parameter'),
 }

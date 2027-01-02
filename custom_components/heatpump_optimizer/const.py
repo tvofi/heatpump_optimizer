@@ -1939,6 +1939,8 @@ INPUT_MAX_AGE_MINUTES[CONF_EXTERNAL_HEAT_ENTITY] = 60.0
 # threshold at which "what the pump last said" stops being evidence about
 # what it is doing now.
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_MODE_ENTITY] = 60.0
+# A fan convector's flag, from a source seen polling: one that died on "off" would hold its zone's fan still for good.
+INPUT_MAX_AGE_MINUTES[CONF_UPPER_FAN_ENTITY] = INPUT_MAX_AGE_MINUTES[CONF_LOWER_FAN_ENTITY] = 60.0
 #: How long the LAST RECOGNISED mode may keep acting after the entity stopped
 #: being readable. Without a bound this fallback made the horizon above
 #: functionally inert: an unreadable reading fell back to the last good mode,
@@ -2057,7 +2059,7 @@ INPUT_MAX_AGE_MINUTES.update({  # #4563 ground inlet, #4488 freq, #4495/#4487 da
 # key keeps its polling limit, and tests/features.py names why for each.
 INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     **INPUT_MAX_AGE_MINUTES,
-    # Power, energy, daily fuel, house, mode, water, flow, COP, freq, inlet, prices and room-source power hold steady.
+    # Power, energy, daily fuel, house, mode, water, flow, COP, freq, inlet, prices, room-source power and fan flags hold steady.
     **dict.fromkeys((
         CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY,
         CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -2065,6 +2067,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
         CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
         CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY,
         CONF_GRID_FEE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY,
+        CONF_UPPER_FAN_ENTITY, CONF_LOWER_FAN_ENTITY,
     ), math.inf),
     # Room humidity and room-source surfaces: the quiet-store bound.
     **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),

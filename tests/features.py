@@ -821,7 +821,7 @@ def _next_main_solve(coord):
     what-if a test drives next is admitted, as a cycle's would be (D9-s1-02)."""
     gate = solve_gate.gate_for(coord)
     solve_gate.begin_solve(gate)
-    solve_gate.end_solve(gate, "")
+    solve_gate.end_solve(gate, False)
 
 
 def _fi_fuse_held(stamp, gate):
@@ -1358,7 +1358,7 @@ R.check(
 class _R9F13Hass(FakeHass):
     """Upstream's background task: a real task, left pending for the caller."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         return _r9f13_aio.get_running_loop().create_task(coro)
 
 
@@ -2158,7 +2158,6 @@ def _r10bo_run(*, probe=None, dhw_probe=None, trajectory=_r10bo_traj, wood=False
         })
     cfg.update(extra or {})
     coord = _r10bo_Coord(FakeHass(), _r9f12_entry(data=cfg))
-    coord._snapshots_loaded = True
     if spy_dhw_learner is not None:
         # R10-COMBI-TANK: count the DHW learner's samples, and learn nothing.
         async def _r10bo_learn(tank, heat=None):
@@ -2318,7 +2317,6 @@ def _r10do_slab(meter, drawn_kw, sampled=True, gap_h=0.5, *, mode=None, immersio
     if mode is not None:
         cfg["heat_pump_mode_entity"] = "select.pump_mode"
     coord = Coord(FakeHass(), _r9f12_entry(data=cfg))
-    coord._snapshots_loaded = True
     ctx = getattr(coord, "_ctx", coord)
     ctx._thermal_params.dhw_enabled = False
     ctx.publish(coord, _r10do_state(
@@ -2493,7 +2491,6 @@ def _r10do_dhw(tank):
         "optimization_interval": 30.0,
         "dhw_temp_entity": "sensor.tank",
     }))
-    coord._snapshots_loaded = True
     seen = []
 
     async def _learn(temp, heat=None):
@@ -20093,9 +20090,9 @@ _persist_payload = {}
 class _FuseStore:
     async def async_save(self, data):
         _persist_payload.clear()
-        _persist_payload.update(data)
+        _persist_payload.update(data())
 
-    async def async_peek(self):
+    async def async_load(self):
         return dict(_persist_payload)
 
     async def async_wait_for_read(self) -> None:
@@ -20113,7 +20110,7 @@ R.check(
 )
 _cad_restore = _advisor_coord()
 _cad_restore._ledger_store = _FuseStore()
-_adv_calls.clear()
+_adv_calls.clear(); _asyncio.run(_cad_restore._async_load_ledger())
 _next_main_solve(_cad_restore)
 _asyncio.run(_cad_restore._maybe_run_fuse_advisor(_solve_record_now(_cad_restore)))
 R.check(
@@ -20127,12 +20124,12 @@ R.check(
 
 
 class _OldLed:
-    async def async_peek(self):
+    async def async_load(self):
         return {"ledger": {"months": {}}}
 
 
 _cad_old = _advisor_coord()
-_cad_old._ledger_store = _OldLed()
+_cad_old._ledger_store = _OldLed(); _asyncio.run(_cad_old._async_load_ledger())
 _adv_before = list(_adv_calls)
 _next_main_solve(_cad_old)
 _asyncio.run(_cad_old._maybe_run_fuse_advisor(_solve_record_now(_cad_old)))
@@ -22653,7 +22650,6 @@ def _drift_run(unhealthy_day=None):
     import homeassistant.util.dt as _dt_mod
 
     c = _t2_coord()
-    c._snapshots_loaded = True  # the store gate; loading is its own check
     learners_of(c)._apply_house_scale(1.0)
     c._accuracy.temperature_bias = lambda: 0.05
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
@@ -22775,18 +22771,21 @@ R.check(
 # insurance), and a counted day persists the streak even when nothing
 # else changed.
 _cg2 = _t2_coord()
-_asyncio.run(_cg2._async_watch_learning_drift())
-R.check(
-    "no snapshot is taken before the persisted ring has loaded",
-    not _cg2._snapshot_ring.snapshots,
-)
-_asyncio.run(_cg2._async_load_snapshots())
-R.check(
-    "the loader arms the heartbeat even when the store is empty",
-    _cg2._snapshots_loaded,
-)
+
+
+async def _cg2_beat():
+    """The ring's snapshots while its read is in flight, and once it has landed."""
+    with _cg2._snapshot_store._in_flight():
+        beat = _asyncio.ensure_future(_cg2._async_watch_learning_drift())
+        await _asyncio.sleep(0)
+        early = len(_cg2._snapshot_ring.snapshots)
+    await beat
+    return early, len(_cg2._snapshot_ring.snapshots)
+
+
+_cg2_got = _asyncio.run(_cg2_beat())
+R.check("no snapshot is taken before the persisted ring has loaded, and one is once it has", _cg2_got == (0, 1), f"{_cg2_got}")
 _cg3 = _t2_coord()
-_cg3._snapshots_loaded = True
 _cg3._snapshot_ring.take(NOW, {}, {"temperature_bias": 0.1}, True)
 _cg3._accuracy.temperature_bias = lambda: 0.9
 _ring_saves = []
@@ -25814,7 +25813,7 @@ _gd_saved = {}
 
 
 async def _gd_save(data):
-    _gd_saved.update(data)
+    _gd_saved.update(data())
 
 
 async def _gd_wait_read():
@@ -31293,7 +31292,7 @@ R.check(
 # FakeHass closes spawned coroutines (nothing awaits setup tasks there), so
 # this one runs on a local hass stand-in whose create_task is real.
 class _TaskHass(_FakeHass):
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         import asyncio as _aio
 
         try:
@@ -39050,7 +39049,7 @@ class _SysIdHost:
     _commanded_split = Coord._commanded_split
 
     def __init__(self, signals) -> None:
-        self.hass = FakeHass()  # #1658: the step is awaited off the loop
+        self.hass, self._entry_released, self._mode = FakeHass(), False, "auto"  # #1658: the step is awaited off the loop
         self._pump_signals = signals
         self._external_heat_active = False
         self._input_health = None
@@ -52014,7 +52013,7 @@ R.check(
 class _RC2Hass(FakeHass):
     """Upstream's background task: a real task, left pending here."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         return _asyncio.get_running_loop().create_task(coro)
 
 
@@ -54899,7 +54898,7 @@ class _T3SavingStore:
         return None
 
     async def async_save(self, data):
-        self.saved.append(data)
+        self.saved.append(data() if callable(data) else data)
 
     async def async_wait_for_read(self) -> None:
         """The fake never holds a read in flight (D1-s2-52's wait)."""
@@ -54931,6 +54930,7 @@ _t3_sv_declared = {
     for node in _ast_s5.walk(
         _ast_s5.parse(
             _textwrap_s5.dedent(inspect.getsource(_Coord._async_save_ledger))
+            + _textwrap_s5.dedent(inspect.getsource(type(_t3_sv._fuse).as_stored))
         )
     )
     if isinstance(node, _ast_s5.Constant) and isinstance(node.value, str)
@@ -57694,7 +57694,7 @@ class _T6Store:
         return self.payload
 
     async def async_save(self, data):
-        self.saved.append(data)
+        self.saved.append(data() if callable(data) else data)
 
 
 _T6_SAVES = (
@@ -76700,7 +76700,7 @@ class _DbgHass(FakeHass):
         self.tasks = []
         self.config.path = lambda *parts: str(_dbg_Path(config_dir, *parts))
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         task = _dbg_aio.get_running_loop().create_task(coro)
         self.tasks.append(task)
         return task
@@ -77095,12 +77095,12 @@ R.check(
 )
 _dbg_init = (_DBG_ROOT / "custom_components/heatpump_optimizer/__init__.py").read_text()
 R.check(
-    "DBG-1 the entry sets the collector up and flushes it at unload, and coordinator.py "
+    "DBG-1 the entry sets the collector up, its last save is the entry's, and coordinator.py "
     "names no debugger",
-    "async_setup_debugger" in _dbg_init and "async_unload_debugger" in _dbg_init
+    "async_setup_debugger" in _dbg_init and ".at_end(" in inspect.getsource(_dbg.async_setup_debugger)
     and "debugger" not in (
         _DBG_ROOT / "custom_components/heatpump_optimizer/coordinator.py").read_text(),
-    "the wiring is missing from __init__.py, or coordinator.py grew a debugger line",
+    "the wiring is missing, or coordinator.py grew a debugger line",
 )
 
 
@@ -89759,7 +89759,6 @@ R.check(
 # healthy day records none. Driven through the real heartbeat.
 def _he_heartbeat(reasons):
     c = _t2_coord()
-    c._snapshots_loaded = True
     feed = iter(reasons)
     c._learning_frozen = lambda *keys, **_kw: next(feed)
     saves = []
@@ -92645,7 +92644,7 @@ class _DsSaves:
         return None
 
     async def async_save(self, data):
-        self.saved.append(json.loads(json.dumps(data)))
+        self.saved.append(json.loads(json.dumps(data() if callable(data) else data)))
 
 
 # The pass ages the latches: a usable direction left alone for sixty days is
@@ -94518,7 +94517,7 @@ R.check(
 class _ApHass(_FakeHass):
     """The harness hass, counting the refreshes a listener hands it as tasks."""
 
-    def async_create_task(self, coro):
+    def async_create_task(self, coro, **_kw):
         self.asked = getattr(self, "asked", []) + [coro.cr_code.co_name]
         coro.close()
         return EndedTask()
@@ -101953,7 +101952,7 @@ _sg_idle_flags = (_sg_g.trailing, _sg_g.solving)
 _sg_refreshing = solve_gate.absorb_request(_sg_g, True)
 _sg_trails = (solve_gate.take_trailing(_sg_g), solve_gate.take_trailing(_sg_g))
 _sg_first, _sg_second = solve_gate.begin_solve(_sg_g), solve_gate.begin_solve(_sg_g)
-_sg_ends = (solve_gate.end_solve(_sg_g, ""), solve_gate.take_trailing(_sg_g))
+_sg_ends = (solve_gate.end_solve(_sg_g, False), solve_gate.take_trailing(_sg_g))
 R.check(
     "solve_gate: an idle request is not absorbed and sets nothing; one during a refresh "
     "trails it once; a second solve start is refused and recorded the same way",
@@ -101966,7 +101965,7 @@ R.check(
 _sg_b = solve_gate.SolveGate()
 solve_gate.begin_solve(_sg_b)
 _sg_bg = [solve_gate.admit_background(_sg_b, "t") is not None for _ in range(2)]
-solve_gate.end_solve(_sg_b, "")
+solve_gate.end_solve(_sg_b, False)
 solve_gate.begin_solve(_sg_b)
 _sg_bg.append(solve_gate.admit_background(_sg_b, "t") is not None)
 R.check(
@@ -103470,6 +103469,7 @@ class _RhOwner:
     def __init__(self, entry_id):
         self.hass = FakeHass({})
         self.entry = type("E", (), {"entry_id": entry_id, "async_on_unload": lambda self, func: None})()
+        self.tasks, self.last = type("T", (), {"at_end": lambda _self, _name, save: self.last.append(save)})(), []
 async def _rh_off_loop(history): return _rr.identifiability_report(history)
 async def _rh_cycles(owner, n, readings, first=0):
     for k in range(first, first + n):
@@ -103480,10 +103480,9 @@ async def _rh_cycles(owner, n, readings, first=0):
 _rh_storage._DISK.clear()
 _rh_none = _RhOwner("rh_none")
 _rh_aio.run(_rh_cycles(_rh_none, 30, []))
-_rh_aio.run(_rr.async_flush(_rh_none))
 R.check(
     "no room list: no record, no store file and no row (invariant i); the report and the sensor state read None",
-    _rr.record_of(_rh_none) is None and not any("room_history" in k for k in _rh_storage._DISK)
+    _rr.record_of(_rh_none) is None and _rh_none.last == [] and not any("room_history" in k for k in _rh_storage._DISK)
     and _rr.report_of(_rh_none) is None and _rh.separable_count(None) is None,
     f"{sorted(_rh_storage._DISK)}",
 )
@@ -103494,10 +103493,10 @@ _rh_before = _RH_KEY in _rh_storage._DISK
 _rh_aio.run(_rh_cycles(_rh_owner, 1, [_RhReading("sensor.a", 20.0)], first=_rr.SAVE_EVERY_ROWS))
 _rh_saved = _RH_KEY in _rh_storage._DISK
 _rh_storage._DISK.clear()
-_rh_aio.run(_rr.async_flush(_rh_owner))
+_rh_aio.run(_rh_owner.last[0]())
 _rh_clean_flush = _RH_KEY not in _rh_storage._DISK
 _rh_aio.run(_rh_cycles(_rh_owner, 3, [_RhReading("sensor.a", 20.0)], first=_rr.SAVE_EVERY_ROWS + 1))
-_rh_aio.run(_rr.async_flush(_rh_owner))
+_rh_aio.run(_rh_owner.last[0]())
 _rh_flushed = _fi_json.loads(_rh_storage._DISK.get(_RH_KEY, "{}"))
 R.check(
     "a save at exactly SAVE_EVERY_ROWS closed rows, not one before (the 12th cycle closes the 11th row); "
@@ -103975,6 +103974,7 @@ _rh_ul_coord = _rh_ul_entry.runtime_data
 _rh_aio.run(_rh_cycles(_rh_ul_coord, 3, [_RhReading("sensor.a", 20.0)]))
 _rh_storage._DISK.pop(_RH_UL_KEY, None)
 _rh_ul_before = _RH_UL_KEY in _rh_storage._DISK
+_rh_ul_hass.async_create_task = lambda coro, name=None, eager_start=True: _asyncio.ensure_future(coro)
 _rh_ul_ok = _asyncio.run(_ha_unload_entry(_integ, _rh_ul_hass, _rh_ul_entry))
 _rh_ul_doc = _fi_json.loads(_rh_storage._DISK.get(_RH_UL_KEY, "{}"))
 R.check(

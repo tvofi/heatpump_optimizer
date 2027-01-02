@@ -8,7 +8,7 @@ from heatpump_optimizer.fuse_advisor import FuseWatch
 FIELDS = {"_optimization_result": "result", "_last_optimization": "solved_at", "_solve_failures": "failures",
           "_next_optimization": "next_at", "_current_action": "action"}
 FUSE = {"_fuse_advisor": "verdict", "_fuse_advisor_due": "due"}
-PRODUCTION = {name: vars(_Coord)[name] for name in (*FIELDS, *FUSE)}
+PRODUCTION = {name: vars(_Coord)[name] for name in (*FIELDS, "_fuse_advisor")}
 
 
 def _fuse_of(coord):
@@ -19,4 +19,5 @@ def _fuse_of(coord):
 for _name, _field in FIELDS.items():
     setattr(_Coord, _name, PRODUCTION[_name].setter(lambda self, value, f=_field: setattr(self._pipeline.hub, f, value)))
 for _name, _field in FUSE.items():
-    setattr(_Coord, _name, PRODUCTION[_name].setter(lambda self, value, f=_field: setattr(_fuse_of(self), f, value)))
+    setattr(_Coord, _name, property(lambda self, f=_field: getattr(_fuse_of(self), f),
+                                    lambda self, value, f=_field: setattr(_fuse_of(self), f, value)))

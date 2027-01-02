@@ -9380,7 +9380,6 @@ _NOT_A_PRICE = {
         "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
         "dhw_hysteresis_entity", "heat_pump_fault_text_entities", "mixing_valve_target_entity",
         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
-        const.CONF_UPPER_FAN_ENTITY, const.CONF_LOWER_FAN_ENTITY,
         "room_temperature_entities", const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     ), "an observed value that is no price"),
 }

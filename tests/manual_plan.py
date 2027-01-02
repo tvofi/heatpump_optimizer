@@ -1836,9 +1836,9 @@ def test_first_solve_marker(R: Results) -> None:
     }
     hout = asyncio.run(hand._async_first_refresh_light())
     R.check(
-        "a handover without a marker publishes none",
-        not any(k in hout for k in keys),
-        f"keys: {[k for k in keys if k in hout]}",
+        "a handover of a settled plan says the plan waits for its solve, by the light branch's bound",
+        hout.get(keys[1]) == bound and abs((datetime.now(timezone.utc) - hout[keys[0]]).total_seconds()) < 60,
+        f"since={hout.get(keys[0])} bound={hout.get(keys[1])}",
     )
 
     old = datetime.now(timezone.utc) - timedelta(minutes=10)

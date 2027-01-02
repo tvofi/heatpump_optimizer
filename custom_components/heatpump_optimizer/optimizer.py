@@ -67,7 +67,7 @@ from .zone_groups import sum_groups
 from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
-from .ledger import savings_pct
+from .ledger import pct_text, savings_pct
 from .plan_slots import restate_dhw_cost
 from .published_plan import dhw_plan_info
 from .entry_config import EntryConfig
@@ -3497,7 +3497,7 @@ def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _
     line, cost_note, tail = plan.log
     _LOGGER.info(
         line, (_time_mod.monotonic() - h.t_start) * 1000, plan.predicted_cost, *cost_note, plan.baseline_cost,
-        savings_pct(plan.baseline_cost, savings), *tail)
+        pct_text(savings_pct(plan.baseline_cost, savings)), *tail)
     res = replace(opt._build_result(
         h,
         plan,

@@ -307,11 +307,11 @@ class _Reads:
     """The reads of one store key in flight, whichever store object runs them (D1-s2-74).
 
     Keyed, as ``_UNREAD`` is: several modules build a store per call, so a
-    save from one object must wait for the latest load another started.
+    save from one object must wait for every load another started.
     """
 
-    #: The latest read, kept until the next one, and the tasks reading.
-    latest: asyncio.Future[None] | None = None
+    #: The reads that have not landed, oldest first, and the tasks reading.
+    open: tuple[asyncio.Future[None], ...] = ()
     tasks: frozenset[asyncio.Task[Any] | None] = frozenset()
 
 
@@ -364,14 +364,16 @@ class QuarantiningStore(Store[_StorePayload]):
 
     @contextmanager
     def _in_flight(self) -> Iterator[None]:
-        """Mark this task's read as the one a save waits for, until the block ends."""
-        self._reads.latest = reading = asyncio.get_running_loop().create_future()
+        """Mark this task's read as one a save waits for, until the block ends."""
+        reading = asyncio.get_running_loop().create_future()
+        self._reads.open += (reading,)
         task = asyncio.current_task()
         self._reads.tasks = self._reads.tasks | {task}
         try:
             yield
         finally:
             self._reads.tasks = self._reads.tasks - {task}
+            self._reads.open = tuple(r for r in self._reads.open if r is not reading)
             reading.set_result(None)
 
     async def _async_read(self) -> tuple[_StorePayload | None, list[str]]:
@@ -420,11 +422,11 @@ class QuarantiningStore(Store[_StorePayload]):
         """The document, for a caller that does not install it as this store's state.
 
         Whether saves are blocked is the owner's read's to decide (#4496), so
-        this one records no verdict, landed or failed. It starts once the read
-        in flight is over: Home Assistant parks a second load on the first, so
+        this one records no verdict, landed or failed. It starts once no read
+        is in flight: Home Assistant parks a second load on the first, so
         a cancelled peek would otherwise break the owner's read, or the reverse.
         """
-        while self._reads.latest is not None and not self._reads.latest.done():
+        while self._reads.open:
             await self.async_wait_for_read()
         with self._in_flight():
             return (await self._async_read())[0]
@@ -530,7 +532,7 @@ class QuarantiningStore(Store[_StorePayload]):
         await self.async_save(data)
 
     async def async_save_if_changed(self, data: Any) -> None:
-        """``async_save``, unless this store last accepted exactly ``data``.
+        """``async_save``, unless this store last accepted exactly ``data`` (or what it returns, asked as there).
 
         For a writer that runs every cycle and mostly changes nothing: a
         rewrite is disk wear. The digest is the store's own, so it describes
@@ -538,6 +540,9 @@ class QuarantiningStore(Store[_StorePayload]):
         ``async_save`` forgets it -- and it is recorded only after the save
         returned, so a failed write is retried, not skipped as written.
         """
+        if asyncio.current_task() not in self._reads.tasks:
+            await self.async_wait_for_read()
+        data = data() if callable(data) else data
         digest = hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
         if digest == self._digest:
             return
@@ -545,7 +550,7 @@ class QuarantiningStore(Store[_StorePayload]):
         self._digest = None if self.keeps_document() else digest
 
     async def async_wait_for_read(self) -> None:
-        """Return once the read in flight, if any, has landed.
+        """Return once no read is in flight, the overlapping ones included (D1-s2-72).
 
         A writer that saves its whole payload from memory waits here first: a
         write before a startup read lands replaces the stored state with the
@@ -553,8 +558,8 @@ class QuarantiningStore(Store[_StorePayload]):
         during startup zeroed the comfort learner). Shielded, so a cancelled
         writer does not cancel the future another writer awaits.
         """
-        if self._reads.latest is not None:
-            await asyncio.shield(self._reads.latest)
+        while self._reads.open:
+            await asyncio.shield(self._reads.open[0])
 
 
 class LedgerStore(QuarantiningStore[_StorePayload]):

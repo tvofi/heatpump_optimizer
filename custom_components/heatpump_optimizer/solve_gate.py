@@ -178,6 +178,8 @@ class SolveGate:
     landed: bool = False
     #: Takes the no-plan repair down; None while it is not up (``issues.async_warn_unplanned``).
     unplanned: Callable[[], Any] | None = None
+    #: The entry is being set up: setup asks for the first solve itself, so no request before that starts one.
+    setting_up: bool = False
     #: The time the last cycle gave its what-if.
     limit_s: float = 0.0
     #: What-ifs run one solve per interval here (THE SLOW MACHINE).
@@ -308,12 +310,17 @@ def worker_stopping(hass: Any) -> bool:
     return isinstance(data, dict) and bool(data.get(WORKER_STOPPING))
 
 
-def end_solve(gate: SolveGate, mode: str) -> None:
-    """End the main solve; clear a trailing request if a fixed mode superseded it."""
+def let_go(owner: Any) -> None:
+    """Drop ``owner``'s gate at its release: what-ifs still on it reach their weak key, and would keep both for good (D14-s2-71)."""
+    _GATES.pop(owner, None)
+
+
+def end_solve(gate: SolveGate, fixed: bool) -> None:
+    """End the main solve; clear a trailing request where the ``fixed`` mode that superseded it has been commanded."""
     gate.solving, gate.record = False, None
     gate.plan_s = time.monotonic() - gate.solve_began
     gate.lately_s.append(gate.plan_s)
-    if mode_superseded(gate, mode):
+    if fixed:
         gate.trailing = False
 
 

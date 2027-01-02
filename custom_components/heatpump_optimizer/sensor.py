@@ -104,6 +104,11 @@ def _resolved_dhw_attribute(resolved_spec: Any) -> dict[str, str]:
     return {"dhw_windows_resolved": resolved_spec} if resolved_spec else {}
 
 
+def _first_solve_marker(data: Mapping[str, Any]) -> dict[str, Any]:
+    """While the first solve after setup is due: since when and for how long, beside no plan or the last run's."""
+    return {key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := data.get(key)) is not None}
+
+
 def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     """The #1910 quiet-window attributes, published only when rows exist.
 
@@ -1618,8 +1623,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                     (self._data()).get("horizon_hours", 24.0)
                 ),
                 "wood_fuel": (self._data()).get("wood_fuel"),
-                # The card's "calculating the first plan", only while the payload carries it.
-                **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
+                **_first_solve_marker(self._data()),
                 **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := self._data().get(k))},
             }
         slots = plan.get("slots", [])
@@ -1707,6 +1711,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
+            **_first_solve_marker(data),
             **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
         }
 

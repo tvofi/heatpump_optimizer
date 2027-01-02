@@ -3963,7 +3963,7 @@ class _OvSavingStore:
         return None
 
     async def async_save_if_changed(self, payload):
-        self.saved = payload
+        self.saved = payload()
 
 
 def _ov_saved_at_write(learning, temperature=23.0):
@@ -7320,7 +7320,7 @@ async def _zr_reset(coord):
     kept = []
 
     async def _rewrite(_coord, _voided, settings):
-        kept.append(settings)
+        kept.append(settings())
         return False
     with _zr_mock.patch.object(_zr_cm, "_async_rewrite_entry", _rewrite):
         await _zr_cm.async_factory_reset(coord, _zr_cm.FACTORY_RESET_SCOPES[0])
@@ -8145,8 +8145,8 @@ async def _ps_reload():
     return first[0], unloaded, gone, hooks() == first
 
 
-_ps_check("a reload turns it on once at the unload and does not stack stop hooks",
-          _ps_reload(), (1, ["turn_on"], (0, 0), True))
+_ps_check("a reload turns it on once at the unload and does not stack its stop job or the last saves'",
+          _ps_reload(), (2, ["turn_on"], (0, 0), True))
 
 
 async def _ps_removed(failed):

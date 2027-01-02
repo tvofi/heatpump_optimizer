@@ -1443,6 +1443,9 @@ R.check("R12: a held cycle is the duty on a stale plan, shares with a space boos
         _r12_a == ["dhw", True, "both", _r12_boost.RELEASE_LEGIONELLA, None], f"{_r12_a}")
 
 
+from heatpump_optimizer.entry_tasks import EntryTasks  # noqa: E402
+
+
 def _r12_watch():
     rig = _R12Rig("r12_watch")
     ticks, followed, refreshed = [], [], []
@@ -1454,7 +1457,8 @@ def _r12_watch():
 
     async def run():
         lock = _asyncio.Lock()
-        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, refresh)
+        tasks = EntryTasks(rig.hass, FakeEntry())
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, lambda: lock, refresh, tasks.run)
         await rig.guard.async_track_cycle(50.0)
         await ticks[0](None)
         rig.why = "cut_off"
@@ -1617,7 +1621,7 @@ async def _r12_tick(what):
         real = _dh_leg_mod.async_track_time_interval
         _dh_leg_mod.async_track_time_interval = lambda hass, tick, every: ticks.append(tick) or (lambda: None)
         try:
-            _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), guard, _asyncio.Lock, None)
+            _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), guard, _asyncio.Lock, None, None)
         finally:
             _dh_leg_mod.async_track_time_interval = real
         return len(ticks)
@@ -2466,7 +2470,7 @@ def _r12_idle_hold(minutes, ticking=True, solving=False):
     _dh_leg_mod.async_track_time_interval = lambda hass, tick, every: ticks.append(tick) or (lambda: None)
 
     async def run():
-        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, _asyncio.Lock, None)
+        _dh_leg_mod.watch_tank(rig.hass, FakeEntry(), rig.guard, _asyncio.Lock, None, EntryTasks(rig.hass, FakeEntry()).run)
         for minute in range(minutes + 1):
             _dh_dt.freeze(_R12_T0 + timedelta(minutes=minute))
             if solving and minute % 28 == 0:

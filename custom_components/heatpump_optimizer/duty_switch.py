@@ -663,7 +663,7 @@ async def _load(rec: _Record) -> None:
 
 async def _persist(rec: _Record) -> None:
     if await save_held(
-        rec.store, "the duty-switch record", lambda: rec.store.async_save(rec.learner.stored_record()),
+        rec.store, "the duty-switch record", lambda: rec.store.async_save(rec.learner.stored_record),
     ):
         rec.dirty = False  # a failed save stays dirty: saved on the next pass
 

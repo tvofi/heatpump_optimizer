@@ -174,6 +174,8 @@ class TankMemory(EntryRecord):
         self.records: dict[str, _Kept] = {}
         #: The tanks a real reading has arrived from in this setup.
         self.read: set[str] = set()
+        #: When the last one did.
+        self.noted: datetime | None = None
 
     def store(self) -> QuarantiningStore[dict[str, Any]]:
         """The record's store."""
@@ -202,12 +204,19 @@ class TankMemory(EntryRecord):
             if reading.ok and reading.value is not None and entity_id:
                 self.records[tank] = _Kept(float(reading.value), now, entity_id)
                 self.read.add(tank)
-                taken = True
-        if not taken or (
+                taken, self.noted = True, now
+        if taken and not (
                 self.saved_at is not None and 0.0 <= utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0):
-            return
+            await self._persist(now)
+
+    async def _persist(self, at: datetime) -> None:
         if await save_held(self, "the tank temperatures", lambda: self.store().async_save(self._document)):
-            self.saved_at = now
+            self.saved_at = at
+
+    async def async_flush(self) -> None:
+        """The last save: a reading newer than the last one saved."""
+        if self.noted is not None and self.noted != self.saved_at:
+            await self._persist(self.noted)
 
     def _document(self) -> dict[str, Any]:
         """The record as stored."""
