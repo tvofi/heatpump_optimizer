@@ -15831,6 +15831,7 @@ from types import SimpleNamespace
 import asyncio as _hp_asyncio
 import copy as _hp_copy
 
+from heatpump_optimizer import help_report as _hp_report, setup_check as _hp_setup
 from heatpump_optimizer import config_flow as _hp_flow, help_checks as _hp_checks, help_page as _hp_page, plan_start as _hp_start
 from dataclasses import replace as _hp_replace
 from heatpump_optimizer import services as _hp_services, viewer as _hp_viewer, zone_groups as _hp_zone, zone_solver as _hp_solver
@@ -15878,6 +15879,55 @@ def _hp_steps(*verdicts):
     return {**_HP_DUTY, "V__pump_duty__ledger__steps": [{"verdict": v} for v in verdicts], "C__dhw_start": 45.0}
 
 
+_HP_FIRE = {"C__detect": True, "D__external_heat__source": "tank"}
+_HP_COP = {"D__measured_cop": 3.1, "D__measured_cop_at": "2026-01-15T10:00:00+00:00"}
+_HP_BAC = {"D__dhw_enabled": True, "D__dhw_legionella_enabled": True}
+_HP_CHECK = {"at": "2026-01-15T10:00:00+00:00", "findings": [], "judged": 3, "unjudged": 2}
+_HP_STEP2 = [
+    ("other_heat", "A", {}, [("not_in_this_house", "none")]),
+    ("other_heat", "A", {"D__external_heat__source": "tank"}, [("not_in_this_house", "none")]),
+    ("other_heat", "A", {**_HP_FIRE, "D__external_heat_suppressing": True}, [("look_here", "waits")]),
+    ("other_heat", "A", {**_HP_FIRE, "D__external_heat__active": True}, [("shown", "ignored")]),
+    ("other_heat", "A", {**_HP_FIRE, "D__external_heat__dhw_rise_c_per_h": 0.0}, [("fine", "none_seen")]),
+    ("other_heat", "A", {**_HP_FIRE, "H__external_heat_entity__ok": True}, [("fine", "none_seen")]),
+    ("other_heat", "A", {**_HP_FIRE, "D__hybrid_source": {"on": True}}, [("cannot_tell", "unread"), ("shown", "second")]),
+    ("learned", "A", {"D__insight__model_restart__drift_alarm": True}, [("look_here", "changed")]),
+    ("learned", "A", {"D__learners_frozen": True, "D__house_heat_loss_learned": True, "D__house_heat_loss_samples": 9}, [("shown", "paused"), ("shown", "as_learned")]),
+    ("learned", "A", {"D__house_heat_loss_samples": 0}, [("shown", "learning")]),
+    ("learned", "A", {}, [("cannot_tell", "unread")]),
+    ("setup", "A", {"C__unanswered": ["a", "b"]}, [("shown", "assumed"), ("cannot_tell", "not_run")]),
+    ("setup", "A", {"R__setup_check": {**_HP_CHECK, "findings": ["power", "order"]}}, [("look_here", "finding"), ("look_here", "finding")]),
+    ("setup", "A", {"R__setup_check": {**_HP_CHECK, "judged": 0}}, [("cannot_tell", "too_little")]),
+    ("setup", "A", {"R__setup_check": _HP_CHECK}, [("fine", "no_finding")]),
+    ("starts", "E", {}, [("cannot_tell", "unread")]),
+    ("starts", "E", {"D__insight__compressor_starts": {"month": 4, "wear_price_per_start": 0.0}, "D__optimization_status": "optimal", "D__compressor_starts": 2,
+                     "D__dhw_enabled": True, "C__switch_price_learned": False}, [("shown", "month"), ("shown", "planned"), ("shown", "start_free"), ("shown", "switch_free")]),
+    ("starts", "E", {"D__insight__compressor_starts": {"month": 4, "wear_price_per_start": 1.5}, "D__optimization_status": "not_run", "D__dhw_enabled": True}, [("shown", "month")]),
+    ("electric", "E", {}, [("not_in_this_house", "no_sensor")]),
+    ("electric", "E", {"H__heat_pump_backup_heater_entity__ok": True, "D__heat_pump_signals": {"backup_heater": True, "dhw_booster": False}, "H__heat_pump_dhw_booster_entity__ok": True}, [("look_here", "on"), ("shown", "off_now")]),
+    ("electric", "E", {"H__heat_pump_backup_heater_entity__ok": False, "D__heat_pump_signals__backup_heater": True}, [("cannot_tell", "silent")]),
+    ("valve", "A", {"D__mixing_valve_mode": "none"}, [("not_in_this_house", "none")]),
+    ("valve", "A", {"D__mixing_valve_mode": "manual"}, [("cannot_tell", "no_plan")]),
+    ("valve", "A", {"D__mixing_valve_mode": "manual", "D__plan_age_minutes": 1.0, "D__valve_target_recommendation": {"target": 23.0, "configured_target": 21.0}}, [("shown", "set")]),
+    ("valve", "A", {"D__mixing_valve_mode": "manual", "D__plan_age_minutes": 1.0, "D__valve_target_recommendation": {"target": 23.0, "configured_target": None}}, [("shown", "best")]),
+    ("bacteria", "D", {}, [("not_in_this_house", "no_tank")]),
+    ("bacteria", "D", {"D__dhw_enabled": True}, [("not_in_this_house", "off")]),
+    ("bacteria", "D", {**_HP_BAC, "D__dhw_disinfection_switch__reverted": True}, [("look_here", "switch")]),
+    ("bacteria", "D", {**_HP_BAC, "D__dhw_disinfection_switch__write_failed": True}, [("look_here", "switch")]),
+    ("bacteria", "D", {**_HP_BAC, "D__dhw_legionella_due_in_hours": -3.0}, [("look_here", "overdue")]),
+    ("bacteria", "D", {**_HP_BAC, "D__dhw_legionella_due_in_hours": 0.0}, [("cannot_tell", "unseen")]),
+    ("bacteria", "D", {**_HP_BAC, "D__dhw_legionella_due_in_hours": 0.0, "D__dhw_legionella_last_confirmed": "x"}, [("fine", "done")]),
+    ("saving", "E", {}, [("cannot_tell", "none")]),
+    ("saving", "E", {"D__savings_months": [{"savings_sek": 1.0, "savings_pct": 1.0}, {"savings_sek": None, "savings_pct": None}]}, [("cannot_tell", "not_comparable")]),
+    ("saving", "E", {"D__savings_months": [{"savings_sek": -12.5, "savings_pct": -3.0}], "C__currency": "SEK"}, [("shown", "month")]),
+    ("efficiency", "E", {"D__cop_observability": "no_electric_meter"}, [("not_in_this_house", "no_meter")]),
+    ("efficiency", "E", {}, [("cannot_tell", "unmeasured")]),
+    ("efficiency", "E", {**_HP_COP, "D__cop_refusal": "no_heat_reading", "D__cop_health__alarm": True}, [("cannot_tell", "unmeasured")]),
+    ("efficiency", "E", {**_HP_COP, "D__cop_health__alarm": True}, [("look_here", "lower")]),
+    ("efficiency", "E", {**_HP_COP, "D__cop_health__watched_buckets": 2, "D__cop_refusal": "duty_floor"}, [("shown", "last")]),
+    ("efficiency", "E", {**_HP_COP, "D__cop_health__watched_buckets": 0}, [("shown", "last")]),
+    ("efficiency", "E", {**_HP_COP, "D__cop_health__watched_buckets": 2}, [("fine", "as_before")]),
+]
 _HP_ROOM = {"limit_source": "x", "baseline_source": "measured", "limit_kw": 11.0, "headroom_kw": 3.0, "available": True}
 _HP_ACT = {"D__current_action": {"space_reason": "x"}, "D__plan_age_minutes": 5.0}
 _HP_PROBLEM = {"entity_id": "sensor.in", "input": "indoor_temp_entity", "problem": "stale", "age_minutes": 90}
@@ -16018,6 +16068,7 @@ _HP_CASES = [
     ("plan_dhw", "D", {"D__dhw_enabled": True, "D__mode": "auto"}, [("cannot_tell", "no_plan")]),
     ("plan_dhw", "D", _HP_KEEPS, [("shown", "no_limit")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("look_here", "breach")]),
+    *_HP_STEP2,
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("cannot_tell", "breach_calculated")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("fine", "kept")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("cannot_tell", "calculated")]),
@@ -16072,7 +16123,7 @@ _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
 _HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
-              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "old", "not_loaded", "run_pump_commands"}
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "old", "not_loaded", "copy_report", "run_pump_commands"}
               | {f"word_{w}" for w in _hp_page.WORDS})
 _HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
 _HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
@@ -16267,6 +16318,33 @@ R.check("while updates fail no row shows an old value: one sentence says so once
         and _hpr(("hot_water",), C={"update_failed": True})["hot_water"] == [("not_in_this_house", "no_tank")]
         and _hpr(("sensors",), D={"input_health": "ok", "input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}, C={"update_failed": True})["sensors"]
         == [("look_here", "problem_now"), ("cannot_tell", "old")], f"{_hpr_old[True]}")
+_HP_LISTED = {(row, code) for row, codes in _hp_report.REPORT.items() for code in codes}
+R.check("the report's list and the rows name the same parts: each is printed by name or left out by name, and none of the two lists is longer",
+        _HP_LISTED | _hp_report.LEFT_OUT == _HP_CODES - {(row, code) for row, code in _HP_CODES if code in ("unproved", "check_failed", "old")} | {("run_pump", "commands")}
+        and not _HP_LISTED & _hp_report.LEFT_OUT, f"{sorted((_HP_LISTED | _hp_report.LEFT_OUT) ^ _HP_CODES)}")
+_hpr_planted = _hp_run(_hp_E({"D": {"mode": "auto", "input_health": "ok", "current_action": {"space_reason": "away", "dhw_reason": "my secret"}, "dhw_enabled": True, "away_active": True,
+                                   "dhw_next_window_in_hours": 7.25, "manual_plan": {"expires_at": "2026-01-16T07:00"}, "plan_age_minutes": 5.0, "optimization_status": "optimal",
+                                   "upper_floor_temperature": 17.5, "reading_ok": {"upper_floor_temperature": True},
+                                   "input_problems": [{"entity_id": "sensor.annas_room", "input": "indoor_temp_entity", "problem": "Annas words", "age_minutes": 3.0}],
+                                   "heat_pump_signals": {"fault": True}}, "H": {"heat_pump_fault_entity": {"ok": True}},
+                             "C": {"fault_text": "E7 at Anna", "quiet_set": True, "quiet": "quiet_off"}}))
+_hpr_text = _hp_report.report(_hpr_planted, {"indoor_temp_entity", "away", "house"}, "13.0.0")
+R.check("the report prints numbers and the program's own words alone: a planted name, fault text, hour, window or away state never leaves",
+        not any(word in _hpr_text for word in ("anna", "Anna", "secret", "E7", "07:00", "7.25", "your_choice.away", "holds.quiet", "reason=away"))
+        and "why_heat.heat reason=other" in _hpr_text and "sensors.problem role=indoor_temp_entity problem=other age=3" in _hpr_text
+        and "rooms.now zone=house c=17.5" in _hpr_text and "pump.fault" in _hpr_text and _hpr_text.startswith("Heat pump optimizer 13.0.0"), _hpr_text[:900])
+R.check("only the administrator's answer holds the report, and the options page shows it to copy",
+        "report" in _hp_admin and "report" not in _hp_member and "sensor." not in _hp_admin["report"]
+        and "```\n" + _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hp_live), "a", "en", True))["report"] in _hp_shown["description_placeholders"]["page"], f"{_hp_admin.get('report')}"[:500])
+_hpr_v = lambda rule, state: _hp_setup.Verdict(rule, ("x",), state)
+_hpr_owner = FakeEntry(data={})
+_hpr_before = _hp_setup.checked(_hpr_owner)
+_hp_setup.note(_hpr_owner, [_hpr_v("same_sensor", "fits"), _hpr_v("order", "fits"), _hpr_v("power", "question"), _hpr_v("power", "question"), _hpr_v("building", "unchecked")], _hp_dt.now())
+_hpr_rec = _hp_setup.checked(_hpr_owner)
+_hpr_srcs = _hp_page.source_of(_hp_live)._replace(entry=_hpr_owner)
+R.check("a set-up check is kept with what it asked once per rule; a rule that reads entries alone is no comparison, and the page reads the record",
+        _hpr_before is None and (_hpr_rec.findings, _hpr_rec.judged, _hpr_rec.unjudged) == (("power",), 3, 1)
+        and _hp_page.gather(_hpr_srcs).tree["R"]["setup_check"]["findings"] == ("power",) and _hp_page.gather(_hp_page.source_of(_hp_live)).tree["R"]["setup_check"] is None, f"{_hpr_rec}")
 R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
         [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
         and sorted(_hp_page.LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")

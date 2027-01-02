@@ -22,7 +22,7 @@ from .const import TEMPERATURE_UNIT_TO_C, finite_float
 from .entry_config import EntryConfig
 from .inputs import is_flag_domain, normalize_temperature_c, parse_bool, plausible_c, state_power_kw, state_unit, temperature_c
 from .mixing_valve import is_throttling
-from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, review, sensors_note as sensors, speak
+from .setup_check import ROLES, SAMPLE_H, Evidence, LiveFigures, measured, note, review, sensors_note as sensors, speak
 from .thermal_model import ThermalParameters, on_threshold_kw, probe_install
 
 if TYPE_CHECKING:
@@ -327,7 +327,9 @@ async def async_repairs(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     evidence = await async_evidence(hass, entry)
     prefix, suffix = _ISSUE, f"_{entry.entry_id}"
     raised = _raised(hass, entry.entry_id)
-    ask, clear = speak(raised, await hass.async_add_executor_job(review, evidence))
+    verdicts = await hass.async_add_executor_job(review, evidence)
+    note(entry, verdicts, dt_util.utcnow())
+    ask, clear = speak(raised, verdicts)
     for retired in ("combi_store_direct_slab", "floor_return_implausible", "return_sensor_shared"):
         issues.clear_issue(hass, retired)
     for key in clear:

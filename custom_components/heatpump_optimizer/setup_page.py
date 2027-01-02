@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 
 from . import const, settings_index, setup_check, setup_history
 from .const import DOMAIN
@@ -136,6 +137,7 @@ def check_step(
         if user_input is None:
             evidence, live_rows = await setup_history.async_check_inputs(flow.hass, flow._entry)
             verdicts = await flow.hass.async_add_executor_job(setup_check.review, evidence)
+            setup_check.note(flow._entry, verdicts, dt_util.utcnow())
             raw_suggestions = setup_check.suggested_figures(evidence, verdicts, live_rows, flow._current)
             suggestions = _filter_suggestions(raw_suggestions, flow._current, validate)
             shown, actions = await _shown(flow, evidence, verdicts, suggestions)

@@ -4,7 +4,9 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass, replace
+from datetime import datetime
 from typing import Any
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
@@ -95,6 +97,36 @@ class Verdict:
     why: str = ""
     value: float | None = None
     key: str = ""
+
+
+#: Rules that compare entries with entries: they fit with no history at all, so they prove no reading.
+SETTINGS_ONLY = frozenset(("same_sensor",))
+
+
+@dataclass(frozen=True)
+class CheckRecord:
+    """What is kept of the last check: when, the rules that asked, and the comparisons it could and could not make."""
+
+    at: str
+    findings: tuple[str, ...]
+    judged: int
+    unjudged: int
+
+
+_CHECKED: WeakKeyDictionary[Any, CheckRecord] = WeakKeyDictionary()
+
+
+def note(owner: Any, verdicts: Collection[Verdict], at: datetime) -> None:
+    """Keep what this check of ``owner`` (a config entry) found, for the help page."""
+    _CHECKED[owner] = CheckRecord(
+        at.isoformat(), tuple(dict.fromkeys(v.rule for v in verdicts if v.state == QUESTION)),
+        sum(v.state != UNCHECKED and v.rule not in SETTINGS_ONLY for v in verdicts),
+        sum(v.state == UNCHECKED for v in verdicts))
+
+
+def checked(owner: Any) -> CheckRecord | None:
+    """The last check since the start, or None. In memory only."""
+    return _CHECKED.get(owner)
 
 
 def _latest(values: np.ndarray, mask: np.ndarray) -> np.ndarray:

@@ -6,14 +6,20 @@ texts live once, in ``strings.json`` under ``selector.help_check``.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import asdict
 from datetime import datetime
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.helpers.translation import async_get_translations
+from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (
+    accuracy,
+    boost,
     const,
+    duty_switch,
     early_cutoff,
     fault_hold,
     frost_hold,
@@ -24,11 +30,13 @@ from . import (
     quick_setup,
     quiet_windows,
     rooms,
+    setup_check,
 )
 from .coordinator import plan_stale_limit_minutes
 from .drift import stored_age_seconds
 from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
+from .help_report import report
 from .inputs import entry_reader, read_room
 from .plan_step import PLAN_STEP_MINUTES
 from .schema_lib import vol
@@ -49,7 +57,7 @@ LANGUAGES = ("da", "de", "en", "fi", "nb", "sv")
 _ANY_ROW = ("unproved", "check_failed", "old")
 #: Program codes that stand in a sentence, each with a ``word_`` text.
 WORDS = frozenset((
-    "armed auto block boost boost_dhw boost_space circulation comfort comfort_mode compressor_speed dhw-instead "
+    "armed auto backup_heater block boost boost_dhw boost_space circulation comfort comfort_mode compressor_speed dhw-instead dhw_booster "
     "dhw_reason dhw_setpoint disinfection economy fault heat_curve house idle-instead idle_capacity idle_fuse "
     "idle_silent_mode implausible lower missing_entity mixing_valve mode no-rise no_flow none not-startable "
     "not_boolean not_configured not_numeric off online power_switch pump_control pump_mode quiet_off quiet_silent "
@@ -62,6 +70,9 @@ _CODED = ("path", "what", "slots", "watched", "others", "last", "causes", "mode"
 _QUIET = {"inside a quiet off window": "quiet_off", "inside a quiet silent window": "quiet_silent"}
 #: How a way to the device is set up: whether the program commands it or only reads it.
 _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched", "smart_read": "watched"}
+#: Why learning pauses and why an interval teaches no efficiency: codes for the report alone, no sentence holds one.
+_REFUSALS = frozenset(v for k, v in vars(accuracy).items() if k.startswith("COP_REFUSED_"))
+_PAUSES = frozenset((early_cutoff.FREEZE_CUT, frost_hold.FREEZE_FROST, boost.FREEZE_REASON))
 _UNREAD = ("unavailable", "unknown")
 
 
@@ -87,6 +98,8 @@ class PageSource(NamedTuple):
     stale_limit_min: float | None
     pump_duty: Mapping[str, Any]
     early_cutoff: Mapping[str, Any]
+    switch_priced: bool
+    currency: str | None
 
 
 def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
@@ -107,6 +120,8 @@ def source_of(coord: HeatPumpOptimizerCoordinator) -> PageSource:
         stale_limit_min=plan_stale_limit_minutes(coord.effective_config),
         pump_duty=pump_arbiter.diagnostics_view(coord),
         early_cutoff=early_cutoff.diagnostics_view(early_cutoff.state_for(coord)),
+        switch_priced=duty_switch.record_for(coord).learner.directions["dhw_space"].usable,
+        currency=coord.currency,
     )
 
 
@@ -265,6 +280,10 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "one_store": params.one_store,
         "zone_groups": bool(params.zone_groups),
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
+        "detect": bool(cfg.get(const.CONF_EXTERNAL_HEAT_ENABLED, False)),
+        # stopping between hot water and heating counts as nothing until learned, and only pump control learns it
+        "switch_price_learned": src.switch_priced if stored.pump_duty_mode != "off" else None,
+        "currency": src.currency,
         "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
         **_group_facts(src, stored, now),
@@ -292,19 +311,24 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         data["plan_age_minutes"] = max(0.0, age / 60.0)
         if src.stale_limit_min is not None:
             data["plan_stale"] = data["plan_age_minutes"] > src.stale_limit_min
-    facts = _facts(src)
+    facts, check = _facts(src), setup_check.checked(src.entry)
     if data.get("comfort_temp_day") is not None:
         data["comfort_temp_day"] = facts["room_wanted"]
-    return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {}}, symptom)
+    return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {"setup_check": asdict(check) if check else None}}, symptom)
 
 
 class _Words:
     """``selector.help_check`` in one language, with the names the program already has for settings and plan reasons."""
 
     def __init__(
-        self, words: Mapping[str, str], labels: Mapping[str, str], reasons: Mapping[str, str]
+        self, words: Mapping[str, str], labels: Mapping[str, str], reasons: Mapping[str, str],
+        rules: Mapping[str, str] = MappingProxyType({}),
     ) -> None:
-        self._words, self._labels, self._reasons = words, labels, reasons
+        self._words, self._labels, self._own = words, labels, {"reason": reasons, "rule": rules}
+
+    def codes(self) -> frozenset[str]:
+        """The program's own words: the only ones a report prints."""
+        return frozenset((*WORDS, *_REFUSALS, *_PAUSES, *self._labels, *self._own["reason"], *self._own["rule"]))
 
     def __call__(self, key: str) -> str:
         return self._words.get(key, key)
@@ -316,11 +340,11 @@ class _Words:
         """``value`` in the user's words: a plan reason or a program code has one; anything else stands."""
         if isinstance(value, list):
             return ", ".join(str(self.word(name, item)) for item in value)
-        if name == "reason" and str(value) in self._reasons:
-            return self._reasons[str(value)]
+        if str(value) in self._own.get(name, ()):
+            return self._own[name][str(value)]
         if name in _CODED and str(value) in WORDS:
             return self(f"word_{value}")
-        if name == "until":
+        if name in ("until", "at"):
             when = dt_util.parse_datetime(str(value))
             return value if when is None else dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")
         return value
@@ -345,6 +369,7 @@ def language_of(asked: Any, own: str) -> str:
 async def _words(hass: Any, language: str) -> _Words:
     mine = await async_get_translations(hass, language, "selector", {const.DOMAIN})
     options = await async_get_translations(hass, language, "options", {const.DOMAIN})
+    rules = f"component.{const.DOMAIN}.selector.setup_check_rule.options."
     entity = await async_get_translations(hass, language, "entity", {const.DOMAIN})
     prefix = f"component.{const.DOMAIN}.selector.{_WORDS}.options."
     narrative = f"component.{const.DOMAIN}.entity.sensor.plan_narrative.state."
@@ -357,6 +382,7 @@ async def _words(hass: Any, language: str) -> _Words:
         {k[len(prefix):]: v for k, v in mine.items() if k.startswith(prefix)},
         labels,
         {k[len(narrative):]: v for k, v in entity.items() if k.startswith(narrative)},
+        {k[len(rules):]: v for k, v in mine.items() if k.startswith(rules)},
     )
 
 
@@ -382,7 +408,11 @@ async def troubleshoot(
             row["where"] = [p.where for p in parts if p.where]
         rows.append(row)
     lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(row['text'])}" for row in rows]
-    return {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
+    answer = {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
+    if admin:
+        integration = await async_get_integration(src.hass, const.DOMAIN)
+        answer["report"] = report(page, say.codes(), str(integration.version if integration else "-"))
+    return answer
 
 
 async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> Any:
@@ -394,7 +424,9 @@ async def options_step(flow: Any, user_input: dict[str, Any] | None = None) -> A
     if (coord := getattr(flow._entry, "runtime_data", None)) is None:
         text = (await _words(flow.hass, flow.hass.config.language))("not_loaded")
     else:
-        text = (await troubleshoot(source_of(coord), "a", flow.hass.config.language, True))["text"]
+        answer = await troubleshoot(source_of(coord), "a", flow.hass.config.language, True)
+        words = await _words(flow.hass, flow.hass.config.language)
+        text = f"{answer['text']}\n\n{words('copy_report')}\n\n```\n{answer['report']}\n```"
     return flow.async_show_form(
         step_id="help_page", data_schema=vol.Schema({}), description_placeholders={"page": text}
     )

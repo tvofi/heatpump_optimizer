@@ -482,6 +482,130 @@ def plan_dhw(ev: Evidence) -> list[Part]:
     return _no_tank(ev) or _plan_keeps(ev, "dhw", "dhw_floor_breach_c", "C.low_tank", "C.low_tank_floor")
 
 
+def other_heat(ev: Evidence) -> list[Part]:
+    """A stove the program watches for, and a second source it plans with."""
+    out, fire = [], ev("D.external_heat") or {}
+    if ev("C.detect") and fire.get("source") not in (None, "disabled"):
+        rises = [f"D.external_heat.{k}" for k in ("dhw_rise_c_per_h", "buffer_rise_c_per_h") if fire.get(k) is not None]
+        proof = rises or (["!H.external_heat_entity.ok"] if ev("H.external_heat_entity.ok") else [])
+        if ev("D.external_heat_suppressing"):
+            out.append(part(LOOK, "waits"))
+        elif fire.get("active"):
+            out.append(part(SHOWN, "ignored"))
+        else:
+            out.append(part(FINE, "none_seen", tuple(proof)) if proof else part(CANNOT, "unread"))
+    if ev("D.hybrid_source"):
+        out.append(part(SHOWN, "second"))
+    return out or one(NOT, "none")
+
+
+def learned(ev: Evidence) -> list[Part]:
+    """Never Fine: the program publishes its alarm, and no sign that it had anything to compare."""
+    samples = ev("D.house_heat_loss_samples")
+    if ev("D.insight.model_restart.drift_alarm"):
+        return one(LOOK, "changed")
+    if samples is None:
+        return one(CANNOT, "unread")
+    paused = one(SHOWN, "paused", reason=ev("D.learner_freeze_reason")) if ev("D.learners_frozen") else []
+    return paused + one(SHOWN, "as_learned" if ev("D.house_heat_loss_learned") else "learning", n=samples)
+
+
+def setup(ev: Evidence) -> list[Part]:
+    """The last set-up check. Fine only where it compared something with readings."""
+    unanswered, check = ev("C.unanswered"), ev("R.setup_check")
+    out = one(SHOWN, "assumed", n=len(unanswered)) if unanswered else []
+    if not check:
+        return out + one(CANNOT, "not_run")
+    if check["findings"]:
+        return out + [part(LOOK, "finding", rule=rule) for rule in check["findings"]]
+    if not check["judged"]:
+        return out + one(CANNOT, "too_little", at=check["at"], n=check["unjudged"])
+    proof = ("R.setup_check.at", "+R.setup_check.judged")
+    return out + one(FINE, "no_finding", proof, at=check["at"], n=check["judged"], open=check["unjudged"])
+
+
+def starts(ev: Evidence) -> list[Part]:
+    """Never Fine: how many starts are too many is the pump maker's to say."""
+    kept = ev("D.insight.compressor_starts") or {}
+    if kept.get("month") is None:
+        return one(CANNOT, "unread")
+    out = one(SHOWN, "month", n=kept["month"])
+    if ev("D.optimization_status") not in (None, "not_run") and ev("D.compressor_starts") is not None:
+        out.append(part(SHOWN, "planned", n=ev("D.compressor_starts")))
+    if kept.get("wear_price_per_start") == 0:
+        out.append(part(SHOWN, "start_free"))
+    if ev("D.dhw_enabled") and ev("C.switch_price_learned") is False:
+        out.append(part(SHOWN, "switch_free"))
+    return out
+
+
+def _heater(ev: Evidence, name: str) -> list[Part]:
+    sensor, on = ev(f"H.heat_pump_{name}_entity"), ev(f"D.heat_pump_signals.{name}")
+    if not sensor:
+        return []
+    if not sensor["ok"] or on is None:
+        return [part(CANNOT, "silent", sensor=name)]
+    return [part(LOOK if on else SHOWN, "on" if on else "off_now", sensor=name)]
+
+
+def electric(ev: Evidence) -> list[Part]:
+    """Never Fine: off now says nothing about last night."""
+    return _heater(ev, "backup_heater") + _heater(ev, "dhw_booster") or one(NOT, "no_sensor")
+
+
+def valve(ev: Evidence) -> list[Part]:
+    if ev("D.mixing_valve_mode") in (None, "none"):
+        return one(NOT, "none")
+    if ev("D.plan_age_minutes") is None:
+        return one(CANNOT, "no_plan")
+    best = ev("D.valve_target_recommendation") or {}
+    known = best.get("configured_target") is not None
+    return one(SHOWN, "set" if known else "best", c=best.get("configured_target"), best=best.get("target"))
+
+
+def bacteria(ev: Evidence) -> list[Part]:
+    if absent := _no_tank(ev):
+        return absent
+    if not ev("D.dhw_legionella_enabled"):
+        return one(NOT, "off")
+    switch, due = ev("D.dhw_disinfection_switch") or {}, ev("D.dhw_legionella_due_in_hours")
+    if switch.get("write_failed") or switch.get("reverted"):
+        return one(LOOK, "switch")
+    if due is not None and due < 0:
+        return one(LOOK, "overdue", hours=-due)
+    if ev("D.dhw_legionella_last_confirmed") is None or due is None:
+        return one(CANNOT, "unseen")
+    return one(FINE, "done", ("D.dhw_legionella_last_confirmed", "D.dhw_legionella_due_in_hours"), hours=due)
+
+
+def saving(ev: Evidence) -> list[Part]:
+    """Never Fine: the program has no figure the saving ought to be."""
+    months = ev("D.savings_months")
+    if not months:
+        return one(CANNOT, "none")
+    money, share = months[-1].get("savings_sek"), months[-1].get("savings_pct")
+    if money is None or share is None:
+        return one(CANNOT, "not_comparable")
+    return one(SHOWN, "month", money=money, currency=ev("C.currency"), pct=share)
+
+
+#: Refusals that mean a meter was not read, whatever the last figure was.
+_METERS_SILENT = ("no_measured_power", "no_heat_reading", "no_cop_reading", "unaligned_meters")
+
+
+def efficiency(ev: Evidence) -> list[Part]:
+    if ev("D.cop_observability") == "no_electric_meter":
+        return one(NOT, "no_meter")
+    cop, at, refusal = ev("D.measured_cop"), ev("D.measured_cop_at"), ev("D.cop_refusal")
+    if cop is None or at is None or refusal in _METERS_SILENT:
+        return one(CANNOT, "unmeasured", refusal=refusal)
+    if ev("D.cop_health.alarm"):
+        return one(LOOK, "lower")
+    if refusal or not ev("D.cop_health.watched_buckets"):
+        return one(SHOWN, "last", cop=cop, at=at)
+    return one(FINE, "as_before", ("D.measured_cop", "D.measured_cop_at", "+D.cop_health.watched_buckets"), cop=cop)
+
+
 #: (row id, the symptoms it belongs to, the row), in the order the page lists them.
 PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
@@ -493,15 +617,24 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("pump", "ABDFK", pump),
     ("holds", "ABDEFG", holds),
     ("your_choice", "ABDEFGJK", your_choice),
+    ("other_heat", "ABEF", other_heat),
     ("rooms", "ABC", rooms),
+    ("learned", "ABE", learned),
     ("hot_water", "DF", hot_water),
+    ("setup", "ABCDEJ", setup),
     ("plan_cold", "AC", plan_cold),
     ("plan_dhw", "D", plan_dhw),
+    ("starts", "EGH", starts),
+    ("electric", "E", electric),
+    ("valve", "ABC", valve),
+    ("bacteria", "DEG", bacteria),
+    ("saving", "E", saving),
+    ("efficiency", "E", efficiency),
 )
 
 
 #: Rows that read what is known now, or say themselves that the update failed.
-_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds")
+_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds", "setup")
 
 
 def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
@@ -513,6 +646,15 @@ def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
         return parts
     kept = [p for p in parts if p.result == LOOK] if row_id == "sensors" else []
     return [*kept, part(CANNOT, "old")]
+
+
+def _proved(ev: Evidence, p: Part, old: bool) -> Part:
+    """``p``, or Cannot tell where it is Fine without its proof; after a failed update only the page's own records prove."""
+    if p.result != FINE:
+        return p
+    if old and not all(key.lstrip("!+").startswith("R.") for key in p.proof):
+        return p._replace(result=CANNOT, code="old")
+    return p if all(map(ev.proved, p.proof)) else p._replace(result=CANNOT, code="unproved")
 
 
 def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
@@ -529,11 +671,6 @@ def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
             parts = one(CANNOT, "check_failed", error=type(err).__name__)
         if old:
             parts = _after_failure(row_id, parts)
-        parts = [
-            p._replace(result=CANNOT, code="unproved")
-            if p.result == FINE and (old or not all(map(ev.proved, p.proof)))
-            else p
-            for p in parts
-        ]
+        parts = [_proved(ev, p, old) for p in parts]
         page[row_id] = (min((p.result for p in parts), key=ORDER.index), parts)
     return page
