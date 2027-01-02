@@ -146,7 +146,7 @@ def _filled(device: Mapping, score: Callable[[str, str], float] | None,
     shipped pair is asserted in ``tests/features.py``.
     """
     own = records(device)
-    tabled = device_prefill.resolve(own)
+    tabled = device_prefill.resolve(own).roles
     hits = name_match.matches(
         own, taken=tabled, threshold=threshold, margin=margin, name_score=score,
     )
