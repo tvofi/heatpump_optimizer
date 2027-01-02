@@ -155,7 +155,9 @@ def proof_status(entry: HeatPumpOptimizerConfigEntry, config: Any, now: datetime
     }
 
 
-def _last_off(entry: HeatPumpOptimizerConfigEntry) -> datetime | None:
+def _last_off(entry: HeatPumpOptimizerConfigEntry | None) -> datetime | None:
+    if entry is None:
+        return None
     st = _STATE.get(entry)
     if st is not None and st.sent_off is not None:
         return st.sent_off
@@ -212,7 +214,7 @@ def came_on(config: Any, entry: HeatPumpOptimizerConfigEntry, dropout: bool = Fa
     _record_return(entry, config, now, _age_s(now, sent), _age_s(now, pause_start or sent), repeats, time.total_seconds())
 
 
-def going_off(entry: HeatPumpOptimizerConfigEntry, now: datetime) -> bool:
+def going_off(entry: HeatPumpOptimizerConfigEntry | None, now: datetime) -> bool:
     """Whether a timed off was sent so lately that the switch may still read on (S6)."""
     age_s = _age_s(now, _last_off(entry))
     return age_s is not None and age_s < ECHO.total_seconds()
