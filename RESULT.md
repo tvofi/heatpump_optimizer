@@ -1,8 +1,11 @@
-INCOMPLETE
-Job design-r13-nzone-bare-valves. Measured on main 4989674191b5 with the approved room design at 50a19362678f. The note is not pushed yet.
-- A room whose valve could leave it under 5 C after a crash is never shut: a valve that takes a position never gives less than half the room's heat.
-  14 days at -25 C after a crash, six kinds of room: at 30 % of the heat the coldest room is 4.2 C, at 40 % 6.5 C, at 50 % 8.5 C (all rooms held at once: -1.2, 2.8, 5.9 C).
-- Half the heat is a position of 23 % (linear valve), 47 % (ball), 57-62 % (equal percentage), 66 % (the same with a dead first tenth).
-- A valve that is only open or shut stays open, unless a test shows that it opens by itself. No guard by forecast held: one that did took the whole gain.
-- Planned stop: one valve that never answers, as a row of today's restore table ahead of the pump, leaves the pump without power. Opened together beside the table, it does not.
-- Running: the plan that knows the least opening, flow, stuck valve, fire, dead thermometer, all houses.
+Design done: 5c1eea0a68fbc8249fb46094697db29df888c535
+
+Group R13-NZONE-BARE-VALVES. Measured on main 4989674191b5 with the plan of the approved rooms design (50a19362678f). Note and spike: dev/audit/rounds/round13/DESIGN/r13-nzone-bare-valves/ on design/r13-nzone-bare-valves.
+- A valve that takes a position never goes under 25 % (linear), 50 % (ball), 65 % (equal percentage) or 70 % (curve not known): about half the heat.
+- 14 days at -25 C after a crash, six kinds of room: coldest 8.5 C; with all rooms lowered at once 5.9 C.
+- A valve that is only open or shut stays open, unless a two-step test proves that it opens by itself.
+- At a stop all valves open at once, beside the restore table, so the pump's power never waits for one.
+- 84 cells of houses, weathers and ways to heat: one worse than today over two days (slabs at a flat price, +2.2 of 105); over six days that house is better.
+
+Weak points: textbook valve curves, no measured valve; the cold numbers need a running heat pump; simulated houses; the start after a crash is a planned test, not a run.
+For the owner: (1) leave open-or-shut valves uncontrolled until proven; (2) accept the two-step test as proof. Recommended: yes to both.
