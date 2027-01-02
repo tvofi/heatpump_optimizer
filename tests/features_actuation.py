@@ -11155,6 +11155,19 @@ R.check("a standing value the entity lost is sent again once after the grace, th
 _wd_h = [_wd_standing(*passes, by_hand=True) for passes in (((1, 0.0),), ((1, 1.0), (2, 0.0), (3, 0.0)), ((1, 1.0), ("2", 0.0), (3, 0.0)), ((0.02, 1.0), (1, 0.0)))]
 R.check("on a device turned by hand the value from before is a loss only where ours was never kept past the grace, or the entity went away since",
         _wd_h == [[True], [False, False, False], [False, True, False], [False, True]], f"{_wd_h!r}")
+
+
+def _wd_saw(at, shown=1.0, after=0.0):
+    """Whether an entity sent 1.0 at 0 counts as having kept it, when it stops showing ``shown`` at ``at``."""
+    held = _wr.Standing()
+    held.note(1.0, 0.0, 0.0)
+    held.saw(shown, after, False, 0.25, at)
+    return held.kept
+
+
+_wd_kp = [_wd_saw(*case) for case in ((89.0,), (90.0,), (90.0, 0.75), (90.0, 0.7), (90.0, None), (90.0, 1.0, 1.0), (90.0, 1.0, None))]
+R.check("an entity kept the value where it still showed it, within the tolerance, as the 90 s grace ended and then showed another or none",
+        _wd_kp == [False, True, True, False, False, False, True], f"{_wd_kp!r}")
 R.check("an entity that holds each value and loses it again gets it six times a day, no more",
         _wd_s["lost each hour"].count(True) == _wr.RESENDS_PER_DAY == 6, f"{_wd_s['lost each hour']!r}")
 
@@ -11254,6 +11267,10 @@ async def _wd_grid():
 
 
 _wd_g = _wd_run(_wd_grid())
+_wd_hs = [_wd_mv.ValveTarget(0.25).half_step_k(g) for g in (None, _wd_in.SetpointGrid("°C", 1.0, None, None), _wd_in.SetpointGrid("°C", 0.1, None, None))]
+_wd_off = FakeState("unavailable", attributes={"temperature": 24.0})
+R.check("a valve shows its target within half its step, and never closer than the write threshold; a thermostat that is away shows none, whatever it still states",
+        _wd_hs == [0.25, 0.5, 0.25] and _wd_in.setpoint_shown(FakeHass({}), "climate.v", _wd_off) is None, f"{_wd_hs!r}")
 R.check("a range that holds no multiple of the entity's step is not written, where the value under its minimum was (D16-s1-75); null: one that holds a step is",
         _wd_g == {"no step in range": ("HELD", []), "a step in range": ("LANDED", [20]), "climate, none": ("HELD", []), "sensor": ("HELD", []), "away": ("OWED", []),
                   "band": [3.0, -3.0, 2.0, 1.0, 9.0, 3.0]}, f"{_wd_g!r}")
@@ -11810,6 +11827,8 @@ async def _wd_who(entity, case):
         return await armed
     with _WdClock() as clock:
         for minute in range(0, 24 * 60, 5):
+            if minute == 10 and case == "soon":
+                put(old)
             if minute == 50 and case.startswith("cut"):
                 put(None)
             elif minute == 50 and case in ("before", "hand", "person", "touch"):
@@ -11833,14 +11852,14 @@ async def _wd_who(entity, case):
     return len(calls) - 1, listening, len(hass.state_listeners)
 
 
-_WD_CASES = ("none", "lost", "cut old", "cut default", "before", "hand", "person", "touch")
+_WD_CASES = ("none", "lost", "cut old", "cut default", "before", "hand", "person", "touch", "soon")
 _wd_wh = {e: [_wd_run(_wd_who(e, c)) for c in _WD_CASES] for e in ("climate.v", "switch.p", "number.v")}
 R.check("a thermostat and a pump are sent a command again that never arrived, and one lost to a power cut, back with the old value or the default; what is undone "
-        "or set there by hand later is left alone, whoever did it; null: nothing is sent where nothing changed; one listener, gone with the entry",
-        all(_wd_wh[e] == [(n, 1, 0) for n in (0, 1, 1, 1, 0, 0, 0, 0)] for e in ("climate.v", "switch.p")), f"{_wd_wh!r}")
+        "or set there by hand later, if before the next step, is left alone, whoever did it; null: nothing is sent where nothing changed; one listener, gone with the entry",
+        all(_wd_wh[e] == [(n, 1, 0) for n in (0, 1, 1, 1, 0, 0, 0, 0, 0)] for e in ("climate.v", "switch.p")), f"{_wd_wh!r}")
 R.check("a valve behind a number is sent its target again after each of these, and where it reads the value from before the write; another value set by hand, "
         "and a signed-in person's, are left alone",
-        _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1)], f"{_wd_wh!r}")
+        _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1, 1)], f"{_wd_wh!r}")
 
 
 async def _wd_cut(fail, spent=0, late=False):
