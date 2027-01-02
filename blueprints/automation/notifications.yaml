@@ -1,14 +1,13 @@
 blueprint:
   name: Heat Pump Optimizer - notifications
   description: >-
-    Send the optimizer's documented events to one notify target: the monthly
-    receipt, comfort at risk, an input gone stale, a stale plan and a manual
-    plan whose slots safety released. Each event has its own switch. Quiet
-    hours hold back everything except the comfort alert, which always gets
-    through. An event that fires during quiet hours is dropped, not sent
-    later. Every event carries the config entry id as entry_id, so with more
-    than one entry add the blueprint once per entry and filter on it in your
-    own automation.
+    Sends the optimizer's messages to your phone, trouble first: a house that
+    is too cold, a heat pump fault, a sensor that stopped reporting, the
+    monthly receipt and more. During quiet hours only what needs you now is
+    sent. The rest comes when they end, in one message, without what has ended
+    in the meantime. One automation serves every config entry. Do not keep a
+    second automation made from this blueprint beside it: each message would
+    come twice.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml
@@ -21,48 +20,74 @@ blueprint:
       selector:
         entity:
           domain: notify
-    notify_receipt:
-      name: Monthly receipt
+    phone_action:
+      name: Phone action, for a button (optional)
       description: >-
-        Once a month, when the month closes: the total and the saving against
-        a plain thermostat.
+        The name of your phone's own notify action, for example
+        notify.mobile_app_my_phone. Messages then go there instead, with a
+        button that opens the right page, and a repeated message replaces the
+        one before it.
+      default: ""
+      selector:
+        text: {}
+    notify_comfort:
+      name: House cold or going cold
+      description: >-
+        When a thermometer has read more than 2 °C below your minimum for over
+        4 hours, sent through quiet hours, and repeated by day while it lasts.
+        And when the plan expects the house to fall half a degree or more below
+        your minimum, which waits for the morning.
       default: true
       selector:
         boolean: {}
-    notify_comfort:
-      name: Comfort at risk
+    notify_trouble:
+      name: Heat pump, hot water and prices
       description: >-
-        When the plan expects the house to fall below your minimum
-        temperature. Sent through quiet hours.
+        A fault of the heat pump, hot water below its minimum or not
+        disinfected, prices that are missing. A heat pump that has stopped
+        with a fault, or cools while heat is wanted, and a disinfection
+        switch that may still be on are sent through quiet hours.
       default: true
       selector:
         boolean: {}
     notify_input_stale:
-      name: Input gone stale
-      description: >-
-        When a tracked input (required or optional) has not updated for longer
-        than its limit; inputs that report only on change are exempt.
+      name: Sensors
+      description: When a sensor the optimizer reads has stopped reporting.
       default: true
       selector:
         boolean: {}
     notify_plan_stale:
-      name: Plan gone stale
+      name: The plan
       description: >-
-        When the optimizer has not produced a fresh plan in time.
+        When the optimizer cannot make a new plan, or its model no longer fits
+        the house.
       default: true
       selector:
         boolean: {}
     notify_manual_release:
       name: Manual plan released
-      description: >-
-        When safety releases slots of a manual plan you pinned.
+      description: When safety rules release part of a manual plan you made.
       default: true
+      selector:
+        boolean: {}
+    notify_receipt:
+      name: Monthly receipt
+      description: >-
+        Once a month, when the month closes: the cost, and the saving against
+        a plain thermostat.
+      default: true
+      selector:
+        boolean: {}
+    notify_settings:
+      name: Settings
+      description: When a setting looks wrong, or there is a question about your house.
+      default: false
       selector:
         boolean: {}
     quiet_start:
       name: Quiet hours start
       description: >-
-        From this time only the comfort alert is sent. Set the same time as
+        From this time only what needs you now is sent. Set the same time as
         the end to turn quiet hours off.
       default: "22:00:00"
       selector:
@@ -73,14 +98,30 @@ blueprint:
       default: "07:00:00"
       selector:
         time: {}
-mode: queued
-max_exceeded: silent
+# Parallel: the wait after a start must not hold back what needs the owner now.
+mode: parallel
+max: 20
 variables:
-  notify_receipt: !input notify_receipt
+  phone_action: !input phone_action
+  # The phone's name alone will do.
+  phone: >-
+    {% set name = phone_action | trim %}
+    {{ name if name == '' or '.' in name else 'notify.' ~ name }}
   notify_comfort: !input notify_comfort
+  notify_trouble: !input notify_trouble
   notify_input_stale: !input notify_input_stale
   notify_plan_stale: !input notify_plan_stale
   notify_manual_release: !input notify_manual_release
+  notify_receipt: !input notify_receipt
+  notify_settings: !input notify_settings
+  groups: >-
+    {{ (['house'] if notify_comfort else [])
+       + (['pump', 'hot_water', 'prices'] if notify_trouble else [])
+       + (['sensors'] if notify_input_stale else [])
+       + (['plan'] if notify_plan_stale else [])
+       + (['manual'] if notify_manual_release else [])
+       + (['money'] if notify_receipt else [])
+       + (['settings'] if notify_settings else []) }}
   quiet_start: !input quiet_start
   quiet_end: !input quiet_end
   # Quiet hours may run past midnight; equal times mean none.
@@ -89,112 +130,74 @@ variables:
     {{ (quiet_start <= quiet_end and quiet_start <= now_time < quiet_end)
        or (quiet_start > quiet_end
            and (now_time >= quiet_start or now_time < quiet_end)) }}
+  # The last quiet hours that have ended.
+  ended: "{{ today_at(quiet_end) - timedelta(days=0 if now_time >= quiet_end else 1) }}"
+  began: >-
+    {{ today_at(quiet_start) - timedelta(days=(0 if now_time >= quiet_end else 1)
+       + (1 if quiet_start > quiet_end else 0)) }}
 trigger:
   - platform: event
-    event_type: heatpump_optimizer_monthly_receipt
-  - platform: event
-    event_type: heatpump_optimizer_comfort_at_risk
-  - platform: event
-    event_type: heatpump_optimizer_input_stale
-  - platform: event
-    event_type: heatpump_optimizer_plan_stale
-  - platform: event
-    event_type: heatpump_optimizer_manual_plan_released
+    event_type: heatpump_optimizer_message
+    id: message
+  - platform: time
+    at: !input quiet_end
+    id: morning
+  - platform: homeassistant
+    event: start
+    id: start
 action:
+  # Set here first: a variable set for the first time inside a block ends with it.
   - variables:
-      data: "{{ trigger.event.data }}"
-  - choose:
-      - alias: Monthly receipt
-        conditions:
-          - "{{ trigger.event.event_type == 'heatpump_optimizer_monthly_receipt' }}"
-          - "{{ notify_receipt }}"
-          - "{{ not quiet }}"
-        sequence:
-          - action: notify.send_message
-            target:
-              entity_id: !input notify_entity
-            data:
-              title: Heat pump optimizer, {{ data.month }}
-              message: >-
-                Heating and hot water cost {{ data.total_sek | round(0) }}
-                {{ data.currency }}{% if data.saving_sek is not none %},
-                {{ data.saving_sek | round(0) }} {{ data.currency }}
-                {% if data.saving_pct is not none
-                %}({{ data.saving_pct | round(0) }} %) {% endif
-                %}less than a plain thermostat would have{% endif %}.
-                {%- if data.saving_sek is not none and data.saving_wood_cost == 'estimated' %}
-                The saving subtracts an estimated firewood cost.
-                {%- elif data.saving_includes_wood and data.saving_wood_cost == 'not_counted' %}
-                The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.
-                {%- endif %}
-                {%- if data.saving_below_meter_floor %}
-                No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.
-                {%- endif %}
-      - alias: Comfort at risk
-        conditions:
-          - "{{ trigger.event.event_type == 'heatpump_optimizer_comfort_at_risk' }}"
-          - "{{ notify_comfort }}"
-        sequence:
-          - action: notify.send_message
-            target:
-              entity_id: !input notify_entity
-            data:
-              title: Heat pump optimizer, comfort at risk
-              message: >-
-                The plan expects {{ data.predicted_min_c }} °C at
-                {{ as_timestamp(data.at) | timestamp_custom('%H:%M') }},
-                below your {{ data.floor_c }} °C minimum{% if
-                data.cause == 'idle_fuse' %}: the fuse limit caps heating{%
-                elif data.cause == 'idle_other_channel' %}: the other channel
-                has the capacity{% elif data.cause == 'idle_solar' %}: the
-                plan is waiting for solar{% elif data.cause == 'idle_dearer'
-                %}: the hour is more expensive than the hours used{% elif
-                data.cause == 'idle_coasting' %}: the house is above the floor
-                and coasting{% elif data.peak_guard_suppressing %}: the peak
-                guard is holding heating back{% endif %}.
-      - alias: Input gone stale
-        conditions:
-          - "{{ trigger.event.event_type == 'heatpump_optimizer_input_stale' }}"
-          - "{{ notify_input_stale }}"
-          - "{{ not quiet }}"
-        sequence:
-          - action: notify.send_message
-            target:
-              entity_id: !input notify_entity
-            data:
-              title: Heat pump optimizer, input stale
-              message: >-
-                {% set age = data.age_minutes %}
-                {%- if age is none %}The {{ data.input }} input reports a time
-                ahead of the clock (limit {{ data.max_age_minutes | round(0) }}
-                min).{% else %}The {{ data.input }} input has not updated for
-                {{ age | round(0, default='?') }} min (limit
-                {{ data.max_age_minutes | round(0) }} min).{% endif %}
-      - alias: Plan gone stale
-        conditions:
-          - "{{ trigger.event.event_type == 'heatpump_optimizer_plan_stale' }}"
-          - "{{ notify_plan_stale }}"
-          - "{{ not quiet }}"
-        sequence:
-          - action: notify.send_message
-            target:
-              entity_id: !input notify_entity
-            data:
-              title: Heat pump optimizer, plan stale
-              message: >-
-                The plan is {{ data.age_minutes | round(0) }} min old, past
-                three solve cycles.
-      - alias: Manual plan released
-        conditions:
-          - "{{ trigger.event.event_type == 'heatpump_optimizer_manual_plan_released' }}"
-          - "{{ notify_manual_release }}"
-          - "{{ not quiet }}"
-        sequence:
-          - action: notify.send_message
-            target:
-              entity_id: !input notify_entity
-            data:
-              title: Heat pump optimizer, manual plan released
-              message: >-
-                Safety released {{ data.steps | length }} {{ data.channel }}
-                step(s) of your manual plan ({{ data.reason }}).
+      messages: []
+  - if: "{{ trigger.id == 'message' }}"
+    then:
+      - condition: >-
+          {{ trigger.event.data.group in groups
+             and (trigger.event.data.urgency == 'act_now' or not quiet) }}
+      - variables:
+          messages: "{{ [dict(trigger.event.data)] }}"
+    else:
+      - condition: "{{ quiet_start != quiet_end }}"
+      - if: "{{ trigger.id == 'start' }}"
+        then:
+          # Home Assistant may have been off when quiet hours ended. What this automation has been given is not given again.
+          - condition: "{{ not quiet }}"
+          - delay: "00:15:00"
+      - action: heatpump_optimizer.get_messages
+        data:
+          since: "{{ began }}"
+          until: "{{ ended }}"
+          groups: "{{ groups }}"
+          reader: "{{ this.entity_id }}"
+        response_variable: waiting
+      - variables:
+          messages: "{{ waiting.messages }}"
+  # One message an entry: each is named in the title.
+  - repeat:
+      for_each: "{{ messages | map(attribute='entry_id') | unique | list }}"
+      sequence:
+        - variables:
+            mine: "{{ messages | selectattr('entry_id', 'eq', repeat.item) | list }}"
+            title: "{{ mine[0].title }}"
+            text: "{{ mine | map(attribute='message') | join('\n') }}"
+        - if: "{{ phone == '' }}"
+          then:
+            - action: notify.send_message
+              target:
+                entity_id: !input notify_entity
+              data:
+                title: "{{ title }}"
+                message: "{{ text }}"
+          else:
+            - action: "{{ phone }}"
+              data:
+                title: "{{ title }}"
+                message: "{{ text }}"
+                data:
+                  tag: "heatpump_optimizer_{{ repeat.item }}_{{ mine[0].id }}"
+                  url: "{{ mine[0].url }}"
+                  clickAction: "{{ mine[0].url }}"
+                  actions:
+                    - action: URI
+                      title: "{{ mine[0].button }}"
+                      uri: "{{ mine[0].url }}"

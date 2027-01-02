@@ -415,6 +415,9 @@
     },
     "suggest_settings": {
       "service": "mdi:auto-fix"
+    },
+    "get_messages": {
+      "service": "mdi:message-text-clock-outline"
     }
   }
 }

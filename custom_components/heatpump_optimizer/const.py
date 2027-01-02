@@ -777,6 +777,8 @@ SERVICE_FACTORY_RESET: Final = "factory_reset"
 #: R11-AI-SETUP-ASSISTANT — export tuning brief and validate pasted assistant suggestions.
 SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"
 SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"
+#: What a notification automation held back in quiet hours and still stands.
+SERVICE_GET_MESSAGES: Final = "get_messages"
 MANUAL_PLAN_STORE_VERSION: Final = 1
 # A full solve is seconds of CPU. Dragging a slider must not trigger one per
 # pixel, so simulation requests are rate-limited to this interval.

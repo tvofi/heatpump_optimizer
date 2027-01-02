@@ -157,6 +157,15 @@ def step_actions(
     return out if bool(np.any(out)) else None
 
 
+#: The plan's steps of a day.
+_DAY_STEPS: Final = 24 * 60 // PLAN_STEP_MINUTES
+
+
+def _week_actions(silent_spec: str | None, off_spec: str | None) -> np.ndarray | None:
+    """:func:`step_actions` over the seven days from a Monday."""
+    return step_actions(datetime(2026, 1, 5, tzinfo=timezone.utc), 7 * _DAY_STEPS, PLAN_STEP_HOURS, silent_spec, off_spec)
+
+
 def silent_rows(spec: Any) -> TypeGuard[str]:
     """Whether ``spec`` names a silent window the week can reach.
 
@@ -168,9 +177,7 @@ def silent_rows(spec: Any) -> TypeGuard[str]:
     """
     if not isinstance(spec, str) or not spec.strip():
         return False
-    monday = datetime(2026, 1, 5, tzinfo=timezone.utc)
-    actions = step_actions(monday, 7 * 24 * 60 // PLAN_STEP_MINUTES, PLAN_STEP_HOURS, spec, None)
-    return actions is not None
+    return _week_actions(spec, None) is not None
 
 
 def inside_silent(silent_spec: str, off_spec: Any, now: datetime) -> bool:
@@ -184,6 +191,33 @@ def inside_silent(silent_spec: str, off_spec: Any, now: datetime) -> bool:
     return actions is not None and int(actions[0]) == ACTION_SILENT
 
 
+def _action_at(config: Mapping[str, Any], now: datetime) -> int:
+    """The ``ACTION_*`` code of the step covering ``now`` under ``config``'s two specs."""
+    actions = step_actions(
+        plan_step_start(now), 1, PLAN_STEP_HOURS,
+        config.get(CONF_QUIET_SILENT_WINDOWS), config.get(CONF_QUIET_OFF_WINDOWS),
+    )
+    return ACTION_NONE if actions is None else int(actions[0])
+
+
+def off_now(config: Mapping[str, Any], now: datetime) -> bool:
+    """Whether the step covering ``now`` is inside an Off window: no heat is asked for."""
+    return _action_at(config, now) == ACTION_OFF
+
+
+def longest_open_h(off_spec: str | None) -> float:
+    """Each weekday's longest stretch without an Off window, hours, counted from before midnight; the least of the seven."""
+    found = _week_actions(None, off_spec)
+    week = [False] * (7 * _DAY_STEPS) if found is None else [int(code) == ACTION_OFF for code in found]
+    run, longest = 0, [0] * 7
+    for i, off in enumerate(week + week):  # twice round: Sunday's stretch runs into Monday
+        run = 0 if off else run + 1
+        if i >= len(week):
+            day = i // _DAY_STEPS - 7
+            longest[day] = max(longest[day], run)
+    return min(longest) * PLAN_STEP_HOURS
+
+
 def quiet_reason(config: Mapping[str, Any], now: datetime) -> str | None:
     """Why the step covering ``now`` is inside a configured quiet window, or ``None``.
 
@@ -191,12 +225,7 @@ def quiet_reason(config: Mapping[str, Any], now: datetime) -> str | None:
     that replaces the solve's -- the system-identification experiment's step
     -- would not, so the experiment stands down inside one (R10-CEILING-PROBE).
     """
-    actions = step_actions(
-        plan_step_start(now), 1, PLAN_STEP_HOURS,
-        config.get(CONF_QUIET_SILENT_WINDOWS), config.get(CONF_QUIET_OFF_WINDOWS),
-    )
-    code = ACTION_NONE if actions is None else int(actions[0])
-    return {ACTION_OFF: "inside a quiet off window", ACTION_SILENT: "inside a quiet silent window"}.get(code)
+    return {ACTION_OFF: "inside a quiet off window", ACTION_SILENT: "inside a quiet silent window"}.get(_action_at(config, now))
 
 
 def silent_control_usable(entity_id: Any) -> bool:

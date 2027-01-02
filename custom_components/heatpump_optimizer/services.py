@@ -1,4 +1,4 @@
-"""The domain's eighteen services: schemas, handlers and registration.
+"""The domain's nineteen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -35,6 +35,7 @@ from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
+from . import notifier
 from . import quiet_windows, room_source
 from . import settings_index
 from . import setup_slots
@@ -82,6 +83,7 @@ from .const import (
     SERVICE_SET_AWAY,
     SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
+    SERVICE_GET_MESSAGES,
     SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN,
     SERVICE_SUGGEST_SETTINGS,
@@ -366,6 +368,16 @@ SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
         vol.Optional("answer"): cv.string,
         vol.Optional("ai_task_entity"): cv.entity_id,
         vol.Optional("stage", default=False): cv.boolean,
+    }
+)
+
+SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+    {
+        vol.Required("since"): cv.datetime,
+        vol.Optional("until"): cv.datetime,
+        vol.Optional("groups"): [cv.string],
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("reader"): cv.string,
     }
 )
 
@@ -1520,6 +1532,14 @@ async def handle_export_tuning_brief(hass: HomeAssistant, call: ServiceCall) -> 
     return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}
 
 
+async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
+    data, now = call.data, dt_util.utcnow() + timedelta.resolution  # what was told this instant is past
+    since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+    return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                         for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
+
+
 async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Validate and optionally stage an assistant reply without writing options."""
     data = dict(call.data)
@@ -1730,4 +1750,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     async_register_admin_service(
         hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
         schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+        schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
     )

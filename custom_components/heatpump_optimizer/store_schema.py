@@ -188,6 +188,8 @@ _DRAW_ROW = "an unreadable cell drops its row's sample, or its command pair, nev
 #: A metered running draw: one at or below standby is not a running one, and is dropped.
 _RUNNING_KW = Domain("real", math.nextafter(RUNNING_FLOOR_KW, math.inf))
 
+_TOLD = "an unreadable part drops its telling, and the message comes once more"
+_COLD = "the cold watch is one state: an unreadable part restarts it, and the spell counts anew"
 _PROMISE = "an unreadable part drops its pending (due, lead, predicted) promise"
 #: ``DefrostDerate.from_dict``: a bucket is its cell in each parallel grid.
 _BUCKET_CELLS = "a bucket is its cell in each parallel grid: an unreadable one restarts the bucket"
@@ -569,7 +571,17 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
         "space_settle/boosted_h": Domain("real", 0.0, _SPAN_MAX_H, null=True),
     },
-    "notifier": {"sent/~": _TEXT, "sent/*": _TEXT},
+    "notifier": {
+        "sent/~": _TEXT, "sent/*": _TEXT,
+        # Outbox: each occurrence the owner was told of; null where it stood before an update.
+        "told/~": _TEXT, "told/*/key": _TEXT._replace(whole=_TOLD), "told/*/at": _AT0,
+        "told/*/times": Domain("int", 1, whole=_TOLD),
+        "read/~": _TEXT, "read/*": _AT,
+        # cold_watch.dump: the floors and readings by when they held, and the spell they make.
+        **{f"cold/{series}/#/0": _AT._replace(whole=_COLD) for series in ("floors", "readings", "gained")},
+        **{f"cold/{series}/#/1": _R._replace(whole=_COLD) for series in ("floors", "readings", "gained")},
+        "cold/since": _AT0._replace(whole=_COLD), "cold/standing": _FLAG,
+    },
     # off_restore.py: each armed consumer and the baseline its restore writes,
     # null for a consumer with a fixed neutral (the heat-curve offset: 0).
     # An armed entry is the entity beside its baseline (async_arm); a bare
