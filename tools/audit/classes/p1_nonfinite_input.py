@@ -39,7 +39,7 @@ Families (seam rule -> flag rule):
   attr-plausibility numeric conversion of a live state.attributes / getattr(state, "attributes")
                     value (closes round-9 S6 blind spot)
                     -> FLAG when the function neither calls a plausibility/window guard nor
-                       performs a two-sided numeric range comparison on the converted value
+                       performs a two-sided numeric range comparison in the function body
 
   python3 p1_nonfinite_input.py [--root DIR] [--null] [--perturb FAMILY] [--flagged]
 --null runs on the clean fixture below (every family guarded): seams_flagged must be 0.

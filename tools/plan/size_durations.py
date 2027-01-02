@@ -31,7 +31,7 @@ What it measures
              the blocked ones; parts = the number of the group's merged PRs.
 
     A group with no merged PR (absorbed into another, or closed by a roster
-    record) has no duration and is listed under `unmeasured`, never imputed.
+    record) has no duration and is skipped by `group_rows`, never imputed.
 
 The model it writes (`model()`)
     `round_hours` is one number, pooled over all rows: the Theil-Sen slope of
@@ -180,7 +180,7 @@ def rest_node(pr: dict, commits: list, comments: list) -> dict:
 def fetch_rest(repo_owner: str, since: str, get=None) -> list:
     """`fetch` over the REST API, for a seat whose `gh api graphql` is refused:
     the same PRs (merged, created since `since`, newest first) and fields, at
-    three reads per PR; `get(path)` is the read, injected by the self-test.
+    two reads per merged PR plus one list read per page of 100; `get(path)` is the read, injected by the self-test.
     Unlike `fetch`, it drops the last page's PRs created before `since`, which
     no round-10 group owns (`SINCE`). Read only."""
     get = get or (lambda path: json.loads(_gh(["gh", "api", f"repos/{repo_owner}/{path}"])))
@@ -522,7 +522,7 @@ def model(rows: list, percentile: float = DEFAULT_PERCENTILE) -> dict:
     """The durations.json keys the planner reads, from the measured rows.
 
     A group's hours = first_round_hours + (review_rounds - 1) * round_hours
-    (+ carry_hours per carry above carry_baseline[size], `carry_model`).
+    (+ carry_hours per carry above carry_baseline[size], computed here).
     first_round_hours is the percentile of each row's hours with its extra
     rounds priced out at the pooled slope, so the percentile is taken over
     the work, and the rounds a cell expects are added back explicitly."""

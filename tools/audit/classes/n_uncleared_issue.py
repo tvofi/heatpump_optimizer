@@ -138,7 +138,7 @@ def enumerate_pkg(pkg: Path):
     issues: dict[str, dict] = {}
     for p, t in trees.items():
         if p.name == "issues.py":
-            # the writer itself; its one literal raise is note_price_outage
+            # the writer itself; its literal raises are note_price_outage and note_shortened
             pass
         globs = _module_globals(t)
         parents = {}

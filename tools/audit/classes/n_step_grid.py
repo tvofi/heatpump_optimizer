@@ -14,7 +14,7 @@ Surfaces enumerated (the whole package, not only the judged sites):
      or a value the range input sanitises away)
   D  every hass.services.async_call in the package (AST): a numeric write
      (set_value / set_temperature / SETPOINT_SERVICES) whose data does not flow
-     from a step-snapping call (_on_step, quantise_setpoint_c) is a seam
+     from a step-snapping call (_on_step, quantise_setpoint_c, on_entity_grid) is a seam
 
 Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--perturb-write|--perturb-freq|--perturb-dup|--null] [--no-card]
   --no-card        surfaces A, B and D only: surface C needs node with playwright and Chromium, which
@@ -24,7 +24,7 @@ Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--pertur
   --perturb-dup    two same-named methods appended in memory, the first unsnapped: write seams +1
   --broken missing|exit  a tree without step_grid.py, or whose step_grid.py exits 3: must exit non-zero
   --controls      the class ratchet's null control and perturbation (ratchet.py)
-  --perturb-write  inputs.write_setpoint's _on_step(...) replaced by float(value) in memory (one-line
+  --perturb-write  inputs.write_setpoint's on_entity_grid(hass, entity_id, value) replaced by float(value) in memory (one-line
                    re-introduction of the pre-#setpoint_step shape): write seams +1
   --perturb-freq   coordinator._command_frequency's on_entity_grid(...) removed in memory (the pre-D16-s1-01
                    shape): write seams +1

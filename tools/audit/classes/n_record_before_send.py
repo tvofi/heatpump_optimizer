@@ -3,10 +3,10 @@
 
 Detects two static record-before-send shapes in custom_components/heatpump_optimizer:
   - discarded-save-held: bare `await save_held(...)` discarding its bool return
-    value followed by a state/timestamp/dirty assignment in the same function.
+    value followed by a state/timestamp/dirty assignment later in the same block.
   - mutate-before-send: an unconditional `self.<attr> = ...` before a fallible
     send/publish/delete call (`publish`, `async_publish`, `async_delete_issue`,
-    `services.async_call`, `write_setpoint_c`) when either that attribute gates an
+    `services.async_call`, `write_setpoint_c`, `write_setpoint`) when either that attribute gates an
     earlier return in the same function or another `self.<attr>` is assigned only
     inside `if await <send>(...):`.
 

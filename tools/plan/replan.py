@@ -16,8 +16,8 @@ What it reads
     reach GitHub, the latter not when it replays an existing `--prs-cache`. Each
     writes the durations file (or `--out-durations`), never a plan. A roster size
     `sizes_hours` does not carry is refused, naming the roster, the group and
-    the size: a duration is never invented (the live roster's `XS` has no
-    measured sample).
+    the size: a duration is never invented (`sizes_hours` records no `XS`
+    sample).
 
 The schedule
     List scheduling over the roster's `after` edges. The pull-request slots are
@@ -55,8 +55,9 @@ The schedule
     wall-time price of that sharing and the summary reports it.
 
     A minor stamp is cut on every production `feature` group (`kind ==
-    "feature"`), absorbing any pending production fixes. A patch stamp is
-    cut once `stamp_every` production fixes have merged since the last stamp;
+    "feature"`), absorbing any pending production fixes. Under the default
+    `stamp_unit` ("batches"), a patch stamp is cut once `stamp_every`
+    production batches have merged and more production work remains;
     non-stamp kinds (docs, instruments, finders, records, triage) do not
     advance the counter. Interim versions are assigned by `stamp.next_version`.
     A stamp never blocks a dispatch; it pays its own gate run, because
@@ -146,7 +147,7 @@ import shards  # noqa: E402 -- the one owner of the fast lane's job names, shard
 SELF = "tools/plan/replan.py"
 
 # Production lanes cut a stamp. Instrument, Replay and Docs work does not, on
-# the owner's cadence: a patch stamp every `DEFAULT_CAPS["stamp_every"]` fixes.
+# the owner's cadence: a patch stamp every `DEFAULT_CAPS["stamp_every"]` production batches (default stamp_unit).
 LANES = ("Learners", "Core model", "Product UX", "Replay", "Instruments", "Docs")
 PRODUCTION = ("Learners", "Core model", "Product UX")
 
@@ -949,7 +950,7 @@ def selftest_model() -> int:
     expect("each group's sort_key is in the plan and orders it the same way",
            sorted(keys, key=lambda n: [float("inf") if k is None else k for k in keys[n]])[0] == "R10-HOTFIX-H"
            and all(po["groups"][n]["tier_reason"] for n in keys), keys)
-    # A critical-path tail (B, 18 h left) against a taller hotfix (H, 24 h):
+    # A critical-path tail (B, 12 h left) against a taller hotfix (H, 24 h):
     # the hotfix outranks the critical path, so H takes the one free slot at
     # once. A, the path's head, still starts with it, exempt from the cap.
     tail = build_plan({"groups": [grp("A", "L", "instrument"),
@@ -1061,7 +1062,7 @@ def topic_evidence(group: dict, evidence: dict) -> str | None:
 
 def substantive(diff: str) -> bool:
     """True when a unified diff changes a line that is neither blank nor a
-    `#` comment: a comment-only or whitespace-only change ships no behaviour."""
+    `#` comment (blank-line and comment-only changes return False; re-indented code lines return True)."""
     for line in diff.splitlines():
         if line[:1] in "+-" and not line.startswith(("+++", "---")):
             body = line[1:].strip()
@@ -1190,7 +1191,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     held = roster_lib.held_behind_deferred(live)
     open_ = open_ - set(held)
     # Groups after the round's closing stamp are scheduled after it and are
-    # neither inside closure nor in any stamp's carries (carries 10, 11).
+    # excluded from every stamp's carries (summary.closure is max of stamp and post_end).
     post = roster_lib.post_closure_groups(G, open_)
     open_all = open_
     open_ = open_all - post
@@ -1339,7 +1340,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     cur_version = version
     next_merge_at = 0
     overflow_base = slots + 100
-    exempt: set = set()         # critical-path groups started past the slots cap.
+    exempt: set = set()         # critical-path or deadlock-prevention groups started past the slots cap.
     exempt_coord: set = set()   # The same, past the coordinator cap.
     # Token capacity (`capacity_bounds`): the seat-time minutes at which a
     # pause cuts every running seat, what a cut costs, and whether a group
@@ -1512,8 +1513,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             ready.discard(n)
             pending.discard(n)
         # Deadlock prevention when speculative batches sit in `finished` waiting on
-        # a non-speculative `ready` predecessor while slots are full: admit any
-        # ready group that unblocks waiting finished work on an overflow slot.
+        # a ready predecessor: admit every ready group (real slot if free, else overflow).
         if use_batch_queue and ready and not running and finished and not _ready_units(t):
             while ready:
                 m = pick(sorted(ready), t, cap_exempt=True)
@@ -1675,7 +1675,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                                    key=lambda n: (work_end[n], n))
                     _commit_batch(batch, None, False)
                     continue
-                # Pick highest-priority ready unit (claim_epoch first, then priority).
+                # Pick highest-priority ready unit (claim_epoch first, then earliest merge time, then priority).
                 elig.sort(key=lambda u: (
                     0 if (u[2] or {}).get("claim_epoch") else 1,
                     u[0],
@@ -1697,8 +1697,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         raise PlanError(f"scheduled {len(merged_t)} of {len(open_)} open groups")
 
     closure = max(merged_t.values(), default=0)
-    # The last fewer-than-`every` production groups are not a patch stamp of
-    # their own: the round-close stamp closes the programme and carries them.
+    # Trailing carried production groups (up to `every` in 'batches' mode when no
+    # more_prod remains) ride the round-close stamp instead of cutting a patch stamp.
     # A second push there would pay a gate run to bump a version the round's
     # major replaces hours later.
     for c in carry:
@@ -2614,7 +2614,7 @@ def check_plan(plan: dict) -> list:
                        f"flight (cap {slots})")
 
     # 5. stamp cadence: every production feature cuts a minor stamp (absorbing
-    #    pending fixes); every `every` production fixes cut one patch stamp;
+    #    pending fixes); every `every` production batches (or fixes in legacy 'groups' mode) cut one patch stamp;
     #    non-stamp kinds advance nothing; the remainder ride the one round-close
     #    stamp, last, at the version `closure_version` assigns.
     credit = list((plan.get("generated") or {}).get("stamp_credit") or [])
@@ -3124,8 +3124,8 @@ def selftest() -> int:
     # is named in a default). A scratch repo whose main carries rounds N and
     # N+1, each with its remote-tracking roster branch: no --roster-ref reads
     # round N+1's BRANCH (a group only the branch holds proves the branch, not
-    # main, was read). Null control: remotes of round N only resolve to round
-    # N's branch through the same call. A literal round ref restored in
+    # main, was read). Null control: remotes of rounds (newest-3, newest-2) resolve to
+    # newest-2's branch through the same call. A literal round ref restored in
     # load_roster reads neither (that mutant is the body's proof).
     def default_ref_repo(td: str, rounds: tuple) -> Path:
         repo = Path(td) / "r"
@@ -3179,7 +3179,7 @@ def selftest() -> int:
                    gen.get("roster_ref") == want_ref,
                    f"rc={cli.returncode} {gen.get('roster_ref')} {cli.stderr[-200:]}")
 
-    # The six behaviours whose deletion the reviewer will attempt. Each gets
+    # Key behaviours whose deletion the reviewer may attempt. Each gets
     # an arm that names it, and the mutation harness below proves the arm goes
     # red when the line is removed.
     rerun = [  # The API lists newest first; the second line is the first attempt.
@@ -3254,8 +3254,8 @@ def selftest() -> int:
     expect("a short production group outranks a taller non-production one",
            p7["groups"]["PROD"]["start"] < p7["groups"]["TALL"]["start"], str(starts7))
 
-    # The t==0 live admission must use the SAME key: under height alone TALL
-    # (8 h) is admitted and the short production group is queued.
+    # Both started groups inherit at t==0 past the slot cap; verify their
+    # priority order matches the same sort_key rule (PROD before TALL).
     liveprio = {"groups": [
         {"group": "CP", "size": "L", "lane": "IN", "kind": "instrument",
          "after": [], "resume": {"stage": "not-started"}},
@@ -3310,8 +3310,8 @@ def selftest() -> int:
 
     # A size the durations table does not measure is refused at the roster
     # boundary, naming the roster, the group and the size. It is never a KeyError
-    # from inside the schedule and never an invented duration (the live roster
-    # carries `XS`; sizes_hours records no XS sample).
+    # from inside the schedule and never an invented duration (sizes_hours
+    # records no XS sample; planted here since wave rosters use S-XL).
     unmeasured = {"groups": [
         {"group": "XS-GROUP", "size": "XS", "lane": "IN", "kind": "instrument",
          "after": [], "resume": {"stage": "not-started"}},
@@ -3365,7 +3365,7 @@ def selftest() -> int:
            str({k: s6[k] for k in ("ci_minutes", "batches", "stamps", "gate_minutes")}))
     # The closure stamp is the round's major (decision 0016, tvofi
     # 2026-10-29): round N closes as vN.0.0, the version `stamp.py
-    # --round-close N` assigns, and the interim stamps stay patch bumps.
+    # --round-close N` assigns, and interim stamps are patch (or minor for features).
     close = p6["stamps"][-1]
     expect("the closure stamp is the round-close major of the plan's round",
            close["kind"] == "round-close" and close["version"] == "v2.0.0"

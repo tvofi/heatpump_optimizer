@@ -18,7 +18,8 @@ none. A call the tree does not decide joins every function of that bare name. A 
 once anything but a plain ``def``, import or ``self.x = C()`` binds it. Such binders are a class
 body, a store from outside or by name, a rebinding, a type parameter, a decorator the package binds
 itself or that PLAIN_DECORATORS does not name, a factory whose returns do not build the class. A
-class is also undecided if its bases are not decided, or it is one that is decorated, has a
+class is also undecided if its bases are not decided, or it has a decorator not in
+PLAIN_CLASS_DECORATORS (``dataclass``), has a
 metaclass, or defines ``__new__``, ``__class_getitem__`` or one of HOOKS. A store by name is one
 through ``setattr``, an object's ``__dict__``, ``vars``, ``globals``, ``locals``, or a class built
 by ``type``, ``new_class`` or from a tuple of bases. It opens every string and keyword of the
@@ -96,7 +97,7 @@ EXTERNAL = "external"  # a module, class or object the tree shows comes from out
 class Tree:
     """The package's definitions, and what a call names where the tree decides it.
 
-    ``targets(call, ctx)`` is the set of functions a call can reach. ``None`` where the tree
+    ``targets(call, rec)`` is the set of functions a call can reach. ``None`` where the tree
     does not decide it: the caller then joins by bare name, which over-reports that function and can
     hide the callers of a getter it makes a writer (the module's residue).
     """
@@ -179,7 +180,7 @@ class Tree:
                         out.setdefault(name, set()).add(("var", mod, value))
 
     def _self_stores(self):
-        """The ids of the attribute stores ``_attrs`` reads: ``self.x = value`` in a method of a top-level class."""
+        """The ids of the attribute stores ``attr_classes`` and ``method`` read: ``self.x = value`` in a method of a top-level class."""
         out = set()
         for rec in self.recs:
             if rec["cls"] and not rec["fns"] and self.is_self_node(rec["node"]):
@@ -645,7 +646,7 @@ def scan(root):
     # fixed point: a function reaches a write if it writes or calls one that does
     reach = {id(r) for r in recs if r["writes"]}
     # getters: a function that reads the cut and reaches no write hands it to its
-    # caller (_commanded_power -> _command_frequency), through getters of getters too
+    # caller (_commanded_split -> _command_frequency), through getters of getters too
     for found, seed in ((reach, None), (getters := set(), lambda: {id(r) for r in recs if id(r) not in reach and r["cut"]})):
         found |= seed() if seed else set()
         changed = True

@@ -511,7 +511,7 @@ class Package:
         return not isinstance(f, (ast.Attribute, ast.Lambda, ast.Constant))
 
     def _bind_slots(self, key) -> None:
-        """Record each parameter, attribute and local name this function hands a writer to."""
+        """Record each typed attribute, parameter and dataclass field this function hands a writer to."""
         for n in self.assigns[key]:
             if self.names_writer(key, n.value):
                 for t in n.targets:

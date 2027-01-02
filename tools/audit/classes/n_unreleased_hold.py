@@ -11,8 +11,8 @@ Static rule (custom_components/heatpump_optimizer):
      ``READ_ONLY_DOMAINS``) and every ``DisinfectionSwitch(...)`` construction.
      A write site is wired iff its enclosing function or a package caller
      (within 2 hops) calls ``off_restore.async_arm`` / ``async_arm``, its
-     module registers an ``off_restore`` consumer/release (or calls
-     ``_register_number_restore``), or -- for ``DisinfectionSwitch`` -- both
+     module registers an ``off_restore`` consumer/release and arms (or is
+     covered by the cross-module caller rule), or -- for ``DisinfectionSwitch`` -- both
      ``.release`` and ``.release_blind`` are called in the package.
   2. exit-path: when ``off_restore.py`` exists in the package, every automatic
      release exit must be wired outside ``off_restore.py`` (direct call or
@@ -305,7 +305,7 @@ def scan(pkg: Path) -> tuple[int, int, list[tuple[str, str]]]:
             )
             and p in mod_arms
         )
-        # Also accept module-local helper whose caller module imports it and registers/arms via off_restore.
+        # Also accept module-local helper in a registering module whose by-name caller arms via off_restore.
         if not wired and p in mod_registers and any(
             bare in fn_calls.get(caller, set()) and caller in fn_arms for caller in callers.get(bare, ())
         ):

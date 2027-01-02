@@ -21,9 +21,9 @@ Rule (custom_components/heatpump_optimizer):
   stamp it orders among themselves (or all but one of two arguments).
 
 Residue, not enumerated: ``==``; a tuple ordered with a datetime inside it,
-unless a ``key`` picks it out; and an ordering with an operand of no inferred
-type and no datetime beside it, which the tree run prints as ``UNTYPED`` and
-counts in ``untyped=``.
+unless a ``key`` picks it out; and an ordering with no datetime operand:
+only ``Compare`` nodes whose sides all lack a type are printed as ``UNTYPED``
+and counted in ``untyped=`` (other untyped calls and one-typed comparisons are skipped).
 
 Usage:
   python3 tools/audit/classes/p7_dst_compare.py [PKG]

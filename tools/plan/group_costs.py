@@ -26,8 +26,9 @@ Measurement basis
     measured_at at weekly_used_pct, plus any `samples` [{t, pct}] list.
 
 Refit on each run, which keeps classes stable
-    prior   = the class's mean hours over the whole ledger history, falling back to
-              the role mean and then DEFAULT_HOURS.
+    prior   = the class's mean hours if >= MIN_SAMPLES observations, else the same
+              role+size across models, else the role mean, else DEFAULT_HOURS
+              (XL under MIN_SAMPLES uses 1.5x the L mean).
     recent  = the EWMA of the class's matched durations: half-life HALF_LIFE_H,
               observations up to RECENT_MAX_AGE_H old.
     samples = the number of those observations. Under MIN_SAMPLES the class
@@ -35,7 +36,7 @@ Refit on each run, which keeps classes stable
     blended = (n*recent + K*prior)/(n + K), clamped to within +/-CLAMP of the
               previous run's blended value. The same clamp applies to scale and
               to the overhead rate.
-    With zero new samples, nothing moves.
+    With zero new samples and no prior clamp, nothing moves.
 
 A group's remaining cost: Monte Carlo over the seat counts of the closed groups
 of the same size (fixer, reviewer, designer, design-reviewer fires per group).
@@ -209,7 +210,7 @@ def load_roster(args):
     """(roster, round) -- `--roster FILE` wins, and names no round unless
     `--round` does; otherwise the roster is `roster_lib`'s answer: read at
     `--roster-ref` (default `roster_lib.reader_ref`'s, the newest round's
-    roster branch) from `--roster-path` (default the newest roster in that
+    roster branch, or MAIN_REF when absent) from `--roster-path` (default the newest roster in that
     ref's tree). No round is named here (owner ruling 2026-11-22); a roster
     that cannot be found refuses, never falls back."""
     if args.roster:
@@ -565,7 +566,7 @@ def self_test():
         r1 = build(a, ledger(), roster, tokens, cap, None, now)
         # null control: the calibration reproduces the measured change
         assert abs(r1["calibration"]["reproduced_pct"] - 50) < 1e-6, r1["calibration"]
-        # owner act costs nothing; an open PR costs less than a fresh group of a larger size would
+        # owner act costs nothing; open PR (M) and fresh group (S) both cost > 0
         assert r1["groups"]["G-OWN"]["p50"] == 0.0
         assert r1["groups"]["G-OPEN"]["p50"] > 0 and r1["groups"]["G-NEW"]["p50"] > 0
         assert "G-ALPHA-WORK" not in r1["groups"]

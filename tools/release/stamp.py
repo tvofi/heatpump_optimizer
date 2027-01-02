@@ -550,7 +550,7 @@ def unattributed_direct_pushes(window: list[tuple[str, int, str]]) -> list[tuple
     """(sha, subject) for a single-parent commit on main's first-parent line
     that names no pull request and is not the stamp's own commit.
 
-    D11-s1-02. `blind_merges` below only looks at commits with two or more
+    D11-s1-02. `blind_merges` above only looks at commits with two or more
     parents -- a merge by git's own account -- so a commit pushed straight to
     main with one parent, over the DeployKey bypass rather than through a
     pull request, never reaches it. `enumeration_went_blind` only fires when
@@ -1806,7 +1806,7 @@ def _self_test(lines: set) -> int:
           _pr.count("push_via(") == 2 and '"git", "push"' not in _pr)
     check("push: both pushes carry the key arguments",
           _pr.count("args.push_key, args.known_hosts") == 2)
-    # rindex: main() is the last function, and these literals also occur in
+    # rindex: these literals also occur in this check's own source above main().
     # this check's own source above it.
     _pre = _push_src[_push_src.rindex("    args = ap.parse_args(argv)"):]
     _pre = _pre[:_pre.index("    # Rule 1: a fetched, clean checkout")]

@@ -17,7 +17,7 @@ Static rule (custom_components/heatpump_optimizer):
      ``async_on_unload`` or is one of ``async_unload_entry``,
      ``async_remove_entry``, ``async_shutdown``, ``_release_registrations``.
   2. ``hass.data.setdefault(KEY, {})`` buckets written with a lifecycle key
-     (``entry_id``, ``eid``, ``entry``, ``coord``, ``coordinator``).
+     (same ``LIFECYCLE_IDS`` set as rule 1, including ``hass``, ``self``, ``_store_key``).
      Clean iff a ``.pop`` / ``del`` / ``.clear`` targeting the same ``KEY``
      or helper function is reachable from unload/remove/shutdown.
 
