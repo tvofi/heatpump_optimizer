@@ -12273,6 +12273,45 @@ R.check("an entity put back in its slot before it answered is held again with th
         _hl_ba == (["mixing_valve_target"], [], True, False), f"{_hl_ba}")
 
 
+# The everyday hot-water set-point is changed in the options, and the optimizer turned off before it wrote again.
+async def _hl_option(duties):
+    hass, entry = _hl_plant()
+    await _hl_start(hass, entry, duties)
+    await _hl_gone(hass, entry, False)
+    entry.data["dhw_setpoint"] = 55.0
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    await _hl_off(hass, entry)
+    return _hl_read(hass)["number.dhw_set"]
+
+
+_hl_op = {d[0]: _hl_run(_hl_option(d)) for d in ("ssssssss", "dddddddd")}
+R.check("a hot-water set-point changed in the options is the one Off gives the tank, though no pass ran since",
+        _hl_op == {"s": 55.0, "d": 55.0}, f"{_hl_op}")
+
+
+# A device replaced by another: the old one is gone from Home Assistant, and the options name the new one.
+async def _hl_replaced(key):
+    """(the new one takes the plan's value, and what it reads after Off)"""
+    hass, entry = _hl_plant()
+    await _hl_start(hass, entry)
+    old, told = _HL_KEYS[key], _hl_read(hass)[_HL_KEYS[key]]
+    await _hl_gone(hass, entry, False)
+    new = hass.states._states.pop(old)
+    own = "on" if new.state in ("on", "off") else "24" if "valve" in old else "60"
+    hass.states.set(old + "_b", FakeState(own, attributes=dict(new.attributes)))
+    entry.data[key] = old + "_b"
+    await _hl_start(hass, entry, minute=20)
+    took = _hl_read(hass, [old + "_b"])[old + "_b"] == told
+    await _hl_off(hass, entry)
+    return took, hass.states.get(old + "_b").state == own
+
+
+_hl_rd = {key: _hl_run(_hl_replaced(key)) for key in ("mixing_valve_write_entity", "compressor_freq_entity", "vvc_pump_entity")}
+R.check("the device put in the place of one that is gone is commanded at once, and gets its own value back at Off",
+        set(_hl_rd.values()) == {(True, True)}, f"{_hl_rd}")
+
+
 # A device that never answers again.
 async def _hl_deleted(days, configured, again=False):
     """(repairs up, holds left) ``days`` after a valve was deleted, taken out of its slot or not; then back where it is still configured,
@@ -12693,19 +12732,22 @@ async def _hl_reading():
     hass, entry = _hl_plant()
     c = await _hl_start(hass, entry)
     inp, held = c.arbiter_inputs(), _ca_pa.state_for(c)
-    tank = _hl_or._RECORDS[entry].armed["pump_arbiter_dhw_setpoint"]
-    with _BrSwap(_ca_pa, _everyday_c=lambda _inp: 52.0):
-        await _ca_pa._adopt(inp, entry, held, _R11AR_T0)
     told = []
     with _BrSwap(_ca_pa, _report_write=lambda *a: told.append((a[4], a[5][0], a[-1]))):
         for value in ("heat", "HEATDHW"):
             _ca_pa._slot_restored("mode", entry, "select.pump_mode", value)
             held.written.setdefault("mode", ("heat", _R11AR_T0))
+    kept = []  # what a restore of another entity, then of the slot's own, leaves of the arbiter's record
+    for supply, water in (("switch.old", "number.old"), ("switch.hp", "number.water_set")):
+        _ca_pa._supply_restored(entry, supply, 1.0)
+        _ca_pa._space_restored(entry, water, 45.0)
+        kept.append((held.supply is not None, "space_setpoint" in held.written))
+    _hl_u["whose record a restore ends"], _HL_U["whose record a restore ends"] = kept, [(True, True), (False, False)]
     hass.services.calls.clear()
     hass.states.get("switch.hp").state = "off"
-    _hl_u["the arbiter"] = (_ca_pa._everyday_c(inp), tank.before, told, await _ca_pa._write(c, inp, "space_setpoint", None, _R11AR_T0),
+    _hl_u["the arbiter"] = (_ca_pa._everyday_c(inp), _ca_pa._everyday_now(FakeEntry()), told, await _ca_pa._write(c, inp, "space_setpoint", None, _R11AR_T0),
                             hass.services.calls, [_ca_pa._row_waits(hass, entry, c._config, why) for why in ("mode_off", "unload", "remove")])
-    _HL_U["the arbiter"] = 50.0, 52.0, [("mode", "heat", "release")], True, [], [True, False, False]
+    _HL_U["the arbiter"] = 50.0, None, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
 for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_closing, _hl_kept, _hl_owing, _hl_reading):

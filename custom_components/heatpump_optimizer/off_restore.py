@@ -215,7 +215,8 @@ class Restorer:
     or when the change to off is a signed-in person's (:func:`_watch_hold`). ``waits(hass,
     entry, config, reason)``: not now, and not owed either. ``theirs(hass, entity_id)``: a
     person has taken the entity over, so the hold ends unwritten. ``same_stands``: nothing is
-    sent where the last value written is the one it goes back to.
+    sent where the last value written is the one it goes back to. ``back_to(entry)``: the value it goes back to
+    now, where an option may have moved it since the first write; None leaves the one recorded.
     """
 
     entity_id: str
@@ -230,6 +231,7 @@ class Restorer:
     waits: Callable[[HomeAssistant, Any, Any, str], bool] | None = None
     theirs: Callable[[HomeAssistant, str], bool] | None = None
     same_stands: bool = False
+    back_to: Callable[[Any], Any] | None = None
     before_stop: BeforeStop | None = None
 
     def would_arm(self, hold: Hold) -> bool:
@@ -604,6 +606,8 @@ async def _give_back(
 
     A failure is logged once and owed (:func:`_owe`); it never raises into off or unload.
     """
+    if restorer.back_to is not None and (now := restorer.back_to(entry)) is not None:
+        hold.before = now
     entity_id, value = hold.entity_id, hold.before
     if restorer.waits is not None and restorer.waits(hass, entry, config, reason):
         return False

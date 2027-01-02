@@ -62765,9 +62765,9 @@ _g5_raise_logs = _g5_captured(lambda: _g5_raise_results.append(_g5_on(_g5_sw)))
 _g5_after_raise = (_g5_sw.memo, list(_g5_sw.owned), _g5_sw.failed)
 _g5_raise_results.append(_g5_on(_g5_sw))
 R.check(
-    "a write that raises warns, returns False and records neither memo nor ownership",
+    "a write that raises warns, returns False and records no memo, but ownership: it may have arrived",
     _g5_raise_results[0] is False
-    and _g5_after_raise == (None, [], True)
+    and _g5_after_raise == (None, [_G5_SWITCH], True)
     and len(_g5_raise_logs) == 1,
     f"result={_g5_raise_results[0]!r} (memo, owned, failed)={_g5_after_raise!r} "
     f"warnings={len(_g5_raise_logs)}",
@@ -62799,8 +62799,8 @@ finally:
     _g5_dis.WRITE_TIMEOUT_S = _g5_timeout_saved
 R.check(
     "a write that does not finish within the timeout is a failed write: no memo, "
-    "no ownership, retried next cycle",
-    _g5_hung == (False, True, [], None),
+    "ownership kept, as it may have arrived, retried next cycle",
+    _g5_hung == (False, True, [_G5_SWITCH], None),
     f"(returned, failed, owned, memo)={_g5_hung}",
 )
 R.check(
@@ -62853,8 +62853,8 @@ _g5_sw, _g5_svc = _g5_unit(**_G5_CONTROL_CFG)
 _g5_svc.ignore_next = 1
 _g5_ignored_on = (_g5_on(_g5_sw), _g5_sw.failed, list(_g5_sw.owned), _g5_sw.memo)
 R.check(
-    "an accepted ON that does not read back on is a failed write with no ownership",
-    _g5_ignored_on == (False, True, [], None),
+    "an accepted ON that does not read back on is a failed write, its ownership kept for a late one",
+    _g5_ignored_on == (False, True, [_G5_SWITCH], None),
     f"(returned, failed, owned, memo)={_g5_ignored_on}",
 )
 _g5_sw, _g5_svc = _g5_unit(**_G5_CONTROL_CFG)
@@ -63275,7 +63275,7 @@ R.check(
     and _g5_raised[0][2].get("translation_key") == _G5_ISSUE
     and not _g5_raised[0][2].get("is_persistent", False)
     and _g5_raised[0][2].get("translation_placeholders") == {"entity_id": _G5_SWITCH}
-    and _g5_owned_failed == [],
+    and _g5_owned_failed == [_G5_SWITCH],
     f"issues={_g5_raised} owned={_g5_owned_failed!r}",
 )
 R.check(

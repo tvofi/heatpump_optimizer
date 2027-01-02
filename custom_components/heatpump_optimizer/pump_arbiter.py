@@ -1570,9 +1570,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
 
 async def _adopt(inp: ArbiterInputs, entry: HeatPumpOptimizerConfigEntry, held: ArbiterState, now: datetime) -> None:
     """Adopt a person's space edit (:func:`_edited`) if settled and not switched on since the write; else clear
-    ``space_before``. And the everyday hot-water set-point, which the options may have moved since its first write."""
-    if tank := _slot_entity(inp.config, "dhw_setpoint"):
-        await off_restore.async_rebaseline(inp.hass, entry, HOLD_KEYS["dhw_setpoint"], tank, _everyday_c(inp))
+    ``space_before``."""
     record, age = held.written.get("space_setpoint"), switch_age(supply_switch(inp), now)
     if not _settled(inp, now) or (record is not None and age is not None and utc_elapsed_seconds(now, record[1]) > age.total_seconds()):
         held.space_before = None
@@ -2253,10 +2251,9 @@ def _blocked(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reas
     return reason == off_restore.COOLING and coord is not None and boost.held_for(coord).full_block(dt_util.now())
 
 
-def _supply_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
+def _supply_restored(entry: HeatPumpOptimizerConfigEntry, entity: str, _value: float) -> None:
     """The restore switched the pump on: the step tick's record of the switch goes."""
-    coord = getattr(entry, "runtime_data", None)
-    if coord is not None and (held := _STATES.get(coord)) is not None:
+    if (held := _recorded(entry, entity, lambda config: config.heat_pump_switch_entity)) is not None:
         release_supply(held)
         held.supply = None
         held.end_hold()
@@ -2275,7 +2272,20 @@ def _slot_restorer(slot: str, config: EntryConfig) -> off_restore.Restorer:
         _slot_entity(config, slot) or "", functools.partial(put, slot), baseline_of=functools.partial(own_value, slot),
         restored=functools.partial(_slot_restored, slot), write_unread=True, same_stands=True, waits=_row_waits,
         ours=duty_mode(config) == DUTY_CONTROL and (not silent or bool(quiet_windows.silent_rows(config.quiet_silent_windows))),
-        theirs=cools if slot == "mode" else None)
+        theirs=cools if slot == "mode" else None, back_to=_everyday_now if slot == "dhw_setpoint" else None)
+
+
+def _everyday_now(entry: HeatPumpOptimizerConfigEntry) -> float | None:
+    """:func:`_everyday_c` as the options say now (D16-s3-03); None with no runtime to ask."""
+    coord = getattr(entry, "runtime_data", None)
+    return None if coord is None else _everyday_c(coord.arbiter_inputs())
+
+
+def _recorded(entry: HeatPumpOptimizerConfigEntry, entity: str, named: Callable[[EntryConfig], str | None]) -> ArbiterState | None:
+    """The arbiter's record, None without one and where the slot names another entity than ``entity``, whose record it then is."""
+    coord = getattr(entry, "runtime_data", None)
+    held = None if coord is None else _STATES.get(coord)
+    return held if held is not None and named(EntryConfig.from_mapping(coord.arbiter_inputs().config)) in (None, "", entity) else None
 
 
 def _row_waits(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> bool:
@@ -2300,16 +2310,14 @@ def _slot_restored(slot: str, entry: HeatPumpOptimizerConfigEntry, entity: str, 
         record.pop(slot, None)
 
 
-def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value: float) -> None:
+def _space_restored(entry: HeatPumpOptimizerConfigEntry, entity: str, _value: float) -> None:
     """The restore wrote the baseline: the slot is the arbiter's no longer.
 
     Its record goes, and the loop's run with it, so the next arm captures
     what the entity reads and :func:`hold` compares nothing against a write
     the entity was told over.
     """
-    coord = getattr(entry, "runtime_data", None)
-    held = None if coord is None else _STATES.get(coord)
-    if held is not None:
+    if (held := _recorded(entry, entity, lambda config: config.space_setpoint_entity)) is not None:
         for record in (held.written, held.misses, held.retry, held.dropped):
             record.pop("space_setpoint", None)
         held.feedback = None  # its prev_c is that record too (_note_sent)
