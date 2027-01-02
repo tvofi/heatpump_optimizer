@@ -1,0 +1,17 @@
+ROW coord_minimal wood 24 True none
+ROW coord_minimal wood 55 True none
+ROW coord_minimal wood_no_valve 24 True none
+ROW coord_minimal wood_no_valve 55 True none
+ROW coord_minimal coil 24 True none
+ROW coord_minimal coil 55 True none
+ROW coord_minimal two_tank 24 True light Thu 18:45
+ROW coord_minimal two_tank 55 True none
+by layout {'wood': 1, 'wood_no_valve': 1, 'coil': 1} available 8 of 8
+RESULT cells=8 count
+RESULT cold_tank_no_advice=3 count
+RESULT control_two_tank=0 count
+RESULT control_half_full_advice=0 count
+RESULT leave_one_out cells=1 min=3 max=3 drop_most_favourable=0
+RESULT thread_factor=1.005
+RESULT load1=62.40
+RESULT swapins=0 count

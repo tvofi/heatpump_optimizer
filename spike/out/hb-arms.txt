@@ -1,0 +1,12 @@
+set  weak  window  kwh=0.30 sek=0.25 starts=0.50 short=0.13 low=43.94 fuel=12.07 held=0.94 solves=97.00 cpu=6.43
+set  weak  latch@1.5 kwh=0.30 sek=0.25 starts=0.50 short=0.13 low=43.94 fuel=12.07 held=0.94 solves=97.00 cpu=6.41
+set  weak  latch@6 kwh=0.30 sek=0.25 starts=0.50 short=0.13 low=43.94 fuel=12.07 held=0.93 solves=97.00 cpu=6.23
+set  out   window  kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.62
+set  out   latch@1.5 kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.62
+set  out   latch@6 kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.73
+set  back  window  kwh=2.60 sek=2.31 starts=5.50 short=0.82 low=42.45 fuel=5.57 held=0.48 solves=96.00 cpu=7.21
+set  back  latch@1.5 kwh=2.60 sek=2.31 starts=5.50 short=0.82 low=42.45 fuel=5.57 held=0.48 solves=96.00 cpu=7.30
+set  back  latch@6 kwh=2.60 sek=2.31 starts=5.50 short=0.82 low=42.45 fuel=5.57 held=0.48 solves=96.00 cpu=7.13
+set  low   window  kwh=3.04 sek=2.93 starts=8.00 short=1.18 low=42.07 fuel=4.02 held=0.14 solves=96.00 cpu=7.83
+set  low   latch@1.5 kwh=3.00 sek=2.85 starts=7.50 short=1.18 low=42.07 fuel=4.02 held=0.21 solves=97.00 cpu=7.62
+set  low   latch@6 kwh=3.04 sek=2.93 starts=8.00 short=1.18 low=42.07 fuel=4.02 held=0.14 solves=96.00 cpu=7.86

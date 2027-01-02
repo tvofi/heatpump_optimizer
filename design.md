@@ -1,7 +1,7 @@
 # Design: R13-HYBRID-SOURCE, one answer to "does the other source make the hot water now"
 
 Base: `ec1084575a6c` (head of `handoff-wip/r13-hot-water-step-wip`). Group entry: `plan/r13`, ADR-R13-005. R13-SEAM-STEP-PASS has no branch yet: section 7
-says what to re-read. `spike/` holds the prototype, its probes and their output; it never merges. Carries: none. `(..)`: still running.
+says what to re-read. `spike/` holds the prototype, its probes and their output; it never merges. Carries: none.
 Findings: #5164 (D17-s1-01), #5170 (D8-s1-03). Both reproduce on the base. Today the option reaches the learners' freeze and the drawing of the system alone: planner, arbiter and comparison never read it.
 
 ## 1. Who owns which fact
@@ -42,9 +42,10 @@ sequenceDiagram
   pump_arbiter->>coordinator: arbiter_inputs, with the same answer
 ```
 
-Rules added, each with its general reason. **The need is the minimum at every hour**, not the lower one between use windows: the plan then has until the next window to heat in
-cheap hours. **Proof above the minimum**: a source whose thermostat starts below the minimum cannot hold it, so a rise from there proves nothing. **3 K**: over a probe's settling after
-a draw, under a thermostat's band. Ablations: section 4, second table.
+Rules added, each with its general reason and its ablation (sources weak, out, back and low of section 4). **The need is the minimum at every hour**: the simpler rule, and the plan then has
+until the next use window to heat in cheap hours; asked only inside the windows, the shortfall is the same and low takes 0.04 kWh a day more. **Proof above the minimum**: a source whose
+thermostat starts below the minimum cannot hold it, so a rise from there proves nothing; without it low goes from 1.18 to 2.11 K h. **3 K**: over a probe's settling after a draw, under a
+thermostat's band; 1.5 and 6 K give the same shortfall.
 
 Invariants: with the option off, or any No, solve, rows and payload are today's bits (the two new keys aside); no setting, service or store key changes; the season switch alone plans and writes nothing.
 
@@ -60,7 +61,7 @@ what-if); the no-use literal in `away.py`, now one constant beside `store_short_
 | #5164, pump's hot water a day at tank 45, 50, 54 C, kWh | 5.21, 4.64, 4.10 | 0, 0, 0 |
 | same, tank 41 C (the finding's main arm) and 35 C | 5.58, 6.16 | 5.58, 6.16 |
 | same, option off; source unavailable | 5.58; 5.52 | 5.58; 5.52 |
-| #5170, wood layouts that read "none" with both probes at 24 C | (..) | (..) |
+| #5170, one house: wood layouts of four that read "none" with both probes at 24 C | 3 | 0 |
 
 The finding's main arm holds the tank at 41 C, under its 45 C minimum, so it stays the pump's by the brief; the harness's own arms above the minimum are the ones that move.
 
@@ -78,8 +79,8 @@ Driven tank (`spike/handback.py`), 48 h, figures per day. Thermostat 50 to 60 C,
 - **The real coordinator** (`spike/track.py`), half-hour cycles, tank 52, 47, 44 C: 0, 0, 5.59 kWh planned (today 4.35, 5.22, 5.59), then today's plan and comparison to the digit until the tank, cooled to 50, reads 54 with no charge: 0 again.
 - **A due cycle and a pinned hour** (`spike/due.py`), tank 50 C: held, the plan is the cycle alone, 1.14 kWh in the first two steps, tank 60 C; an hour pinned on by hand, 0.36 kWh in that hour; neither, 0 kWh.
 - **Idle step** (`spike/idle.py`), tank 52 C held, three modes with and without a supply switch: today the full 55 C in four of six, all three without the switch; now the 30 C gate in six. Option off or source unavailable: same rows.
-- **24 kinds of house** (`spike/kinds.py`, digest of the whole payload): 11 that answer No (option off, no second source, season switch off or unavailable, no tank sensor, tank at 44 C, both combi layouts, no valve, two tanks, no hot water) are the same at both ends. 10 that answer Yes (one and two zones, no season switch, no cost, no room sensor, a mode select, tank at 45.5 C, Comfort, Economy, Off) plan 0 kWh, with the comparison of a house without hot water. In Off only the published plan moves, not what the pump is written.
-- **Score**: dS 0.0000, no row rises; every row of `tests/structure.py` is within its budget. The first shape was not: three functions handed the coordinator raised `coord_footprint` from 2076 to 2099, and a forecast that took the reading instead of the record put the class two lines over its budget.
+- **24 kinds of house** (`spike/kinds.py`, digest of the whole payload). 11 that answer No are the same at both ends: option off, no second source, season switch off or unavailable, no tank sensor, tank at 44 C, both combi layouts, no valve, two tanks, no hot water. 10 that answer Yes plan 0 kWh, with the comparison of a house without hot water: one and two zones, no season switch, no cost, no room sensor, a mode select, tank at 45.5 C, Comfort, Economy, Off (there only the published plan moves, not what the pump is written).
+- **Score** dS 0.0000, no row rises; every row of `tests/structure.py` is within its budget. The first shape was not: three functions handed the coordinator raised `coord_footprint` from 2076 to 2099, and a forecast that took the reading instead of the record put the class two lines over.
 
 ## 5. Refused
 

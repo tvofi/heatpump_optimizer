@@ -1,0 +1,6 @@
+{"kind": "option off", "dhw": 4.534, "cost": 33.942, "ref": 29.538, "why": "not_asked", "digest": "a1769ed382425aa9", "size": 47097}
+{"kind": "no cost given", "dhw": 0.0, "cost": 15.065, "ref": 24.927, "why": "None", "digest": "5302d90a0c75fe30", "size": 37480}
+{"kind": "season switch off", "dhw": 4.49, "cost": 18.857, "ref": 29.057, "why": "off", "digest": "c7e4fff6584625ed", "size": 42616}
+{"kind": "season switch unavailable", "dhw": 4.507, "cost": 19.31, "ref": 29.538, "why": "unknown", "digest": "6ed008238d4670e2", "size": 42483}
+{"kind": "one zone", "dhw": 0.0, "cost": 29.992, "ref": 24.927, "why": "None", "digest": "e1c4f3843378866d", "size": 44011}
+{"kind": "no second source", "dhw": 4.49, "cost": 18.857, "ref": 29.057, "why": "not_asked", "digest": "695085c7684ebf79", "size": 40033}
