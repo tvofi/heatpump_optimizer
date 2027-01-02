@@ -365,7 +365,6 @@ class BoostState:
             self.held_off.pop(wish.target, None)
         if wish.row.lies_on == wishes.ON_ACTION and wish.target == CHANNEL_SPACE:
             self.settle(end, self.space_since if wish.kind == wishes.BOOST else wish.start)
-            self.space_since = None
 
     def set(
         self,
