@@ -19921,7 +19921,7 @@ def _r13_one_engine_pins() -> dict[str, bool]:
             lost.append("")
         except ValueError as refused:
             lost.append(str(refused))
-    off = lp.learner_progress(lp.LearnerInputs(False, 3, None, None, None, None), ("no_sensor:b", None))
+    off, *others = (lp.learner_progress(lp.LearnerInputs(False, 3, None, None, None, None), why) for why in (("no_sensor:b", None), ("ventilation", None), None))
     floors = kinds["radiators/floor"]
     return {
         "zone_temperatures: each kind of house's own fields, the house's one figure where a state holds too few": read == {
@@ -19960,7 +19960,8 @@ def _r13_one_engine_pins() -> dict[str, bool]:
         "reanchor_zone_losses: a zone set to lose nothing leaves the house its total": abs(zero[0] * (0.2 + 0.1 * zero[1][1]) - 0.3) < 1e-12 and zero[1][0] == 1.0,
         "reanchor_zone_losses: a ratio on a bound is kept, one past it with samples behind it is reset": edge == [frozenset()] * 2 + [frozenset({0})] * 2 + [frozenset()],
         "a stored group refuses an unknown key that holds nothing, and takes a known one": "unknown floor" in lost[0] and lost[1] == "",
-        "learner_progress: an off learner keeps the reason as its wait": (off["phase"], off["waiting_for"]) == ("off", "no_sensor:b"),
+        "learner_progress: an off learner says that its zone has no thermometer, and no freeze of another's": (
+            [(row["phase"], row["waiting_for"]) for row in (off, *others)] == [("off", "no_sensor:b"), ("off", None), ("off", None)]),
     }
 
 

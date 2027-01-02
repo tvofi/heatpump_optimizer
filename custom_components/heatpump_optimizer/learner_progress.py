@@ -201,16 +201,20 @@ def log_skip(clean: bool, what: str, why: str, *args: object) -> bool:
     return clean
 
 
+def _why_off(frozen: Freeze | None) -> str | None:
+    """What an off learner still says: that its zone has no thermometer (``zone_learning.held_back``), which no resume follows."""
+    return frozen[0] if frozen is not None and frozen[0].startswith("no_sensor:") else None
+
+
 def learner_progress(learner: LearnerInputs, frozen: Freeze | None = None) -> LearnerProgress:
     """The phase, progress, wait and (counting only) ETA of one learner.
 
     ``frozen``: the answer the learners obey, ``None`` when nothing holds
     them. Ranked above the weather wait, below off: a frozen learner takes
-    nothing whatever the weather does. An off one keeps the reason as its
-    wait, so a zone without a thermometer can say so without promising a resume.
+    nothing whatever the weather does.
     """
     if not learner.enabled:
-        return _status("off", None, frozen[0] if frozen else None, None, learner.samples, None)
+        return _status("off", None, _why_off(frozen), None, learner.samples, None)
     n = learner.samples
     # A rate of zero or below (a restore, a reset) is nothing counted.
     rate = learner.rate_per_day if (learner.rate_per_day or 0.0) > 0.0 else None
