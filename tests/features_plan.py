@@ -10989,7 +10989,7 @@ R.check("D9-s2-01: a solved payload at the default horizon is under 50,000 bytes
         len(_hp_dr.timestamps) == 96 and _pub_size < 50_000
         and {_pub_text.count(f'"{t.isoformat()}"') for t in _hp_dr.timestamps} == {1}, f"{_pub_size} bytes")
 R.check("D9-s2-01: the horizon's columns are the declared ones and each is as long as the plan",
-        set(_pub_first["horizon"]) == set(_PubHorizon.__annotations__)
+        set(_pub_first["horizon"]) == set(_PubHorizon.__annotations__) - {"zone_temps"}  # only with zone groups
         and {len(v) for v in _pub_first["horizon"].values() if isinstance(v, list)} == {3}, str(_pub_first["horizon"]))
 R.check("D9-s2-01: a plan with no hot water publishes no hot-water schedule row, and 0.0 kW in the schedule",
         (lambda d: d["dhw_schedule"] == [] and [r["dhw_power"] for r in d["schedule"]] == [0.0] * 3
@@ -14068,5 +14068,6 @@ def _cs_review(answer):
 _cs_failed = _cs_review({"error": "boom"})
 R.check("a fuse advisor what-if that fails is logged above debug with its cause", len(_cs_failed) == 1 and "boom" in _cs_failed[0], repr(_cs_failed))
 R.check("null: one that answers logs nothing above debug", _cs_review({}) == [], repr(_cs_review({})))
+
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

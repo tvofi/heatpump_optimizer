@@ -881,6 +881,8 @@ class PlanHorizon(TypedDict, total=False):
     schedule_steps: int
     #: The hybrid second source's one cost per kWh of heat, when configured and priced.
     heat_source_price: float | None
+    #: Each zone group's planned air by its id, one value per step; only with zone groups.
+    zone_temps: dict[str, list[float | None]]
 
 
 class PlanViews(TypedDict, total=False):
@@ -1160,6 +1162,29 @@ class RoomsView(TypedDict, total=False):
     rooms: Rooms
 
 
+class ZoneView(TypedDict):
+    """One zone group as the plan sensor and the card show it."""
+
+    group_id: str
+    label: str
+    temperature: float
+    #: Whether a thermometer gave ``temperature``; else it is the model's.
+    measured: bool
+    #: Minutes since that thermometer reported; None where the temperature is the model's.
+    age_minutes: float | None
+    heated: bool
+    #: The comfort target and floor the plan holds the group to now, degC.
+    target_c: float
+    min_c: float
+    emitter_kind: str
+    verdict: str | None
+    call_share: float | None
+
+
+class ZonesView(TypedDict, total=False):
+    zones: list[ZoneView]
+
+
 class MixingValveView(TypedDict, total=False):
     mixing_valve_mode: str
     valve_target_recommendation: MixingValveRecommendation
@@ -1263,6 +1288,7 @@ class Payload(
     RoomSourcesView,
     InputHealthView,
     RoomsView,
+    ZonesView,
     MixingValveView,
     AwayView,
     EnergyTotals,

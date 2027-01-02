@@ -7,6 +7,7 @@ caller names every input a view stands on.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
@@ -90,6 +91,15 @@ def dhw_confidence_band(
     return lo, hi
 
 
+def _zone_columns(result: OptimizationResult, column: Callable[[Any, int], list[Any]]) -> PlanHorizon:
+    """Each zone group's planned air by step, ``column``'s way; no key without groups."""
+    if not result.zone_temps:
+        return {}
+    return {"zone_temps": {
+        group_id: [None if v is None else round(float(v), 2) for v in column(air, 1)]
+        for group_id, air in result.zone_temps.items()}}
+
+
 def plan_horizon(
     result: OptimizationResult, *, params: ThermalParameters, dt_hours: float, dhw_accuracy: AccuracyTracker,
     source_field: SpaceForecastStep, cooling: bool,
@@ -140,6 +150,7 @@ def plan_horizon(
     }
     if "heat_source_price" in source_field:
         horizon["heat_source_price"] = source_field["heat_source_price"]
+    horizon.update(_zone_columns(result, column))
     return horizon
 
 

@@ -20,7 +20,8 @@ each panel with its own scale:
   - **DHW tank temperature** (smooth line, with the prediction's expected
     error drawn as a dashed pair around it)
   - **House temperature** (smooth line; upper/lower zones drawn as dashed
-    lines when the house is configured as two-zone)
+    lines when the house is configured as two-zone, one dashed line per zone
+    group in a house of zone groups)
 
 Every series has one clickable legend chip in the enlarged view, including the house-temperature series when it draws both zone lines. Visibility is per series, so hiding one line of a series alone is not supported. The chip's hover text names the extra traces that ride on it; the
 crosshair tooltip is where they are told apart, with a row per line. Toggling a
@@ -161,6 +162,10 @@ configured as two-zone. They are not error bars. The solid line between them is
 the whole-house temperature the optimizer plans against. Both are named in the
 series chip's hover text and each gets its own tooltip row, and the lower one
 reads *Lower floor (modelled)* when no sensor measures it.
+
+In a house of zone groups there is instead one dashed line per group, under the
+group's name, with *(modelled)* where no thermometer reads it. The tooltip lists
+up to eight of them and counts the rest.
 
 The **DHW tank temperature**'s dashed lines are the **prediction's expected
 error** — how far the tank curve has historically been out at that distance
@@ -766,6 +771,9 @@ each component is a flat card in the dashboard's own surface, border and
 radius, titled with what it is and listing its sensors. A small disc on each card's top-right corner identifies its component type. Outside air shows a thermometer, the heat pump a fanned cabinet, and the mixing valve a bowtie. Tanks show a domed cylinder (with a drop for hot water), upper floor or house a radiator, and lower floor a slatted slab. Pipes carry small connection dots at their endpoints and a chevron
 showing flow direction.
 
+A house of zone groups has one box per zone instead of the floor boxes, with its
+temperature, whether a thermometer measured it, and its target and lowest.
+
 When a hot-water coil is configured in the wood furnace tank, the wood tank's disc is a spring, and the hot water tank names one of three states. It reads *refilled through a wood tank coil* when modelled, *coil configured, not modelled* when enabled outside the two-tank layout (dimmed spring, dashed pipe), and *no hot-water coil* otherwise. The coil's pipe — mains water on its way
 into the hot water tank, not heating water — is the one pipe drawn in the
 accent colour.
@@ -1082,7 +1090,7 @@ series:                                  # optional, initial per-series visibili
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`). If set to an existing sensor that is not a space plan sensor, the card warns naming `space_entity` and falls back to discovery when available. |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`, `heat_source_price`; with zone groups also its `zones` rows and `zone_forecast` series). If set to an existing sensor that is not a space plan sensor, the card warns naming `space_entity` and falls back to discovery when available. |
 | `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). If set to an existing sensor that is not a DHW plan sensor, the card warns naming `dhw_entity` and falls back to discovery when available. |
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). If set to an existing sensor that is not a solar plan sensor, the card warns naming `solar_entity` and falls back to discovery when available. |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |

@@ -1502,6 +1502,14 @@ _PROJECTION = (
 _EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
 
 
+def _zone_attributes(plan_key: str, data: Mapping[str, Any]) -> dict[str, Any]:
+    """The zone groups' ``zones`` rows and planned ``zone_forecast``, on the space plan alone."""
+    if plan_key != "space_plan" or not (rows := data.get("zones")):
+        return {}
+    series = plan_rows.horizon_of(data).get("zone_temps")
+    return {"zones": rows, **({"zone_forecast": series} if series else {})}
+
+
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
     """Shared behaviour for the two full-horizon plan sensors.
 
@@ -1522,6 +1530,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "forecast",
             "slots",
             "setup_topology",
+            "zones", "zone_forecast",  # the zone groups' rows and series, card-only
             "manual_override",
             "dhw_windows",
             "dhw_windows_spec",
@@ -1570,6 +1579,34 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             return "heating now"
         return f"{len(slots)} slot{'s' if len(slots) != 1 else ''} planned"
 
+    def _common_attributes(self, data: Mapping[str, Any]) -> dict[str, Any]:
+        """What the plan sensor says with and without a plan."""
+        return {
+            "plan_kind": self._plan_kind,
+            # The active manual override (or None). The card reads this to show
+            # which slots are pinned and which pins safety had to release.
+            "manual_override": data.get("manual_plan"),
+            # How far ahead a hand-arranged plan may be pinned, published rather
+            # than duplicated in the card so the chart's edit ceiling and the
+            # service's expiry default cannot drift apart. If they did, the card
+            # would show slots as pinned beyond the point `channel_pins` frees
+            # them -- which is the failure this number exists to prevent.
+            "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
+            **self._house_attributes(),
+            **_quiet_windows_attributes(self.coordinator, data),  # #1910
+            **_zone_attributes(self._plan_key, data),
+            # The currency every cost figure on this device is priced in,
+            # published so the dashboard card labels its axis from the
+            # integration's own answer rather than guessing from the
+            # browser or the HA install.
+            "currency": self.coordinator.currency,
+            # What the numbers MEAN is the same before the first plan as after it.
+            "projection": _PROJECTION,
+            "horizon_hours": float(data.get("horizon_hours", 24.0)),
+            "wood_fuel": data.get("wood_fuel"),
+            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
+        }
+
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         plan = self._plan
@@ -1582,17 +1619,12 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         # advertise a hot-water schedule nobody configured (round-5 D12-01,
         # #1237).
         dhw_configured = bool((self._data()).get("dhw_enabled"))
-        # plan_kind is emitted even with no plan yet so the card can still find
-        # the entity and report *why* it is empty rather than "not found".
+        # Emitted with no plan yet too, so the card can still find the entity
+        # and report *why* it is empty rather than "not found".
         if not plan:
+            data = self._data()
             return {
-                "plan_kind": self._plan_kind,
-                "manual_override": (self._data()).get("manual_plan"),
-                # Published here too: it is a fixed property of the integration,
-                # not something derived from a plan, and the card needs it to
-                # bound editing before the first plan has arrived.
-                "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
-                **self._house_attributes(),
+                **self._common_attributes(data),
                 # Likewise the configured hot-water windows, in the spec
                 # grammar, so the schedule editor can be used before a solve
                 # -- once there is hot water to schedule (above).
@@ -1601,23 +1633,8 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                     if dhw_configured
                     else {}
                 ),
-                **_quiet_windows_attributes(self.coordinator, self._data()),  # #1910
-                # The currency every cost figure on this device is priced in,
-                # published so the dashboard card labels its axis from the
-                # integration's own answer rather than guessing from the
-                # browser or the HA install.
-                "currency": self.coordinator.currency,
-                # The projection statement rides the empty path too: the
-                # period question is about what the numbers MEAN, and it has
-                # the same answer before the first plan as after it.
-                "projection": _PROJECTION,
-                "horizon_hours": float(
-                    (self._data()).get("horizon_hours", 24.0)
-                ),
-                "wood_fuel": (self._data()).get("wood_fuel"),
                 # The card's "calculating the first plan", only while the payload carries it.
-                **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
-                **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := self._data().get(k))},
+                **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := data.get(key)) is not None},
             }
         slots = plan.get("slots", [])
         data = self._data()
@@ -1631,14 +1648,12 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "dhw_windows_resolved"
         )
         return {
-            "plan_kind": self._plan_kind,
+            **self._common_attributes(data),
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
             **(plan_breach.breach_of(data, self._plan_kind) or {}),
             "forecast": plan_rows.FORECASTS[self._plan_key](horizon),
             "slots": slots,
             "slot_count": len(slots),
-            "projection": _PROJECTION,
-            "horizon_hours": float((self._data()).get("horizon_hours", 24.0)),
             "total_energy_kwh": plan.get("total_energy_kwh", 0.0),
             "total_cost": plan.get("total_cost", 0.0), **{k: plan[k] for k in ("pv_export_price",) if k in plan},  # PV only
             "active_now": plan.get("active_now", False),
@@ -1684,21 +1699,6 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 if dhw_configured
                 else {}
             ),
-            **_quiet_windows_attributes(self.coordinator, data),  # #1910
-            # The active manual override (or None). The card reads this to show
-            # which slots are pinned and which pins safety had to release.
-            "manual_override": data.get("manual_plan"),
-            # How far ahead a hand-arranged plan may be pinned, published rather
-            # than duplicated in the card so the chart's edit ceiling and the
-            # service's expiry default cannot drift apart. If they did, the card
-            # would show slots as pinned beyond the point `channel_pins` frees
-            # them -- which is the failure this number exists to prevent.
-            "manual_plan_window_hours": MANUAL_PLAN_WINDOW_HOURS,
-            **self._house_attributes(),
-            # The currency the plan's costs are in (see the no-plan branch).
-            "currency": self.coordinator.currency,
-            "wood_fuel": data.get("wood_fuel"),
-            **{k: v for k in _EXTRA_KEYS.get(self._plan_kind, ()) if (v := data.get(k))},
         }
 
 

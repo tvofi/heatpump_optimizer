@@ -50045,6 +50045,7 @@ _egb3_resolve = {
     "state.as_dict()": ("away", "as_dict"),
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
+    'rooms.zones_published(ctx._thermal_params, ctx._current_state, away_mode.held_at(ctx._opt_config, ctx._thermal_params, self._away_state, self._floor_widening(), away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()), dt_util.now()), dt_util.now(), self._learned.group_readings, room_record.report_of(self))': ("rooms", "zones_published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     "_slab_view(ctx._thermal_params, state)": ("coordinator", "_slab_view"),
     "published_plan.unsolved_payload(self._current_action, solve_gate.gate_for(self).refused)": ("published_plan", "unsolved_payload"),

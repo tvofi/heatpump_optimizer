@@ -256,7 +256,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         ),
         vol.Optional("positions"): vol.Schema(
             {
-                vol.In(sorted(topology.POSITION_PLACES)): vol.All(
+                vol.Any(vol.In(sorted(topology.POSITION_PLACES)), vol.Match(topology.ZONE_POSITION)): vol.All(
                     [vol.Coerce(float)], vol.Length(min=2, max=2)
                 ),
             }

@@ -30,11 +30,13 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from .drift import utc_step_starts
-from .payload import Room, RoomLift, Rooms, RoomsView
+from .payload import Room, RoomLift, Rooms, RoomsView, ZoneView, ZonesView
+from .zone_groups import ZoneGroupSpec, zone_temperatures
 from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
+    from .thermal_model import ThermalParameters, ThermalState
 
 #: The longest list the options page stores: a large house's thermostats, and
 #: a bound on one cycle's reads.
@@ -57,6 +59,8 @@ class RoomReading:
     calling: bool | None = None
     hvac_mode: str | None = None
     problem: str | None = None
+    #: Minutes since the entity last reported; None where no age was read.
+    age_minutes: float | None = None
 
 
 def usable_c(reading: RoomReading) -> float | None:
@@ -129,6 +133,45 @@ def record(owner: Any, readings: Sequence[RoomReading]) -> None:
 def readings_of(owner: Any) -> tuple[RoomReading, ...]:
     """``owner``'s last readings; () before the first cycle or with no list."""
     return _READINGS.get(owner, ())
+
+
+def zones_published(
+    params: ThermalParameters, state: ThermalState, config: OptimizationConfig, now: datetime,
+    seen: Sequence[tuple[float | None, float | None]], report: dict[str, Any] | None,
+) -> ZonesView:
+    """The payload's ``zones`` rows, one per stored group; no key on a house without groups.
+
+    A zone nothing reads shows the model's temperature, ``measured`` False. The
+    ``config`` is ``away.held_at``'s, so the target and floor are the group's own
+    comfort the solve holds now. ``report`` is the room history's; a verdict it
+    has not reached is None.
+    """
+    groups: Sequence[ZoneGroupSpec] = params.zone_groups
+    if not groups:
+        return {}
+    air = zone_temperatures(params, state)[0].tolist()
+    own = zone_configs(config)
+    reports = (report or {}).get("groups", {})
+    rows: list[ZoneView] = []
+    for i, (group, limits) in enumerate(zip(groups, own)):
+        read_c, age = seen[i] if i < len(seen) else (None, None)
+        _holiday, target_c, floor_c = _comfort_at(limits, now)
+        found = reports.get(group.group_id, {})
+        share = found.get("call_share")
+        rows.append({
+            "group_id": group.group_id,
+            "label": group.label,
+            "temperature": round(float(air[i] if read_c is None else read_c), 2),
+            "measured": read_c is not None,
+            "age_minutes": None if read_c is None or age is None else round(age, 1),
+            "heated": group.emitter_share > 0.0,
+            "target_c": round(float(target_c), 2),
+            "min_c": round(float(floor_c), 2),
+            "emitter_kind": group.emitter_kind,
+            "verdict": found.get("verdict"),
+            "call_share": None if share is None else round(float(share), 3),
+        })
+    return {"zones": rows}
 
 
 def whole_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:

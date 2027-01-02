@@ -1533,7 +1533,7 @@ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
         if not ROOM_AIR_RANGE_C[0] <= value <= ROOM_AIR_RANGE_C[1]:
             value = None
             _set_problem(reading, "implausible")
-    return RoomReading(entity_id, value, target, calling, mode, reading.problem)
+    return RoomReading(entity_id, value, target, calling, mode, reading.problem, reading.age_minutes)
 
 
 def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomReading, ...]:
@@ -1541,15 +1541,22 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
 
 
-def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None) -> list[float | None]:
-    """Each zone group's own thermometer, None where it does not read or there is none.
+def read_groups(
+    reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor: InputReading,
+) -> list[tuple[float | None, float | None]]:
+    """Each zone group's own thermometer and its age in minutes; ``(None, None)`` where it does not read or there is none.
 
-    The indoor thermometer, ``indoor_c``, stands for a first group without its own.
+    The indoor thermometer, ``indoor``, stands for a first group without its own.
     """
-    return [
-        usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
-        for i, group in enumerate(groups)
-    ]
+    seen: list[tuple[float | None, float | None]] = []
+    for i, group in enumerate(groups):
+        if group.sensor_entity:
+            room = read_room(reader, group.sensor_entity)
+            value, age = usable_c(room), room.age_minutes
+        else:
+            value, age = (indoor.value, indoor.age_minutes) if not i and indoor.ok else (None, None)
+        seen.append((None, None) if value is None else (value, age))
+    return seen
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:

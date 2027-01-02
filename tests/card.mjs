@@ -19662,6 +19662,20 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   editor._render();
   check("zone groups: the layout editor draws every pipe of the layout, the unheated zone's too, so an edit still matches it",
     piped(html(editor)).filter((e, i, all) => all.indexOf(e) === i).sort().join() === byK(5).setup_topology.edges.map((e) => e.join(">")).sort().join(), piped(html(editor)).join());
+  const tall = card(byK(32), "setup"), ed = tall.layoutEditor;
+  ed.toggle(byK(32).setup_topology);
+  tall._render();
+  ed.tidy();
+  const spots = Object.values(ed.edit.positions).map((p) => p.join());
+  const lowest = Math.max(...Object.values(ed.edit.positions).map((p) => p[1]));
+  tall._render();
+  const standing = new Set(ed.boxes.map((b) => `${b.x},${b.y}`)).size;
+  check("zone groups: thirty-two boxes tidy to distinct places and are drawn there, below the old 2000 limit",
+    lowest > 2000 && new Set(spots).size === spots.length && standing === ed.boxes.length, `${lowest} ${new Set(spots).size}/${spots.length} ${standing}/${ed.boxes.length}`);
+  ed.edit.edges = ed.edit.edges.filter((e) => e[1] !== "zone_g1");
+  ed.evaluate();
+  check("zone groups: the editor's verdict names a zone as its box does, never by its id",
+    /Upper floor/.test(ed.edit.verdict) && !/zone_/.test(ed.edit.verdict), ed.edit.verdict);
   check("zone groups: a pipe's name says the group's, not its id",
     fn("edgeLabel")("buffer_tank>zone_g1", fn("withZoneGroups")(three.setup_topology, three.zones)).endsWith("→ Upper floor"));
   const bare = html(card(three, "setup", { rows: false }));
