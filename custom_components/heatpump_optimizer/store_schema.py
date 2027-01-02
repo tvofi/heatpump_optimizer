@@ -368,7 +368,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The capping samples: 0 for a bucket only a measured floor has
         # raised (#1955 fold e), which never counts towards capping.
         "capacity_envelope/*/1": _COUNT._replace(whole=_BUCKET),
-        "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
+        "solar_aperture/n": _Z, "solar_aperture/k": _Z, "solar_aperture/vy": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
         "solar_aperture_anchor": _Z._replace(whole=_RATIO, unread=(
