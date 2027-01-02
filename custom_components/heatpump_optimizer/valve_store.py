@@ -998,8 +998,7 @@ def _bent_flows(
 
 def _written_flow_cap(p: ThermalParameters) -> float:
     """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise."""
-    h = house_emitters(p)
-    has_floor = any(c.slab is not None and not d for c, d in zip(h.circuits, h.direct))
+    has_floor = any(zone.emitter_kind == "slab" and not zone.bypasses_valve for zone in p.zones)
     cap = FLOOR_FLOW_MAX_C if has_floor else RADIATOR_FLOW_MAX_C
     return min(cap, p.pump_max_outlet_c or cap)
 
