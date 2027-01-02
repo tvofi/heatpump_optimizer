@@ -6316,7 +6316,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
             steady_key=whatif.STEADY_KEY,
-        ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
+        ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None if _level_in_force(self) is None else "holding its level")
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
             self._outage_recovery_until is not None
@@ -8116,7 +8116,13 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
         (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
-    ), taken_at=dt_util.utcnow(), held_kw=pump_arbiter.state_for(coord).loop.held_kw(dt_util.now()) if base is None else None)
+    ), taken_at=dt_util.utcnow(), held_kw=_level_in_force(coord) if base is None else None)
+
+
+def _level_in_force(coord: HeatPumpOptimizerCoordinator) -> float | None:
+    """The level the plan in force was solved on, kW (``solve_record.run_level``), or ``None``: the house's own solve."""
+    level: float | None = (getattr(coord._optimization_result, "solve_band", None) or {}).get("held_kw")
+    return level
 
 
 def _optimizer_at(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> HeatPumpOptimizer:
