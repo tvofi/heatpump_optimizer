@@ -30,6 +30,7 @@ import numpy as np
 from .const import (
     CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN, finite_float,
+    stored_count,
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
@@ -342,20 +343,17 @@ def group_identifiability_report(history: room_history.History, groups: Sequence
 
 
 def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) -> dict[str, Split]:
-    """Each group's split as saved, one per group after the first; a group the store does not hold, or not readably, starts unlearned.
-
-    The count is held to what a fold could have written, as the other learners' is (D1-s2-03).
-    """
+    """Each group's split as saved, one per group after the first; a group the store does not hold, or not readably, starts unlearned."""
 
     def read(key: str) -> Mapping[str, Any]:
         held = stored.get(f"zone_loss_{key}")
         return held if isinstance(held, Mapping) else {}
 
     def split(name: str) -> Split:
-        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+        ratio, count = finite_float(ratios.get(name)), stored_count(samples.get(name, 0))
+        if ratio is None or count is None:
             return Split()
-        return Split(clipped(ratio), int(count))
+        return Split(clipped(ratio), count)
 
     ratios, samples = read("ratios"), read("samples")
     return {g.group_id: split(g.group_id) for g in groups[1:]}
