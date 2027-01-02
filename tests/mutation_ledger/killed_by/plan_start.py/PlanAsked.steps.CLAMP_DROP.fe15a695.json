@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_start.py:PlanAsked.steps CLAMP_DROP fe15a695",
+  "killed_by": "tests/help_checks.py",
+  "old": "                low = max(low, float(self.mould[i]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`low = (low)`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
