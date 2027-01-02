@@ -18,7 +18,7 @@ from harness import (
     SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
 )
-from profiles import solve_inputs  # noqa: E402
+from profiles import in_hand, solve_inputs  # noqa: E402
 
 import numpy as np
 
@@ -72139,8 +72139,6 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
         target_temp=cfg["target_temperature"],
         min_temp=cfg["min_temperature"], max_temp=cfg["max_temperature"],
     ))
-    if seed is not None:
-        opt._prev_shipped_plan = np.asarray(seed, dtype=float)
     t0 = datetime(2026, 1, 15, 0, 0)
     out, wind, rain, sun = _f21_weather("winter_cold", t0)
     state = _f21_State(
@@ -72157,6 +72155,7 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
         precipitation=rain,
         solar_radiation=sun,
         start_time=t0,
+        plan=None if seed is None else in_hand(seed, t0),
     )
     saved = _f21_optmod._COMFORT_FLOOR_L1
     if l1 is not None:
@@ -94144,13 +94143,8 @@ R.check(
 # Item D6: the previous plan handed to the next solve as a start is clipped
 # to that solve's top, so a band narrowed at the twelfth sample scores no
 # candidate step above it (null: a plan inside the band is handed unchanged).
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _CpdOpt, OptimizationConfig as _CpdOC  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalModel as _CpdTM  # noqa: E402
-_cpd_opt = _CpdOpt(_CpdTM(_CpdTP(min_electrical_power=1.0, max_electrical_power=3.0)), _CpdOC())
-_cpd_opt._prev_shipped_plan = np.array([5.0, 4.0, 2.0, 0.0])
-_cpd_warm = _cpd_opt._warm_start_starts(4)[0]
-_cpd_opt._prev_shipped_plan = np.array([3.0, 2.5, 1.0, 0.0])
-_cpd_warm_null = _cpd_opt._warm_start_starts(4)[0]
+_cpd_warm, _cpd_warm_null = (
+    in_hand(levels, datetime(2026, 1, 15)).start_for(4, 3.0)[0] for levels in ([5.0, 4.0, 2.0, 0.0], [3.0, 2.5, 1.0, 0.0]))
 R.check(
     "item D6: a warm start from a (1.0, 5.0) plan into a (1.0, 3.0) solve holds no step "
     "above 3.0; a plan inside the band is handed unchanged",

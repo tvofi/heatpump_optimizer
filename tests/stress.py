@@ -2910,7 +2910,7 @@ root, out_path, specs_path = sys.argv[1:4]
 os.chdir(root)
 for part in ("custom_components", os.path.join("tests", "hastub"), "tests"):
     sys.path.insert(0, os.path.join(root, part))
-import inspect, numpy as np, stress
+import inspect, numpy as np, profiles, stress
 from heatpump_optimizer import optimizer as _opt
 from heatpump_optimizer.thermal_model import ThermalModel
 PACKAGE = os.path.dirname(os.path.abspath(_opt.__file__))
@@ -2928,9 +2928,6 @@ for combo in specs:
     run, files = production_calls(lambda: stress.build_case(**combo), PACKAGE)
     warm_model = ThermalModel(run["params"])
     warm_opt = _opt.HeatPumpOptimizer(warm_model, run["config"])
-    warm_opt._prev_shipped_plan = np.asarray(
-        run["result"].power_schedule, dtype=float
-    ).copy()
     warm_work = stress.SolverWork()
 
     _si_params = inspect.signature(stress.solve_inputs).parameters
@@ -2949,6 +2946,10 @@ for combo in specs:
     for _opt_key in ("second_source", "source_cost"):
         if _opt_key in _si_params:
             _warm_kw[_opt_key] = run.get(_opt_key)
+    if "plan" in _si_params:
+        _warm_kw["plan"] = profiles.in_hand(run["result"].power_schedule, stress.START)
+    else:  # a tree from before the plan in hand was an input of the solve
+        warm_opt._prev_shipped_plan = np.array(run["result"].power_schedule, dtype=float)
 
     def _run_warm():
         with warm_work:

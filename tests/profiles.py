@@ -129,6 +129,20 @@ def replay_install(name="install-away.json", **over):
     return {**entry["data"], **entry["options"], **over}
 
 
+def in_hand(power, start, dt_hours=0.25, **more):
+    """The plan that runs ``power`` kW of heating per step from ``start``, as ``SolveInputs.plan`` takes it."""
+    from types import SimpleNamespace
+
+    from heatpump_optimizer.drift import utc_step_starts
+    from heatpump_optimizer.plan_in_hand import PlanInHand
+
+    power = [float(kw) for kw in power]
+    made = {"dhw_power_schedule": [], "valve_target_schedule": [], "zone_temps": {}, "upper_temp_trajectory": [],
+            "lower_temp_trajectory": [], "room_temp_trajectory": [], **more}
+    return PlanInHand.of(SimpleNamespace(
+        timestamps=utc_step_starts(start, len(power), timedelta(hours=dt_hours)), power_schedule=power, **made))
+
+
 def solve_inputs(
     *,
     initial_state,
@@ -156,6 +170,7 @@ def solve_inputs(
     room_heat_kw=None,
     second_source=None,
     source_cost=None,
+    plan=None,
 ):
     """``HeatPumpOptimizer.optimize``'s record from its pre-#1736 argument
     names, every one by keyword: a test states the inputs it varies and
@@ -165,6 +180,7 @@ def solve_inputs(
     return SolveInputs(
         state=initial_state,
         start_time=start_time,
+        plan=plan,
         forecast=ForecastSeries(
             prices=prices,
             outdoor_temps=outdoor_temps,

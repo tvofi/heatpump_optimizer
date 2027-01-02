@@ -17,6 +17,7 @@ import numpy as np
 
 from . import issued_forecasts, solve_gate, solve_lead
 from .payload import CurrentAction
+from .plan_in_hand import PlanInHand
 from .plan_step import plan_step_start
 
 if TYPE_CHECKING:
@@ -112,12 +113,9 @@ class SolvePipeline:
         if by is None:
             self.effects.overlay()
 
-    def _optimizer(self, record: SolveRecord) -> Any:
-        """The record's optimizer, warm-started from the plan in hand (#1295)."""
-        optimizer: Any = self.reads.optimizer(record)
-        if self.hub.result is not None:
-            optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
-        return optimizer
+    def _inputs(self, record: SolveRecord) -> Any:
+        """The record's inputs, with the plan in hand as it was made (#1295)."""
+        return replace(record.inputs, plan=PlanInHand.of(self.hub.result))
 
     async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
@@ -166,8 +164,8 @@ class SolvePipeline:
         record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
                                         solve_gate.expected_s(self.reads.gate()))
         self.effects.planning(record.inputs.limits)
-        optimizer = self._optimizer(record)
-        result = await self.effects.run_solver(optimizer, record.inputs)
+        optimizer = self.reads.optimizer(record)
+        result = await self.effects.run_solver(optimizer, self._inputs(record))
         # #237: the await is seconds wide, and an options save inside it unloads the entry.
         if self.reads.released():
             _LOGGER.debug("Solve finished after shutdown; discarding it")

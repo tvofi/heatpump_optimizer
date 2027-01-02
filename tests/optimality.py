@@ -22,7 +22,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from unittest import mock
 from harness import Results
-from profiles import solve_inputs  # noqa: E402
+from profiles import in_hand, solve_inputs  # noqa: E402
 from profiles import prices, weather, house, DT, N
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
@@ -513,7 +513,7 @@ def _kb_inputs(tz, pp, wp, dhw):
     return o, m, pr, ot, wi, ra, so, st
 
 
-def _kb_capture(o, pr, ot, wi, ra, so, st):
+def _kb_capture(o, pr, ot, wi, ra, so, st, plan=None):
     """One production solve; every seam call it makes is recorded, with the
     seam left intact."""
     seen = []
@@ -533,13 +533,14 @@ def _kb_capture(o, pr, ot, wi, ra, so, st):
             precipitation=ra,
             solar_radiation=so,
             start_time=_kb_start,
+            plan=plan,
         ))
     return r, seen
 
 
 # --- #1295: the caller's previous plan as a candidate ---------------------
 # The coordinator rebuilds the optimizer every cycle, so it is the seat that
-# carries the last shipped plan across one (``SolvePipeline._optimizer``), and
+# carries the last shipped plan across one (``SolvePipeline._inputs``), and
 # the next solve offers it as one extra multi-start candidate. The cell is
 # solved cold first; its own plan is then what a later cycle would hand in,
 # so the warm arm is the same solve with one candidate added and nothing else
@@ -554,9 +555,9 @@ _j15f = float(_kb15_cold.objective_value)
 
 _kb15w_o, _kb15w_m, _kb15w_pr, _kb15w_ot, _kb15w_wi, _kb15w_ra, _kb15w_so, \
     _kb15w_st = _kb_inputs(False, "winter_typical", "shoulder", True)
-_kb15w_o._prev_shipped_plan = _kb15_prev.copy()
 _kb15_warm, _kb15_warm_seen = _kb_capture(
-    _kb15w_o, _kb15w_pr, _kb15w_ot, _kb15w_wi, _kb15w_ra, _kb15w_so, _kb15w_st)
+    _kb15w_o, _kb15w_pr, _kb15w_ot, _kb15w_wi, _kb15w_ra, _kb15w_so, _kb15w_st,
+    plan=in_hand(_kb15_prev, _kb_start))
 _j15w = float(_kb15_warm.objective_value)
 
 # The candidate is prepended by the path (``h.extra_starts``), so the handed
@@ -581,7 +582,7 @@ R.check(
     _kb15_extra,
     f"cold {[len(c) for c in _kb15_cold_seen]}, "
     f"warm {[len(c) for c in _kb15_warm_seen]}, extra candidate is the "
-    f"handed plan: {_kb15_extra} -- equal counts mean ``_warm_start_starts`` "
+    f"handed plan: {_kb15_extra} -- equal counts mean the solve "
     f"offered nothing (the #1295 knob switched off); a changed tail means the "
     f"handed plan was substituted for a structural candidate instead of "
     f"added beside it",
@@ -614,7 +615,6 @@ R.check(
 # path on the same inputs.
 _kb15d_o, _kb15d_m, _kb15d_pr, _kb15d_ot, _kb15d_wi, _kb15d_ra, _kb15d_so, \
     _kb15d_st = _kb_inputs(False, "summer_negative", "shoulder", False)
-_kb15d_o._prev_shipped_plan = np.zeros(48)
 _kb15d = _kb15d_o.optimize(inputs=solve_inputs(
     initial_state=_kb15d_st,
     prices=_kb15d_pr,
@@ -623,6 +623,7 @@ _kb15d = _kb15d_o.optimize(inputs=solve_inputs(
     precipitation=_kb15d_ra,
     solar_radiation=_kb15d_so,
     start_time=_kb_start,
+    plan=in_hand(np.zeros(48), _kb_start),
 ))
 _kb15e_o, _kb15e_m, _kb15e_pr, _kb15e_ot, _kb15e_wi, _kb15e_ra, _kb15e_so, \
     _kb15e_st = _kb_inputs(False, "summer_negative", "shoulder", False)
@@ -807,7 +808,7 @@ def _cert_inputs(tz, pp, wp, *, dhw=False):
     return o, m, pr, ot, wi, ra, so, st
 
 
-def _cert_capture(o, pr, ot, wi, ra, so, st):
+def _cert_capture(o, pr, ot, wi, ra, so, st, plan=None):
     """One production solve; capture the last multi-start seam and count restarts."""
     cap = {}
     n_restart = [0]
@@ -860,6 +861,7 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
             precipitation=ra,
             solar_radiation=so,
             start_time=_kb_start,
+            plan=plan,
         ))
     cap["n_cand"] = cap["n_solved"]
     cap["n_restart"] = n_restart[0]
@@ -959,10 +961,9 @@ _warm_o, _warm_m, _warm_pr, _warm_ot, _warm_wi, _warm_ra, _warm_so, _warm_st = \
 _warm_cold_r, _warm_cold_cap = _cert_capture(
     _warm_o, _warm_pr, _warm_ot, _warm_wi, _warm_ra, _warm_so, _warm_st)
 _warm_o2, _, _, _, _, _, _, _ = _cert_inputs(False, "summer_negative", "shoulder")
-_warm_o2._prev_shipped_plan = np.asarray(
-    _warm_cold_r.power_schedule, float).copy()
 _warm_warm_r, _warm_warm_cap = _cert_capture(
-    _warm_o2, _warm_pr, _warm_ot, _warm_wi, _warm_ra, _warm_so, _warm_st)
+    _warm_o2, _warm_pr, _warm_ot, _warm_wi, _warm_ra, _warm_so, _warm_st,
+    plan=in_hand(_warm_cold_r.power_schedule, _kb_start))
 print(f" cert warm: cold {_warm_cold_cap['n_cand']}->{_warm_cold_cap['n_restart']}"
       f" refined; warm {_warm_warm_cap['n_cand']}->"
       f"{_warm_warm_cap['n_restart']} refined")

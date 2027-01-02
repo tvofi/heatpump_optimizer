@@ -2286,17 +2286,20 @@ def _crp_pin_676e8bfb():
             and _crp_fallbacks(False) == (0, 10, None))
 
 
+def _crp_plan(levels):
+    return SimpleNamespace(
+        power_schedule=levels, timestamps=[datetime(2026, 1, 15, 0, 15 * k) for k in range(len(levels))], dhw_power_schedule=[],
+        valve_target_schedule=[], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[])
+
+
 def _crp_pin_b028ad9d():
-    """A previous plan is handed to the fresh optimizer; a cold start is not."""
+    """The plan in hand goes into the next solve's inputs; without one there is none."""
+    from heatpump_optimizer.optimizer import SolveInputs
     co = _crp_mod()
-    plan = SimpleNamespace(power_schedule=[0.5, 1.5, 2.5, 0.0])
-    pipe, record = co.SolvePipeline(SimpleNamespace(optimizer=lambda r: r.optimizer()), None), SimpleNamespace(optimizer=SimpleNamespace)
-    cold = pipe._optimizer(record)
-    pipe.hub.result = plan
-    warm = pipe._optimizer(record)
-    seeded = getattr(warm, "_prev_shipped_plan", None)
-    return (seeded is not None and [float(v) for v in seeded] == [0.5, 1.5, 2.5, 0.0]
-            and not hasattr(cold, "_prev_shipped_plan"))
+    pipe, record = co.SolvePipeline(None, None), SimpleNamespace(inputs=SolveInputs(state=None, forecast=None))
+    cold = pipe._inputs(record).plan
+    pipe.hub.result = _crp_plan([0.5, 1.5, 2.5, 0.0])
+    return cold is None and [float(v) for v in pipe._inputs(record).plan.heating] == [0.5, 1.5, 2.5, 0.0]
 
 
 def _crp_manual_coord(with_override):

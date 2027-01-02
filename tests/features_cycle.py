@@ -1139,7 +1139,8 @@ R.section("R12-MOVE-M2-SOLVE-PIPELINE: the solve pipeline and its write buffer")
 import logging as _sp_log  # noqa: E402
 import os as _sp_os  # noqa: E402
 import subprocess as _sp_proc  # noqa: E402
-from dataclasses import dataclass as _sp_dataclass, replace as _sp_replace  # noqa: E402
+from dataclasses import dataclass as _sp_dataclass, field as _sp_field, replace as _sp_replace  # noqa: E402
+from heatpump_optimizer.optimizer import SolveInputs  # noqa: E402
 from unittest import mock as _sp_mock  # noqa: E402
 
 import numpy as _sp_np  # noqa: E402
@@ -1260,7 +1261,14 @@ R.check("null control: a plain solve replaces the plan and zeroes the failures",
 @_sp_dataclass
 class _SpResult:
     status: str = "optimal"
-    power_schedule: object = None
+    power_schedule: object = (1.0, 2.0)
+    timestamps: object = (_R9F13_NOW, _R9F13_NOW + timedelta(minutes=15))
+    dhw_power_schedule: object = ()
+    valve_target_schedule: object = ()
+    zone_temps: object = _sp_field(default_factory=dict)
+    upper_temp_trajectory: object = ()
+    lower_temp_trajectory: object = ()
+    room_temp_trajectory: object = ()
     solve_band: object = None
     savings_percentage: float = 0.0
     predicted_cost: float = 0.0
@@ -1283,7 +1291,7 @@ def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
     state = {"released": False, "mode": "auto", "solves": 0}
     record = SimpleNamespace(
         optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
-        inputs=SimpleNamespace(limits=SimpleNamespace(held_kw=None)), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
+        inputs=SolveInputs(state=None, forecast=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
         params=SimpleNamespace(dhw_enabled=False))
     horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
                               wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
@@ -1418,15 +1426,15 @@ R.check("a re-cut stamps and re-lays the boost; it adopts only where a plan is h
         _sp_empty == ["stamp", "overlay"] and _sp_calls == ["adopt", "stamp", "overlay"]
         and _sp_seen["action"] == {"by": "cutter"}, f"{_sp_empty} {_sp_calls} {_sp_seen.get('action')}")
 
-_sp_record = SimpleNamespace(optimizer=SimpleNamespace)
+_sp_record = SimpleNamespace(inputs=SolveInputs(state=None, forecast=None))
 _sp_p = _sp_rig()[0]
-_sp_cold = hasattr(_sp_p._optimizer(_sp_record), "_prev_shipped_plan")
+_sp_cold = _sp_p._inputs(_sp_record).plan
 _sp_p.hub.result = _SpResult(power_schedule=_sp_np.array([1.0, 2.0]))
-_sp_seed = _sp_p._optimizer(_sp_record)._prev_shipped_plan
+_sp_seed = _sp_p._inputs(_sp_record).plan.heating
 _sp_was = _sp_seed.tolist()
 _sp_seed[0] = 9.0
-R.check("warm start: a held plan seeds the optimizer with a copy; a cold one is left unset",
-        not _sp_cold and _sp_was == [1.0, 2.0] and _sp_p.hub.result.power_schedule.tolist() == [1.0, 2.0],
+R.check("warm start: a held plan goes into the solve's inputs as a copy; without one there is none",
+        _sp_cold is None and _sp_was == [1.0, 2.0] and _sp_p.hub.result.power_schedule.tolist() == [1.0, 2.0],
         f"cold set {_sp_cold}, seed {_sp_was}, plan {_sp_p.hub.result.power_schedule}")
 
 
@@ -1718,10 +1726,10 @@ def _sp_run_time_imports(source):
             for m in ([n.module] if n.module else [a.name for a in n.names])}
 
 
-_sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record", "solve_lead")}
+_sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record", "solve_lead", "plan_in_hand")}
 R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
-    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
+    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step", "plan_in_hand"}, "plan_in_hand": set(),
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
                     "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},

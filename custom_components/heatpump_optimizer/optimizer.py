@@ -78,6 +78,7 @@ from .fd_gradient import (
 )
 from .manual_plan import _pin_is_free
 from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
+from .plan_in_hand import PlanInHand
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
@@ -3110,6 +3111,7 @@ class SolveInputs:
     #: start, in the start term and in the published count alike.
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
+    plan: PlanInHand | None = None  #: the plan that runs, as it was made
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
@@ -4552,12 +4554,11 @@ class HeatPumpOptimizer:
                 inputs.instead(self, horizon, planner if dhw_enabled else None)
             return self._optimize_with_dhw(horizon, planner) if dhw_enabled else self._optimize_space_only(horizon)
 
-        # #1295: the plan the caller hands in -- the coordinator seeds it from
-        # the last shipped plan -- is one extra candidate on the FIRST solve
-        # only; ``_warm_start_starts`` says why later solves get none.
+        # #1295: the plan in hand is one extra candidate on the FIRST solve only: a later one corrects a plan
+        # the caller already changed. Scored against every structural seed, a stale plan can lose, never win.
         self._approach = inputs.approach
         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
-        result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        result = _solve(inputs.plan and inputs.plan.start_for(n_steps, self.model.params.max_electrical_power), branch=_first_solve_branches(
             self, space_pins, dhw_pins, repair_caps is not None))
 
         # A blocked channel is withheld from the release loop entirely. Its
@@ -4680,23 +4681,6 @@ class HeatPumpOptimizer:
         plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(
             power_caps_extra, limits.power_caps_reasons, limits.off_steps, self.model.params.max_electrical_power, _duty_floor(self)))
         return result
-
-    def _warm_start_starts(self, n_steps: int) -> tuple[np.ndarray, ...] | None:
-        """The caller's previous plan as one extra candidate (#1295).
-
-        ``_prev_shipped_plan``, set by ``solve_pipeline.SolvePipeline._optimizer``, on its own
-        clock and not shifted by the steps elapsed since. ``_multi_start_minimize``
-        scores it against every structural seed, so a stale plan can lose, never win.
-
-        It rides on the first solve of a call only: the later ones correct a plan
-        the caller already changed. One made for another horizon is dropped, and
-        its levels are clipped to this solve's top, which a narrowed band lowers
-        (R10-COP-GATE part D, item D6).
-        """
-        prev = getattr(self, "_prev_shipped_plan", None)
-        if prev is None or len(prev) != n_steps:
-            return None
-        return (np.clip(np.asarray(prev, dtype=float), 0.0, self.model.params.max_electrical_power),)
 
     def _stash_buffer_seed(self, initial_state: ThermalState) -> None:
         """The buffer temperature the settlement ceiling is floored at: the solve's own start."""
