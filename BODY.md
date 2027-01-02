@@ -75,7 +75,7 @@ The red history of earlier pull requests was not read here: the box's body lint 
 
 ## Forward-carry
 
-- the three signatures still over ten parameters are the step input's. Carry: R13-STEP-INPUT
+- the three signatures still over ten parameters are the step input's; this and the next go to their groups' entries in `dev/programme/rosters/wave-r13-groups.json`. Carry: R13-STEP-INPUT
 - the second continuation of a zone-group solve stays, by the plan; so do the lifted first descent and the store of COP columns, until something makes them needless at the same work. Carry: R13-SEAM-OBJECTIVE
 - the thermostat's demand, its held start (`_held_reference`) and the settlement's caps still read the configured heat from people where a learned day is known; what is left in the saving is under 0.3 in nine of ten houses. Carry: R13-SEAM-OBJECTIVE
 - a level a hair over the running threshold counts as a start and books the learned entry draw; the base does the same. Carry: R13-SEAM-OBJECTIVE

@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix done: 393ba9020ca8dbd96f0a3b5515ebd01c09629ee3
 
 Branch refs/heads/handoff-wip/r13-solve-record-d, one commit on 4e684befd1. Findings of refs/heads/probe/pre-t-review-r13-solve-record-final.
 
@@ -25,5 +25,5 @@ Cause: without a start price the score has no term for a start, and the smooth m
 - From this head: _descent_pair returns the blend without a start price (never the smooth peaks), _within_starts and its call in _commit_runs, both arguments of peak_cost_batch in _grid_terms, runs.starting_no_more and runs.held_runs. JOIN.md's other points stand unchanged. Carry: dismissed: for the chain's join
 
 ## Ran at this head
-Whole: entities.py, doc_claims.py 493, guard_pins.py, class_ratchet.py, harness_headers.py, structure.py (module_excess_loc 16385 to 16384, class_excess_loc 13705 to 13699, nothing raised). mutation_table.py --scope changed --max 0 passes, 15 new pins, none left. The rest of the scoped gate is running.
+Whole: entities.py, doc_claims.py 493, guard_pins.py, class_ratchet.py, harness_headers.py, structure.py (module_excess_loc 16385 to 16384, class_excess_loc 13705 to 13699, nothing raised). mutation_table.py --scope changed --max 0 passes, 15 new pins, none left. The scoped gate (GATE_SCOPE=auto, drift against 4989674191): 45 scripts pass, rc 0, stress.py alone on the box among them; it ran on the commit before the last pins and one needless clip in runs.held_runs went, after which the scripts named here ran again and the 72 houses gave the same figures. prepr.sh scoped, code and closure steps skipped: all but the merged tree pass.
 Changes what a home does: yes, plans under a bill on several hours without a start price. Docs: one paragraph in docs/how-it-works.md.
