@@ -58,3 +58,4 @@
 1798880496 HB alive
 1798880705 CKPT merged main f67d3584; last pins running snapshot fc8e3789bbaa
 1798880885 HB waits for done-pin5
+1798880940 HB waits for DONE
