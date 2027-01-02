@@ -11,4 +11,4 @@ Checked: both patches change no code and move no line (RESULT code_changed_files
 Finder's harness after the patch: h143 0 h145 0 h147 0 h151 0 h155 0 
 Not run: the suite. A harness's 0 was not taken as proof; each sentence was read beside its code.
 
-Left: the long sentences of env_drift (32 units) and of the files branches touch, the three places PREP.md lists under "Not written", and applying PATCH-later.diff after those branches.
+Left: the long sentences still in the free files (env_drift 31 units, nightly_status 4, lane_skip, ha_floor and layout 1 each) and all those in the files branches touch; the three places PREP.md lists under "Not written"; PATCH-later.diff, to be applied after those branches.
