@@ -14727,6 +14727,15 @@ _p4_true = _p4_vs.ValveCurveShift()
 _p4_true.observe(32.0, 45.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=60.0, now_h=0.0)
 R.check("null control: a valve that mixes under the planned curve, the tank above that curve, keeps its learnt shift",
         _p4_true.current(0.5) == -8.0, f"{_p4_true.shift_k}")
+# The tank warms from 30 to 40 under a planned curve of 41: the valve set to 32 holds the outlet, the open one lets it follow the tank.
+_p4_climb = {(set_c, e): _p4_vs.ValveCurveShift() for set_c in (32.0, 99.0) for e in (0.0, -2.0, -5.0)}
+for _k in range(11):
+    for (_set_c, _e), _sh in _p4_climb.items():
+        _sh.observe(min(30.0 + _k, _set_c) + _e, 30.0 + _k, (20.0,), 21.0, 41.0, mode="manual", max_flow_c=60.0, now_h=_k / 4)
+_p4_climbed = {k: sh.current(2.5) for k, sh in _p4_climb.items()}
+R.check("a tank that warms tells a valve set lower from an open one: the first is learnt under the planned curve, the second moves nothing",
+        _p4_climbed == {(32.0, 0.0): -9.0, (32.0, -2.0): -11.0, (32.0, -5.0): -14.0, (99.0, 0.0): 0.0, (99.0, -2.0): 0.0, (99.0, -5.0): 0.0},
+        f"{_p4_climbed}")
 
 # R2 blocker 4: observe_valve_shift checks reader.read(...).ok instead of falling back to cached state temps.
 class _P4Reader:

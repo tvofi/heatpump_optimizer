@@ -1185,6 +1185,7 @@ class ValveCurveShift:
     updated_at_h: float | None = None
     stopped_at_h: float | None = None
     warm_until_h: float | None = None
+    least_gap_k: float = math.inf  # the least the outlet has read under the tank: the most the probe can be off by
 
     def loop_ready(self, stopped: bool, now_h: float) -> bool:
         """Drop standing-loop samples and hold through post-start probe warming; True when flowing."""
@@ -1214,16 +1215,15 @@ class ValveCurveShift:
         if owner != "shift" or outlet is None or tank is None:
             return owner
         lb = outlet - curve
-        mixed = outlet <= tank - VALVE_REGULATING_MARGIN_K
-        # An open valve passes the tank's own water, which a probe that reads low shows as mixed. Under the planned curve the
-        # gap moves the curve only where that curve would itself be mixing; elsewhere a reading that repeats the shift keeps it.
-        regulating = mixed and curve <= tank - VALVE_REGULATING_MARGIN_K
+        # An open valve passes the tank's own water, and a probe that reads low shows it as mixed by the same gap at any tank
+        # temperature. So the gap proves mixing where the planned curve would itself mix, or where it has outgrown the least one seen.
+        self.least_gap_k = min(self.least_gap_k, max(0.0, tank - outlet))
+        unproven = 0.0 if curve <= tank - VALVE_REGULATING_MARGIN_K else self.least_gap_k
+        regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K - unproven
         active = self.current(now_h)
         if not regulating and lb <= 0.0:
             if active < lb:
                 self.shift_k = float(max(VALVE_SHIFT_MIN_K, lb))
-            if mixed and active < 0.0 and abs(lb - active) <= VALVE_REGULATING_MARGIN_K / 2:
-                self.updated_at_h = now_h
             return "shift"
         raw = lb if regulating else max(active, lb)
         if max_flow_c is not None and curve + raw > max_flow_c:
