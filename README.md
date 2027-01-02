@@ -627,7 +627,7 @@ group it is in.
 
 Disabled by default: Buffer Tank Temperature, Compressor Frequency
 Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power,
-Cost Power Headroom, DHW Heavy Day Demand, Heating plan, DHW Mixed Water, DHW Temperature,
+Cost Power Headroom, DHW Heavy Day Demand, Heating Plan, DHW Mixed Water, DHW Temperature,
 Floor Heating Return Temperature, Heat-Curve Displace, Heat-Curve Effective
 Displace, Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar
 Surplus Forecast, Upper Floor Temperature, Valve Target Recommendation,
@@ -681,7 +681,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Block Space Heating | switch | Holds space heating at zero for two hours |
 | External Heat Block Override | switch | Lets the plan heat while external heat is detected |
 | Heat Pump Optimizer | climate | A virtual thermostat for your comfort target |
-| Heating plan | calendar | One event for each planned space-heating or hot-water slot, to set beside your own calendars (disabled by default) |
+| Heating Plan | calendar | One event for each planned space-heating or hot-water slot, to set beside your own calendars (disabled by default) |
 
 ### Conditional hybrid entities
 
