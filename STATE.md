@@ -1,9 +1,37 @@
 # State, R13-COP-LEARNER
 
-Branch: handoff-wip/r13-cop-learner-wip (from main 4989674191b5).
+Branch: `handoff-wip/r13-cop-learner-wip` 12d788ac02de9a8ad5fbc83c53c1b62444087b76 (main 33fe6194ce merged in). Nothing is handed in: RESULT.md stays INCOMPLETE.
 
-Done: production repairs for all five findings; tests in tests/features_model.py (13 of 16 new checks red at the base, the others need symbols the base lacks or are controls); older learner checks ported to the heat-ask rule; finders' harnesses read at both ends; null control over 48 kinds of house (dev/audit/harnesses/r13_cop_learner.py --null, 0 moved but the arm the group changes); the external-heat limit measured on 144 real charges (0 false alarms, closest 0.628 of the threshold, as before); docs; structure re-recorded lower; archscore.
+## Done
 
-Next: the scoped gate's scripts on a frozen tree, pins (mutation_table --pin-killed, then --max 0), coordinator.py split into one last commit, body, prepr, handoff.
+- Repairs for all five findings (#5116, #5133, #5256, #5257, #5274), with tests (section R13-COP-LEARNER of tests/features_model.py, 38 checks, all pass at this head).
+- Live review L1 to L15 mended earlier; L16 and L17 mended at this head. `plan_echo.py` now compares the mean share where the walk ENDS with where it began (an echo below half the walk); begins anew on clean means where the share fits neither; sends a scale that meets a clamp without a clear answer back to the configured one and reads that step; leaves out a draw at the pump's maximum; widens its band by the share's own scatter; tells another hand's scale from a batch of held rows by the scale in force.
+- tests/features.py: the stale `_max_pump_rise` / `compute_cop` entry of the humidity allow-list is gone (not re-run since).
 
-Ruled out: pricing the external-heat limit at the tank's reading after the rise (a pump alone came to 0.887 of the threshold, 0.628 before); refusing a map whose warmer column is lower (a frosting band does that); refusing a bump in one column (a measured map has them).
+## Measured at this head's production code (reviewer's probes of 1a9b3c8301, real coordinator)
+
+- random_homes.py 0 160: mean error main / now: power-led without hot water 0.291 / 0.044, hot water at its own power 0.330 / 0.035, both power-led 0.384 / 0.098. All heat-led and cycling kinds as main or better, no home worse than main by more than 0.02.
+- learner_loop.py step 0.74:1.15, 0.7:1.1, 1.35:0.75: 1.150, 1.100, 0.750. learner_loop.py maximum 0.7 0.8 60 2: as main (last run one cut earlier).
+- p24_summer_after_a_winter.py own 0.6 0.9 0.02 4: the summer stands at 1.00 about half the time, main stays at 1.60; the winter after it is at 0.90 in all four.
+
+## Not run at this head
+
+The scoped gate, mutants, pins, null control, the 33 scenarios, p20 to p23, cop_walk.py, closures, structure, typing ruler, doc_claims, archscore. Figures of an earlier cut are not to be quoted.
+
+## Next, in order
+
+1. Homes 160 to 480 on both trees: `PYTHONPATH=custom_components:tests:tests/hastub python3 probes/random_homes.py 160 480 <out> real`, then `cmp_random_homes.py`. Case 284 (cycling, true 1.3, scatter 30 %, flat asks) is the one to look at: an echo is found at row 225 at a scale of 1.38, the configured scale comes back, and the ask window then admits no further row, so it stays near 1.0. A wrong finding has to be taken back there, or not be made.
+2. Reviewer's other probes, then `tests/structure.py`, typing ruler, `tests/doc_claims.py`, `tests/closure.py no-copies`, and the scoped gate on a frozen tree.
+3. Mutants, then pins: `tests/mutation_table.py --scope changed --pin-killed --scripts tests/features_model.py`, triage equivalents, `--max 0`.
+4. Null control on both trees: `dev/audit/harnesses/r13_cop_learner.py --null OUT`, then `--compare`. Archscore before and after.
+5. Rebuild the history so that coordinator.py is one last commit; push to `handoff-wip/r13-cop-learner`; body, prepr with the code steps skipped, RESULT.md.
+
+## Ruled out
+
+- An experiment on the scale for every power-led pump (L1 to L5, L8 to L10): withdrawn for the passive watch.
+- Judging by the extremes of the share over the walk (L16). Twelve rows for the step test: runs of one kind fill them.
+- A band of three standard errors of the difference of two means: two scattering heat-led homes come back later (+0.02).
+- Pricing the external-heat limit at the tank's reading after the rise (0.887 of the threshold by the pump alone, 0.628 at the water the rise began from).
+- Refusing a map with a bump in one column: measured maps have them.
+
+Open runs: none that another seat needs.

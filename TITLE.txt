@@ -1,0 +1,1 @@
+fix: a pump that only repeats the plan teaches no efficiency, and heat is priced at the store it enters (#5133 #5256 #5257 #5116 #5274)
