@@ -23,3 +23,8 @@ Ruled out
 ## 01:49Z
 - Work in progress is handoff-wip/r13-sysid-one-fit at 0042f862. Open: live review note 5 (rain priced at nothing above 2 mm/h; a windy night must wait, not abort). Fixing now, failing checks first.
 - Then: gate (`GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=<merge-base> ./tests/run.sh`), `mutation_table.py --scope changed --pin-killed`, `--max 0`, archscore, BODY/RESULT, `Fix done:`.
+
+## 07:50Z
+- Head a07f650a2cf5a2355c7736de62bbbfa74754a383 on handoff-wip/r13-sysid-one-fit (pushed). features.py (6417), features_model (1240), structure, no-copies, comment ratchet, doc_claims pass on it or its last edits.
+- entities.py: one red (replay sysid night windy) fixed in tests/replay.py; not rerun alone, the gate covers it.
+- Running: the scoped gate. Then: mutation pins (`--scripts` without features.py first: features.py exceeds the pool bound and makes the run INCONCLUSIVE), archscore, BODY figures, `Fix done:`.
