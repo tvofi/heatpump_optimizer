@@ -15,7 +15,7 @@ Group R13-QUICK-SOLVE, `design.md` on design/r13-quick-solve. Numbers in bracket
 10. **Roster carries missing** [17]: the same house with six and with 24 hours side by side; per kind which part of the whole solve takes the time; structure budgets and architecture score.
 
 ## Notes for the fixer
-The null control "within 0.1 of its score" fails already (0.14, to the better) [28]. The first sign was tried on the rooms' heating only, and is written as all electricity [29]. Say what fills the end of a cut plan and how old a plan in hand may be [30]. Order without R13-SEAM-SOLVE-RECORD [18]. The whole solve after a quick one should go on from its answer [20]. `SolveInputs.plan` lists the hot water nobody reads and leaves out what the valve rule reads [7].
+The null control "within 0.1 of its score" fails already (0.14, to the better) [28]. The first sign was tried on the rooms' heating only, and is written as all electricity [29]. Say what fills the end of a cut plan and how old a plan in hand may be [30]. Order without R13-SEAM-SOLVE-RECORD [18]. The whole solve after a quick one should go on from its answer [20]. `SolveInputs.plan` lists the hot water nobody reads and leaves out what the valve rule reads [7]. #5438's repair is shown in one house, with a slightly worse score; it does not run in four light houses with the pump capped at 60 % [33].
 
 ## Followed and found right
 - The rows give the note's numbers back: 77 asks, 44 held back, the 2.7, the nine kinds above 60 s, 9.9 s at most without a small tank.
@@ -25,3 +25,4 @@ The null control "within 0.1 of its score" fails already (0.14, to the better) [
 
 ## Unread
 The finders' harnesses; R13-SEAM-SPEED's build after 9a5637f84f; the room ceilings' extra solves in their own design; the cap repair of #5438 outside its one house.
+Left: read the next head against the points above, only what changed; no security or privacy matter was met.
