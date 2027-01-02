@@ -588,6 +588,8 @@ COST_DETECTION = 2.0
 #: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
 #: ``loop_cpu_ratio`` stays 0.2275. Job 146685971237's draw, before this
 #: cut's ``from``, projects to 798.6: inside that span, so the same two.
+#: Owner ``cpu_ratio`` again, for 7ae406a3cd, the fifth owner cut: sqrt(2) x the
+#: projected draws' geometric midpoint is 461.8 (floor 230.9).
 #: Both ``loop_cpu_ratio`` budgets re-derived by the same rule for the loop
 #: thread's creep the cuts ``LOOP_CREEP_STEPS`` declare, measured with
 #: ``entity._finite``'s exact-type fast path applied: synthetic 0.1527 ->
@@ -604,7 +606,7 @@ COST_DETECTION = 2.0
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"cpu_ratio": 2.7082, "peak_kib": 2686.0,
                                 "loop_cpu_ratio": 0.1838},
-    "install-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0},
+    "install-away.json": {"cpu_ratio": 461.755, "peak_kib": 3740.0},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -807,6 +809,15 @@ COST_CUTS: tuple[dict, ...] = (
                   "and scipy. Replaying 25c46e76e2..8cdb5dd5b9 under one venv "
                   "kept cycle_ms at 135.9-137.7 ms, ruling out #3050, #3145 and "
                   "#3078; 17bb738485 cut it to 125.5 ms"},
+    {"commit": "7ae406a3cd", "fixture": "install-away.json", "metric": "cpu_ratio",
+      "from": "2027-01-02T15:00:00Z", "factor": 0.4337,
+      # After every draw of COST_DRAWS, as b392e366cd's: no CI draw carries
+      # the commit before its pull request merges. One Linux box's factor:
+      # the head's clean draws' midpoint (363.6) over main 307d9a2dff98's (838.3).
+      "evidence": "the n-zone step loop advances every zone at once, a house whose "
+                  "flow rule holds over a span is walked in one call, and the starts "
+                  "of a solve descend side by side, their gradient batches evaluated "
+                  "as one. A code cost, not a runner's: the box bounds it as CI would"},
 )
 #: The loop thread's creep as declared cuts (R11-HOTFIX-REPLAY-CYCLE-COST),
 #: from 6715d97332, where the flat synthetic ``loop_cpu_ratio`` was recorded,
