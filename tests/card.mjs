@@ -7338,6 +7338,9 @@ function ctxL(card, key) {
       /class="nl nl-status"/.test(r[2] || "") && /23\.0 h/.test(r[2] || "") &&
       !/nl-cost/.test(r[2] || ""), r[2]);
 
+    const off = rows(dump(withNarr({ items: [{ reason: "block", kwh: 0, sek: 0, hours: 6 }], lines: ["no hot water for 6.0 h"] })));
+    check("narrative: any reason without energy shows its hours, not 0.0 kWh", /6\.0 h/.test(off[0] || "") && !/nl-cost/.test(off[0] || ""), off[0]);
+
     // A reason the card has no label for shows the sensor's own sentence in
     // that row (R9-UX-1's every-line rule), still inside the panel.
     const unk = [{ reason: "future_reason", kwh: 2, sek: 1, hours: 1 }, items[0]];
@@ -16045,8 +16048,11 @@ check("without an indoor reading the corner now label is absent",
     (shut.match(/<div class="headline">[\s\S]{0,1500}/) || [""])[0]);
   check("collapse: a folded section renders no body",
     !/class="hl-narrative"/.test(shut) && !/data-block="why-now"/.test(shut));
-  check("collapse: the narrative summary is the rows' kWh and cost total, visible while folded",
-    /data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">5\.3 kWh · 1\.66\sSEK in total</.test(shut), shut.slice(0, 0));
+  // The sensor leaves out a reason that draws next to nothing and rounds each row, so its rows add up to less than the plan.
+  const of = (key) => (shut.match(new RegExp(`data-tile="${key}"[\\s\\S]*?tile-n">([^<]*)`)) || [])[1];
+  const total = (shut.match(/data-fold="narrative"[^>]*>[\s\S]*?hl-fold-sum">([^<]*)</) || [])[1] || "";
+  check("collapse: the folded plan by reason totals the plan as the tiles above it do, not as its rows add up",
+    !!of("energy") && total.replace(/\s/g, " ") === `${of("energy")} kWh · ${of("cost")} SEK in total`, `${total} | ${of("energy")} ${of("cost")}`);
   check("collapse: the why-now summary is the running circuit's reason, visible while folded",
     shut.includes(`hl-fold-sum">${fn("STRINGS.en")["reasons.cheap_price"]}<`));
   let stopped = 0, cardOpened = false;

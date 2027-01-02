@@ -287,8 +287,7 @@ function gridStates(plan) {
     // The headline's two folds OPEN, so the rules colouring their bodies are
     // measured (R10-CARD-COLLAPSE); folded, every other cell shows the headers.
     S("folds_open", { states: { ...planStates(plan), ...statStates(),
-      "sensor.heat_pump_optimizer_plan_narrative": { state: "cheap_price", attributes: { language: "en",
-        items: NARRATIVE_ITEMS, lines: NARRATIVE_ITEMS.map((it) => `${it.reason} line`) } } },
+      "sensor.heat_pump_optimizer_plan_narrative": narrativeState(plan) },
       steps: [["fold", "narrative"], ["fold", "whynow"]] }),
     S("tooltip_hover", { states: planStates(plan), steps: [["cardClick"], ["hover", 5]] }),
     S("override_active", { states: override(), config: wi, steps: [["open"]] }),
@@ -386,15 +385,9 @@ function gridStates(plan) {
   ];
 }
 
-/** The structured items behind the fixture's five narrative lines (R9-UX-8),
- * as narrative.build orders them: by spend, then the idle hours. */
-const NARRATIVE_ITEMS = [
-  { reason: "cheap_price", kwh: 28.6, sek: 17.76, hours: 8 },
-  { reason: "terminal_value", kwh: 6.0, sek: 4.68, hours: 3 },
-  { reason: "dhw_window", kwh: 2.5, sek: 4.32, hours: 1 },
-  { reason: "dhw_preheat", kwh: 4.0, sek: 3.88, hours: 2 },
-  { reason: "idle", kwh: 0, sek: 0, hours: 19.5 },
-];
+/** The narrative sensor's state for the payload's own plan (`plan_view.py`), or its first `n` rows of it. */
+const narrativeState = ({ narrative: { items, lines, language } }, n) => ({ state: items[0].reason,
+  attributes: { items: items.slice(0, n), lines: lines.slice(0, n), language } });
 
 /** The fixture behind the page screenshots: the plan, the headline and
  * indoor sensors, the setup topology, an advisor ranking and two months of
@@ -432,16 +425,7 @@ function pageStates(plan) {
       price_tiles: {
         target_minus_1: { overrides: { target_temp: 20 }, monthly_cost_delta: -90 },
         target_plus_1: { overrides: { target_temp: 22 }, monthly_cost_delta: 95 } } } },
-    // R9-UX-1: every line the headline shows. These are narrative.render's
-    // English lines for plan_view.py's plan (narrative.build over the two
-    // published forecasts, 15-minute steps, SEK), so the page shows what an
-    // install with this plan would read.
-    "sensor.heat_pump_optimizer_plan_narrative": { state: "cheap_price", attributes: {
-      lines: ["28.6 kWh in the cheapest hours for 17.76 SEK",
-        "leaving the house warm past the horizon: 6.0 kWh (4.68 SEK)",
-        "hot water needed now: 2.5 kWh (4.32 SEK)",
-        "charging the tank while electricity is cheap: 4.0 kWh (3.88 SEK)",
-        "idle for 19.5 h"], language: "en", items: NARRATIVE_ITEMS } },
+    "sensor.heat_pump_optimizer_plan_narrative": narrativeState(plan),
     "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1", attributes: { unit_of_measurement: "SEK", savings_months: [
       { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, estimated: true },
       { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: -12, savings_pct: -1.7 }] } },
@@ -1031,9 +1015,7 @@ async function themeMismatch({ browser, check, plan }) {
 async function cardCollapse({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const st = pageStates(plan);
-  st["sensor.heat_pump_optimizer_plan_narrative"] = { state: "cheap_price",
-    attributes: { language: "en", items: NARRATIVE_ITEMS.slice(0, 3),
-      lines: NARRATIVE_ITEMS.slice(0, 3).map((it) => `${it.reason} line`) } };
+  st["sensor.heat_pump_optimizer_plan_narrative"] = narrativeState(plan, 3);
   const spaceId = Object.keys(st).find((k) => st[k].attributes && st[k].attributes.plan_kind === "space");
   st[spaceId] = { ...st[spaceId], attributes: { ...st[spaceId].attributes, why_now: {
     t: plan.space_plan.forecast[0].t, channels: [{ channel: "space", reason: "cheap_price", drivers: [
@@ -1322,7 +1304,9 @@ async function blockerHide({ browser, check, plan }) {
 async function narrativeLayout({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const st = pageStates(plan);
-  const items = [...NARRATIVE_ITEMS.slice(0, 4),
+  const items = [{ reason: "cheap_price", kwh: 28.6, sek: 17.76, hours: 8 },
+    { reason: "terminal_value", kwh: 6.0, sek: 4.68, hours: 3 }, { reason: "dhw_window", kwh: 2.5, sek: 4.32, hours: 1 },
+    { reason: "dhw_preheat", kwh: 4.0, sek: 3.88, hours: 2 },
     { reason: "pump_mode", kwh: 0, sek: 0, hours: 6 },
     { reason: "future_reason", kwh: 1.25, sek: 1000.5, hours: 1 }];
   const lines = ["28.6 kWh in the cheapest hours for 17.76 SEK",

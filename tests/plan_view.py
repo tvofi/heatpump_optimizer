@@ -1,4 +1,4 @@
-import os, sys, json
+import os, sys, json, types
 sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 import numpy as np
@@ -71,6 +71,11 @@ for key in ("space_plan","dhw_plan"):
     if v["slots"]:
         print("  first slot:", json.dumps(v["slots"][0]))
         print("  last slot :", json.dumps(v["slots"][-1]))
+
+# What the narrative sensor publishes beside this plan: the coordinator's own text and items.
+views["narrative"] = Coord._narrative_view(types.SimpleNamespace(
+    _optimization_result=r, _opt_config=oc, currency="SEK",
+    hass=types.SimpleNamespace(config=types.SimpleNamespace(language="en"))))
 
 # ---- a solar day (#4707) ----------------------------------------------------
 # The same house with surplus at noon and a low export compensation, published

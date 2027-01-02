@@ -205,8 +205,9 @@ Under the stat tiles sits a second row of tiles: **projected savings** for the c
 - **Plan by reason** lists every line of the **plan narrative**: the energy
   and money spent for each reason, ordered by spend, then the hours the plan
   leaves idle. The lines are the narrative sensor's own, already in Home
-  Assistant's language. Folded, its header shows the total kWh and cost of
-  those rows, or the first line when the sensor publishes no figures to add.
+  Assistant's language. Folded, its header shows the whole plan's kWh and cost,
+  the same as the tiles above, or the first line when the sensor publishes no
+  figures. A reason that draws next to nothing has no line of its own.
 - **Why now** says why the heat pump heats now, for example *Heating now so
   the upper floor stays above 18 °C at 15:00 tomorrow*, and lists what the
   plan would lose or save without the run going on. Folded, its header shows

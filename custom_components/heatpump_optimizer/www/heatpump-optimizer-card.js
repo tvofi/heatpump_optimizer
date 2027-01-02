@@ -9772,6 +9772,12 @@ function cardStyleBlock(darkMode) {
         color: var(--hpo-text, #212121);
       }
       .viewctl button:disabled { opacity: 0.4; cursor: default; }
+      /* Drawn, not typed: no font is asked for an arrow it may lack. Not an svg, which the chart's readers would count. */
+      .vc-undo {
+        display: block; width: 16px; height: 16px; margin: auto; background: currentColor; forced-color-adjust: none;
+        --draw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 3.5v4.5H9M5 8a6 6 0 1 1-1 4.5'/%3E%3C/svg%3E");
+        -webkit-mask: var(--draw) center / contain no-repeat; mask: var(--draw) center / contain no-repeat;
+      }
       /* Their own row, above a drawing too small to hold them clear of the
          "now" label (controlsNeedRow). Out of hover's reach, so always shown. */
       .viewctl.row {
@@ -12714,7 +12720,7 @@ class ViewWindow {
       <div class="viewctl${ownRow ? " row" : ""}">
         <button type="button" class="vc-out"${nameAttrs("plan.zoom_out")}>&minus;</button>
         <button type="button" class="vc-in"${nameAttrs("plan.zoom_in")}>+</button>
-        <button type="button" class="vc-reset"${nameAttrs("plan.show_whole_plan")}${zoomed ? "" : " disabled"}>&#8634;</button>
+        <button type="button" class="vc-reset"${nameAttrs("plan.show_whole_plan")}${zoomed ? "" : " disabled"}><span class="vc-undo"></span></button>
       </div>`;
   }
 
@@ -14985,18 +14991,17 @@ function narrativeParts(plan, narrative, lines) {
   const paired = Array.isArray(items) && items.length === lines.length;
   const unit = savingsUnit(plan, "_plan_predicted_savings");
   const num = (v, d) => (Number.isFinite(Number(v)) ? fmtNum(Number(v), d) : null);
-  const totals = paired && items.every((it) => it && num(it.kwh, 1) !== null && num(it.sek, 2) !== null)
-    ? items.reduce((t, it) => ({ kwh: t.kwh + Number(it.kwh), sek: t.sek + Number(it.sek) }), { kwh: 0, sek: 0 })
-    : null;
-  const summary = totals
-    ? L("fold.narrative_total", { kwh: fmtNum(totals.kwh, 1), cost: fmtMoney(totals.sek, unit) })
+  // The plan's own total, as the tiles show it: the rows leave out a reason that draws next to nothing.
+  const kwh = planTotal(plan, "total_energy_kwh"), cost = planTotal(plan, "total_cost");
+  const summary = paired && kwh !== null && cost !== null
+    ? L("fold.narrative_total", { kwh: fmtNum(kwh, 1), cost: fmtMoney(cost, plan.currency()) })
     : lines[0] || "";
   const rows = lines
     .map((line, i) => {
       const it = paired && items[i] ? items[i] : {};
       const key = REASON_LABELS[it.reason];
       const kwh = num(it.kwh, 1), sek = num(it.sek, 2), h = num(it.hours, 1);
-      const zero = it.reason === "idle" || it.reason === "pump_mode";
+      const zero = Number(it.kwh) === 0;
       if (!key || (zero ? h === null : kwh === null || sek === null)) {
         return `<li class="nl"><span class="nl-text">${esc(line)}</span></li>`;
       }
