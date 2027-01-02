@@ -145,3 +145,4 @@
 1798863401 CKPT new head 0ab745bec33c; 7638c5c400 is superseded (its stress was red: the lifted first descent and the COP store are back); own scoped gate runs at the new head snapshot a1537c2f91de
 1798863420 HB waits for done-gate2
 1798863692 HB waits for done-gate2
+1798863964 HB waits for done-gate2
