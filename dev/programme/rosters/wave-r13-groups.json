@@ -7470,7 +7470,10 @@
    "lane": "CORE",
    "kind": "defect",
    "class": "production",
-   "fixes": [],
+   "fixes": [
+    5805,
+    5806
+   ],
    "source": "audit",
    "merged": {},
    "fixture": false,
@@ -7511,7 +7514,9 @@
     5195,
     5213,
     5237,
-    5273
+    5273,
+    5805,
+    5806
    ],
    "findings": [
     "D1-s3-03",
@@ -8035,7 +8040,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design round 2 frozen at 1bbc86ef015c, in design review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-FIX-BLOCK-FLOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8433,7 +8438,9 @@
    "lane": "CORE",
    "kind": "defect",
    "class": "production",
-   "fixes": [],
+   "fixes": [
+    5809
+   ],
    "source": "audit",
    "merged": {},
    "fixture": false,
@@ -8475,7 +8482,8 @@
     5373,
     5374,
     5375,
-    5412
+    5412,
+    5809
    ],
    "findings": [
     "D12-s3-01",
@@ -9135,7 +9143,9 @@
    "lane": "CORE",
    "kind": "defect",
    "class": "production",
-   "fixes": [],
+   "fixes": [
+    5808
+   ],
    "source": "audit",
    "merged": {},
    "fixture": false,
@@ -9183,7 +9193,8 @@
     5315,
     5364,
     5404,
-    5469
+    5469,
+    5808
    ],
    "findings": [
     "D1-s2-02",
@@ -12457,8 +12468,12 @@
   {
    "kind": "defect",
    "class": "production",
-   "fixes": [],
-   "issues": [],
+   "fixes": [
+    5807
+   ],
+   "issues": [
+    5807
+   ],
    "merged": {},
    "fixture": false,
    "owner_gate": null,
@@ -12504,8 +12519,12 @@
   {
    "kind": "defect",
    "class": "production",
-   "fixes": [],
-   "issues": [],
+   "fixes": [
+    5801
+   ],
+   "issues": [
+    5801
+   ],
    "merged": {},
    "fixture": false,
    "owner_gate": null,
@@ -12541,7 +12560,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "request-changes at 38aef962d3ec; the builder repairs; planned for v12.0.1",
+    "next_step": "approved at 0729969f69a3; joined with the frost leg on handoff-wip/r13-release-2",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-NZONE-ACTUATION, R13-SAVING-HOUSE): a verified released fault that no group names",
     "pr": null
    }
@@ -12549,8 +12568,12 @@
   {
    "kind": "defect",
    "class": "production",
-   "fixes": [],
-   "issues": [],
+   "fixes": [
+    5802
+   ],
+   "issues": [
+    5802
+   ],
    "merged": {},
    "fixture": false,
    "owner_gate": null,
@@ -12586,7 +12609,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "frozen at 2e0763edce2c, in review; planned for v12.0.1",
+    "next_step": "approved at 91bbeafe6a44; joined with the hung cycle on handoff-wip/r13-release-2",
     "note": "prepared from the night findings of 2 January",
     "pr": null
    }
@@ -12594,8 +12617,12 @@
   {
    "kind": "defect",
    "class": "production",
-   "fixes": [],
-   "issues": [],
+   "fixes": [
+    5803
+   ],
+   "issues": [
+    5803
+   ],
    "merged": {},
    "fixture": false,
    "owner_gate": null,
@@ -12639,8 +12666,12 @@
   {
    "kind": "defect",
    "class": "production",
-   "fixes": [],
-   "issues": [],
+   "fixes": [
+    5804
+   ],
+   "issues": [
+    5804
+   ],
    "merged": {},
    "fixture": false,
    "owner_gate": null,
