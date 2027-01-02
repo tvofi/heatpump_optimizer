@@ -4,158 +4,17 @@
   "exposure": "Preserved prior s1-twin findings D3-s1-71..75 and non-findings from ref 59dd67ffab plus prior measured m2_fork/m2_results rows from 43bc75f757 (deduplicated strictly by normalized site_id + verified anchor, 0 mismatches). No earlier rounds beyond the seat handoff read.",
   "coverage": [
     {
-      "step": "D3.M1",
-      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
-      "universe": 3270,
-      "examined": 3270,
-      "not_reached": [],
-      "redispatched": [
-        {
-          "item": "C24",
-          "state": "not_reached"
-        }
-      ],
-      "evidence": "Re-executed d3_m1_census.py cleanly (rc=0, thread_factor=1.0000, load1=11.17, swapins=0): total_all=13417 total_s1=3270 killed=3053 triaged=184 debt_s1=33 unrecorded=0 non_behavioral_killed_by=130 (typing_ruler=102, structure=22, harness_headers=6)."
-    },
-    {
       "step": "D3.M2",
-      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
-      "universe": 3270,
-      "examined": 1525,
+      "universe": 5658,
+      "examined": 2633,
       "not_reached": [
-        "custom_components/heatpump_optimizer/batchmath.py: 6 of 15 site(s) undecided",
-        "custom_components/heatpump_optimizer/coordinator.py: 484 of 784 site(s) undecided",
-        "custom_components/heatpump_optimizer/defrost.py: 35 of 105 site(s) undecided",
-        "custom_components/heatpump_optimizer/dhw_planner.py: 136 of 210 site(s) undecided",
-        "custom_components/heatpump_optimizer/flow_lift.py: 27 of 89 site(s) undecided",
-        "custom_components/heatpump_optimizer/grid_fee.py: 15 of 69 site(s) undecided",
-        "custom_components/heatpump_optimizer/optimizer.py: 437 of 783 site(s) undecided",
-        "custom_components/heatpump_optimizer/price_model.py: 76 of 148 site(s) undecided",
-        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 site(s) undecided",
-        "custom_components/heatpump_optimizer/sysid.py: 225 of 440 site(s) undecided",
-        "custom_components/heatpump_optimizer/tariff.py: 88 of 197 site(s) undecided",
-        "custom_components/heatpump_optimizer/thermal_model.py: 213 of 427 site(s) undecided",
-        "driver tests/features.py: 836 of 1360 site(s) undecided",
-        "driver tests/guard_pins.py: 230 of 798 site(s) undecided",
-        "driver None: 191 of 217 site(s) undecided",
-        "driver tests/features_model.py: 82 of 208 site(s) undecided",
-        "driver tests/typing_ruler.py: 35 of 102 site(s) undecided",
-        "driver tests/features_actuation.py: 12 of 72 site(s) undecided",
-        "driver tests/plan_view.py: 2 of 69 site(s) undecided",
-        "driver tests/manual_plan.py: 64 of 64 site(s) undecided",
-        "driver tests/features_plan.py: 61 of 61 site(s) undecided",
-        "driver tests/env_drift.py: 29 of 50 site(s) undecided",
-        "driver tests/features_surface.py: 33 of 33 site(s) undecided",
-        "driver tests/entities.py: 29 of 29 site(s) undecided",
-        "driver tests/finite_boundary.py: 28 of 28 site(s) undecided",
-        "driver tests/solar_alignment.py: 9 of 27 site(s) undecided",
-        "driver tests/features_dhw.py: 23 of 23 site(s) undecided",
-        "driver tests/structure.py: 10 of 22 site(s) undecided",
-        "driver tests/features_inputs.py: 18 of 18 site(s) undecided",
-        "driver tests/block_duty.py: 13 of 13 site(s) undecided",
-        "driver tests/config_flow_steps.py: 11 of 11 site(s) undecided",
-        "driver tests/debug_collect.py: 5 of 7 site(s) undecided",
-        "driver tests/harness_headers.py: 2 of 6 site(s) undecided",
-        "driver tests/deployment_shape.py: 5 of 5 site(s) undecided",
-        "driver tests/doc_claims.py: 5 of 5 site(s) undecided",
-        "driver tests/validate.py: 4 of 4 site(s) undecided",
-        "driver tests/optimality.py: 3 of 3 site(s) undecided",
-        "driver tests/setup_check.py: 2 of 2 site(s) undecided",
-        "driver tests/cycle_lane.py: 1 of 1 site(s) undecided",
-        "driver tests/boost_drift_replay.py: 1 of 1 site(s) undecided",
-        "driver tests/edge.py: 1 of 1 site(s) undecided",
-        "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift gate (incl. tests/stress.py, edge.py, backtest.py, full closure matrix) not run"
+        "Stopped per inbox note 2 (2027-01-01T11:38Z): Claude takes over D3.",
+        "tests/features.py: stopped mid-run (295/1360 rows)",
+        "tests/features_model.py: stopped mid-run (20/208 rows)",
+        "tests/features_surface.py (probe): stopped mid-run (51/398 rows)",
+        "remaining smaller tests/*.py shards not started before stop"
       ],
-      "redispatched": [],
-      "evidence": "Strictly decided 1525/3270 (46.6%): killed=1507 (1507/1507 null_ok=True), survived=5 (s1_1020 (dhw_planner.py:1334 BOOLOP, script=tests/plan_view.py, state=killed, kb=tests/plan_view.py); s1_1689 (optimizer.py:3112 CMP_BOUND, script=tests/features_model.py, state=equivalent, kb=None); s1_1933 (optimizer.py:5419 GUARD_OFF, script=tests/plan_view.py, state=killed, kb=tests/plan_view.py); s1_2092 (price_model.py:254 CLAMP_DROP, script=tests/features_cycle.py, state=equivalent, kb=None); s1_2144 (price_model.py:618 GUARD_OFF, script=tests/features_cycle.py, state=killed, kb=tests/typing_ruler.py)), bytecode_identical=13. By method: {'fork_code_swap': 1038, 'compile_eq': 13, 'fork_code_swap_unit': 474}. Undecided debt=1745 (deferred_attempted=621: {'needs_subprocess': 80, 'timeout_only': 41, 'slow_only': 373, 'null_failed': 63, 'not_hit': 64}; never_attempted=1124). Winning attribution: 474 unique new NULL-controlled kills from this session's unit-killer runs (621 total emitted; 147 corroborated 43bc75f757), 6 unique winning kills from prior local r_guard_pins.jsonl, 1045 winning decided rows from 43bc75f757."
-    },
-    {
-      "step": "D3.M3",
-      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
-      "universe": 3270,
-      "examined": 0,
-      "not_reached": [
-        "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift gate not run during fan-out",
-        "top 9 non-equivalent candidates ranked for quiet-window confirmation: NB-073 (optimizer.py:1459, D3-s1-71), DEBT-27 (sysid.py:1125, D3-s1-72), DEBT-28 (sysid.py:1137, D3-s1-73), DEBT-23 (sysid.py:1061, D3-s1-74), DEBT-24 (sysid.py:1097), DEBT-26 (sysid.py:1125), s1_1020 (dhw_planner.py:1334 BOOLOP, plan_view survivor), s1_1933 (optimizer.py:5419 GUARD_OFF, plan_view survivor), s1_2144 (price_model.py:618 GUARD_OFF, features_cycle survivor, kb=typing_ruler.py)",
-        "1745 undecided D3-s1 sites not yet screened to survivor/killed status"
-      ],
-      "redispatched": [
-        {
-          "item": "C18",
-          "state": "not_reached"
-        },
-        {
-          "item": "C19",
-          "state": "not_reached"
-        },
-        {
-          "item": "C20",
-          "state": "not_reached"
-        },
-        {
-          "item": "C26",
-          "state": "not_reached"
-        }
-      ],
-      "evidence": "Ranked 9 non-equivalent candidate survivors for quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation: 6 preserved from s1-twin (D3-s1-71..74 + DEBT-24, DEBT-26), 2 plan_view.py survivors (s1_1020 dhw_planner.py:1334 BOOLOP, s1_1933 optimizer.py:5419 GUARD_OFF) verified byte-identical in tests/plan_view.py stdout (2804B, sha256 c024da0134f71851, exit 0), plus 1 features_cycle.py survivor from 43bc75f757 (s1_2144 price_model.py:618 GUARD_OFF, non-behavioral killed_by=typing_ruler.py). Quiet-window gate NOT RUN."
-    },
-    {
-      "step": "D3.M4",
-      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
-      "universe": 3270,
-      "examined": 46,
-      "not_reached": [
-        "custom_components/heatpump_optimizer/batchmath.py: 6 of 15 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/coordinator.py: 484 of 784 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/defrost.py: 35 of 105 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/dhw_planner.py: 136 of 210 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/flow_lift.py: 27 of 89 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/grid_fee.py: 15 of 69 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/optimizer.py: 437 of 783 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/price_model.py: 76 of 148 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/process_worker.py: 3 of 3 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/sysid.py: 225 of 440 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/tariff.py: 88 of 197 undecided site(s) not individually answered",
-        "custom_components/heatpump_optimizer/thermal_model.py: 213 of 427 undecided site(s) not individually answered",
-        "1507 killed sites and 13 bytecode_identical sites require no survivor answer; 1745 undecided sites remain debt"
-      ],
-      "redispatched": [
-        {
-          "item": "C27",
-          "state": "not_reached"
-        }
-      ],
-      "evidence": "Answered file, line, operator, consequence, and recommended pinning check for all 41 preserved guard_pins.py survivors (s1-twin/REPORT.md) plus all 5 merged script survivors: s1_1020 (dhw_planner.py:1334 BOOLOP, script=tests/plan_view.py, state=killed, kb=tests/plan_view.py); s1_1689 (optimizer.py:3112 CMP_BOUND, script=tests/features_model.py, state=equivalent, kb=None); s1_1933 (optimizer.py:5419 GUARD_OFF, script=tests/plan_view.py, state=killed, kb=tests/plan_view.py); s1_2092 (price_model.py:254 CLAMP_DROP, script=tests/features_cycle.py, state=equivalent, kb=None); s1_2144 (price_model.py:618 GUARD_OFF, script=tests/features_cycle.py, state=killed, kb=tests/typing_ruler.py). 1745 undecided sites remain debt."
-    },
-    {
-      "step": "D3.M5",
-      "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s1 12 files)",
-      "universe": 3270,
-      "examined": 5,
-      "not_reached": [
-        "3265 D3-s1 sites not driven in a full no-early-stop kill-overlap matrix across all closure scripts (~240 h serial infeasible during fan-out)",
-        "tests/stress.py, tests/edge.py, tests/backtest.py excluded during fan-out per D3.md",
-        "19 slower Python closure scripts not timed un-straced (features.py, entities.py, features_{plan,model,actuation,dhw}.py, doc_claims.py, harness_headers.py, boost_drift_replay.py, optimality.py, arch_score.py, arch_score_head.py, cycle_lane.py, class_ratchet.py, config_flow_steps.py, setup_check.py, validate.py, structure.py, finite_boundary.py) plus 2 Node scripts (card.mjs, card_drift.mjs)"
-      ],
-      "redispatched": [
-        {
-          "item": "C21",
-          "state": "not_reached"
-        },
-        {
-          "item": "C22",
-          "state": "not_reached"
-        },
-        {
-          "item": "C23",
-          "state": "not_reached"
-        },
-        {
-          "item": "C28",
-          "state": "not_reached"
-        }
-      ],
-      "evidence": "Re-executed d3_m5_resources.py cleanly (rc=0, thread_factor=1.0000, load1=12.12, swapins=0): s1_closure_scripts=40 total_recorded_s=18067.1 low_check_per_solve_scripts=4 arch_score_recorded_s=749.7 env_drift_recorded_s=1.2 batchmath_closure_scripts=40. Provisional runner yield under shared-box load1 11.00-20.36 (swapins=0, thread_factor=1.0000-1.0003): guard_pins u38..99 73 kills/398.81s; features u0..253 435 kills across 6 legs; features_model u0..77 93 kills across 2 legs (526.10s); solar_alignment 18/27 kills in 9.45s; debug_collect 2/6 kills in 39.02s. Full 3270-site kill-overlap matrix NOT RUN."
+      "evidence": "8 shards completed in DONE.txt (probe_guard_pins, guard_pins, probe_features_cycle, x_guard_pins, x_probe_guard_pins, probe_features_model, probe_features_plan, probe_features_actuation); all 10 jsonl files and DONE.txt pushed to dev/audit/rounds/round13/D3/s1-twin/m2_results/."
     }
   ],
   "unfinished": [
@@ -527,5 +386,9 @@
       "symbol": "price_model:618",
       "what": "Site s1_2144 (line 618, GUARD_OFF `if not starts_at or total is None:` -> `if False:`, killed_by=tests/typing_ruler.py) survived tests/features_cycle.py (from 43bc75f757 probe_features_cycle.jsonl); not yet tested against remaining closure scripts or env_drift.py --all."
     }
-  ]
+  ],
+  "model": "gemini-3-flash",
+  "state": "stopped_per_inbox_note_2",
+  "examined": 2633,
+  "universe": 5658
 }

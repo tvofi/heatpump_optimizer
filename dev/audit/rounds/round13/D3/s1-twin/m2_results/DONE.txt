@@ -1,0 +1,8 @@
+probe_guard_pins rc=0
+guard_pins rc=0
+probe_features_cycle rc=0
+x_guard_pins rc=0
+x_probe_guard_pins rc=0
+probe_features_model rc=0
+probe_features_plan rc=0
+probe_features_actuation rc=0
