@@ -51,9 +51,52 @@ import shutil
 import signal
 import sys
 import tempfile
+import threading
 import time
 import traceback
 from pathlib import Path
+
+
+_DETACHED_PARENT_WORKERS: list[object] = []
+
+
+def _reset_worker_state_in_child() -> None:
+    for cname in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+        cmod = sys.modules.get(cname)
+        if cmod is None:
+            continue
+        if hasattr(cmod, "_PROCESS_LOCK"):
+            cmod._PROCESS_LOCK = threading.Lock()
+        if hasattr(cmod, "_JOB_LOCK"):
+            cmod._JOB_LOCK = threading.Lock()
+        old_w = getattr(cmod, "_PROCESS_WORKER", None)
+        if old_w is not None:
+            _DETACHED_PARENT_WORKERS.append(old_w)
+            cmod._PROCESS_WORKER = None
+        if hasattr(cmod, "_JOB_IN_WORKER"):
+            cmod._JOB_IN_WORKER = None
+
+
+def _cleanup_child_worker() -> None:
+    seen: set[int] = set()
+    for cname in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+        cmod = sys.modules.get(cname)
+        if cmod is None:
+            continue
+        worker = getattr(cmod, "_PROCESS_WORKER", None)
+        if worker is not None and id(worker) not in seen:
+            seen.add(id(worker))
+            try:
+                worker.kill()
+            except Exception:
+                pass
+            try:
+                worker.wait(timeout=1.0)
+            except Exception:
+                pass
+            cmod._PROCESS_WORKER = None
+        if hasattr(cmod, "_JOB_IN_WORKER"):
+            cmod._JOB_IN_WORKER = None
 
 
 class _RuntimeState:
@@ -206,6 +249,8 @@ class _RuntimeState:
         if not self.ready or (self.skip_import_fork and self.import_depth > 0):
             self.deferred_import.add(mid)
             return False
+        if threading.current_thread() is not threading.main_thread():
+            return False
         self.armed[mid] = False
         self.triggered[mid] = True
         self.fork_counts[mid] += 1
@@ -222,10 +267,17 @@ class _RuntimeState:
             pass
         import asyncio as _aio
         _parent_loop = _aio._get_running_loop()
+        _parent_task = _aio.current_task(_parent_loop) if _parent_loop is not None else None
         pid = os.fork()
         if pid == 0:
             if _parent_loop is not None:
                 _aio._set_running_loop(_parent_loop)
+                if _parent_task is not None:
+                    try:
+                        if _aio.current_task(_parent_loop) is None:
+                            _aio.tasks._enter_task(_parent_loop, _parent_task)
+                    except Exception:
+                        pass
             self.active = mid
             self.active_pids.clear()
             # Never touch inherited pipe fds belonging to parent's process_worker or Popen.
@@ -245,6 +297,7 @@ class _RuntimeState:
                             pass
             except OSError:
                 pass
+            _reset_worker_state_in_child()
             self.child_start = time.monotonic()
             self.child_checks = 0
             self.child_recorded = False
@@ -316,6 +369,7 @@ class _RuntimeState:
             signal.alarm(0)
         except Exception:
             pass
+        _cleanup_child_worker()
         if self.child_tmp:
             shutil.rmtree(self.child_tmp, ignore_errors=True)
         os._exit(0)
@@ -349,6 +403,7 @@ class _RuntimeState:
         try:
             self.write_rec(rec)
         finally:
+            _cleanup_child_worker()
             if self.child_tmp:
                 shutil.rmtree(self.child_tmp, ignore_errors=True)
             os._exit(0)
