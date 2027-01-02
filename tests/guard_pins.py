@@ -9966,7 +9966,7 @@ def _hot_water_step_pins() -> dict[str, bool]:
         and abs(float(tm.dhw_charges_kw(model, (54.9, np.zeros(1)), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), None, 1.0)[0]) - room_kw) < 1e-9)
     apart = ThermalModel(replace(p, one_store=False, dhw_charge_below=0.0, dhw_effectiveness=1.0, charge_offset_dhw_k=0.0)).simulate_trajectory_with_dhw(
         near, np.zeros(1), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=0.05, dhw_draw_rates=np.zeros(1))
-    out["a tank apart from the rooms fills to the limit in a short step too"] = abs(float(apart.dhw[1]) - 55.0) < 0.01
+    out["a tank apart from the rooms fills to the limit in a short step too"] = 54.95 < float(apart.dhw[1]) <= 55.0  # less its standby loss
     carnot = ThermalModel(replace(p, cop_flow_carnot=True))
     flows, ref = np.array([10.0, carnot.params.cop_flow_reference_temp, 60.0]), carnot.params.cop_flow_reference_temp
     lift = carnot.flow_lift_factor(-5.0, flows)
