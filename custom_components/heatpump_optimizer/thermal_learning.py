@@ -641,11 +641,9 @@ class ThermalLearning:
         return zone_learning.carry(self._ports.params(), self._last_house_sample, slabs_c)
 
     def observe_valve_shift(self, reader: Any, model: Any, state: ThermalState, now_h: float, *, loop_still: bool = False) -> float:
-        """Update the in-memory valve curve shift (Part 4) and return the active offset, K. A defrost in the interval
-        cooled the water the probe reads, so that read teaches nothing."""
-        if self._ports.defrost_window().peek(dt_util.now()).any_defrost or self._ports.signals().defrosting:
-            return self.valve_shift.current(now_h)
-        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still)
+        """Update the in-memory valve curve shift (Part 4) and return the active offset, K."""
+        defrosted = self._ports.defrost_window().peek(dt_util.now()).any_defrost or bool(self._ports.signals().defrosting)
+        return valve_store.observe_valve_shift(self.valve_shift, reader, model, state, now_h, loop_still=loop_still, defrosted=defrosted)
 
     def emitter_diagnostics(self) -> dict[str, Any]:
         """Diagnostics view for the per-zone emitter learner."""

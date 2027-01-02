@@ -13929,7 +13929,7 @@ for _kl_k in range(60):
 R.check("on the bent law the curve's flow holds its target, the hold's tank draws the need, and both steady states stand still, over 60 random houses",
         max(_kl_worst.values()) < 1e-6 and min(_kl_worst.values()) > 0.0, f"{_kl_worst}")
 
-_kl_stiff = _oe_at(_oe_replace(_oe_one, lower_floor_emitter=_FL_RAD, buffer_tank_volume=35.0, buffer_max_temp=90.0, heat_loss_coefficient=0.3), 1.0)
+_kl_stiff = _oe_at(_oe_replace(_oe_one, max_electrical_power=0.5, lower_floor_emitter=_FL_RAD, buffer_tank_volume=35.0, buffer_max_temp=90.0, heat_loss_coefficient=0.3), 1.0)
 _kl_t = _oe_Model(_kl_stiff).simulate_trajectory(_oe_State(**{**_FL_START, "buffer_tank_temperature": 85.0}), np.zeros(6), _fl_W(outdoor_temps=np.zeros(6)), dt_hours=1.0)
 _kl_straight = _kl_listed(_kl_stiff, house=[(_KL_FAN, _oe_em.emitter_ends(_kl_stiff)[1][1] / (0.6 / 30.0))])
 _kl_counts = [_fm_substeps(p) for p in (_kl_stiff, _kl_straight)]
@@ -17833,6 +17833,18 @@ _ek_group_ua = [[_oe_em.zone_conductances(_oe_replace(_ek_house("radiators", "fl
 R.check("zone groups take the weaker each, the radiator group its first figure; null: without a valve they share the nameplate",
         _ek_group_ua[0][0] == _ek_group_ua[0][1] and _ek_group_ua[1][0][0] < 0.25 * _ek_group_ua[1][1][0]
         and all(a <= b for a, b in zip(*_ek_group_ua[1])), f"{_ek_group_ua}")
+_ek_pair = _ek_house("radiators", "floor", groups=True)
+_ek_calls = {(calls, learned): [[round(x / whole, 9) for x, whole in zip(_oe_em.zone_conductances(_zk_zl.replay_params(p, calls)), _oe_em.zone_conductances(p))]
+                                for p in (_oe_replace(_ek_pair, emitter_output=tuple((z, 0.7) for z in learned)),)][0]
+             for calls in ((1.0, 1.0), (1.0, 0.0), (1.0, 0.5), (0.25, 0.5)) for learned in ((), ("g0",), ("g0", "g1"))}
+R.check("a replay gives each zone group the part of its own conductance its thermostats called for, learned, unlearned or one of each",
+        all(tuple(got) == calls for (calls, _), got in _ek_calls.items()), f"{_ek_calls}")
+_ek_inner = _oe_replace(_ek_pair, zone_groups=(_oe_replace(_ek_pair.zone_groups[0], ua_share=0.0), _ek_pair.zone_groups[1]))
+_ek_inner_lr = _oy_el.EmitterLearner()
+_ek_inner_lr.ensure_specs(_ek_inner)
+_ek_inner_lr.count = 1
+R.check("a room that loses nothing has no first figure: it keeps its part of the nameplate, before a sample and after",
+        _oe_em.zone_conductances(_ek_inner)[0] == _oe_em.nzone_nameplate_uas(_ek_inner)[0] > 0.0 and [z for z, _ in _ek_inner_lr.in_use(_ek_inner)] == ["g1"])
 R.check("a written flow is held at 55 degC in front of radiator groups and at 45 where a slab group is behind the valve, not where it goes around it",
         [_oe_vs._written_flow_cap(_oe_replace(p, pump_max_outlet_c=65.0)) for p in (
             _ek_house("radiators", "radiators", groups=True), _ek_house("radiators", "floor", groups=True),
@@ -17968,17 +17980,44 @@ def _ek_shift(water, pump=None, flow=None, before=None, defrost=False, out=-5.0,
 _ek_cells = {"standing, nothing says": _ek_shift((22.0,)), "set low, nothing says": _ek_shift(-4.0), "set low, the pump runs": _ek_shift(-4.0, pump=True), "set low, the meter runs": _ek_shift(-4.0, flow=0.02),
              "set high, nothing says": _ek_shift(4.0), "set high, the pump runs": _ek_shift(4.0, pump=True), "the pump is off": _ek_shift(4.0, pump=False),
              "the meter stands": _ek_shift(4.0, pump=True, flow=0.019), "on the curve": _ek_shift(0.0), "a shift in force meets cold water": _ek_shift(-4.0, before=3.0)}
-R.check("water colder than the curve is a valve set low only where the loop is seen to run; warmer water needs no such proof, and a shift in force is left to age",
+R.check("water colder than the curve is a valve set low only where the loop is seen to run; warmer water needs no such proof, and cold water ends a shift upwards",
         _ek_cells == {"standing, nothing says": 0.0, "set low, nothing says": 0.0, "set low, the pump runs": -4.0, "set low, the meter runs": -4.0, "set high, nothing says": 4.0,
-                      "set high, the pump runs": 4.0, "the pump is off": 0.0, "the meter stands": 0.0, "on the curve": 0.0, "a shift in force meets cold water": 3.0}, f"{_ek_cells}")
+                      "set high, the pump runs": 4.0, "the pump is off": 0.0, "the meter stands": 0.0, "on the curve": 0.0, "a shift in force meets cold water": 0.0}, f"{_ek_cells}")
+
+
+def _ek_walk(*waters, **how):
+    """The shift after each of ``waters``, K over a 40 degC curve, a tenth of an hour apart; ``how`` as one cycle's keywords."""
+    p, shift, out = _ek_house("radiators"), _oe_vs.ValveCurveShift(), []
+    for i, over in enumerate(waters):
+        shift.observe(40.0 + over, 68.0, (20.5,), 21.0, 40.0, mode=p.mixing_valve_mode, max_flow_c=70.0, now_h=i / 10.0, **how)
+        out.append(round(shift.current(i / 10.0), 6))
+    return out
+
+
+R.check("a valve turned down ends its shift upwards at once, seen to run or not; null: one seen to run follows each reading",
+        _ek_walk(6.0, -1.0, 2.0, -2.0, running=False) == [6.0, 0.0, 2.0, 0.0] and _ek_walk(6.0, -1.0, 2.0, -2.0, running=True) == [6.0, -1.0, 2.0, -2.0])
+
+
+def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):
+    """An upward shift after a cycle with a defrost in it, the pump or the probe lost in the same cycle."""
+    model, state, held = _oe_Model(_ek_house("radiators")), _oe_State(room_temperature=20.5, outdoor_temperature=-5.0), _oe_vs.ValveCurveShift(shift, 0.0)
+    temps = {_ek_c.CONF_BUFFER_TANK_TEMP_ENTITY: 60.0, _ek_c.CONF_INDOOR_TEMP_ENTITY: 20.5, **({_ek_c.CONF_VALVE_OUTLET_TEMP_ENTITY: 20.0} if outlet else {})}
+    reader = _oe_ns(read=lambda key: _oe_ns(ok=key in temps, ok_value=temps.get(key), problem=None if key in temps else "stale"), read_bool=lambda _key: _oe_ns(ok=True, flag=pump))
+    return _oe_vs.observe_valve_shift(held, reader, model, state, 0.5, defrosted=defrosted)
+
+
+R.check("a defrost's read moves no shift, and a loop that stands or a probe that is lost in that cycle still ends it; null: without the defrost the cold water is folded",
+        [_ek_thaw(), _ek_thaw(pump=False), _ek_thaw(outlet=False)] == [8.0, 0.0, 0.0] and _ek_thaw(defrosted=False) < 0.0)
 
 
 def _ek_frost(flag):
     """What the learner makes of an outlet 4 K low with the pump seen to run, a defrost standing or not."""
     c = _oy_coord("ek-frost", space_circulation_pump_entity="switch.pump", heat_pump_defrost_entity="binary_sensor.frost")
-    _oy_run(c, hours=1, before=lambda c, i: c.hass.states._states.update({
+    pump = FakeState("on", last_updated=_oy_t0)
+    pump.last_changed = _oy_t0 - timedelta(days=1)
+    _oy_run(c, hours=2, before=lambda c, i: c.hass.states._states.update({
         "sensor.outlet": FakeState("27.0", attributes={"unit_of_measurement": "°C"}, last_updated=_oy_t0 + timedelta(minutes=30 * i)),
-        "switch.pump": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i)), "binary_sensor.frost": FakeState(flag, last_updated=_oy_t0 + timedelta(minutes=30 * i))}))
+        "switch.pump": pump, "binary_sensor.frost": FakeState(flag, last_updated=_oy_t0 + timedelta(minutes=30 * i))}))
     return c._ctx._thermal_params.valve_curve_shift_k
 
 

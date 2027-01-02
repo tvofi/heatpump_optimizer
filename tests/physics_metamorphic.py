@@ -582,8 +582,8 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         f"sav={res_v.predicted_savings:.4f} def={res_v.deferred_energy_cost:.4f} buf={res_v.buffer_temp_trajectory[0]:.2f}->{res_v.buffer_temp_trajectory[-1]:.2f}",
     )
     cells = [_fixed_charge(out, steps) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
-    # A step is charged at the COP of the tank it opens on, so one that lifts the tank 33 K pays too little, and the
-    # settlement, which prices every kelvin at its own COP, then credits more than was paid: 0.080 of 4.114 at 7 C.
+    # A step is charged at the COP of the tank it opens on, so one that lifts the tank 33 K pays too little.
+    # The settlement prices every kelvin at its own COP and then credits more than was paid: 0.080 of 4.114 at 7 C.
     # The credit is right and the charge is not: at steps of 5 minutes the same charge earns nothing.
     fine = [_fixed_charge(out, 6 * steps, minutes=5) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
     for term, charged in (("settlement", fine), ("objective", cells)):

@@ -772,7 +772,7 @@ def _diagnostics_view(lr: EmitterLearner, p: ThermalParameters) -> dict[str, Any
         _zone_diag_row(lr, k, sp, sd, stay, plan_uas[k] if k < len(plan_uas) else None)
         for k, (sp, sd) in enumerate(zip(lr._specs, lr.rel_uncertainties()))
     ]
-    stay_sc = np.array([u / sp.first_total for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
+    stay_sc = np.array([u / sp.first_total if sp.first_total else 0.0 for u, sp in zip(plan_uas, lr._specs)], dtype=float) if stay is not None else None
     outputs = {f"{int(w)}c": {"kw": round(kw, 4), "rel_sd": round(sd, 4)} for w in PUBLISH_WATER_C for kw, sd in (lr.output_at(w, scales=stay_sc),)}
     disagree = (
         {"on_mean": round(sum(lr.on_residuals) / len(lr.on_residuals), 4), "off_mean": round(sum(lr.off_residuals) / len(lr.off_residuals), 4)}

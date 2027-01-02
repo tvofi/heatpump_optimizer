@@ -12341,7 +12341,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
         and bc_lo >= 21.0 and abs(bc_asym - bc_flip) > 1.0
     )
 
-    p_mix = _dc_replace(p_1z, zone_emitters=(("house", (em.Emitter(K.EMITTER_RADIATORS, None), em.Emitter(K.EMITTER_FLOOR, None))),))
+    p_mix = _dc_replace(p_1z, emitters_rated=True, zone_emitters=(("house", (em.Emitter(K.EMITTER_RADIATORS, None), em.Emitter(K.EMITTER_FLOOR, None))),))
     c_mix, h2_arr = _engine_delivery(p_mix, ([22.0, 22.0], [21.0, 20.5]), [22.0, 22.0], 45.0)
     _, h2_noshort = _engine_delivery(p_mix, ([21.0, 21.0], [21.0, 21.0]), [45.0, 45.0], 45.0, [10.0, 10.0])
     asked = c_mix.ua[1, 0] * np.array([1.0, 1.5])
@@ -12564,7 +12564,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     # --- zone_physics.py: L138, L508 (2 sites) ---
     gz_fast = _zg.ZoneGroupSpec(group_id="zf", label="ZF", rooms=("rf",), emitter_kind="direct", emitter_share=5.0, thermal_mass_kwh_per_k=0.01)
     p_zp = ThermalParameters(
-        zone_groups=(gz_fast,),
+        zone_groups=(gz_fast,), emitter_output=(("zf", 10.0),),
         buffer_tank_volume=200.0,
         mixing_valve_mode=THROTTLE,
     )
@@ -16605,7 +16605,7 @@ def _brc_v1135_physics_pins() -> dict[str, bool]:
         and not _vs_p.zone_circuits(_p_ds_1z).any_bypass
         and not _vs_p.zone_circuits(_p_nz).has_bend
         and _zp_p.nzone_substeps(_p_nz, _zg_p.zone_arrays(_p_nz.zones), 1.0, False) >= 1
-        and _zp_p.nzone_substeps(_p_stiff, _zg_p.zone_arrays(_p_stiff.zones), 1.0, False) == 11 and _zp_p.nzone_substeps(replace(_p_stiff, zone_groups=_zg_p.legacy_zone_groups(_p_stiff)), _zg_p.zone_arrays(_p_stiff.zones), 1.0, False) == 14
+        and _zp_p.nzone_substeps(_p_stiff, _zg_p.zone_arrays(_p_stiff.zones), 1.0, False) == 14 and _zp_p.nzone_substeps(replace(_p_stiff, zone_groups=_zg_p.legacy_zone_groups(_p_stiff)), _zg_p.zone_arrays(_p_stiff.zones), 1.0, False) == 14
         and float(_zp_p._unvalved_flows(_p_fan, np.array([0.0]), np.array([4.0]), None, np.array([[20.0]]), np.array([35.0]), None, np.array([2.5]), _zp_p._Step(0.0, 99.0, None), 0.25).refused[0]) == 2.5
         and float(_r_fan.refused[0]) > 0.0
     )
@@ -19743,7 +19743,7 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
     # 6. sysid.py:_declared_night_halfwidth CLAMP_DROP 1152705b
     throt = ThermalParameters(
         two_zone_enabled=True, mixing_valve_mode=MODE_SMART_WRITE,
-        valve_write_configured=True, buffer_tank_volume=200.0, mixing_valve_target=21.0,
+        valve_write_configured=True, buffer_tank_volume=200.0, mixing_valve_target=21.0, emitters_rated=True,
     )
     warm_hw = sysid_mod._declared_night_halfwidth(
         sysid_mod.SysIdConfig(gains_prior_kw=2.0, step_hours=2.0, relax_hours=2.0),

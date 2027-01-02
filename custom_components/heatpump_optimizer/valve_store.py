@@ -1218,6 +1218,7 @@ class ValveCurveShift:
             return owner
         lb = outlet - curve
         if lb < 0.0 and not running:
+            self.shift_k = min(self.shift_k, 0.0)  # either cause ends a shift upwards
             return "shift"
         regulating = outlet <= tank - VALVE_REGULATING_MARGIN_K
         active = self.current(now_h)
@@ -1255,9 +1256,11 @@ def shifted_flow_set(flow: Any, p: ThermalParameters, rooms: Sequence[Any], targ
 
 def observe_valve_shift(
     shift: ValveCurveShift, reader: Any, model: ThermalModel, state: ThermalState, now_h: float,
-    *, loop_still: bool = False,
+    *, loop_still: bool = False, defrosted: bool = False,
 ) -> float:
-    """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K."""
+    """Read the cycle's outlet/tank/rooms into ``shift`` and return the active shift, K.
+
+    A defrost in the interval (``defrosted``) cooled the water the probe reads, so that read moves nothing."""
     p = model.params
     if p.nzone_active or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):
         return 0.0
@@ -1279,7 +1282,7 @@ def observe_valve_shift(
     )
     curve = model.flow_target_for_indoor(target, state.outdoor_temperature)
     shift.observe(
-        outlet.ok_value, tank_c, rooms, target, curve,
+        None if defrosted else outlet.ok_value, tank_c, rooms, target, curve,
         mode=p.mixing_valve_mode, max_flow_c=p.buffer_max_temp, now_h=now_h, running=bool(running),
     )
     return shift.current(now_h, outlet_fresh=outlet.ok_value is not None)

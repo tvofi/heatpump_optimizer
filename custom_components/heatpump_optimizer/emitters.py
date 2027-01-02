@@ -665,11 +665,8 @@ def zone_conductances(p: ThermalParameters) -> list[float]:
             if not moves.get(group.group_id, True):
                 out.append(0.0)
                 continue
-            if group.group_id in learned:
-                part = open_parts.get(group.group_id, p.emitter_open_part)
-                out.append(nzone_first_ua(p, group) * float(learned[group.group_id]) * part)
-            else:
-                out.append(unlearned * p.emitter_open_part)
+            whole = nzone_first_ua(p, group) * float(learned[group.group_id]) if group.group_id in learned else unlearned
+            out.append(whole * open_parts.get(group.group_id, p.emitter_open_part))
         return out
     return zone_heat(house := house_emitters(p), [c.ua for c in house.circuits])[0]
 
