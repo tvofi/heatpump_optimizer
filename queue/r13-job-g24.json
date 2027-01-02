@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g24",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-COP-LEARNER-e",
+  "pr": null,
+  "head": "e48c4505efe2e2c88e7d4ac713ec2c8d7e41aa00",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g24.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-cop-learner-e"
+  ],
+  "created_at": "2027-01-02T13:20:43Z"
+}
