@@ -16965,18 +16965,27 @@ def _ll_params(low, high=5.0):
     return _LlNs(min_electrical_power=low, max_electrical_power=high)
 
 
-# D7-s3-04: the counter's threshold and the heat's are one, the unset minimum included.
-_ll_disagree = []
-for _ll_min in (0.0, 0.3, 0.5, 1.0, 1.5):
+# D7-s3-04: one rule for what is standby. The counter asks half the minimum besides, and only there do the two part.
+_ll_parted, _ll_reverse = {}, []
+for _ll_min in (0.0, 0.2, 0.3, 0.5, 1.0, 1.5):
     for _ll_idle in (None, 0.05, 0.15, 0.3, 2.0):
         _ll_d = _ll_dr.DrawRange()
         _ll_d.idle.extend([] if _ll_idle is None else [_ll_idle] * _ll_dr.MIN_IDLE)
         for _ll_kw in (0.05, 0.12, 0.2, 0.25, 0.26, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 2.0):
             _ll_on = _ll_kw >= _ll_dr.meter_on_kw(_ll_d, _ll_params(_ll_min))
-            if _ll_on != (_ll_dr.running_kw(_ll_d, _ll_kw, _ll_params(_ll_min)) > 0.0):
-                _ll_disagree.append((_ll_min, _ll_idle, _ll_kw))
-R.check("D7-s3-04: over 300 readings no draw is counted a run and booked as no heat, or the reverse",
-        _ll_disagree == [], f"{_ll_disagree[:4]}")
+            _ll_heat = _ll_dr.running_kw(_ll_d, _ll_kw, _ll_params(_ll_min)) > 0.0
+            if _ll_on and not _ll_heat:
+                _ll_reverse.append((_ll_min, _ll_idle, _ll_kw))
+            elif _ll_heat and not _ll_on:
+                _ll_parted.setdefault(_ll_min, set()).add(_ll_kw)
+R.check("D7-s3-04: over 360 readings a run is counted without heat only at 0.2 kW under a minimum of 0.3 kW or less, and heat "
+        "is booked without a run only between standby and half the entered minimum",
+        {(m, kw) for m, _, kw in _ll_reverse} == {(0.2, 0.12), (0.2, 0.2), (0.3, 0.2)}
+        and _ll_parted == {1.0: {0.25, 0.26, 0.3, 0.4}, 1.5: {0.25, 0.26, 0.3, 0.4, 0.5, 0.6}}, f"{_ll_reverse[:4]} {_ll_parted}")
+_ll_mean = (_ll_dr.space_draw_kw(None, 0.8, (2.0, 0.0), _ll_params(2.0), shared=False, space_served=True),
+            _ll_dr.space_draw_kw(None, 0.45, (1.0, 0.0), _ll_params(1.0), shared=False, space_served=True))
+R.check("D7-s3-04: a 2 kW pump that ran two fifths of the cycle has its 0.8 kW mean booked, and an inverter at 0.45 kW "
+        "under an entered minimum of 1 kW its own draw", _ll_mean == (0.8, 0.45), f"{_ll_mean}")
 R.check("D7-s3-04: with no minimum set a 0.2 kW standby heats nothing and a 0.25 kW draw runs",
         (_ll_dr.running_kw(None, 0.2, _ll_params(0.0)), _ll_dr.running_kw(None, 0.25, _ll_params(0.0))) == (0.0, 0.25))
 
@@ -17033,16 +17042,16 @@ R.check("D2-s4-79 null: a pump drawing 1.3 times every ask keeps following throu
 _LL_CAP = _LlNs(plan_writes_power=lambda: False)
 
 
-def _ll_top(true_low, true_high, load=99.0, runs=120, asks=(1.0, 1.0, 1.5, 2.5, 4.0), store_kw=None, floor_kw=None):
+def _ll_top(true_low, true_high, load=99.0, runs=120, asks=(1.0, 1.0, 1.5, 2.5, 4.0), store_kw=None, floor_kw=None, command=None):
     """The top booked for a pump of ``true_low`` to ``true_high`` kW entered as 1 to 5, after 12 intervals at the
-    ceiling set-point against a ``load`` and then ``runs`` ordinary ones at ``asks``."""
+    ceiling set-point against a ``load`` and then ``runs`` ordinary ones at ``asks`` under ``command``."""
     d = _ll_dr.DrawRange()
     held = min(max(min(load, 5.0), true_low), true_high) if store_kw is None else store_kw
     for i in range(12):
         d.observe_ceiling(held, 1.8e9 + 1800.0 * i)
     for i in range(runs):
         ask = asks[i % len(asks)]
-        d.observe(min(max(ask, true_low), true_high), ask, 1.0, 5.0)
+        d.observe(min(max(ask, true_low), true_high), ask, 1.0, 5.0, command)
     d.floor_kw = d.floor_kw if floor_kw is None else floor_kw
     b = _ll_dr.solve_band(d, _ll_params(1.0), _LL_CAP, 1.8e9 + 1800.0 * 12)
     return b.max_kw, b.reason
@@ -17054,23 +17063,26 @@ _ll_tops = {
     "held at 1.5 kW, runs draw more": _ll_top(1.5, 5.0, load=0.5),
     "held at 1.5 kW, asked its least only": _ll_top(1.5, 5.0, load=0.5, asks=(1.0,)),
     "held at 3 kW over a floor of 1.5": _ll_top(1.5, 3.0),
+    "held at 1.5 kW, asked its learned floor": _ll_top(1.5, 5.0, load=0.5, runs=200, asks=(1.5,)),
     "fixed speed 2 kW": _ll_top(2.0, 2.0),
     "fixed speed 2 kW, asked no more than it": _ll_top(2.0, 2.0, asks=(1.9, 2.0)),
-    "fixed speed 2 kW, 47 runs at it": _ll_top(2.0, 2.0, runs=47, asks=(2.0,)),
-    "fixed speed 2 kW, 48 runs at it": _ll_top(2.0, 2.0, runs=48, asks=(2.0,)),
-    "1 to 1.8 kW": _ll_top(1.0, 1.8),
+    "fixed speed 2 kW, under a low set-point": _ll_top(2.0, 2.0, command=(35.0, 50.0)),
+    "fixed speed 2 kW, 47 runs asked for more": _ll_top(2.0, 2.0, runs=47, asks=(4.0,)),
+    "fixed speed 2 kW, 48 runs asked for more": _ll_top(2.0, 2.0, runs=48, asks=(4.0,)),
+    "1 to 1.8 kW": _ll_top(1.0, 1.8, runs=240),
     "2.01 kW, no run yet": _ll_top(1.0, 2.01, runs=0),
     "2 kW, no run yet": _ll_top(1.0, 2.0, runs=0),
     "15 % over a learned floor": _ll_top(1.5, 5.0, runs=60, asks=(1.0,), store_kw=1.5 * 1.15, floor_kw=1.5),
     "1.2 kW, floor taught at the minimum": _ll_top(1.0, 5.0, runs=48, asks=(1.0,), store_kw=1.2),
 }
 R.check("D2-s4-04: a ceiling store held at a running floor over the configured one books the configured top; null: a "
-        "fixed-speed pump and a narrow one keep their measured top once 48 runs asked for it drew no more",
+        "fixed-speed pump and a narrow one keep their measured top once 48 full-power runs asked for more drew no more",
         _ll_tops == {
             "held at 1.5 kW, no run yet": _LL_REFUSED, "held at 1.5 kW, runs draw more": _LL_REFUSED,
             "held at 1.5 kW, asked its least only": _LL_REFUSED, "held at 3 kW over a floor of 1.5": (3.0, _LL_BOOKED),
-            "fixed speed 2 kW": (2.0, _LL_BOOKED), "fixed speed 2 kW, asked no more than it": (2.0, _LL_BOOKED),
-            "fixed speed 2 kW, 47 runs at it": _LL_REFUSED, "fixed speed 2 kW, 48 runs at it": (2.0, _LL_BOOKED),
+            "fixed speed 2 kW": (2.0, _LL_BOOKED), "fixed speed 2 kW, asked no more than it": _LL_REFUSED,
+            "held at 1.5 kW, asked its learned floor": _LL_REFUSED, "fixed speed 2 kW, under a low set-point": _LL_REFUSED,
+            "fixed speed 2 kW, 47 runs asked for more": _LL_REFUSED, "fixed speed 2 kW, 48 runs asked for more": (2.0, _LL_BOOKED),
             "1 to 1.8 kW": (1.8, _LL_BOOKED), "2.01 kW, no run yet": (2.01, _LL_BOOKED),
             "2 kW, no run yet": _LL_REFUSED, "15 % over a learned floor": _LL_REFUSED,
             "1.2 kW, floor taught at the minimum": (1.2, _LL_BOOKED)}, f"{_ll_tops}")
@@ -17266,7 +17278,7 @@ def _ll_watch(errors, boosted=(), stored_at=None, fire=None, decided=True):
             if h == 0:
                 ring.observe_bias(now, acc.drift.closed_day_error(now.date()), True)
                 out.append(ring.alarmed)
-            acc.drift.follow(now, d in boosted or h in (fire or ()), decided)
+            acc.drift.follow(now, d not in boosted and h not in (fire or ()), decided)
             if err is not None:
                 warmed = fire is not None and any((h - back) % 24 in fire for back in range(13))
                 acc.note_lead_prediction(now, 12.0, 21.0 + err - 1.5 * warmed)
@@ -17288,6 +17300,7 @@ _ll_alarm = {
     "a stove each evening": _ll_watch([0.0] * 10, fire=range(17, 22))[0],
     "the stove, and a wrong model": _ll_watch([0.8] * 10, fire=range(17, 22))[0],
     "a pump the plan does not decide": _ll_watch([0.8] * 10, decided=False)[0],
+    "days of sun": _ll_watch([0.8] * 10, fire=range(4, 20))[0],
     "the same, 0.8 C off in an hour": _ll_watch([8.0] * 10, decided=False)[0],
 }
 R.check("D15-s2-04/05: an error of 0.8 C half a day ahead (0.08 C an hour ahead) alarms after its fifth day, 30 good "
@@ -17296,18 +17309,19 @@ R.check("D15-s2-04/05: an error of 0.8 C half a day ahead (0.08 C an hour ahead)
         _ll_alarm == {"wrong from day 30": 35, "right again": [True, False, False], "four days": None,
                       "a day unread": 6, "boosted": None, "small": None, "restart": 5,
                       "a stove each evening": None, "the stove, and a wrong model": 6,
-                      "a pump the plan does not decide": None, "the same, 0.8 C off in an hour": 5}, f"{_ll_alarm}")
-_ll_leads = {}
+                      "a pump the plan does not decide": None, "days of sun": None, "the same, 0.8 C off in an hour": 5}, f"{_ll_alarm}")
+_ll_leads, _ll_night = {}, _LlNs(solar_radiation=0.0, outdoor_temperature=5.0)
+_LL_LONG, _LL_SHORT = (12.0, 1.0), (1.0,)
 for _ll_name, _ll_cfg, _ll_draw in (("nothing written", {}, None), ("a switch", {"heat_pump_switch_entity": "switch.hp"}, None),
                                     ("duty control", {"pump_duty_mode": "control"}, None),
                                     ("duty observed", {"pump_duty_mode": "observe"}, None),
                                     ("a switch, asks ignored", {"heat_pump_switch_entity": "switch.hp"}, _ll_own)):
     _ll_tracker = _ll_acc.AccuracyTracker() if _ll_draw is None else _ll_acc.AccuracyTracker(draw=_ll_draw)
-    _ll_tracker.settle_room(_LL_D0, None, 0.5, None, False, _ll_cfg)
-    _ll_leads[_ll_name] = _ll_tracker.drift.lead_h
+    _ll_tracker.settle_room(_LL_D0, None, 0.5, None, False, _ll_cfg, _ll_night)
+    _ll_leads[_ll_name] = _ll_tracker.drift.leads_h
 R.check("D15-s2-05: the half-day promise is judged only where the plan decides the pump's heat, else the hour-ahead one",
-        _ll_leads == {"nothing written": 1.0, "a switch": 12.0, "duty control": 12.0, "duty observed": 1.0,
-                      "a switch, asks ignored": 1.0}, f"{_ll_leads}")
+        _ll_leads == {"nothing written": _LL_SHORT, "a switch": _LL_LONG, "duty control": _LL_LONG, "duty observed": _LL_SHORT,
+                      "a switch, asks ignored": _LL_SHORT}, f"{_ll_leads}")
 _ll_off = {why: _ll_freeze.off_plan(why) for why in (
     None, "defrosting", "space_pump_still", "space_pump_mixed", "stale:indoor_temp_entity", "external_heat_source", "ventilation",
     "pump_fault", "boost_space", "early_cutoff", "room_source_unmodelled")}
@@ -17315,29 +17329,34 @@ R.check("D15-s2-05: a stove, an open window, a fault, a boost and a cut are heat
         "rest and an unusable reading are not", [w for w, off in _ll_off.items() if off] == [
             "external_heat_source", "ventilation", "pump_fault", "boost_space", "early_cutoff", "room_source_unmodelled"], f"{_ll_off}")
 _ll_closed = {}
-for _ll_name, _ll_room, _ll_why, _ll_boost in (("plain", 21.0, None, False), ("frozen", 21.0, "stale:indoor_temp_entity", False),
-                                              ("no room", None, None, False), ("stove", 21.0, "external_heat_source", False),
-                                              ("boosted", 21.0, None, True)):
+for _ll_name, _ll_room, _ll_why, _ll_boost, _ll_sun, _ll_out in (
+        ("plain", 21.0, None, False, 50.0, 15.0), ("frozen", 21.0, "stale:indoor_temp_entity", False, None, 5.0),
+        ("no room", None, None, False, 0.0, 15.1), ("stove", 21.0, "external_heat_source", False, 0.0, 5.0),
+        ("boosted", 21.0, None, True, 0.0, 5.0), ("sun", 21.0, None, False, 51.0, 5.0), ("mild", 21.0, None, False, 0.0, 15.1)):
     _ll_tracker = _ll_acc.AccuracyTracker()
-    _ll_tracker.settle_room(_LL_D0 - _ll_td(hours=2), 21.0, 0.5, None, False, {})
+    _ll_tracker.settle_room(_LL_D0 - _ll_td(hours=2), 21.0, 0.5, None, False, {}, _ll_night)
     _ll_tracker.note_lead_prediction(_LL_D0, 1.0, 22.0)
-    _ll_tracker.settle_room(_LL_D0, _ll_room, 0.5, _ll_why, _ll_boost, {})
-    _ll_closed[_ll_name] = (_ll_tracker.lead_counts.get(1.0, 0), sum(n for _, n in _ll_tracker.drift.days.values()),
+    _ll_tracker.settle_room(_LL_D0, _ll_room, 0.5, _ll_why, _ll_boost, {}, _LlNs(solar_radiation=_ll_sun, outdoor_temperature=_ll_out))
+    _ll_closed[_ll_name] = (_ll_tracker.lead_counts.get(1.0, 0), sum(n for row in _ll_tracker.drift.days.values() for _, n in row.values()),
                             _ll_tracker.drift.clean_since == _LL_D0)
 R.check("D15-s2-05: a closed interval scores its promise and the drift day; frozen or without a room neither, "
-        "and after a stove or a boost the watch starts anew",
+        "and after a stove, a boost, sun or a room under 6 C over outdoors the watch starts anew",
         _ll_closed == {"plain": (1, 1, False), "frozen": (0, 0, False), "no room": (0, 0, False),
-                       "stove": (0, 0, True), "boosted": (1, 0, True)}, f"{_ll_closed}")
+                       "stove": (0, 0, True), "boosted": (1, 0, True), "sun": (1, 0, True), "mild": (1, 0, True)}, f"{_ll_closed}")
 _ll_back = _ll_drift.DriftDays()
-_ll_back.follow(_LL_D0, True, True)
-_ll_back.follow(_LL_D0 - _ll_td(hours=1), False, True)
+_ll_back.follow(_LL_D0, False, True)
+_ll_back.follow(_LL_D0 - _ll_td(hours=1), True, True)
 R.check("D15-s2-05: a clock set back does not hold the watch blind past it", _ll_back.clean_since == _LL_D0 - _ll_td(hours=1))
-_ll_few = _ll_drift.DriftDays({"2026-02-01": (4.0, 5), "2026-02-02": (4.8, 6)})
-R.check("D15-s2-04: five settled promises say nothing of a day, six do; a stored day without both cells is dropped",
-        _ll_few.closed_day_error(_ll_dt(2026, 2, 2).date()) is None
-        and abs(_ll_few.closed_day_error(_ll_dt(2026, 2, 3).date()) - 0.8) < 1e-9
-        and _ll_drift.DriftDays.from_dict({"2026-02-01": [1.5, 6], "x": [1.0, 6], "2026-02-02": [1.0], "2026-02-03": [1.0, 0],
-                                        "2026-02-04": [float("nan"), 6], "2026-02-05": None}).days == {"2026-02-01": (1.5, 6)}
+_ll_few = _ll_drift.DriftDays({"2026-02-01": {12.0: (4.0, 5)}, "2026-02-02": {12.0: (4.8, 6), 1.0: (0.6, 24)},
+                               "2026-02-03": {12.0: (4.0, 5), 1.0: (0.6, 24)}})
+_ll_days_read = [_ll_few.closed_day_error(_ll_dt(2026, 2, d).date()) for d in (2, 3, 4)]
+R.check("D15-s2-04: five settled promises say nothing of a day and six do; the long ones decide where there are enough, else the short",
+        _ll_days_read[0] is None and abs(_ll_days_read[1] - 0.8) < 1e-9 and abs(_ll_days_read[2] - 0.025) < 1e-9, f"{_ll_days_read}")
+R.check("D15-s2-04: the day's record reads back; a row without its cells, of another lead or of no count is dropped",
+        _ll_drift.DriftDays.from_dict(_ll_few.as_dict()).days == _ll_few.days
+        and _ll_drift.DriftDays.from_dict({"2026-02-01": [[1.0, 1.5, 6], [3.0, 1.0, 6]], "x": [[1.0, 1.0, 6]], "2026-02-02": [[1.0, 1.0]],
+                                           "2026-02-03": [[1.0, 1.0, 0]], "2026-02-04": [[1.0, float("nan"), 6]], "2026-02-05": None}).days
+        == {"2026-02-01": {1.0: (1.5, 6)}}
         and _ll_drift.DriftDays.from_dict([1]).days == {})
 
 # D14-s1-72: the joined tanks' model step leaves the event loop.
@@ -17416,32 +17435,60 @@ R.check("D2-s4-79: asks spanning exactly the least span judge and narrower ones 
                        "does_not_follow"), f"{_ll_states}")
 
 
-def _ll_bears(drawn, asked, kw=2.0, more=()):
+def _ll_bears(asked, kw=2.0, command=None, more=()):
     d = _ll_dr.DrawRange(config=(1.0, 5.0))
-    d.samples.extend([(drawn, asked)] * _ll_dr.MIN_SAMPLES + list(more))
-    return _ll_dr._tops_out(d, kw)
+    for drawn, ask in [(2.0, asked)] * _ll_dr.MIN_SAMPLES + list(more):
+        d.samples.append((drawn, ask))
+        d.commands.append(command)
+    return _ll_dr._bears_top(d, kw)
 
 
 _ll_tol = 1.0 + _ll_dr.AGREE_TOLERANCE
-_ll_borne = (_ll_bears(2.0, (1.0 - _ll_dr.AGREE_TOLERANCE) * 2.0), _ll_bears(2.0, 1.69),
-             _ll_bears(2.0, 2.0, more=[(_ll_tol * 2.0, 4.0)] * 2), _ll_bears(2.0, 2.0, more=[(2.4, 4.0)]),
-             _ll_bears(2.0, 2.0, more=[(2.4, 4.0)] * 2))
-R.check("D2-s4-04: asks within 15 % under a top bear it out, lower ones do not; two draws over 15 % above it refuse it, "
-        "one or two at 15 % do not", _ll_borne == (True, False, True, True, False), f"{_ll_borne}")
+_ll_borne = (_ll_bears(2.4), _ll_bears(_ll_tol * 2.0), _ll_bears(4.0, command=(35.0, 50.0)),
+             _ll_bears(4.0, more=[(_ll_tol * 2.0, 4.0)] * 2), _ll_bears(4.0, more=[(2.4, 4.0)]), _ll_bears(4.0, more=[(2.4, 4.0)] * 2))
+R.check("D2-s4-04: full-power asks over 15 % above a top bear it out; lower ones and those under a low set-point say nothing; "
+        "two draws over 15 % above it refuse it, one or two at 15 % do not", _ll_borne == (True, None, None, True, True, False), f"{_ll_borne}")
+_ll_kept = _ll_dr.DrawRange()
+for _ll_i in range(12):
+    _ll_kept.observe_ceiling(2.0, 1.8e9 + 1800.0 * _ll_i)
+_ll_held_top = []
+for _ll_ask, _ll_n in ((4.0, 48), (2.0, 400)):
+    for _ in range(_ll_n):
+        _ll_kept.observe(2.0, _ll_ask, 1.0, 5.0)
+    _ll_held_top.append(_ll_dr.solve_band(_ll_dr.DrawRange.from_dict(_ll_kept.as_dict()), _ll_params(1.0), _LL_CAP, 1.8e9 + 1800.0 * 12).max_kw)
+_ll_stored_top = _ll_kept.as_dict()
+_ll_held_top.append(_ll_stored_top.pop("top_borne"))
+_ll_old = _ll_dr.DrawRange.from_dict(_ll_stored_top)
+_ll_short_store = _ll_dr.DrawRange.from_dict({**_ll_stored_top, "ceiling": _ll_stored_top["ceiling"][:11]})
+_ll_updated = [_ll_old.top_borne, _ll_short_store.top_borne]
+for _ in range(2):
+    _ll_old.observe(1.2 * 2.0, 2.0, 1.0, 5.0, (35.0, 50.0))
+_ll_updated += [_ll_old.top_borne, _ll_dr.DrawRange.from_dict(_ll_old.as_dict()).top_borne]
+R.check("D2-s4-04: a top the released version stored stands after the update until two runs draw more, and is then refused over "
+        "a restart too; null: eleven stored intervals had taught none", _ll_updated == [True, False, False, False], f"{_ll_updated}")
+for _ in range(2):
+    _ll_kept.observe(2.5, 2.0, 1.0, 5.0, (35.0, 50.0))
+_ll_held_top.append(_ll_kept.top_borne)
+_ll_kept.top_borne = True
+for _ in range(2):
+    _ll_kept._overdrawn(3.0, (50.0, 50.0))
+R.check("D2-s4-04: a top once shown stands while the plan asks no more than it, over a restart too, until two runs draw "
+        "more; a store that is cleared takes the proof with it",
+        _ll_held_top == [2.0, 2.0, True, False] and not _ll_kept.ceiling and not _ll_kept.top_borne, f"{_ll_held_top}")
 _ll_table = _ll_acc.AccuracyTracker.from_dict({
     "lead_sigma": {"1.0": 1.5, "3.0": -0.2, "6.0": float("nan"), "x": 1.0}, "lead_counts": {"1.0": 1, "3.0": 0, "6.0": "x"},
     "lead_pending": [["2026-02-01T10:00:00+00:00", 1.0, 21.0], ["2026-02-01T10:00:00", 1.0, 21.0], ["2026-02-01T10:00:00+00:00", 1.0]],
-    "drift_days": {"2026-02-01": [0.5, 1]}})
+    "drift_days": {"2026-02-01": [[1.0, 0.5, 1]]}})
 R.check("the stored promises load: a finite error floored at 0, a count of one, an aware instant; the rest is dropped",
         (_ll_table.lead_sigma, _ll_table.lead_counts, [(lead, t) for _, lead, t in _ll_table.lead_pending], _ll_table.drift.days)
-        == ({1.0: 1.5, 3.0: 0.0}, {1.0: 1}, [(1.0, 21.0)], {"2026-02-01": (0.5, 1)}),
+        == ({1.0: 1.5, 3.0: 0.0}, {1.0: 1}, [(1.0, 21.0)], {"2026-02-01": {1.0: (0.5, 1)}}),
         f"{_ll_table.lead_sigma} {_ll_table.lead_counts} {_ll_table.lead_pending} {_ll_table.drift.days}")
 _ll_exact = _ll_drift.DriftDays()
-_ll_exact.follow(_LL_D0, True, False)
+_ll_exact.follow(_LL_D0, False, False)
 for _ll_ahead in (59, 60):
     _ll_exact.settle(_LL_D0 + _ll_td(minutes=_ll_ahead), 1.0, _LL_D0.date(), 0.5)
 R.check("D15-s2-05: a promise made as the disturbance ended counts, one made a minute before does not",
-        _ll_exact.days == {"2026-12-10": (0.5, 1)}, f"{_ll_exact.days}")
+        _ll_exact.days == {"2026-12-10": {1.0: (0.5, 1)}}, f"{_ll_exact.days}")
 _ll_twice = _ll_curve.CurveLearner()
 for _ in range(2):
     _ll_twice.record_day(_LL_D0, 1.0)

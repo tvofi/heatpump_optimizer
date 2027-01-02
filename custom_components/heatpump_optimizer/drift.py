@@ -115,14 +115,12 @@ def opens_day(day: str, last_day: str) -> bool:
         return True  # an unreadable stamp has counted nothing
 
 
-#: The drift watch reads the room promises made this many hours ahead, one of
+#: The drift watch reads the room promises made these many hours ahead, two of
 #: ``LEAD_BUCKETS``. A house moves slowly, so a badly wrong heat loss is a small
-#: error one interval on (D15-s2-05); a day on, the forecast's error joins it
-#: (``dev/audit/harnesses/r13_learner_laws.py --drift``).
-DRIFT_LEAD_H = 12.0
-#: ... or this many where the plan does not decide the heat: over half a day the
-#: pump's own choices, not the model, would be most of the error.
-DRIFT_LEAD_UNFOLLOWED_H = 1.0
+#: error an hour on (D15-s2-05); a day on, the forecast's error joins it
+#: (``dev/audit/harnesses/r13_learner_laws.py --drift``). The long one is read
+#: where the plan decides the heat, and on a day with enough of them.
+DRIFT_LEADS_H = (12.0, 1.0)
 #: ... and judges a day on at least this many of them settling in it: half of
 #: what the longest planning interval, two hours, files.
 DRIFT_MIN_PROMISES = 6
@@ -130,61 +128,65 @@ DRIFT_MIN_PROMISES = 6
 
 @dataclass
 class DriftDays:
-    """The summed signed error, °C, of the promises settled on a local date, and how many.
+    """Per local date and lead: the summed signed error, °C, of the promises settled, and how many.
 
     Today's and the day before's are kept. Each day stands alone, so neither
     its entry into nor its exit from the drift band waits on older samples
     (D15-s2-04).
     """
 
-    days: dict[str, tuple[float, int]] = field(default_factory=dict)
-    #: The lead of the promises judged, hours (:meth:`follow`).
-    lead_h: float = DRIFT_LEAD_H
-    #: The house has run on the plan since this instant, as far as the watch has
+    days: dict[str, dict[float, tuple[float, int]]] = field(default_factory=dict)
+    #: The leads judged (:meth:`follow`).
+    leads_h: tuple[float, ...] = DRIFT_LEADS_H
+    #: Every interval since this instant let the house's loss show, as far as the watch has
     #: seen; ``None``: unwatched. In memory: what ran over a restart is unknown.
     clean_since: datetime | None = None
 
-    def follow(self, now: datetime, off_plan: bool, decided: bool) -> None:
-        """Close one interval: ``off_plan``, other heat than the plan's moved the room in
-        it; ``decided``, the plan decides the pump's heat in this house."""
+    def follow(self, now: datetime, clean: bool, decided: bool) -> None:
+        """Close one interval: ``clean``, the room moved in it by the plan's heat and the house's
+        loss alone; ``decided``, the plan decides the pump's heat in this house: where it does
+        not, the pump's own choices would be most of a long promise's error."""
         since = not_ahead(self.clean_since, now)
-        self.clean_since = now if off_plan or since is None else since
-        self.lead_h = DRIFT_LEAD_H if decided else DRIFT_LEAD_UNFOLLOWED_H
+        self.clean_since = since if clean and since is not None else now
+        self.leads_h = DRIFT_LEADS_H if decided else DRIFT_LEADS_H[1:]
 
     def settle(self, target: datetime, lead_h: float, today: date, error_c: float) -> None:
-        """Note a matured promise for ``target`` if it is of the lead judged and the
-        house has run on the plan since it was made."""
-        if lead_h == self.lead_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) >= lead_h * 3600.0:
-            self.note(today, error_c)
+        """Note a matured promise for ``target`` if its lead is judged and every interval
+        since it was made was clean."""
+        if lead_h in self.leads_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) >= lead_h * 3600.0:
+            self.note(today, lead_h, error_c)
 
-    def note(self, today: date, error_c: float) -> None:
+    def note(self, today: date, lead_h: float, error_c: float) -> None:
         """Add one settled promise's error, predicted less measured."""
-        total, count = self.days.get(day := today.isoformat(), (0.0, 0))
-        self.days[day] = (total + error_c, count + 1)
+        by_lead = self.days.setdefault(today.isoformat(), {})
+        total, count = by_lead.get(lead_h, (0.0, 0))
+        by_lead[lead_h] = (total + error_c, count + 1)
         for old in sorted(self.days)[:-2]:
             del self.days[old]
 
     def closed_day_error(self, today: date) -> float | None:
-        """The mean error of the day before ``today``, °C, or ``None`` where
-        fewer than ``DRIFT_MIN_PROMISES`` settled: that day says nothing."""
-        total, count = self.days.get((today - timedelta(days=1)).isoformat(), (0.0, 0))
-        return total / count if count >= DRIFT_MIN_PROMISES else None
+        """The mean error of the day before ``today``, °C, by the longest lead of which
+        ``DRIFT_MIN_PROMISES`` settled, or ``None`` with no such lead: that day says nothing."""
+        by_lead = self.days.get((today - timedelta(days=1)).isoformat(), {})
+        return next((total / count for lead in DRIFT_LEADS_H for total, count in [by_lead.get(lead, (0.0, 0))]
+                     if count >= DRIFT_MIN_PROMISES), None)
 
-    def as_dict(self) -> dict[str, list[float]]:
-        return {day: [round(total, 3), count] for day, (total, count) in self.days.items()}
+    def as_dict(self) -> dict[str, list[list[float]]]:
+        return {day: [[lead, round(total, 3), count] for lead, (total, count) in by_lead.items()] for day, by_lead in self.days.items()}
 
     @classmethod
     def from_dict(cls, raw: Any) -> "DriftDays":
-        """The readable days of a stored record; a bad one is dropped."""
+        """The readable rows of a stored record; a bad one is dropped."""
         out = cls()
-        for day, entry in raw.items() if isinstance(raw, dict) else ():
-            try:
-                date.fromisoformat(day)
-                total, count = float(entry[0]), int(entry[1])
-            except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-                continue
-            if np.isfinite(total) and count >= 1:
-                out.days[day] = (total, count)
+        for day, rows in raw.items() if isinstance(raw, dict) else ():
+            for row in rows if isinstance(rows, list) else ():
+                try:
+                    date.fromisoformat(day)
+                    lead, total, count = float(row[0]), float(row[1]), int(row[2])
+                except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+                    continue
+                if lead in DRIFT_LEADS_H and np.isfinite(total) and count >= 1:
+                    out.days.setdefault(day, {})[lead] = (total, count)
         return out
 
 
