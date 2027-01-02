@@ -6236,7 +6236,7 @@ R.check(
 # 1) Deficit capped at cheap source_price, unchanged at dear source_price;
 # 2) Sign-symmetric surplus credit capped equally (_charge + _credit == 0);
 # 3) Balanced stored_gap == 0.0 with cop_dhw != cop stays unchanged (both signs);
-# 4) Negative electricity price preserved even with source_price == 0.0;
+# 4) A negative electricity price buys missing heat back at 0, with source_price == 0.0 too (#5253);
 # 5) _settle_horizon passes end_price to both house_end and end (DHW), wood declares none.
 _hs_p4_ref_p = _dsp_om.ThermalParameters(
     mixing_valve_mode="manual", buffer_tank_volume=750.0, dhw_enabled=True)
@@ -6295,7 +6295,7 @@ _hs_p4_sh_wood = _hs_p4_ref_opt._settle_horizon(
     dhw_caps=_hs_p4_dhw_caps)
 R.check(
     "part 4 refill cap: cheap source_price caps deficit & surplus symmetrically, leaves dear, zero-gap (cop!=cop_buf), "
-    "negative-spot and wood-only intact, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
+    "wood-only intact, negative-spot at 0, caps the house's share alone beside the tank, and _settle_horizon applies end_price (#4001)",
     0.0 < _hs_p4_cheap < _hs_p4_uncap
     and abs(_hs_p4_cheap - _hs_p4_gap_e * 0.05) < 1e-9
     and _hs_p4_dear == _hs_p4_uncap
@@ -6305,7 +6305,7 @@ R.check(
     and _hs_p4_bal_pos0 != 0.0 and _hs_p4_bal_hc != _hs_p4_bal_h0
     and abs(_hs_p4_bal_posc - (_hs_p4_bal_pos0 - _hs_p4_bal_h0 + _hs_p4_bal_hc)) < 1e-9
     and _hs_p4_bal_neg0 != 0.0 and _hs_p4_bal_negc != _hs_p4_bal_neg0
-    and _hs_p4_neg_el0 < 0.0 and _hs_p4_neg_elc == _hs_p4_neg_el0
+    and _hs_p4_neg_el0 == 0.0 and _hs_p4_neg_elc == 0.0
     and _hs_p4_sh_on < _hs_p4_sh_off
     and _hs_p4_sh_wood == _hs_p4_sh_off,
     f"uncap={_hs_p4_uncap} cheap={_hs_p4_cheap} dear={_hs_p4_dear} surp={_hs_p4_surp_cheap} "
@@ -14144,5 +14144,78 @@ R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's p
         all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
 R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
         _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
+
+R.section("The objective: starts inside their pins, a wish above 21 C that pulls")
+from unittest import mock as _ob_mock  # noqa: E402
+
+from heatpump_optimizer import optimizer as _ob_om  # noqa: E402
+
+_OB_T0 = datetime(2026, 1, 15)
+_OB_TANK = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "manual"}
+
+
+def _ob_house(groups=0, **options):
+    """A house of one zone without a tank, as ``options`` change it."""
+    options = {"two_zone": False, "dhw": False, "buffer_tank_volume": 0.0, "heat_pump_cop_partload_derate": 0.0, **options}
+    params = _DspTP.from_config(_un_house(**options, two_zone_mode="on" if options["two_zone"] else "off"))
+    params.dhw_enabled = options["dhw"]
+    if groups:
+        from heatpump_optimizer.zone_groups import ZoneGroupSpec
+        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0) for i in range(groups)))
+    return params
+
+
+def _ob_opt(params, **config):
+    return _DspOpt(_DspTM(params), _DspCfg(**{"horizon_hours": 24, "time_step_minutes": 30, "target_temp": 21.0, "min_temp": 19.0, "max_temp": 23.0, **config}))
+
+
+def _ob_inputs(opt, price="winter_typical", sky="winter_cold", at=21.0, t0=_OB_T0, **more):
+    every = round(opt.config.time_step_minutes / 15)
+    out, wind, rain, sun = (np.asarray(v, dtype=float)[::every] for v in _un_weather(sky, t0))
+    return solve_inputs(**{
+        "initial_state": _UnState(room_temperature=at, slab_temperature=at + 1.0, outdoor_temperature=float(out[0]), upper_floor_temperature=at,
+                                  lower_floor_temperature=at, dhw_temperature=50.0, buffer_tank_temperature=40.0,
+                                  wood_tank_temperature=45.0 if opt.model.params.wood_tank_configured else None),
+        "prices": np.asarray(_un_prices(price, t0), dtype=float)[::every], "outdoor_temps": out, "wind_speeds": wind, "precipitation": rain,
+        "solar_radiation": sun, "start_time": t0, **more})
+
+
+def _ob_outside(opt, **more):
+    """How far past its bounds the worst start ranked by a solve lies, kW, and how many starts it ranked."""
+    past, ranked = [0.0], []
+    multi, rank = _ob_om._multi_start_minimize, _ob_om.ranked_starts
+
+    def spied(objective, candidates, bounds, *args, **how):
+        low, high = np.array(bounds, dtype=float).T
+
+        def seen(score, starts, batch):
+            ranked.extend(starts)
+            past.extend(float(np.max(np.maximum(low - x, x - high))) for x in starts)
+            return rank(score, starts, batch)
+        with _ob_mock.patch.object(_ob_om, "ranked_starts", seen):
+            return multi(objective, candidates, bounds, *args, **how)
+    with _ob_mock.patch.object(_ob_om, "_multi_start_minimize", spied):
+        opt.optimize(inputs=_ob_inputs(opt, **more))
+    return max(past), len(ranked)
+
+
+_ob_pins = [0.0] * 12 + [None] * 2 + [0.0] * 6 + [1.0] * 4 + [None] * 24
+_ob_pinned = {dhw: _ob_outside(_ob_opt(_ob_house(two_zone=True, dhw=dhw)), space_pins=_ob_pins) for dhw in (False, True)}
+R.check("a day with pinned steps ranks no start that breaks a pin, beside hot water and without (#5087)",
+        all(past <= 1e-12 and ranked > 1 for past, ranked in _ob_pinned.values()), repr(_ob_pinned))
+_ob_scored = []
+_ob_got = _ob_om._multi_start_minimize(
+    lambda x: _ob_scored.append(x.copy()) or float(np.sum((x - 3.0) ** 2)), [np.array([9.0, 9.0]), np.array([-4.0, 1.0])], [(0.0, 2.0), (1.0, 1.0)])
+R.check("a start past its bounds is scored where the bounds hold it, and the descent ends at the bound",
+        all(np.all((x >= [0.0, 1.0]) & (x <= [2.0, 1.0])) for x in _ob_scored[:2]) and np.allclose(_ob_got.x, [2.0, 1.0]), repr(_ob_scored[:2]))
+
+_ob_spot = np.concatenate([np.full(30, -0.4), np.full(18, 0.8)])
+_ob_store = _ob_opt(_ob_house(**_OB_TANK))
+_ob_hot = _ob_inputs(_ob_store).state
+_ob_lost = _ob_store._deferred_energy_cost(_ob_hot, replace(_ob_hot, room_temperature=19.0, buffer_tank_temperature=30.0), _ob_spot, np.full(48, 15.0))
+_ob_end = end_cost(_ob_store, _ob_spot, np.full(48, 15.0))
+R.check("with a quarter of the day's prices under zero, heat missing at the end earns nothing, in the plan's score or in the saving (#5253)",
+        _ob_lost == 0.0 and _ob_end(*[np.array([15.0])] * 5) == 0.0 and _ob_om._refill_price(np.arange(5.0)) == 1.0,
+        repr((_ob_lost, _ob_end(*[np.array([15.0])] * 5))))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
