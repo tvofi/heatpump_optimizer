@@ -9606,6 +9606,7 @@ _R12SC_UNREAD = {
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
     "snapshot.taken_at",  # ages a measured silent cap alone, and this house meters no power
     "snapshot.moved_from_c",
+    "snapshot.run_level_kw",  # the live half is a held start, which takes no level (``WhatIfSnapshot.level_kw``)
 }
 
 
