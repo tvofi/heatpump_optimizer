@@ -3333,7 +3333,9 @@ def _services_yaml_selectors() -> list:
 def _services_selectors_validate():
     from homeassistant.helpers import selector
 
-    for config in _services_yaml_selectors():
+    # The fixed selector keeps this divergent under the stub where services.yaml
+    # is not mounted (nightly-ha): an empty loop would pass there.
+    for config in [{"text": {}}, *_services_yaml_selectors()]:
         selector.validate_selector(config)
 
 
