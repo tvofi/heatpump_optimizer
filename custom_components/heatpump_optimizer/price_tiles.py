@@ -368,7 +368,7 @@ def record(
     tiles[name] = {
         "overrides": overrides,
         "days": fold(list(tiles.get(name, {}).get("days", [])), now.date(), value),
-        "min_room_temperature": answer.get("min_room_temperature"),
+        **({} if (room := answer.get("min_room_temperature")) is None else {"min_room_temperature": room}),
         "computed_at": now.isoformat(timespec="seconds"),
     }
 
