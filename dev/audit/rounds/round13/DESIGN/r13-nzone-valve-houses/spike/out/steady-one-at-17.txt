@@ -1,0 +1,18 @@
+one-at-17 w0 learned steady  1.01 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.18 1.17 1.17 1.17] shift -2.8 offset 0.0
+one-at-17 w0 W steady   J   244.690 under  24.955 coldest -1.275 below 0.000 cpu 4
+one-at-17 w1 learned steady  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -2.4 offset 0.0
+one-at-17 w1 W steady   J   160.532 under   6.079 coldest -0.782 below 0.000 cpu 10
+one-at-17 w2 learned steady  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 0.0
+one-at-17 w2 W steady   J   552.014 under  50.128 coldest -2.463 below 6.662 cpu 2
+one-at-17 w3 learned steady  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.14 1.14 1.14] shift -2.0 offset 0.0
+one-at-17 w3 W steady   J   345.363 under  36.079 coldest -1.866 below 1.353 cpu 2
+one-at-17 w4 learned steady  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -2.4 offset 0.0
+one-at-17 w4 W steady   J   151.587 under   6.941 coldest -0.924 below 0.000 cpu 12
+one-at-17 w5 learned steady  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.6 offset 0.0
+one-at-17 w5 W steady   J   176.003 under  12.740 coldest -1.076 below 0.000 cpu 7
+one-at-17 w6 learned steady  0.99 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -2.4 offset 0.0
+one-at-17 w6 W steady   J   129.884 under   5.115 coldest -0.732 below 0.000 cpu 11
+one-at-17 w7 learned steady  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.6 offset 0.0
+one-at-17 w7 W steady   J   201.290 under  14.562 coldest -1.143 below 0.000 cpu 7
+one-at-17 w8 learned steady  1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -2.4 offset 0.0
+one-at-17 w8 W steady   J   144.986 under   6.646 coldest -0.900 below 0.000 cpu 12

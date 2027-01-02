@@ -1,0 +1,35 @@
+small-wanted w5 learned steady  1.00 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -3.7 offset 0.0
+small-wanted w5 W steady   J  1110.659 under  57.482 coldest -4.744 below 28.930 cpu 8
+equal w5 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -1.8 offset 0.0
+equal w5 W steady   J   270.573 under  30.949 coldest -1.392 below 0.000 cpu 2
+small-wanted w7 learned steady  1.00 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -3.7 offset 0.0
+small-wanted w7 W steady   J  1124.445 under  57.274 coldest -4.728 below 28.766 cpu 8
+equal w7 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -1.9 offset 0.0
+equal w7 W steady   J   280.504 under  28.939 coldest -1.366 below 0.000 cpu 3
+small-wanted w0 learned steady  1.01 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.17 1.17 1.17 1.17] shift -3.9 offset 0.0
+small-wanted w0 W steady   J  1285.087 under  63.667 coldest -5.299 below 32.392 cpu 4
+equal w0 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 0.0
+equal w0 W steady   J   414.722 under  45.074 coldest -1.868 below 1.918 cpu 2
+small-wanted w1 learned steady  1.20 0.95 0.95 0.95 sd 0.27 0.61 0.61 0.61 windows 239 days 0-9 loss [1.87 1.5  1.5  1.5 ] shift +0.0 offset None
+small-wanted w1 W steady   J   975.676 under  53.519 coldest -4.417 below 24.702 cpu 2
+equal w1 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.5 offset 0.0
+equal w1 W steady   J   184.692 under   9.279 coldest -0.812 below 0.000 cpu 7
+small-wanted w2 learned steady  0.99 1.00 1.00 1.00 sd 0.28 0.57 0.57 0.57 windows 239 days 0-9 loss [1.14 1.15 1.15 1.15] shift +0.0 offset 0.0
+small-wanted w2 W steady   J  1905.668 under  85.854 coldest -6.695 below 42.519 cpu 2
+equal w2 learned steady  1.00 1.00 1.00 1.00 sd 0.25 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 0.0
+equal w2 W steady   J   904.853 under  78.783 coldest -2.774 below 15.374 cpu 2
+small-wanted w3 learned steady  1.00 1.00 1.00 1.00 sd 0.27 0.57 0.57 0.57 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift -3.2 offset 0.0
+small-wanted w3 W steady   J  1549.033 under  73.621 coldest -6.103 below 37.519 cpu 2
+equal w3 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15] shift +0.0 offset 0.0
+equal w3 W steady   J   619.351 under  62.981 coldest -2.349 below 7.161 cpu 2
+small-wanted w4 learned steady  1.18 0.96 0.96 0.96 sd 0.27 0.60 0.60 0.60 windows 239 days 0-9 loss [1.79 1.46 1.46 1.46] shift +0.0 offset None
+small-wanted w4 W steady   J  1001.711 under  55.196 coldest -4.517 below 26.075 cpu 2
+equal w4 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.5 offset 0.0
+equal w4 W steady   J   182.424 under  14.832 coldest -0.935 below 0.000 cpu 6
+small-wanted w6 learned steady  1.21 0.95 0.95 0.95 sd 0.27 0.61 0.61 0.61 windows 239 days 0-9 loss [1.89 1.51 1.51 1.51] shift +0.0 offset None
+small-wanted w6 W steady   J   924.251 under  52.919 coldest -4.381 below 24.209 cpu 2
+equal w6 learned steady  1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.5 offset 0.0
+equal w6 W steady   J   148.389 under   8.307 coldest -0.768 below 0.000 cpu 9
+small-wanted w8 learned steady  1.18 0.95 0.95 0.95 sd 0.27 0.61 0.61 0.61 windows 239 days 0-9 loss [1.81 1.47 1.47 1.47] shift +0.0 offset None
+small-wanted w8 W steady   J   987.460 under  54.910 coldest -4.501 below 25.841 cpu 2
+equal w8 learned steady  1.01 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16] shift -2.5 offset 0.0
