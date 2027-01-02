@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
-from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
+from .payload import REASON_IDLE_FUSE, REASON_MANUAL, ManualPlan, ReleasedStep
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
@@ -476,6 +476,8 @@ def fixed_duty(mode: str, action: Mapping[str, Any] | None) -> str | None:
     the baseline's hold.
     """
     a = action or {}
+    if a.get("space_reason") == REASON_IDLE_FUSE:  # waits for room under the main fuse
+        return "idle"
     if space_held(mode, a):
         return "dhw" if a.get("heat_pump_on") else "idle"
     if a.get("dhw_reason") == REASON_MANUAL:

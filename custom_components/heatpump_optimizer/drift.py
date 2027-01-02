@@ -19,7 +19,6 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
-from functools import lru_cache
 from typing import Any, Final
 
 import numpy as np
@@ -154,12 +153,6 @@ def utc_step_starts(
     return [(base + step * (offset + i)).astimezone(tz) for i in range(n)]
 
 
-@lru_cache(maxsize=2048)
-def _parsed(text: str) -> datetime:
-    """``text`` as it reads, kept: the same rows of prices and weather are read many times a cycle."""
-    return datetime.fromisoformat(text.strip())
-
-
 def stored_instant(
     raw: Any, naive_zone: tzinfo | None = timezone.utc
 ) -> datetime | None:
@@ -177,9 +170,9 @@ def stored_instant(
     """
     if isinstance(raw, datetime):
         when = raw
-    elif isinstance(raw, str):
+    elif isinstance(raw, str) and (text := raw.strip()):
         try:
-            when = _parsed(raw)
+            when = datetime.fromisoformat(text)
         except (ValueError, OverflowError):
             return None
     else:

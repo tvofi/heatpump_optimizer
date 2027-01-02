@@ -720,7 +720,7 @@ def assign_dropping_stamp(params: object, name: str, value: Any) -> None:
     """``ThermalParameters.__setattr__``: an assigned field gets a new stamp, the caches written during use do not.
     Never removed: another thread's copy of the parameters walks the same ``__dict__``."""
     object.__setattr__(params, name, value)
-    if "_stamp" in params.__dict__ and name[0] != "_":  # a new object has none: nothing more per field it is built with
+    if not name.startswith("_") and "_stamp" in params.__dict__:
         params.__dict__["_stamp"] = object()
 
 

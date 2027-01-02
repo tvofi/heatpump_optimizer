@@ -24,8 +24,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
 from functools import partial
-from typing import Any, Final, cast
-from weakref import WeakKeyDictionary
+from typing import Any, Final
 
 import numpy as np
 
@@ -100,6 +99,7 @@ _SV: dict[str, str] = {
     "Disinfection switch": "Desinfektionsbrytare",
     "Buffer room temperature": "Temperatur i buffertrummet",
     "Indoor humidity": "Inomhusfuktighet",
+    "Temperature beside the humidity sensor": "Temperatur intill fuktsensorn",
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens börvärde",
     "Valve set-point control": "Ventilens börvärdesstyrning",
@@ -242,6 +242,7 @@ _DE: dict[str, str] = {
     "Disinfection switch": "Desinfektionsschalter",
     "Buffer room temperature": "Temperatur im Pufferraum",
     "Indoor humidity": "Raumluftfeuchte",
+    "Temperature beside the humidity sensor": "Temperatur neben dem Feuchtesensor",
     "Buffer tank temperature":
         "Pufferspeichertemperatur",
     "Valve target":
@@ -380,6 +381,7 @@ _FI: dict[str, str] = {
     "Disinfection switch": "Desinfiointikytkin",
     "Buffer room temperature": "Varaajahuoneen lämpötila",
     "Indoor humidity": "Sisäilman kosteus",
+    "Temperature beside the humidity sensor": "Lämpötila kosteusanturin vieressä",
     "Buffer tank temperature": "Puskurivaraajan lämpötila",
     "Valve target": "Venttiilin asetusarvo",
     "Hot water temperature": "Käyttöveden lämpötila",
@@ -479,6 +481,7 @@ _NB: dict[str, str] = {
     "Disinfection switch": "Desinfeksjonsbryter",
     "Buffer room temperature": "Temperatur i tankrommet",
     "Indoor humidity": "Innendørs luftfuktighet",
+    "Temperature beside the humidity sensor": "Temperatur ved fuktighetssensoren",
     "Buffer tank temperature": "Temperatur buffertank",
     "Valve target": "Ventilens settpunkt",
     "Hot water temperature": "Varmtvannstemperatur",
@@ -579,6 +582,7 @@ _DA: dict[str, str] = {
     "Disinfection switch": "Desinfektionskontakt",
     "Buffer room temperature": "Temperatur i tankrummet",
     "Indoor humidity": "Indendørs luftfugtighed",
+    "Temperature beside the humidity sensor": "Temperatur ved fugtsensoren",
     "Buffer tank temperature": "Buffertankens temperatur",
     "Valve target": "Ventilens setpunkt",
     "Hot water temperature": "Varmtvandstemperatur",
@@ -1165,23 +1169,6 @@ def describe_setup(
     if hybrid_source.configured(config):
         setup["hybrid_source"] = hybrid_source.setup_summary(config, _tr("Second heat source", language))
     return setup
-
-
-#: Per coordinator: the configuration and language last described, and the description.
-_DESCRIBED: WeakKeyDictionary[Any, tuple[EntryConfig, str, dict[str, Any]]] = WeakKeyDictionary()
-
-
-def held_setup(owner: object, config: Mapping[str, Any], language: str) -> dict[str, Any]:
-    """``describe_setup`` for ``owner``, which reads it every cycle: built once per configuration and language.
-
-    An ``EntryConfig`` is never edited, a change publishes a new one, and nothing else is read; a plain
-    mapping can be, so it is described anew. Read only: every reader gets the same object."""
-    if not isinstance(config, EntryConfig):
-        return describe_setup(dict(config), language)
-    held = _DESCRIBED.get(owner)
-    if held is None or held[0] is not config or held[1] != language:
-        held = _DESCRIBED[owner] = (config, language, describe_setup(cast("dict[str, Any]", config), language))
-    return held[2]
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:

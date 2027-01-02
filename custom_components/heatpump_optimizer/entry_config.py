@@ -224,6 +224,8 @@ class EntryConfig(Mapping[str, Any]):
     holiday_calendar_entity: str | None = _entity_slot()
     house_power_entity: str | None = _entity_slot()
     indoor_humidity_entity: str | None = _entity_slot()
+    indoor_humidity_temp_entity: str | None = _entity_slot()
+    power_limit_entity: str | None = _entity_slot()
     indoor_temp_entity: str | None = _entity_slot()
     lower_floor_temp_entity: str | None = _entity_slot()
     mixing_valve_write_entity: str | None = _entity_slot()
@@ -750,11 +752,3 @@ def two_zone_from_config(config: Mapping[str, Any]) -> bool:
     if two_zone_mode == const.TWO_ZONE_MODE_OFF:
         return False
     return any(key in config for key in TWO_ZONE_FIELDS)
-
-
-def parsed_key(merged: Mapping[str, Any], name: str) -> Any:
-    """``merged``'s ``name`` by its own parse: for a reader of one key every cycle.
-
-    Not for a room source's zone, which ``from_mapping`` also checks against the zone groups."""
-    declared = EntryConfig.__dataclass_fields__[name]
-    return declared.metadata["parse"](merged[name], declared.default) if name in merged else declared.default
