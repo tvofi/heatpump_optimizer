@@ -4055,9 +4055,11 @@ R.check(
 )
 R.check(
     "every setting written in a grammar is one of the integration's, and the building's "
-    "ages are the product's own",
+    "ages and the grid companies' products are the product's own",
     set(replay_doc.STRUCTURED) <= CONF
     and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
+    and [replay_doc.structured("dso_product", one) for one in grid_fee.catalog_choices()] == grid_fee.catalog_choices()
+    and [replay_doc.structured("dso_product", one) for one in ("storgatan_2026", "anna_effekt_12")] == [None, None]
     and replay_doc.structured("building_era", "Storgatan_12") is None
     and replay_doc.structured("building_era", "pre_1234") is None,
     str(set(replay_doc.STRUCTURED) - CONF),
@@ -4166,10 +4168,10 @@ R.check(
 _ran: list = []
 _fixed = debugger.DebugCollector(FakeHass(), "fixed", lambda coro: (coro.close(), _ran.append("tests")))
 _fixed.final = _fixed._owed = True
-_kept = types.SimpleNamespace(data={"input_ages_at": T0}, optimization_running=False)
+_still = types.SimpleNamespace(data={"input_ages_at": T0}, optimization_running=False)
 for _again in (0, 30, 60):  # minutes: the payload of its setup once more, then two cycles
-    _kept.data = {"input_ages_at": T0 + timedelta(minutes=_again)}
-    _fixed.observe(_kept)
+    _still.data = {"input_ages_at": T0 + timedelta(minutes=_again)}
+    _fixed.observe(_still)
     _ran.append(_again)
 R.check(
     "in a mode that never solves the cut-off self-tests run after the second cycle heard of, once",

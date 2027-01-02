@@ -344,14 +344,17 @@ def _cop_map(text: str) -> str:
     return "\n".join(" ".join(row) for row in rows)
 
 
-def _era(text: str) -> str:
-    """The building's age: ``pre_1960``, ``1960_1980`` or ``post_2005``, whose years the
-    rule against house numbers would refuse; any other word is judged as a word is."""
-    if found := re.fullmatch(r"(pre|post|(?:19|20)\d\d)_((?:19|20)\d\d)", text):
-        return f"{found[1]}_{found[2]}"
-    if not text_ok(text):
-        raise ValueError
-    return text
+def _dated(pattern: str) -> Callable[[str], str]:
+    """The reader of a word that may hold a year, which the rule against house numbers would
+    refuse: a text of ``pattern``'s groups, or a word judged as any other is."""
+    def read(text: str) -> str:
+        if found := re.fullmatch(pattern, text):
+            return "_".join(found.groups())
+        if not text_ok(text):
+            raise ValueError
+        return text
+
+    return read
 
 
 #: Each setting written in a grammar -> the reader that writes it again.
@@ -360,7 +363,10 @@ STRUCTURED: dict[str, Callable[[str], str]] = {
                      "quiet_off_windows", "peak_tariff_hours",
                      *(f"dhw_windows_{day}" for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun"))),
                     _windows),
-    "peak_tariff_months": _months, "grid_fee_rules": _fee_rules, "heat_pump_cop_map": _cop_map, "building_era": _era,
+    "peak_tariff_months": _months, "grid_fee_rules": _fee_rules, "heat_pump_cop_map": _cop_map,
+    # ``pre_1960``, ``1960_1980`` or ``post_2005``; a grid company's product by its yearly price list.
+    "building_era": _dated(r"(pre|post|(?:19|20)\d\d)_((?:19|20)\d\d)"),
+    "dso_product": _dated(r"([a-z]+(?:_[a-z]+)*_effekt)_(20\d\d)"),
 }
 
 
