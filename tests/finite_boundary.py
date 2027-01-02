@@ -739,7 +739,7 @@ async def _save_day_record(coord):
         rec.note_run((now, k % 2 == 0))
         if k:
             rec.note_settled(SimpleNamespace(actual_power_kw=1.0, actual_temp=21.0), ledger.interval_parts({"when": now - _dt.timedelta(minutes=30), "spot_price": 1.0, "grid_fee": 0.1}, 0.5),
-                             ledger.Metered(0.5, 0.1, 0.2, ("", 0.0), 1.0), None, SimpleNamespace(read=lambda _k: SimpleNamespace(ok_value=20.0)), True)
+                             ledger.Metered(0.5, 0.1, 0.2, ("", 0.0), 1.0), None, SimpleNamespace(read=lambda _k: SimpleNamespace(ok_value=20.0)))
     rec.take()
     await day_record._persist(rec)
 

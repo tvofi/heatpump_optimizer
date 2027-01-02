@@ -16294,15 +16294,17 @@ _dyr_dead = {
     "unavailable": _dyr_room(lambda at: FakeState("unavailable")),
     "stale": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C", last_updated=at - timedelta(days=2))),
     "unavailable, rooms listed": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "19.0"), ("sensor.b", "20.0"))),
+    "unavailable, one room too": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "19.0"), ("sensor.b", "unavailable"))),
     "unavailable, as are the rooms": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "unavailable"), ("sensor.b", "unavailable"))),
     "null control, still read": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C")),
 }
 R.check(
     "an indoor sensor that goes unavailable or stale leaves the room empty, never the level the plan goes on with, and the "
-    "other readings stand; where rooms are listed the room is their mean",
+    "other readings stand; where rooms are listed, and all of them read, the room is their mean",
     {name: (got[0], got[1][0]) for name, got in _dyr_dead.items()} == {
         "unavailable": ([18.4] * 4, [None] * 4), "stale": ([18.4] * 4, [None] * 4),
         "unavailable, rooms listed": ([18.4] * 4, [19.5] * 4), "unavailable, as are the rooms": ([18.4] * 4, [None] * 4),
+        "unavailable, one room too": ([18.4] * 4, [None] * 4),
         "null control, still read": ([18.4] * 4, [18.4] * 4)}
     and all(got[1][1:] == [[-4.0] * 4, [48.0] * 4] for got in _dyr_dead.values()), f"{_dyr_dead}")
 
@@ -16447,8 +16449,8 @@ def _dyr_told(actions, minutes=15):
     for minute, action in actions:
         rec.note_action(action, _DYR_T0 + timedelta(minutes=minute))
     rec.note_action(None, _DYR_T0 + timedelta(minutes=minutes))
-    rec.note_settled(_DyrNs(actual_power_kw=1.0, actual_temp=21.0), _dyr_ledger.interval_parts(
-        {"when": _DYR_T0, "spot_price": 1.0, "grid_fee": 0.1}, minutes / 60.0 + 1e-9), None, None, _DyrNs(read=lambda _k: _DyrNs(ok_value=None)), True)
+    rec.note_settled(_DyrNs(actual_power_kw=1.0), _dyr_ledger.interval_parts(
+        {"when": _DYR_T0, "spot_price": 1.0, "grid_fee": 0.1}, minutes / 60.0 + 1e-9), None, None, _DyrNs(read=lambda _k: _DyrNs(ok_value=None)))
     rec.settled.append((True, [], None, None, {}))  # an interval of no length settles nothing
     rec.take()
     return rec
@@ -16596,9 +16598,9 @@ R.check(
 
 _dyr_gap = _dyr.DayRecord(None)
 _dyr_reader = _DyrNs(read=lambda _key: _DyrNs(ok_value=None))
-_dyr_gap.note_settled(_DyrNs(actual_power_kw=2.0, actual_temp=float("nan")), _dyr_ledger.interval_parts({"when": _DYR_T0, "price_steps": [
+_dyr_gap.note_settled(_DyrNs(actual_power_kw=2.0), _dyr_ledger.interval_parts({"when": _DYR_T0, "price_steps": [
     (_DYR_T0 + timedelta(minutes=15 * k), spot, 0.1, None, None) for k, spot in enumerate((1.0, None, 3.0))]}, 0.75),
-    _dyr_ledger.Metered(1.5, 0.0, 0.0, ("", 0.0), 2.0), None, _dyr_reader, True)
+    _dyr_ledger.Metered(1.5, 0.0, 0.0, ("", 0.0), 2.0), None, _dyr_reader, float("nan"))
 _dyr_gap.take()
 R.check(
     "a quarter with no price has its energy and an empty cost and price, and its neighbours keep theirs; a reading that is "

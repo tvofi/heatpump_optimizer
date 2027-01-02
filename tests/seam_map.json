@@ -228,7 +228,6 @@
   "coordinator._event_memory": "core",
   "coordinator._freeze_facts": "learning",
   "coordinator._freq_fold_blocked": "core",
-  "coordinator._house_measured": "core",
   "coordinator._hybrid_replayed": "learning",
   "coordinator._interval_in_force": "core",
   "coordinator._learning_ports": "core",

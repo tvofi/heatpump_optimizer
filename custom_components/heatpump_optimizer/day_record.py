@@ -24,7 +24,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import running_signal
-from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DOMAIN
+from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DOMAIN
 from .ledger import Metered, SettledPart, drawn
 from .log_latch import log_held
 from .plan_step import PLAN_STEP_MINUTES
@@ -180,10 +180,11 @@ class DayRecord:
                 self.ring.put(name, q, self.ring.code(code))
 
     def note_settled(self, sample: AccuracySample, parts: Sequence[SettledPart], metered: Metered | None,
-                     export_price: float | None, reader: InputReader, room_measured: bool) -> None:
+                     export_price: float | None, reader: InputReader, listed_c: float | None = None) -> None:
         """One settled interval, as the ledger books it, with the temperatures read at its close. It waits for the cycle's step.
-        ``room_measured``: the sample's room is a thermometer's, not the level the plan goes on with."""
-        temps = {"room": sample.actual_temp if room_measured else None, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
+        ``listed_c``: the listed rooms' mean, for a house whose indoor sensor is absent or reads nothing."""
+        room = reader.read(CONF_INDOOR_TEMP_ENTITY).ok_value
+        temps = {"room": listed_c if room is None else room, "lower": reader.read(CONF_LOWER_FLOOR_TEMP_ENTITY).ok_value,
                  "outdoor": reader.read(CONF_OUTDOOR_TEMP_ENTITY).ok_value, "tank": reader.read(CONF_DHW_TEMP_ENTITY).ok_value,
                  "buffer": reader.read(CONF_BUFFER_TANK_TEMP_ENTITY).ok_value}
         self.settled.append((sample.actual_power_kw is not None, parts, metered, export_price, temps))
