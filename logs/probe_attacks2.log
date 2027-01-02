@@ -1,0 +1,36 @@
+SHA=ab2f7f9fb7d033abf16570716f346369f947886a
+=== 1x/1y/1t/1u. MORE FORECAST TESTS ===
+1t 6h -5.9..156.1 (ends 162.1h from now): None
+1u 1h -0.99..167.01 (-15C at +167.01h): 8.0
+1x dup t=0 (-20, 8): 8.0
+1y dup t=0 (nan, 8): 8.0
+1z dup t=0 (8, nan): None
+
+=== 2. HALF-RADIATOR, VERY_COLD, REPEAT WITH FLOW CARRIER ===
+2c mixed (unproven s, p) + s + p (4 rads total): [((0.0, 25.0), 'over_ceiling', False), ((100.0,), 'limits', False), ((25.0,), 'over_ceiling', False)]
+2e silent after restart (is_lowered=False, at=None) + s1 (2 rads): [((100.0,), 'silent', False), ((0.0,), 'over_ceiling', False)]
+2e silent with is_lowered=True + s1 (2 rads): [((100.0,), 'silent', False), ((100.0,), 'limits', False)]
+2e 1 silent-shut + 2 switch + 1 pos (4 rads): [((100.0,), 'silent', False), ((100.0,), 'limits', False), ((0.0,), 'over_ceiling', False), ((25.0,), 'over_ceiling', False)]
+2k 1 stuck-shut (is_lowered=False, at=0.0) + s1 (2 rads): [((100.0,), 'under_ceiling', False), ((100.0,), 'limits', False)]
+3a 1 proven room + 0 others at -5.01 (count=1, most=0): [Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+3a 1 proven room + 0 others at -5.0 (count=1, most=1): [Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+3d 3 rooms (1 silent-shut, 2 proven) at -5.01 (most=1): [((100.0,), 'silent', False), ((100.0,), 'limits', False), ((100.0,), 'limits', False)]
+3d 3 rooms (1 silent-shut, 2 proven) at -5.0 (most=3): [((100.0,), 'silent', False), ((0.0,), 'over_ceiling', True), ((0.0,), 'over_ceiling', True)]
+3e repeat_test due while very_cold & most full: [((100.0,), 'limits', False), ((0.0,), 'over_ceiling', True)]
+3e repeat_test due while very_cold & allowed: [((0.0,), 'repeat_test', False), ((100.0,), 'limits', False)]
+2i unproven switch over=1.0 + proven switch over=0.6, 2 rads total (only 1 unproven allowed): [((0.0,), 'over_ceiling', False), ((0.0,), 'over_ceiling', True), ((100.0,), 'limits', False)]
+2f Day._valves when r0 is stuck shut (at=0.0, answers=False) and r1 is open switch, flow_share=0.0:
+  passes(0) [r0_stuck_shut, r1_wants_shut]: [0.0, 1.0]
+  (expected if r0 counted as shut: r1=1.0; actual lets r1 shut to 0.0 while r0 is shut!)
+
+=== 2m. HALF-RADIATOR WITH VERY_COLD=FALSE AND 1-ROOM MIXED CASE ===
+2m room0(s+p, 2r, over=5) + room1(s, 1r, over=1): [((100.0, 100.0), 'limits', False), ((0.0,), 'over_ceiling', False)]
+
+=== 2n. VALVE APPEARING (2nd valve in room) / NOT_ACCEPTED ===
+2n room(accepted switch, unaccepted switch) is_lowered=True: [((100.0, 100.0), 'not_accepted', False)]
+2n room(accepted switch, unaccepted switch) is_lowered=False: [(None, 'not_accepted', False)]
+
+=== 2o. STOPPED() CHECK OF FIGURES[kind][2] (optional sanity) ===
+2o steady switch at 5.0C (1d, 3d, 14d): [11, 7, 6] vs FIGURES: (11, 7, 6)
+2o steady position at 2.0C (1d, 3d, 14d): [10, 6, 5] vs FIGURES: (10, 6, 5)
+EXIT=0

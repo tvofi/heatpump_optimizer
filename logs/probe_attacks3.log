@@ -1,0 +1,20 @@
+SHA=ab2f7f9fb7d033abf16570716f346369f947886a
+1t b=-5.5: _rows_ahead len=28, coldest=8.0
+1t b=-5.5 (+-20C@162.5): coldest=8.0
+1t b=-5.8: _rows_ahead len=0, coldest=None
+1t b=-5.8 (+-20C@162.2): coldest=None
+1t b=-5.9: _rows_ahead len=0, coldest=None
+1t b=-5.9 (+-20C@162.1): coldest=None
+1t b=-5.99: _rows_ahead len=0, coldest=None
+1t b=-5.99 (+-20C@162.01): coldest=None
+2f_4r valves: [False, True, True, True] [False, True, True, False] [False, True, True, True] [1, 1, 1, 1]
+2f_4r passes(0) [r0_stuck_shut, r1_sw, r2_sw, r3_pos_flow]: [1.0, 0.0, 0.0, 1.0]
+2f_4r -> actual lets BOTH r1 and r2 shut (0.0, 0.0) in the plan while r0 is stuck shut (3 of 4 unproven switches shut!)
+2f_4r bare_valves.judge: [((100.0,), 'under_ceiling'), ((100.0,), 'limits'), ((0.0,), 'over_ceiling'), ((100.0,), 'under_ceiling')]
+1f dup t=0 reversed (8, -20): 8.0
+1f dup t=-0.5 (8, -20): 8.0
+1k reading=None: None
+3a_2r 1 proven + 1 open other_room=0 (so count=2, most=1 at -5.01): [((100.0,), 'limits'), ((0.0,), 'over_ceiling')]
+1h_exact -1..167 (-10@167): -10.0
+1h_offset -0.1..167.9 (-10@167.9): 8.0
+EXIT=0

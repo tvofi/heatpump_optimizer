@@ -1,0 +1,87 @@
+SHA=ab2f7f9fb7d033abf16570716f346369f947886a
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 13924 + both deltas = 13892
+  module_excess_loc: 16583 + both deltas = 16433
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (218 entries)
+  closures.tests/block_duty.py: merged as a set (199 entries)
+  closures.tests/boost_drift_replay.py: merged as a set (169 entries)
+  closures.tests/boost_duration.py: merged as a set (188 entries)
+  closures.tests/card.mjs: merged as a set (223 entries)
+  closures.tests/card_drift.mjs: merged as a set (190 entries)
+  closures.tests/class_ratchet.py: merged as a set (1303 entries)
+  closures.tests/config_flow_steps.py: merged as a set (220 entries)
+  closures.tests/cycle_lane.py: merged as a set (166 entries)
+  closures.tests/debug_collect.py: merged as a set (194 entries)
+  closures.tests/deployment_shape.py: merged as a set (213 entries)
+  closures.tests/doc_claims.py: merged as a set (392 entries)
+  closures.tests/entities.py: merged as a set (1213 entries)
+  closures.tests/env_drift.py: merged as a set (282 entries)
+  closures.tests/features.py: merged as a set (234 entries)
+  closures.tests/features_actuation.py: merged as a set (211 entries)
+  closures.tests/features_cycle.py: merged as a set (196 entries)
+  closures.tests/features_dhw.py: merged as a set (167 entries)
+  closures.tests/features_inputs.py: merged as a set (194 entries)
+  closures.tests/features_model.py: merged as a set (215 entries)
+  closures.tests/features_plan.py: merged as a set (208 entries)
+  closures.tests/features_surface.py: merged as a set (246 entries)
+  closures.tests/finite_boundary.py: merged as a set (205 entries)
+  closures.tests/golden.py: merged as a set (284 entries)
+  closures.tests/guard_pins.py: merged as a set (201 entries)
+  closures.tests/harness_headers.py: merged as a set (920 entries)
+  closures.tests/manual_plan.py: merged as a set (197 entries)
+  closures.tests/plan_view.py: merged as a set (175 entries)
+  closures.tests/setup_check.py: merged as a set (188 entries)
+  closures.tests/solar_alignment.py: merged as a set (166 entries)
+  closures.tests/stress.py: merged as a set (98 entries)
+  closures.tests/structure.py: merged as a set (166 entries)
+  closures.tests/typing_ruler.py: merged as a set (166 entries)
+  closures.tests/wood_advisor.py: merged as a set (173 entries)
+  re-run the gate that owns this file before pushing
+8f1b7ae16cf9efea340a6bcf6cf610cde07a3874
+100644 0bc8d9583e23c742389493c2bdf30fd32687df18 1	custom_components/heatpump_optimizer/zone_physics.py
+100644 3c6615b8fc231b4175c98ef1aeceeab822f65436 2	custom_components/heatpump_optimizer/zone_physics.py
+100644 04dea5a24eabb8c54769e6d6a46021bf790e9693 3	custom_components/heatpump_optimizer/zone_physics.py
+100644 23eca28ade6fad9ac25accb2089848c52c871a12 1	tests/features_model.py
+100644 87da353b60a6bb7178de2167f7a230415e63a73e 2	tests/features_model.py
+100644 140be13e6c3a37b6c04f658f9005d75caeae2464 3	tests/features_model.py
+100644 ec45bb15bbc87c2687fe10f619187105cbe2d9da 1	tests/features_surface.py
+100644 532932f79d6eee62934c8bb3c19969b172e30d9d 2	tests/features_surface.py
+100644 17e3f2bccd7b236ac31f742183e2a62375a04b4a 3	tests/features_surface.py
+100644 bc50ba915d517d732eda0bc3704c87f630d6c968 1	tests/mutation_ledger/killed_by/zone_physics.py/_stored.GUARD_OFF.95f71bb3.json
+100644 d6bfa3e9b06904af435aefc9011f51698a9bd8c0 3	tests/mutation_ledger/killed_by/zone_physics.py/_stored.GUARD_OFF.95f71bb3.json
+
+Auto-merging custom_components/heatpump_optimizer/const.py
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/ledger.py
+Auto-merging custom_components/heatpump_optimizer/optimizer.py
+Auto-merging custom_components/heatpump_optimizer/solve_gate.py
+Auto-merging custom_components/heatpump_optimizer/store_schema.py
+Auto-merging custom_components/heatpump_optimizer/valve_store.py
+Auto-merging custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+Auto-merging custom_components/heatpump_optimizer/zone_physics.py
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/zone_physics.py
+Auto-merging docs/architecture.md
+Auto-merging tests/card.mjs
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features_actuation.py
+Auto-merging tests/features_cycle.py
+Auto-merging tests/features_inputs.py
+Auto-merging tests/features_model.py
+CONFLICT (content): Merge conflict in tests/features_model.py
+Auto-merging tests/features_plan.py
+Auto-merging tests/features_surface.py
+CONFLICT (content): Merge conflict in tests/features_surface.py
+Auto-merging tests/golden/claimed_drift.txt
+Auto-merging tests/guard_pins.py
+CONFLICT (rename/delete): tests/mutation_ledger/killed_by/zone_physics.py/assign_dropping_stamp.GUARD_OFF.26676607.json renamed to tests/mutation_ledger/killed_by/zone_physics.py/_stored.GUARD_OFF.95f71bb3.json in HEAD, but deleted in 5d4513b465e22e06619aaa85cc5be2b5debe917a.
+CONFLICT (modify/delete): tests/mutation_ledger/killed_by/zone_physics.py/_stored.GUARD_OFF.95f71bb3.json deleted in 5d4513b465e22e06619aaa85cc5be2b5debe917a and modified in HEAD.  Version HEAD of tests/mutation_ledger/killed_by/zone_physics.py/_stored.GUARD_OFF.95f71bb3.json left in tree.
+Auto-merging tests/replay.py
+Auto-merging tests/seam_map.json
+Auto-merging tests/stress.py
+Auto-merging tests/stress_budgets.json
+Auto-merging tests/structure_budgets.json
+EXIT=1

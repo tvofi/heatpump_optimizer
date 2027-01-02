@@ -1,0 +1,112 @@
+SHA=ab2f7f9fb7d033abf16570716f346369f947886a
+=== 1. FORECAST / COLDEST_AHEAD ATTACKS ===
+1a hourly -0.5..166.5 (ends 167.5h from now): 8.0
+1b hourly -0.5..167.5 (-20C at +167.5h): 8.0
+1c 6h -5.5..156.5 (ends 162.5h from now): 8.0
+1d 6h -5.5..162.5 (-20C at +162.5h): 8.0
+1e 3h -2.5..165.5 (-20C at +165.5h): 8.0
+1f dup t=0.0 (-20C, 8C): 8.0
+1f dup t=-0.5 (-20C, 8C): 8.0
+1f dup t=-0.5 (None, 8C): 8.0
+1f dup t=10.0 (-20C, 8C): -20.0
+1g jump 161->167 (no rows 162..166): 8.0
+1h begin=+1.0: 8.0
+1i begin=+1.01: None
+1j temp=True: None
+1j temp=False: None
+1j temp=inf: None
+1j temp=-inf: None
+1j temp=nan_str: None
+1k reading=True: True
+1k reading=inf: None
+1k reading=-inf: None
+1l dst spring: -3.0
+1l dst spring 167h: None
+1l dst autumn: -3.0
+1l dst autumn 167h: None
+1q coldest_by_step far: [-10.0, -10.0, -10.0, -10.0]
+1p coldest_by_step -0.5..-20@167.5: [8.0, 8.0]
+
+=== 2. HALF-RADIATOR & _radiators & inputs._read_valve ===
+2a _radiators(climate + valve same room): 2
+2b _radiators(2 input_number helpers): 2
+2c mixed (unproven switch, position) 4r: [Order(opening_pct=(100.0, 100.0), reason='limits', repeat=False), Order(opening_pct=(100.0,), reason='limits', repeat=False), Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+2e silent after restart (is_lowered=False, opening_pct=None): [((100.0,), 'silent'), ((100.0,), 'limits')]
+2e silent with is_lowered=True: [((100.0,), 'silent'), ((100.0,), 'limits')]
+2e 1 silent-shut + 2 switch + 1 pos: [((100.0,), 'silent'), ((100.0,), 'limits'), ((100.0,), 'limits'), ((100.0,), 'limits')]
+2g opening_pct=nan: [((100.0,), 'under_ceiling'), ((100.0,), 'limits')]
+2f Day._valves when r0 is shut-and-stale/answers=False: BareValves(bare=array([False,  True]), least=array([[1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.],
+       [1., 0.]]), most=array([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+       2, 2]), radiators=array([1, 1]), unproven=array([False,  True]), answers=array([False,  True]))
+2f Day._valves passes(0) (r1 should stay open if r0 is already shut!): [0.0, 1.0]
+
+=== 3. VERY_COLD, PROOF, BATTERY, NAN/INF ===
+3a 1 proven room at -5.01: [Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+3a 1 proven room at -5.0: [Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+3d 3 rooms (1 silent-shut, 2 proven) at -5.01: [((100.0,), 'silent'), ((100.0,), 'limits'), ((100.0,), 'limits')]
+3e repeat_test due while very_cold & full: [((100.0,), 'limits', False), ((100.0,), 'limits', False)]
+3g battery=inf: True
+3g battery=nan: False
+3g opened_pct=inf: True
+3g repeated older than cut: True
+3g kind pos->switch: False
+3g empty valves (): [Order(opening_pct=(100.0,), reason='limits', repeat=False)]
+3g empty valves tuple: [Order(opening_pct=(), reason='limits', repeat=False)]
+4m coldest=nan: Lowest(opening_pct=100.0, share=1.0) Lowest(opening_pct=75.0, share=0.9) False
+4m coldest=inf: Lowest(opening_pct=0.0, share=0.0) False
+4m coldest=-inf: Lowest(opening_pct=100.0, share=1.0) True
+
+=== 4. INPUTS, SHADOW, CLOCK, DISCONTINUITY ===
+4h number °C unavailable: (ValveReading(kind='position', opening_pct=None), False)
+4h number % state=nan: (ValveReading(kind='position', opening_pct=None), False)
+4h number % state=inf: (ValveReading(kind='position', opening_pct=None), False)
+4h number % state=150: (ValveReading(kind='position', opening_pct=150.0), True)
+4h number % state=-5: (ValveReading(kind='position', opening_pct=-5.0), True)
+4h valve feat=4 pos=0: (ValveReading(kind='position', opening_pct=0.0), True)
+4h valve feat=4 pos=True: (ValveReading(kind='position', opening_pct=None), False)
+4h valve feat=inf: (ValveReading(kind='switch', opening_pct=0.0), True)
+4h valve feat=True: (ValveReading(kind='switch', opening_pct=0.0), True)
+4h valve feat=4.9 pos=30: (ValveReading(kind='position', opening_pct=30.0), True)
+4h valve feat=4 unavail pos=50: (ValveReading(kind='position', opening_pct=None), False)
+4h valve feat=4 opening pos=80: (ValveReading(kind='position', opening_pct=80.0), True)
+4h switch ON uppercase: (ValveReading(kind='switch', opening_pct=None), False)
+4a shadow.days after +5d/-5d jump: [('2027-01-12', True), ('2027-01-17', True)]
+4a good_days at day0: 1 at day+5: 2
+4g passes at air=20.9, 21.0, 21.01, 22.0 (setpoint=21.0, 1 unproven switch radiator): [0.6000000000000014, 0.5, 1.0, 1.0]
+4j by_hand + cold_room: [(None, 'by_hand'), ((100.0,), 'cold_room')]
+
+4s switch warning:
+  valve.a stays shut if it is shut when nobody steers it. It has not been shown to open by itself. If Home Assistant stops, the valve's battery or radio dies, or this integration is removed while the valve is shut, Living gets no heat until someone opens the valve. If it then turns cold outdoors, the room can freeze, and water pipes in it too. Less water may also flow through the heat pump, which can stop it.
+  This integration shuts the valve only when it is 5 °C or warmer, now and in the forecast for the next 7 days, and never more than half of the house's radiators at the same time.
+  In simulated houses such a room, with its door shut, was at 11 °C after one day, 7 °C after three days and 6 °C after two weeks when it stayed 5 °C outdoors. When the weather went on as it does between October and April, about one room in 3 was below 5 °C within two weeks, and the coldest was at 3 °C. A forecast that is too warm makes it worse. Your room can become colder than that.
+  Find out how to open this valve by hand before you go on. Do not go away in winter without someone who can.
+  I have read this and accept it for valve.a.
+4s position warning:
+  valve.b stays where it is when nobody steers it. If Home Assistant stops, the valve's battery or radio dies, or this integration is removed while the valve is turned down, Bedroom gets only part of its heat until someone opens the valve. If it then turns cold outdoors, the room can freeze, and water pipes in it too. Less water may also flow through the heat pump, which can stop it.
+  When it is 2 °C or warmer, now and in the forecast for the next 7 days, this integration turns the valve down to 25 % open at the lowest. Otherwise it stays at least 75 % open. Below -5 °C at most half of the rooms are turned down at the same time. That helps the other rooms, not Bedroom.
+  In simulated houses such a room, with its door shut, was at 10 °C after one day, 6 °C after three days and 5 °C after two weeks when it stayed 2 °C outdoors. When the weather went on as it does between October and April, about one room in 6 was below 5 °C within two weeks, and the coldest was at 0 °C. A forecast that is too warm makes it worse. Your room can become colder than that.
+  Find out how to open this valve by hand before you go on. Do not go away in winter without someone who can.
+  I have read this and accept it for valve.b.
+EXIT=0

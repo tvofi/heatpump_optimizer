@@ -1,0 +1,28 @@
+SHA=ab2f7f9fb7d033abf16570716f346369f947886a
+NOTE=tests/entities.py timed out after 600s; traceback lines containing host paths scrubbed (raw file 3374 lines)
+  ok   the reporter's schedule period is the nightly cron's: daily
+  ok   the workflow's record is read once when no run exists, and never otherwise
+  ok   nightly.yml titles a lanes=beat run nightly_status.BEAT_TITLE, and no other run
+  ok   a lanes=beat dispatch is never the graded nightly, by discovery or by --run-id; a newer lanes=all dispatch still is (null control)
+  ok   a rowless merge is PENDING until the threshold, and OVERDUE at it
+  ok   an EMPTY window is its own verdict and is not reported as a pass
+  ok   a record-class merge's open self-row rows it; an ordinary merge's open row does not (null control)
+  ok   a row file rows its own pull request and no other
+  ok   both merge-subject conventions are collected, and neither direct push is
+  ok   a merge commit's title comes from its body, not from the branch it names
+  ok   a subject that only MENTIONS a pull request is not taken as being it
+  ok   a title-subject merge is numbered from a body Merge pull request line
+  ok   an unattributable merge is UNCHECKED, loudly, and never EMPTY
+  ok   a direct-push merge commit is dispositioned -- record-only by its files, anything else by a tracked line naming its sha -- or stays UNCHECKED (R9-RO-9a)
+  ok   a release stamp alone is EMPTY, not UNCHECKED -- the guard keys on parents
+  ok   the OVERDUE alarm is reachable from a first-parent LOG, not only from hand-built entries
+  ok   the ledger and the record lane pick the window with the same tag filter
+  ok   --check raises OVERDUE and UNCHECKED, and passes OK and EMPTY
+  ok   delivery_status --head selects its window
+  ok   delivery_status --head at the tip is unchanged (null control)
+  ok   delivery_status default head is origin/main<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+EXIT=-1
