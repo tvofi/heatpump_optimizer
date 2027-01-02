@@ -1,11 +1,11 @@
-Design done: 6b8c506c7ce5eb21390284cd9d372cd15a54d282
+Design done: d8961387fe21eb771b3eef8d38a3e3a6d626c7f5
 
 R13-ALL-WELL on `design/r13-all-well`: `dev/audit/rounds/round13/DESIGN/r13-all-well/design.md`.
 
 What it says
 - One sensor, "House Status". Its state is the first of twelve that holds; its sentence is that state's translation in six languages; the card prints it and makes none of its own. The score moves to the Health page.
 - One new pure module picks the state; every fact is asked of the part that owns it. Nothing is stored, the plan and the service calls stay as they are, no budget is raised.
-- Counted over 72 simulated houses: a healthy year has 0 wrong days of 26,280, also with sensors that drop out. Faults the pump or a sensor reports: 0 wrong days. A silent sensor is told at its age limit.
+- Counted over 72 simulated houses: a healthy year has 0 wrong days of 26,280, also with sensors that drop out (the cold alarm is the only notice such a year can raise there). Faults the pump or a sensor reports: 0 wrong days. A silent sensor is told at its age limit.
 - The live review's thirteen points are all taken.
 
 Weakest point
