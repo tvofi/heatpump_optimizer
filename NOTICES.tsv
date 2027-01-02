@@ -1,0 +1,33 @@
+notice	comes	goes	a saved setting (reload)	a restart	true in which house	text a person can act on
+accuracy_drift	the model's error alarm trips	alarm released, model restored, or at load where the alarm is not set	stays	stays, judged at load	every house that learns	yes; names the service, the sensor and the card's tab
+accuracy_drift_rolled_back	with the automatic roll-back	alarm released; at load as above	stays	stays, judged at load	same	yes
+cop_degradation, _no_cost	the efficiency watch trips	watch released; at load where it is not tripped	stays	stays, judged at load	power and heat measured; hot-water runs are not fed to it	yes
+freq_watchdog	three diverging ticks in control	mode not control or entity removed; at load	stays	stays, judged at load	frequency entity set	yes; says how to turn it on again
+solve_failures	third failed solve in a row	next plan that lands	stays	stays	any; in Off it stays until the optimizer solves again	yes; {last_success} is an ISO time with offset
+solve_worker_fallback	once per cause	a solve through the separate process	stays	stays	any; in Off as above	yes
+solve_shortened	48 shortened plans in a row	first full plan	stays	again after 48 more, hours later	slow computers	yes
+no_plan_after_start	two intervals after a start without a plan	first plan	stays, and is looked for again in the new load (N6, settled)	looked for again after two intervals	any	yes
+plan_below_comfort_floor*, plan_below_hot_water_floor*	each whole cycle whose plan falls below	next plan that does not	stays until the next whole cycle has judged it	with the first plan	hot water only where there is some	yes; names the house and the cause
+price_unit_unrecognised, price_currency_mismatch	each cycle that reads it	next cycle that reads it right	stays until judged	with the first cycle	entity price sources	yes
+price_feed_stale*	while the last prices are bridged	next fetch that works	stays until judged	with the first failed fetch that is bridged	any	yes; the technical detail is named as such
+grid_fee_magnitude, grid_fee_sign, lower_floor_modelled, comfort_band_contradiction*, valve_target_above_comfort	once per offending value	next cycle with the value put right	stays	stays, judged in the first cycle	two zones without a lower sensor; a mixing valve; a fee layer	yes; names the page or the field
+combi_store_layered	each cycle until answered	answered (the notice carries the form)	stays until judged	with the first cycle	combi tank	yes
+dhw_setpoint_below_disinfection, dhw_setpoint_maximum_too_low, dhw_minimum_above_start, space_setpoint_unreadable, quiet_silent_not_enforced	each cycle that finds it	next cycle that does not	stays until judged; the ignored mark is kept over a reload and at the update (N7, settled)	with the first cycle	set-point entity set; silent rows set	yes; quiet_silent_not_enforced shows () with no entity set
+emitter_kind_unknown	once at set-up	next set-up without it	raised again	raised again	a kind this version does not know	yes
+pump_mode_unreadable_*	the mode entity unread for 3 h after a reading	next reading, or the slot cleared	stays (N2, settled)	only after the entity has answered once	mode entity set	yes
+pump_mode_cooling_*	heat asked for while the mode reads cooling	mode no longer cooling, slot cleared	stays	at the next request for heat	mode entity set; in Off it stays though no plan asks	yes
+pump_mode_cooling_kept_*	a heating mode written and the mode still cooling	as above, or the option taken back	stays	after the next write	no cooling circuit declared; in Off as above	yes
+pump_fault_hold	10 minutes of alarm	alarm ends, optimizer Off, option off	stays	after 10 minutes of the entity's own clock	fault entity set	yes; {since} is an ISO time in UTC with microseconds
+pump_write_ignored	second miss in a row	the pump takes the value, control left, a fault, the slot cleared or pointed elsewhere (N4, settled)	stays; for good where the slot stops being written but stays configured: N9	after two more misses	duty control	yes; sv names the switch Optimerare aktiv, its label is Optimeraren aktiv
+floor_return_silent	60 minutes without a reading	next reading, or the field cleared	stays (N2, settled)	after 60 minutes	floor-return sensor set	yes
+dhw_legionella_off_step, _above_setpoint	each reading that finds it	next that does not, cycle or hot water off	stays until judged	with the first cycle	hot water with a set-point entity (off_step)	yes
+dhw_legionella_unreachable*	a cycle that fell short	a credited cycle, or the cycle or hot water off	stays	stays	hot water with a tank sensor; handed to a second house at the update it is judged by nobody: N8	yes; names the cause and when it is tried again
+dhw_legionella_unverified	a cycle commanded without a tank sensor	a cycle seen at the temperature, or the cycle off	stays	stays	hot water without a tank sensor; N8 as above	yes
+dhw_legionella_overdue, _never	the interval and its margin passed without a credited cycle	a credited cycle, or the cycle off	stays until judged	with the first cycle, from the stored record	hot water	yes
+dhw_legionella_mode_blocked	a cycle due that the pump's mode cannot serve	a mode that serves hot water, or nothing due	stays until the next solving cycle	with the first solving cycle	mode entity set, hot water	yes
+dhw_disinfection_reverted	the pump turns the switch back twice in a boost	a boost the pump keeps	stays; gone when the cycle or the hot water is switched off (N5, settled)	at the next cycle that is turned back	disinfection switch, control	yes
+dhw_disinfection_write_failed	the call to the switch is refused	a write that goes through	GOES at the first cycle though the ON still fails (base the same): note	at the next refused call	disinfection switch, control	yes, but 'retried on every update' is not true of an ON
+dhw_disinfection_switch_lost_*	the switch left on is unread for half an hour	it can be read again, or its boost record goes	stays	stays, judged at load	disinfection switch, control	yes
+scenario_external_offer	the other integration is found	accepted or declined (the notice carries the form)	stays	found again at the start	one for the whole installation	yes
+setup_check_*	at a start and weekly, from the setup's own history	at the next check that does not find it	judged again at the start	judged again at the start	sensors of the kinds named	yes; names the page with all of them
+store_version, store_version_newer	a stored file this version cannot read	with the restart its cause needs	stays	raised again while it is so	any; the id does not end in the entry's, so a removal leaves it until a restart	yes; names the file

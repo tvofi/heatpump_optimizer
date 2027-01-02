@@ -38,7 +38,7 @@ def rows():
     return [i for i in REG.rows() if i.startswith(KEY)]
 
 
-async def case(label, notice_first, fails_after, ignore=False):
+async def case(label, notice_first, fails_after, ignore=False, turned_off=False):
     storage._reset_store_disk()
     REG.issues.clear()
     dt_util.freeze(T0)
@@ -70,6 +70,8 @@ async def case(label, notice_first, fails_after, ignore=False):
         await hass.settle()
         if hasattr(hass, "timers"):
             hass.timers[:] = [t for t in hass.timers if t[1] is None]  # the unload's own cancels, and nothing of the old load
+        if turned_off:
+            entry.options = {**entry.options, "mode": "off"}
         coord = await setup_true(hass, entry)
         again = len(due(hass))
         log.append(f"+0 {'up' if rows() else '-'}")
@@ -97,5 +99,6 @@ async def main():
     await case("notice up and ignored, then a reload; no solve ever lands", True, True, True)
     await case("a setting saved 35 minutes after the start; no solve ever lands", False, True)
     await case("null: notice up, then a reload whose first solve lands", True, False)
+    await case("notice up, then the optimizer turned Off and a reload", True, True, turned_off=True)
 
 asyncio.run(main())
