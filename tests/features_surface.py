@@ -15828,5 +15828,278 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
+R.section("D1-s2-71 (#5143): the savers that wait for the startup read")
+# D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then
+# restarts against a startup read held open and saves during it; the document
+# on disk must still hold the seeded value.
+import asyncio as _asyncio  # noqa: E402
+import json as _ss_json  # noqa: E402
+from datetime import timedelta as _ss_td  # noqa: E402
+
+from heatpump_optimizer import boost as _ss_boost, const as _ss_const, notifier as _ss_notifier  # noqa: E402
+from heatpump_optimizer import entry_tasks as _ss_tasks, store as _ss_store  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SsCoord  # noqa: E402
+from homeassistant.helpers import storage as _ss_storage  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _ss_arbiter, room_record as _ss_room_record  # noqa: E402
+from heatpump_optimizer import room_source as _ss_room_source, tank_memory as _ss_tanks  # noqa: E402
+from heatpump_optimizer.inputs import InputReading as _SsReading  # noqa: E402
+from heatpump_optimizer.manual_plan import ManualOverride as _SsOverride  # noqa: E402
+from homeassistant.util import dt as _ss_dt  # noqa: E402
+
+class _SsHass(FakeHass):
+    """A spawned load or save is a real task, as in Home Assistant."""
+
+    def async_create_task(self, coro):
+        return _asyncio.get_running_loop().create_task(coro)
+
+
+_SS_DATA = {
+    "tibber_token": "x", "weather_entity": "weather.home",
+    _ss_const.CONF_ROOM_SOURCE_A_KIND: sorted(_ss_const.ROOM_SOURCE_STORED_KINDS)[0],
+    _ss_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove",
+}
+
+
+def _ss_coordinator(entry_id):
+    return _SsCoord(_SsHass(), FakeEntry(data=dict(_SS_DATA), entry_id=entry_id))
+
+
+async def _ss_made(entry_id):
+    coord = _ss_coordinator(entry_id)
+    await _asyncio.wait(set(coord.tasks._kept), timeout=5)
+    return coord
+
+
+def _ss_disk(entry_id, suffix):
+    found = [v for k, v in _ss_storage._DISK.items() if entry_id in k and k.endswith(suffix)]
+    return _ss_json.loads(found[0]) if found else {}
+
+
+async def _ss_held(body):
+    """Run ``body(gate)`` with every store's read parked until the gate opens."""
+    gate, orig = _asyncio.Event(), _ss_storage.Store.async_load
+
+    async def _gated(self):
+        await gate.wait()
+        return await orig(self)
+
+    _ss_storage.Store.async_load = _gated
+    try:
+        return await body(gate)
+    finally:
+        _ss_storage.Store.async_load = orig
+
+
+def _ss_tank_reading(value, problem=None):
+    return _SsReading(key="k", entity_id="sensor.b", value=value, text=None, flag=None,
+                      age_minutes=0.0, max_age_minutes=None, problem=problem, quiet=False, unit="C")
+
+
+async def _ss_case(name, make, load, learn, save, suffix, marker, racing=lambda o: None, seed_save=None):
+    entry_id = f"ss_race_{name}"
+    seed = await make(entry_id)
+    await load(seed)
+    learn(seed)
+    await (seed_save or save)(seed)
+    want = marker(_ss_disk(entry_id, suffix))
+
+    async def body(gate):
+        # A coordinator's own reads start in its constructor; the others here.
+        obj = await make(entry_id, settle=False)
+        reading = _asyncio.get_running_loop().create_task(load(obj))
+        await _asyncio.sleep(0)
+        racing(obj)
+        saving = _asyncio.get_running_loop().create_task(save(obj))
+        await _asyncio.sleep(0)
+        gate.set()
+        await _asyncio.wait({reading, saving, *getattr(getattr(obj, "tasks", None), "_kept", ())}, timeout=5)
+        saving.result()
+        return marker(_ss_disk(entry_id, suffix))
+
+    got = await _ss_held(body)
+    return name, bool(want) and got == want, want, got
+
+
+async def _ss_coord(entry_id, settle=True):
+    return await _ss_made(entry_id) if settle else _ss_coordinator(entry_id)
+
+
+async def _ss_nothing(_obj):
+    return None
+
+
+def _ss_notifier_of(hass):
+    async def make(entry_id, settle=True):
+        return _ss_notifier.Notifier(hass, entry_id, _asyncio.create_task)
+    return make
+
+
+def _ss_rooms_of(hass):
+    async def make(entry_id, settle=True):
+        return _ss_room_record._Record(hass, _ss_store.QuarantiningStore(
+            hass, _ss_room_record.ROOM_HISTORY_STORE_VERSION, f"{entry_id}_room_history"))
+    return make
+
+
+def _ss_tanks_of(hass):
+    async def make(entry_id, settle=True):
+        return _ss_tanks.TankMemory(hass, entry_id)
+    return make
+
+
+def _ss_learn_snapshot(c):
+    c._snapshot_ring.take(_ss_dt.now(), {"thermal": {"scale": 1.0}}, {"temperature_bias": 0.1}, True)
+
+
+def _ss_learn_rooms(rec):
+    rec.history.times.append((int(_ss_dt.now().timestamp()) // 1800 - 2) * 30)
+    for column in rec.history.house.values():
+        column.append(100)
+
+
+def _ss_learn_duty(c):
+    held = _ss_arbiter.state_for(c)
+    held.night_before["silent"] = False
+    held.dropped["silent"] = 1
+
+
+async def _ss_seed_tanks(memory):
+    await memory.store().async_save(
+        {"dhw": {"level_c": 51.0, "at": _ss_dt.now().isoformat(), "entity_id": "sensor.d"}})
+
+
+async def _ss_boost_save(c):
+    """The scheduled writer, as a press or an adopted action asks for it."""
+    _ss_boost._schedule_persist(c)
+    await _asyncio.wait_for(_asyncio.gather(
+        *[t for t in c.tasks._kept if "persist" in t.get_coro().__qualname__]), timeout=5)
+
+
+async def _ss_room_source_case():
+    entry_id = "ss_race_room_source"
+    seed = await _ss_made(entry_id)
+    states = _ss_room_source.states_for(seed)
+    states["a"] = _ss_room_source.SlotState(stored_kwh=5.0, last_at=_ss_dt.now())
+    await _ss_boost.persist_room_source(seed, seed.effective_config, throttle=False)
+    kept = lambda: round(next(iter(_ss_disk(entry_id, "room_source").values()), {}).get("stored_kwh", 0.0), 1)
+    want = kept()
+
+    async def body(gate):
+        coord = _ss_coordinator(entry_id)
+        await _asyncio.sleep(0)
+        _ss_room_source.states_for(coord)["a"] = _ss_room_source.SlotState(stored_kwh=0.0, last_at=_ss_dt.now())
+        saving = _asyncio.get_running_loop().create_task(
+            _ss_boost.persist_room_source(coord, coord.effective_config, throttle=False))
+        await _asyncio.sleep(0)
+        gate.set()
+        await _asyncio.wait({saving, *coord.tasks._kept}, timeout=5)
+        saving.result()
+        return kept()
+
+    got = await _ss_held(body)
+    return "room_source", bool(want) and got == want, want, got
+
+
+async def _ss_all():
+    hass = _SsHass()
+    rows = [
+        await _ss_case("dhw_profile", _ss_coord, _ss_nothing,
+                       lambda c: setattr(c._dhw_learner, "daytype_samples", [9, 4]),
+                       lambda c: c._dhw_learner.async_save_profile(), "dhw_profile",
+                       lambda d: d.get("profile_weekday_samples")),
+        await _ss_case("dhw_draws", _ss_coord, _ss_nothing,
+                       lambda c: setattr(c._dhw_learner.draw_stats, "_open_label", "06-09"),
+                       lambda c: c._dhw_learner.async_save_draws(), "dhw_draws", lambda d: d.get("open_label")),
+        await _ss_case("manual_plan", _ss_coord, _ss_nothing,
+                       lambda c: setattr(c, "_manual_override", _SsOverride(
+                           [], None, _ss_dt.now() + _ss_td(hours=20))),
+                       lambda c: c._async_save_manual_plan(), "manual_plan", lambda d: d.get("expires_at")),
+        await _ss_case("snapshots", _ss_coord, _ss_nothing, _ss_learn_snapshot,
+                       lambda c: c._async_save_snapshots(), "snapshots", lambda d: d.get("snapshots")),
+        await _ss_case("boost", _ss_coord, _ss_nothing,
+                       lambda c: setattr(_ss_boost.held_for(c), "ignore_extheat_block", True),
+                       _ss_boost_save, "_boost", lambda d: d.get("ignore_extheat_block")),
+        await _ss_case("pump_duty", _ss_coord, _ss_arbiter._load, _ss_learn_duty,
+                       _ss_arbiter._persist, "pump_duty", lambda d: d.get("night_before")),
+        await _ss_case("legionella", _ss_coord, _ss_nothing,
+                       lambda c: setattr(c._legionella, "last_cycle", _ss_dt.now() - _ss_td(days=3)),
+                       lambda c: c._legionella.async_save(), "legionella", lambda d: d.get("last_cycle"),
+                       racing=lambda c: setattr(c._legionella, "counted_from", _ss_dt.now())),
+        await _ss_case("notifier", _ss_notifier_of(hass), lambda n: n.async_load(),
+                       lambda n: n._sent.update(k="v"), lambda n: n._async_save(), "notifier",
+                       lambda d: d.get("sent")),
+        await _ss_case("room_record", _ss_rooms_of(hass),
+                       lambda r: _ss_room_record._load(r, _ss_dt.now()), _ss_learn_rooms,
+                       _ss_room_record._persist, "room_history", lambda d: d.get("times")),
+        await _ss_case("tank_memory", _ss_tanks_of(hass), lambda m: m.async_restore(), lambda m: None,
+                       lambda m: m.async_note(_ss_dt.now(), (
+                           (_ss_tank_reading(None, "unavailable"), None), (_ss_tank_reading(30.0), "sensor.b"))),
+                       "tank_memory", lambda d: d.get("dhw", {}).get("level_c"), seed_save=_ss_seed_tanks),
+        await _ss_room_source_case(),
+    ]
+    return rows
+
+
+async def _ss_stuck():
+    """A read that never ends: the unload still ends, and the document stays."""
+    entry_id = "ss_stuck"
+    seed = await _ss_made(entry_id)
+    _ss_boost.held_for(seed).ignore_extheat_block = True
+    await _ss_boost.persist(seed)
+    wait, _ss_tasks.END_WAIT_S = _ss_tasks.END_WAIT_S, 0.05
+    plain = _ss_storage.Store.async_load
+
+    async def body(_gate):
+        coord = _ss_coordinator(entry_id)
+        await _asyncio.sleep(0)
+        # Only the startup reads stay parked; one the unload starts runs.
+        _ss_storage.Store.async_load = plain
+        _ss_boost._schedule_persist(coord)
+        saving = next(t for t in coord.tasks._kept if "persist" in t.get_coro().__qualname__)
+        await _asyncio.wait_for(coord.async_shutdown(), timeout=5)
+        await _asyncio.wait_for(
+            _ss_boost.persist_room_source(coord, coord.effective_config, throttle=False), timeout=5)
+        return saving.done()
+
+    try:
+        done = await _ss_held(body)
+    finally:
+        _ss_tasks.END_WAIT_S = wait
+    return done, _ss_disk(entry_id, "_boost").get("ignore_extheat_block")
+
+
+async def _ss_long_boost():
+    """A stored boost past its window is saved back by the restore itself."""
+    entry_id = "ss_long"
+    seed = await _ss_made(entry_id)
+    key = f"{_ss_const.DOMAIN}_{entry_id}_boost"
+    _ss_storage._DISK[key] = _ss_json.dumps(
+        {"dhw": {"until": (_ss_dt.now() + _ss_td(hours=5)).isoformat()}})
+    coord = _ss_coordinator(entry_id)
+    _done, left = await _asyncio.wait(set(coord.tasks._kept), timeout=5)
+    return len(left), _ss_json.loads(_ss_storage._DISK[key])["dhw"]["until"] < (
+        _ss_dt.now() + _ss_td(hours=3)).isoformat()
+
+
+_ss_rows = _asyncio.run(_ss_all())
+R.check(
+    "every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)",
+    all(ok for _n, ok, _w, _g in _ss_rows),
+    f"clobbered (name, seeded, after): {[(n, w, g) for n, ok, w, g in _ss_rows if not ok]}",
+)
+_ss_ended = _asyncio.run(_ss_stuck())
+R.check(
+    "a startup read that never ends still lets the unload end, and its store keeps the document (#5143)",
+    _ss_ended == (True, True),
+    f"(waiting save ended, stored flag) = {_ss_ended}",
+)
+_ss_saved_back = _asyncio.run(_ss_long_boost())
+R.check(
+    "the session restore saves a boost held to its window back without waiting for itself (#5143)",
+    _ss_saved_back == (0, True),
+    f"(tasks left, stored end held) = {_ss_saved_back}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

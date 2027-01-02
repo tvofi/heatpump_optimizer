@@ -206,10 +206,13 @@ class TankMemory(EntryRecord):
         if not taken or (
                 self.saved_at is not None and 0.0 <= utc_elapsed_seconds(now, self.saved_at) < SAVE_EVERY_H * 3600.0):
             return
-        payload = {tank: {"level_c": kept.level_c, "at": kept.at.isoformat(), "entity_id": kept.entity_id}
-                   for tank, kept in self.records.items()}
-        if await save_held(self, "the tank temperatures", lambda: self.store().async_save(payload)):
+        if await save_held(self, "the tank temperatures", lambda: self.store().async_save(self._document)):
             self.saved_at = now
+
+    def _document(self) -> dict[str, Any]:
+        """The record as stored."""
+        return {tank: {"level_c": kept.level_c, "at": kept.at.isoformat(), "entity_id": kept.entity_id}
+                for tank, kept in self.records.items()}
 
     def stand_in(self, params: ThermalParameters, config: EntryConfig, now: datetime) -> Fallback:
         """What a tank with no reading and no plan reads: kept and cooled, else assumed.

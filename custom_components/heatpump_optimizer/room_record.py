@@ -96,7 +96,7 @@ async def _load(rec: _Record, now: datetime) -> None:
 
 async def _persist(rec: _Record) -> None:
     if await save_held(
-        rec.store, "the room history", lambda: rec.store.async_save(stored(rec.history)),
+        rec.store, "the room history", lambda: rec.store.async_save(lambda: stored(rec.history)),
     ):
         rec.unsaved = 0  # a failed save stays unsaved: saved on the next pass
 
