@@ -5117,7 +5117,7 @@
    "brief": "F9: a loop ends when its work ends.",
    "carry": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "",
     "commit": "e834e0ea32f78904e5942046426a18df9cd79c76",
     "last_step": "",
