@@ -52,7 +52,6 @@
   "_confidence_margins": "core",
   "_contract_comparison": "core",
   "_current_grid_fee": "grid",
-  "_current_humidity": "core",
   "_current_spot_price": "fetch",
   "_current_weather": "fetch",
   "_cut_action": "core",
@@ -116,7 +115,6 @@
   "_inputs_unhealthy": "core",
   "_insight_view": "views",
   "_interval_space_power": "grid",
-  "_known_prices_for": "fetch",
   "_learner_snapshot_payloads": "learning",
   "_learning_frozen": "learning",
   "_learning_view": "learning",
@@ -134,7 +132,6 @@
   "_observe_frequency": "core",
   "_on_power_event": "grid",
   "_outage_dhw_hold": "dhw",
-  "_outage_recovery_active": "grid",
   "_overlay_boost": "core",
   "_pipeline": "core",
   "_plan_age_minutes": "core",
@@ -186,8 +183,6 @@
   "_update_external_heat_detection": "core",
   "_update_snow_memory": "core",
   "_wear_price": "fetch",
-  "_weather_fetch_failed": "fetch",
-  "_weather_fetch_recovered": "fetch",
   "_weather_series": "fetch",
   "_whatif_solve": "core",
   "_write_supply": "core",
@@ -242,7 +237,6 @@
   "coordinator._async_start_learned": "learning",
   "coordinator._observe_hybrid_interval": "learning",
   "coordinator._plan_let_go": "core",
-  "coordinator._async_hand_back": "core",
   "coordinator._space_facts": "core",
   "coordinator._power_windows": "views",
   "coordinator._price_reads": "core",
@@ -273,6 +267,7 @@
   "record_setpoint_override": "core",
   "system_identification_active": "core",
   "target_temperature": "core",
-  "weather_stale_hours": "fetch"
+  "weather_stale_hours": "fetch",
+  "coordinator._note_tibber_account": "fetch"
  }
 }

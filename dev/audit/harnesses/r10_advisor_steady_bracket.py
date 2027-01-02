@@ -135,11 +135,11 @@ def _recorded_by_hour() -> dict[int, float]:
 def _reprice(coord):
     if PRICES.startswith("recorded"):
         by_hour = _recorded_by_hour()
-        for row in coord._prices:
+        for row in coord._price_feed.rows:
             row["total"] = by_hour[dt_util.parse_datetime(row["starts_at"]).hour]
-    totals = [float(row["total"]) for row in coord._prices]
+    totals = [float(row["total"]) for row in coord._price_feed.rows]
     mean = sum(totals) / len(totals)
-    for row, total in zip(coord._prices, totals):
+    for row, total in zip(coord._price_feed.rows, totals):
         if PRICES in ("flat", "recorded_flat"):
             row["total"] = round(mean, 4)
         elif PRICES in ("spread2", "recorded_spread2"):
@@ -147,7 +147,7 @@ def _reprice(coord):
         elif PRICES == "peaks":
             row["total"] = _PEAKS[dt_util.parse_datetime(row["starts_at"]).hour]
     if OUTDOOR == "diurnal":
-        for row in coord._weather_forecast:
+        for row in coord._weather.rows:
             hour = dt_util.parse_datetime(row["datetime"]).hour
             row["temperature"] = -5.0 + 4.0 * math.sin(2.0 * math.pi * (hour - 9) / 24.0)
 

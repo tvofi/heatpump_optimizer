@@ -212,7 +212,7 @@ src = replace_once(src, '''            await _best_effort_cycle_step(
 src = replace_once(src, "        self._observe_frequency(now)\n", '''        if self._freq.observe(
             self._commanded_power(),
             self._measured_power,
-            bool(self._immersion_active or _freq_fold_blocked(self)),
+            bool(self._immersion.active or _freq_fold_blocked(self)),
         ):
             self._spawn(self._async_save_thermal_learning())
 ''')

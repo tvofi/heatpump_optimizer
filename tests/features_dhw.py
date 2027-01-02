@@ -1074,7 +1074,7 @@ def _r12_loop(name, *, slow, leaky, cold):
     outdoor = -12.0 if cold else 14.0
     hass.states.set("sensor.outdoor", FakeState(str(outdoor)))
     hass.states.set("sensor.indoor", FakeState("20.0" if cold else "22.0"))
-    for row in coord._weather_forecast:
+    for row in coord._weather.rows:
         row["temperature"] = outdoor
     guard = coord._legionella
     seen = {"tank": 45.0, "hot": 0, "first": None, "space": False}

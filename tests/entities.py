@@ -2793,7 +2793,7 @@ R.section("A published number is a reading or it is nothing")
 
 from homeassistant.util import dt as dt_util
 
-from heatpump_optimizer import coordinator as coordinator_module
+from heatpump_optimizer import coordinator as coordinator_module, weather_feed as weather_feed_module
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 from heatpump_optimizer.tariff import CapacityTariff, PeakTracker
 from heatpump_optimizer.thermal_model import ThermalState
@@ -3554,7 +3554,7 @@ def _d801_coordinator(config):
     hass = FakeHass()
     entry = FakeEntry(data=dict(config))
     coord = HeatPumpOptimizerCoordinator(hass, entry)
-    coord._prices = [
+    coord._price_feed.rows = [
         {
             "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
             "starts_at": (_D801_START + timedelta(hours=h)).isoformat(),
@@ -3562,7 +3562,7 @@ def _d801_coordinator(config):
         }
         for h in range(48)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {
             "datetime": (_D801_START + timedelta(hours=h)).isoformat(),
             "temperature": _D801_FORECAST_FIRST + 3.0 * (h % 24) / 24.0,
@@ -3572,9 +3572,10 @@ def _d801_coordinator(config):
         }
         for h in range(48)
     ]
-    coord._solar_radiation_forecast = [
+    for _row, _sun in zip(coord._weather.rows, [
         max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)
-    ]
+    ]):
+        _row["solar_irradiance"] = _sun
     return hass, entry, coord
 
 
@@ -5908,7 +5909,7 @@ _EC_RESIDUAL = {
                      "the config mapping it is handed and passes that mapping to probe_install; "
                      "EntryConfig does not declare the keys",
     "grid_fee.py": "GridFeeSchedule.from_config is parsed once per EntryConfig, cached on identity",
-    "price_model.py": "pull_prices resolves the price source from the merged mapping each pull",
+    "price_feed.py": "pull_prices resolves the price source from the merged mapping each pull",
     # #2816 moved the questionnaire's own reads here from config_flow.py, which
     # this census skips as a form-answer module. Every read of a building key
     # in presets.py is inside preset_from_config: it takes the questionnaire's
@@ -6606,9 +6607,7 @@ _d801_shifted_forecast = [
 # Resolved rather than imported so this file still REPORTS on a tree where
 # the production symbol does not exist yet, instead of aborting the run --
 # the resolved object is the production one wherever there is one.
-_d801_forecast_now = getattr(
-    coordinator_module, "forecast_outdoor_now", lambda *args: None
-)
+_d801_forecast_now = lambda rows, now: weather_feed_module.WeatherFeed(rows).outdoor_now(now)  # noqa: E731
 R.check(
     "the forecast step is the entry covering now, not the list's first",
     _d801_forecast_now(_d801_shifted_forecast, _D801_START) == -14.0,
@@ -8536,7 +8535,7 @@ try:
     _solve_coord = HeatPumpOptimizerCoordinator(
         _solve_hass, FakeEntry(data=_solve_config)
     )
-    _solve_coord._prices = [
+    _solve_coord._price_feed.rows = [
         {
             "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
             "starts_at": (_solve_start + timedelta(hours=h)).isoformat(),
@@ -8544,7 +8543,7 @@ try:
         }
         for h in range(48)
     ]
-    _solve_coord._weather_forecast = [
+    _solve_coord._weather.rows = [
         {
             "datetime": (_solve_start + timedelta(hours=h)).isoformat(),
             "temperature": -10.0,
@@ -9802,8 +9801,8 @@ from heatpump_optimizer.price_model import (
     apply_price_adjustments,
     prices_from_entity_attributes,
     prices_from_entity_state,
-    pull_prices as _pull_prices,
 )
+from heatpump_optimizer.price_feed import pull_prices as _pull_prices
 
 def _np_block(day, n, minutes=60):
     return [
@@ -9895,9 +9894,9 @@ finally:
     dt_util.freeze(None)
 R.check(
     "a 24+24 entity series becomes coordinator prices",
-    len(_np_coord._prices) == 48
-    and abs(float(_np_coord._prices[0]["total"]) - 0.42) < 1e-9,
-    f"n={len(_np_coord._prices)} first={_np_coord._prices[:1]!r}",
+    len(_np_coord._price_feed.rows) == 48
+    and abs(float(_np_coord._price_feed.rows[0]["total"]) - 0.42) < 1e-9,
+    f"n={len(_np_coord._price_feed.rows)} first={_np_coord._price_feed.rows[:1]!r}",
 )
 _np_empty = _NpCoord(
     FakeHass(),
@@ -9917,9 +9916,9 @@ except Exception as _np_empty_exc:  # noqa: BLE001
 R.check(
     "an empty entity source raises UpdateFailed and does not start reauth",
     type(_np_empty_err).__name__ == "UpdateFailed"
-    and not _np_empty._tibber_reauth_started,
+    and not _np_empty._price_feed.outage.reauth_asked,
     f"raised {type(_np_empty_err).__name__}: {_np_empty_err}; "
-    f"reauth={_np_empty._tibber_reauth_started}",
+    f"reauth={_np_empty._price_feed.outage.reauth_asked}",
 )
 
 # --- #698 DSO catalog --------------------------------------------------------
@@ -15175,7 +15174,7 @@ R.check(
 # README.md, so the boundary's protected set is the artifact, not a copy.
 _ord_hass, _ord_coord, _ = _honest_coordinator()
 _ord_start = datetime(2026, 1, 15, 0, 0)
-_ord_coord._prices = [
+_ord_coord._price_feed.rows = [
     {
         "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
         "starts_at": (_ord_start + timedelta(hours=h)).isoformat(),
@@ -15183,7 +15182,7 @@ _ord_coord._prices = [
     }
     for h in range(48)
 ]
-_ord_coord._weather_forecast = [
+_ord_coord._weather.rows = [
     {
         "datetime": (_ord_start + timedelta(hours=h)).isoformat(),
         "temperature": -5.0 + 3.0 * (h % 24) / 24.0,
@@ -15193,9 +15192,10 @@ _ord_coord._weather_forecast = [
     }
     for h in range(48)
 ]
-_ord_coord._solar_radiation_forecast = [
+for _row, _sun in zip(_ord_coord._weather.rows, [
     max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(24)
-]
+]):
+    _row["solar_irradiance"] = _sun
 _ord_coord.data = _ord_coord._build_data_dict()
 
 _ord_entities = []
@@ -19117,7 +19117,7 @@ R.check(
 )
 
 # #4710 (D7-k3-15): pull_prices reads price_vat and price_surcharge through EntryConfig.
-from heatpump_optimizer import price_model as _ec_pm  # noqa: E402
+from heatpump_optimizer import price_feed as _ec_pm  # noqa: E402
 _pm_seen = []
 _pm_orig = _ec_pm.prices_from_entity_state
 _ec_pm.prices_from_entity_state = lambda st, vat, extra, *_a, **_kw: (_pm_seen.append((vat, extra)) or [])
@@ -22842,7 +22842,7 @@ R.check(
     "end_price_curve(True)" in _a4_walk_src
     and "end_price_curve(False)" in _a4_walk_src
     and "clock_ahead(_ENDED_CURVE_AGE)" in _a4_walk_src
-    and "_prices" not in _a4_walk_src
+    and "_price_feed" not in _a4_walk_src
     and "_PRICE_CURVE_ENDED" in _a4_end_src
     and "_PRICE_CURVE_ENDED" in _a4_serve_src
     and "_ENDED_CURVE_AGE" in _a4_serve_src
@@ -22872,7 +22872,7 @@ def _nightly_a4_outage(endless: bool = False) -> dict:
     hass.async_block_till_done = lambda wait_background_tasks=False: asyncio.sleep(0)
     real = HeatPumpOptimizerCoordinator(hass, FakeEntry(data={}))
     if endless:
-        real._known_prices_for = lambda starts: [1.0] * len(starts)
+        real._price_feed.known_for = lambda starts: [1.0] * len(starts)
 
     async def _pull(*args, **kwargs):
         if _nightly._PRICE_SOURCE_BROKEN:
@@ -33044,9 +33044,9 @@ def _ptp_run_on(steps):
     # Prices from this hour on, so the uncut horizon covers now; its length
     # is the check's own precondition, read back below.
     start = dt_util.now().replace(minute=0, second=0, microsecond=0)
-    coord._prices = [
+    coord._price_feed.rows = [
         {**row, "starts_at": (start + timedelta(hours=h)).isoformat()}
-        for h, row in enumerate(coord._prices)
+        for h, row in enumerate(coord._price_feed.rows)
     ]
     real = coord._forecast_arrays
     _ptp_full.append(len(real().prices))
@@ -51288,7 +51288,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "(an outage counter, a transition notice, a once-per-attempt spacing, "
     "an lru_cache parsing an option once per distinct text)": {
         ("log_latch.py", "log_held"): 2, ("issues.py", "note_price_outage"): 1,
-        ("coordinator.py", "_weather_fetch_failed"): 1,
+        ("weather_feed.py", "_failed"): 1,
         ("coordinator.py", "_check_pump_mode_expired"): 1, ("coordinator.py", "_update_current_state"): 1,
         ("coordinator.py", "_detect_outage"): 1, ("coordinator.py", "_note_worker_fallback"): 1,
         ("tariff.py", "peak_tariff_months"): 1, ("tariff.py", "peak_tariff_hours"): 1,
@@ -51705,7 +51705,7 @@ R.check(
     "its owner, names an owner that outlives the cycle",
     not _r12_owner_verdict(_r12_owners)
     # non-vacuity: the relays are found by the rule, the scenario path's among them
-    and {"_keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
+    and {"keep_plausible_rows", "prices_from_entity_attributes", "apply_price_adjustments",
          "_resolve_entity_price", "resolve_live_price", "entry_live_scenario_state",
          "pending_scenario_field", "grid_view_bundle", "pull_prices", "save_held"} <= set(_r12_owners[0])
     # null control: held() names its owner at every relay; each other planted caller is refused

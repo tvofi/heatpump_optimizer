@@ -45,7 +45,7 @@ from heatpump_optimizer.price_model import PriceShapeModel
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
 from heatpump_optimizer import arbiter_record, topology
 from heatpump_optimizer import grid_fee as grid_fee_mod
-from heatpump_optimizer import price_model as price_model_mod
+from heatpump_optimizer import const as const_mod, event_watch, tibber as tibber_mod, price_feed as price_feed_mod, price_model as price_model_mod, weather_feed as weather_feed_mod
 from heatpump_optimizer import log_latch as log_latch_mod
 from heatpump_optimizer import tariff as tariff_mod
 from heatpump_optimizer import sysid as sysid_mod
@@ -1679,8 +1679,8 @@ class _MoneySession:
 
 
 def _money_pull(status):
-    cfg = {price_model_mod.CONF_TIBBER_TOKEN: "tok"}
-    return asyncio.run(price_model_mod.pull_prices(_MoneySession(status), cfg))
+    cfg = {const_mod.CONF_TIBBER_TOKEN: "tok"}
+    return asyncio.run(price_feed_mod.pull_prices(_MoneySession(status), cfg))
 
 
 def _pin_e5eea05f():
@@ -1825,7 +1825,7 @@ def _mts_pin_price_bound():
     def kept(total):
         row = {"startsAt": "2026-03-02T06:00:00+01:00", "total": total}
         payload = {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {"today": [row]}}}]}}}
-        tibber = price_model_mod.prices_from_tibber_payload(payload, "SEK")
+        tibber = tibber_mod.prices_from_tibber_payload(payload, "SEK")
         entity = price_model_mod.prices_from_entity_attributes(
             {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": row["startsAt"], "value": total}]})
         shape = (isinstance(tibber, list), isinstance(entity, list))
@@ -2401,7 +2401,7 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if dmin is not None:
         extra.update(dhw_min_temperature=dmin, dhw_setpoint=60.0)
     coord = _crp_coord(**extra)
-    coord._prices = [{"total": 1.0, "start": "x"}] * 24
+    coord._price_feed.rows = [{"total": 1.0, "start": "x"}] * 24
     for label in labels_for(coord._ctx._thermal_params.dhw_demand_windows):
         coord._dhw_learner.draw_stats.reservoirs[label] = [0.0] * 20
     if flat_kw is None:
@@ -2617,7 +2617,7 @@ def _crp_valve_ratio(totals):
     me = SimpleNamespace(
         _thermal_params=ThermalParameters(mixing_valve_mode=mode),
         _opt_config=SimpleNamespace(min_temp=20.0, max_temp=23.0),
-        _prices=[{"total": t} for t in totals])
+        _price_feed=SimpleNamespace(rows=[{"total": t} for t in totals]))
     view = _crp_mod().HeatPumpOptimizerCoordinator._mixing_valve_view(me)
     return view["valve_target_recommendation"]["price_ratio"]
 
@@ -3539,7 +3539,7 @@ def _lrn_pin_b6ac2d53():
         s = c._pump_signals
         c._pump_signals = replace(s, mode=replace(s.mode, space_heat=space_heat, dhw=dhw, known=True),
                                   mode_observed=True)
-        c._measured_power, c._immersion_active = measured, False
+        c._measured_power, c._immersion.active = measured, False
         c._current_action = {"power": power, "dhw_power": dhw_power}
         return c._interval_space_power()
     return (space(1.5, False, True, 0.0, 1.5) is None and space(0.0, False, False, 0.0, 0.0) is None
@@ -5878,7 +5878,7 @@ def _act_margin(third):
     """The immersion margin at noon with two events inside the window and
     ``third`` (an ISO stamp) as the third."""
     coord = _crp_coord(immersion_feedback_enabled=True)
-    coord._immersion_events = [(_ACT_NOON - timedelta(days=1)).isoformat(),
+    coord._immersion.events = [(_ACT_NOON - timedelta(days=1)).isoformat(),
                                (_ACT_NOON - timedelta(days=2)).isoformat(), third]
     return float(coord._immersion_dhw_margin(_ACT_NOON))
 
@@ -5908,9 +5908,9 @@ def _act_pin_9cdf54d2():
     """Outage recovery ends at its deadline: active a second before, not at it."""
     coord = _crp_coord()
     until = datetime(2026, 2, 1, 3, 0, tzinfo=timezone.utc)
-    coord._outage_recovery_until = until
-    return (coord._outage_recovery_active(until) is False
-            and coord._outage_recovery_active(until - timedelta(seconds=1)) is True)
+    coord._power_cut.recovery_until = until
+    return (coord._power_cut.recovering(until) is False
+            and coord._power_cut.recovering(until - timedelta(seconds=1)) is True)
 
 
 def _act_pin_7ffebcb5():
@@ -6134,11 +6134,10 @@ def _inp_humidity_mean(open_meteo_rh):
     when given, Open-Meteo's production client publishing ``open_meteo_rh``."""
     from heatpump_optimizer import open_meteo as om
     c = _inp_coord()
-    c._prices = [{"total": 0.6 + 0.01 * h, "starts_at": (_INP_T0 + timedelta(hours=h)).isoformat(),
+    c._price_feed.rows = [{"total": 0.6 + 0.01 * h, "starts_at": (_INP_T0 + timedelta(hours=h)).isoformat(),
                   "level": "NORMAL"} for h in range(48)]
-    c._weather_forecast = [{"datetime": (_INP_T0 + timedelta(hours=h)).isoformat(), "temperature": -5.0,
+    c._weather.rows = [{"datetime": (_INP_T0 + timedelta(hours=h)).isoformat(), "temperature": -5.0,
                             "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
-    c._solar_radiation_forecast = [0.0] * 48
     if open_meteo_rh is not None:
         client = om.OpenMeteoSolar(c.hass, 59.3, 18.0)
         times = [(_INP_T0 + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(72)]
@@ -6230,9 +6229,9 @@ def _inp_pin_8ab42c4a():
 def _inp_snow(accum_cm, gap_h, rate_cm_h):
     """One _update_snow_memory call after ``gap_h`` hours: (accumulator cm, damped)."""
     c = _inp_coord(snow_roof_factor_enabled=True)
-    c._snow_accum_cm, c._snow_accum_last, c._last_heavy_snow = accum_cm, _LRN_T0 - timedelta(hours=gap_h), None
+    c._roof_snow.accum_cm, c._roof_snow.read_at, c._roof_snow.heavy_at = accum_cm, _LRN_T0 - timedelta(hours=gap_h), None
     damped = c._update_snow_memory(_LRN_T0, np.array([rate_cm_h] * 48, dtype=float))
-    return round(c._snow_accum_cm, 6), bool(damped)
+    return round(c._roof_snow.accum_cm, 6), bool(damped)
 
 
 def _inp_pin_b871ff04():
@@ -6244,7 +6243,7 @@ def _inp_pin_b871ff04():
 
 def _inp_pin_813cb7ae():
     """D3-wave-813cb7aecbd78f98: an accumulator exactly at SNOW_HEAVY_CM damps solar; 1.5 cm does not (null)."""
-    return (_inp_snow(coordinator_mod.SNOW_HEAVY_CM, 0.0, 0.0)[1] is True
+    return (_inp_snow(const_mod.SNOW_HEAVY_CM, 0.0, 0.0)[1] is True
             and _inp_snow(1.5, 0.0, 0.0)[1] is False)
 
 
@@ -6261,19 +6260,19 @@ def _inp_pin_845155d3():
     gap = coordinator_mod.OUTAGE_GAP_MINUTES
 
     def reading(minutes):
-        return coordinator_mod._outage_reading((_LRN_T0 - timedelta(minutes=minutes)).isoformat(), _LRN_T0, False)
+        return event_watch.outage_reading((_LRN_T0 - timedelta(minutes=minutes)).isoformat(), _LRN_T0, False)
 
     return reading(gap) is None and reading(gap + 1.0) == f"Update gap of {gap + 1.0:.0f} minutes"
 
 
 def _inp_kept(field, value):
-    return coordinator_mod._plausible_forecast_rows([{field: value}])[0][field]
+    return weather_feed_mod._plausible_forecast_rows([{field: value}])[0][field]
 
 
 def _inp_pin_edges(edge):
     """A field exactly on its plausibility window's ``edge`` (0 lower, 1 upper) is kept;
     just past it is dropped (null)."""
-    ranges = coordinator_mod._FORECAST_FIELD_RANGE
+    ranges = weather_feed_mod._FORECAST_FIELD_RANGE
     step = (-1.0, 1.0)[edge]
     return all(_inp_kept(f, b[edge]) == b[edge] and _inp_kept(f, b[edge] + step) is None
                for f, b in ranges.items())
@@ -6289,12 +6288,12 @@ def _inp_fetch(weather_entity, response=..., held=()):
         async def handler(call):
             return response
         c.hass.services.async_register("weather", "get_forecasts", handler)
-    c._weather_forecast = list(held)
+    c._weather.rows = list(held)
     warns = []
-    with mock.patch.object(coordinator_mod._LOGGER, "warning",
+    with mock.patch.object(weather_feed_mod._LOGGER, "warning",
                            lambda *a, **k: warns.append(a[1] if len(a) > 1 else a[0])):
         asyncio.run(c._fetch_weather_forecast())
-    return len(c.hass.services.calls), len(c._weather_forecast), warns
+    return len(c.hass.services.calls), len(c._weather.rows), warns
 
 
 def _inp_pin_d05457b7():
@@ -6304,11 +6303,11 @@ def _inp_pin_d05457b7():
 
 
 def _inp_pin_d943cc9f():
-    """D3-wave-d943cc9f7670a834: a reply for another entity is no data, so no forecast is fabricated;
-    a raising fetch with nothing held fabricates 48 rows (null)."""
+    """D3-wave-d943cc9f7670a834: a reply for another entity is no data and says so; like a raising fetch (null)
+    it leaves the plan on the entity's own temperature where nothing is held (D1-s2-01)."""
     other = {"weather.other": {"forecast": [{"temperature": 1.0}]}}
-    return (_inp_fetch("weather.home", other) == (1, 0, ["No forecast data returned for weather.home"])
-            and _inp_fetch("weather.home", None)[:2] == (1, 0)
+    return (_inp_fetch("weather.home", other) == (1, 48, ["No forecast data returned for weather.home"])
+            and _inp_fetch("weather.home", None)[:2] == (1, 48)
             and _inp_fetch("weather.home", {"weather.home": None})[1] == 48)
 
 
@@ -6375,9 +6374,9 @@ def _inp_outage_levels(seq):
     def events():
         for ev in seq:
             if ev == "fail":
-                c._weather_fetch_failed("Weather forecast fetch failed")
+                c._weather._failed("Weather forecast fetch failed", None)
             else:
-                c._weather_fetch_recovered()
+                c._weather._recovered()
 
     rec = []
     plans = _lrn_logged("Plans continue", lambda: rec.extend(_lrn_logged("eather forecast", events)))
@@ -7089,7 +7088,7 @@ def _pin_mpc_4b51e9f6():
 def _mpc_outage_hold(seconds_left):
     """_outage_dhw_hold ``seconds_left`` before the hold ends, a warm tank."""
     host = SimpleNamespace(
-        _outage_dhw_until=_MPC_T0 + timedelta(seconds=seconds_left),
+        _power_cut=event_watch.PowerCut(dhw_until=_MPC_T0 + timedelta(seconds=seconds_left)),
         _thermal_params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_enabled=True),
         _current_state=SimpleNamespace(dhw_temperature=55.0))
     return _MPC._outage_dhw_hold(host, _MPC_T0)
@@ -9072,16 +9071,16 @@ def _r12_kernel_time_pins() -> dict[str, bool]:
     cutoff = drift_mod.utc_shift(t0, -timedelta(days=14))
     fake_c = SimpleNamespace(
         _ctx=SimpleNamespace(_config=SimpleNamespace(immersion_feedback_enabled=True)),
-        _immersion_events=[edge_lo, edge_lo, edge_lo],
+        _immersion=event_watch.ImmersionWatch(events=[edge_lo, edge_lo, edge_lo]),
     )
     m_edge = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
-    fake_c._immersion_events = [cutoff.isoformat()] * 3
+    fake_c._immersion.events = [cutoff.isoformat()] * 3
     m_at = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
-    fake_c._immersion_events = [(cutoff - timedelta(seconds=1)).isoformat()] * 3
+    fake_c._immersion.events = [(cutoff - timedelta(seconds=1)).isoformat()] * 3
     m_old = coord_mod.HeatPumpOptimizerCoordinator._immersion_dhw_margin(fake_c, t0)
     coord_ok = (
-        coord_mod._stored_isoformat("2026-01-01T06:00:00+00:00", None) == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
-        and coord_mod._outage_reading(edge_lo, t0, False) is None
+        event_watch._restored_instant("2026-01-01T06:00:00+00:00", None) == datetime(2026, 1, 1, 6, 0, tzinfo=timezone.utc)
+        and event_watch.outage_reading(edge_lo, t0, False) is None
         and m_edge == 0.0
         and m_at == 2.0
         and m_old == 0.0
@@ -11736,11 +11735,11 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     })
     sv1 = co._slab_view(p_1sl, st_sl)
     sv2 = co._slab_view(p_2sl, st_sl)
-    c_mem = SimpleNamespace(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
+    c_mem = SimpleNamespace(_immersion=event_watch.ImmersionWatch(events=["keep"]), _roof_snow=event_watch.RoofSnow())
     co._load_event_memory(c_mem, {"immersion_events": "not-a-list"})
-    mem_kept = c_mem._immersion_events == ["keep"]
+    mem_kept = c_mem._immersion.events == ["keep"]
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})
-    mem_loaded = len(c_mem._immersion_events) == 1 and c_mem._immersion_events != ["keep"]
+    mem_loaded = len(c_mem._immersion.events) == 1 and c_mem._immersion.events != ["keep"]
     class _Hass:
         """One the issue registry can hold weakly, as it holds a real hass."""
 
@@ -11776,7 +11775,7 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
         _dhw_learner=SimpleNamespace(pattern_for=lambda _w: [1.0 / 24.0] * 24, draw_stats={}),
         _immersion_dhw_margin=lambda _n: 0.0,
         _legionella=SimpleNamespace(last_cycle=now_fri - timedelta(days=6), deadline=lambda: now_fri + timedelta(days=1)),
-        _prices=[{"total": 1.5}],
+        _price_feed=SimpleNamespace(rows=[{"total": 1.5}]),
         _price_model=SimpleNamespace(expected_daily_min=lambda dts, lvl: (tuple(dts), lvl)),
     )
     mc_out = co.HeatPumpOptimizerCoordinator._model_corrections(c_mc, now_fri)
@@ -14422,7 +14421,7 @@ def _brc_final_pins() -> dict[str, bool]:
             dhw_skip = False
     out["optimizer._deferred_energy_cost include_dhw=False"] = dhw_skip
     # coordinator:3506 GUARD_OFF (one_store=True returns {})
-    c_sw = NS(_thermal_params=tm.ThermalParameters(dhw_enabled=True, one_store=True), _prices=[1.0])
+    c_sw = NS(_thermal_params=tm.ThermalParameters(dhw_enabled=True, one_store=True), _price_feed=NS(rows=[1.0]))
     out["coordinator._dhw_setpoint_sweep one_store"] = cm.HeatPumpOptimizerCoordinator._dhw_setpoint_sweep(c_sw, 1.0) == {}
     return out
 

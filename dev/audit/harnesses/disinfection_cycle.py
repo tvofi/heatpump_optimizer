@@ -130,9 +130,9 @@ def run(row, H):
     dt.freeze(N0); cfg={"dhw_enabled":True,"dhw_temp_entity":"sensor.tank",**extra}; cfg={k:v for k,v in cfg.items() if v is not None}
     hass,entry,co=_r9f13_make("mx",cfg); g=co._legionella
     if H>24:  # a life longer than the rig's own series
-        co._prices=[{**co._prices[h%24],"starts_at":(N0+timedelta(hours=h-2)).isoformat()} for h in range(int(H)+50)]
-        co._weather_forecast=[{**co._weather_forecast[0],"datetime":(N0+timedelta(hours=h)).isoformat()} for h in range(int(H)+48)]
-    for w in co._weather_forecast: w["temperature"]=float(out)
+        co._price_feed.rows=[{**co._price_feed.rows[h%24],"starts_at":(N0+timedelta(hours=h-2)).isoformat()} for h in range(int(H)+50)]
+        co._weather.rows=[{**co._weather.rows[0],"datetime":(N0+timedelta(hours=h)).isoformat()} for h in range(int(H)+48)]
+    for w in co._weather.rows: w["temperature"]=float(out)
     S=lambda e,v:hass.states.set(e,FakeState(v)); S("sensor.outdoor",str(float(out))); S("switch.prog","off"); S("sensor.wood","30.0"); S("binary_sensor.boost","off")
     async def flip(call): S(call.data["entity_id"],"on" if call.service=="turn_on" else "off")
     for s in("turn_on","turn_off"): hass.services.async_register("homeassistant",s,flip)
@@ -199,7 +199,7 @@ def null_plan(T,out,days):
     from harness import FakeState
     from homeassistant.util import dt
     dt.freeze(N); hass,entry,co=_r9f13_make(f"np{T}{out}{days}",{"dhw_enabled":True,"dhw_temp_entity":"sensor.tank"})
-    for w in co._weather_forecast: w["temperature"]=float(out)
+    for w in co._weather.rows: w["temperature"]=float(out)
     hass.states.set("sensor.outdoor",FakeState(str(float(out)))); hass.states.set("sensor.tank",FakeState(str(T)))
     g=co._legionella; g.last_cycle=N-timedelta(days=days)
     asyncio.run(co._async_update_data()); r=co._optimization_result

@@ -478,6 +478,7 @@
     },
     "error": {
       "invalid_tibber_token": "Tibber-token accepterades inte. Kontrollera den på developer.tibber.com och försök igen.",
+      "tibber_wrong_account": "Den Tibber-tokenen tillhör ett annat konto. Ange en token från kontot som den här posten sattes upp med. Välj Konfigurera om i stället om du vill byta konto.",
       "cannot_connect": "Kunde inte nå Tibber för att kontrollera token. Kontrollera internetanslutningen och försök igen.",
       "invalid_dhw_windows": "Tiderna kunde inte tolkas. Använd 24-timmarsformat separerat med komma, till exempel \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "En varmvattenperiod är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så en kortare period skulle gälla ett helt steg, längre än angivet. För varmvatten till en viss tid, börja perioden på kvarten vid eller före den.",
@@ -523,7 +524,8 @@
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
       "reauth_successful": "Autentiseringen lyckades; laddar om med den nya token.",
-      "reconfigure_successful": "Rekonfigureringen lyckades; laddar om med de nya inställningarna."
+      "reconfigure_successful": "Rekonfigureringen lyckades; laddar om med de nya inställningarna.",
+      "entry_not_found": "Posten som formuläret öppnades för finns inte längre."
     }
   },
   "exceptions": {
@@ -2824,6 +2826,10 @@
     "price_feed_stale_entity_no_series": {
       "title": "Elpriserna är inaktuella",
       "description": "Priskällan levererade inga nya priser: prisentiteten publicerar ingen serie för i dag eller i morgon. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "weather_feed_stale": {
+      "title": "Väderprognosen har upphört",
+      "description": "{entity} har inte levererat någon användbar prognos på minst sex timmar. Värmen planeras vidare på en ersättning: den senaste prognosen, flyttad till den temperatur som väderentiteten visar nu om den visar någon. Planerna är mindre träffsäkra tills prognosen är tillbaka. Kontrollera väderintegrationen. Meddelandet försvinner av sig självt så snart en prognos kommer."
     },
     "cop_degradation": {
       "title": "Värmepumpens verkningsgrad har sjunkit",

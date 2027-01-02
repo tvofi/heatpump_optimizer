@@ -478,6 +478,7 @@
     },
     "error": {
       "invalid_tibber_token": "Tibber-tunnusta ei hyväksytty. Tarkista se osoitteessa developer.tibber.com ja yritä uudelleen.",
+      "tibber_wrong_account": "Tämä tunnus kuuluu toiselle Tibber-tilille. Anna sen tilin tunnus, jolla tämä merkintä määritettiin. Jos haluat vaihtaa tiliä, käytä uudelleenmääritystä.",
       "tibber_token_required": "Tibber-tunnus vaaditaan, kun hintalähteenä on Tibber.",
       "price_entity_required": "Hinta-anturi vaaditaan, kun hintalähteenä on entiteetti.",
       "price_entity_empty": "Hinta-anturi puuttuu tai ei ole juuri nyt käytettävissä. Valitse hinta-anturi, jolla on arvo, tai tarkista sen integraatio.",
@@ -523,7 +524,8 @@
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
       "reauth_successful": "Uudelleentodennus onnistui; ladataan uudelleen uudella tunnuksella.",
-      "reconfigure_successful": "Uudelleenmääritys onnistui; ladataan uudelleen uusilla asetuksilla."
+      "reconfigure_successful": "Uudelleenmääritys onnistui; ladataan uudelleen uusilla asetuksilla.",
+      "entry_not_found": "Merkintää, jota varten lomake avattiin, ei enää ole."
     }
   },
   "exceptions": {
@@ -2824,6 +2826,10 @@
     "price_feed_stale_entity_no_series": {
       "title": "Sähkön hinnat ovat vanhentuneita",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "weather_feed_stale": {
+      "title": "Sääennuste on katkennut",
+      "description": "{entity} ei ole toimittanut käyttökelpoista ennustetta ainakaan kuuteen tuntiin. Lämmitystä suunnitellaan edelleen korvikkeella: viimeisimmällä ennusteella, joka on siirretty sääentiteetin nyt näyttämään lämpötilaan, jos se näyttää sellaisen. Suunnitelmat ovat epätarkempia, kunnes ennuste palaa. Tarkista sääintegraatio. Ilmoitus poistuu itsestään heti, kun ennuste saapuu."
     },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",

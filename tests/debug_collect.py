@@ -926,7 +926,7 @@ from heatpump_optimizer import replay_doc  # noqa: E402
 from heatpump_optimizer.const import PRICE_SOURCE_ENTITY  # noqa: E402
 from heatpump_optimizer.coordinator import CoordinatorDiagnostics, HeatPumpOptimizerCoordinator  # noqa: E402
 
-_price_rows = [HeatPumpOptimizerCoordinator.price_rows.fget(types.SimpleNamespace(_prices=held))
+_price_rows = [HeatPumpOptimizerCoordinator.price_rows.fget(types.SimpleNamespace(_price_feed=types.SimpleNamespace(rows=held)))
                for held in ([{"total": 1.0}] * 3, [], None)]
 R.check("the coordinator's price_rows counts the price rows it holds, none before the first fetch",
         _price_rows == [3, 0, 0], str(_price_rows))
@@ -3405,8 +3405,8 @@ def _ifc_fee_check(mode, fixed=0.0):
     if mode == "entity":
         hass.states.set("sensor.grid_fee", types.SimpleNamespace(state="0.40"))
     c = _IfcCoord(hass, FakeEntry(data=data))
-    c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
-    c._weather_forecast = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": 0.0,
+    c._price_feed.rows = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
+    c._weather.rows = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": 0.0,
                             "wind_speed": 1.0, "precipitation": 2.0, "humidity": 70.0} for h in range(48)]
     fa = c._forecast_arrays(T0)
     col = debugger.DebugCollector(FakeHass(), "fee", lambda coro: coro.close())
@@ -3483,13 +3483,13 @@ def _ifc_cycle(*, register=True, prices=True, weather=True, extra=None, meteo=No
         c = _IfcCoord(FakeHass(), FakeEntry(data={
             _ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
             _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor", **(extra or {})}))
-        c._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": price_base + 0.1 * (h % 4)}
+        c._price_feed.rows = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": price_base + 0.1 * (h % 4)}
                      for h in range(48)] if prices else []
-        c._weather_forecast = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": -2.0,
+        c._weather.rows = [{"datetime": (T0 + timedelta(hours=h)).isoformat(), "temperature": -2.0,
                                 "wind_speed": 3.0, "precipitation": 2.0, "humidity": 70.0,
                                 "solar_irradiance": 100.0} for h in range(48)] if weather else []
-        c._last_heavy_snow = T0 + timedelta(hours=12)
-        c._weather_stale_since = T0 + timedelta(hours=10)
+        c._roof_snow.heavy_at = T0 + timedelta(hours=12)
+        c._weather.outage.since = T0 + timedelta(hours=10)
         c._open_meteo = meteo
         col = debugger.DebugCollector(FakeHass(), "cyc", lambda coro: coro.close())
         col.started_at = T0
@@ -3601,7 +3601,7 @@ R.check(
 )
 _ifc_c4 = _IfcCoord(FakeHass(), FakeEntry(data={_ifc_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
                                                 _ifc_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor"}))
-_ifc_c4._prices = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
+_ifc_c4._price_feed.rows = [{"starts_at": (T0 + timedelta(hours=h)).isoformat(), "total": 1.0} for h in range(48)]
 _ifc_c4._weather_series = lambda n, m, o: ([1.0, 3.0], [4.0], [0.5], [], [60.0])
 _ifc_fa4 = _ifc_c4._forecast_arrays(T0)
 R.check(

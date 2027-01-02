@@ -131,10 +131,10 @@ def _rig(entry_id, extra, flat):
     entry = FakeEntry(data={const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
                             const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor", **extra}, entry_id=entry_id)
     coord = cmod.HeatPumpOptimizerCoordinator(hass, entry)
-    coord._prices = [{"total": 0.8 if flat else round(0.6 + 0.5 * (h % 12) / 12.0, 4),
+    coord._price_feed.rows = [{"total": 0.8 if flat else round(0.6 + 0.5 * (h % 12) / 12.0, 4),
                       "starts_at": (RIG_NOW + timedelta(hours=h - 2)).isoformat(), "level": "NORMAL"}
                      for h in range(50)]
-    coord._weather_forecast = [{"datetime": (RIG_NOW + timedelta(hours=h)).isoformat(), "temperature": -5.0,
+    coord._weather.rows = [{"datetime": (RIG_NOW + timedelta(hours=h)).isoformat(), "temperature": -5.0,
                                 "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
 
     async def noop(*_a, **_k):

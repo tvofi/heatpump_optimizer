@@ -1018,7 +1018,7 @@ def _capture_coordinator(config: dict) -> dict:
 
     # Deterministic inputs: real Tibber-shaped prices for a fixed day, so the
     # published dict does not depend on when the test runs.
-    coord._prices = [
+    coord._price_feed.rows = [
         {
             "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
             "starts_at": (START + timedelta(hours=h)).isoformat(),
@@ -1026,7 +1026,7 @@ def _capture_coordinator(config: dict) -> dict:
         }
         for h in range(48)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {
             "datetime": (START + timedelta(hours=h)).isoformat(),
             "temperature": -5.0 + 3.0 * (h % 24) / 24.0,
@@ -1036,9 +1036,10 @@ def _capture_coordinator(config: dict) -> dict:
         }
         for h in range(48)
     ]
-    coord._solar_radiation_forecast = [
+    for _row, _sun in zip(coord._weather.rows, [
         max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)
-    ]
+    ]):
+        _row["solar_irradiance"] = _sun
 
     arrays = coord._forecast_arrays()
     data = coord._build_data_dict()

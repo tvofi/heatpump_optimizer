@@ -68,6 +68,9 @@ from heatpump_optimizer.inputs import (
     parse_bool,
     stale_summary,
 )
+from heatpump_optimizer import price_feed as _price_feed_mod, tibber as _tibber_mod
+from heatpump_optimizer.price_feed import PriceFeed
+from heatpump_optimizer.weather_feed import WeatherFeed
 from heatpump_optimizer.price_model import (
     PriceShapeModel,
     extend_price_series,
@@ -852,7 +855,7 @@ def _fi_snow_damped(stamp, at):
         {"last_heavy_snow": stamp.isoformat()},
         lambda k: learners_of(k).async_load())
     _fi_dt.freeze(at)
-    c._snow_accum_last, c._snow_accum_cm = None, 0.0
+    c._roof_snow.read_at, c._roof_snow.accum_cm = None, 0.0
     return c._update_snow_memory(at, np.zeros(4))
 
 
@@ -883,7 +886,7 @@ def _fi_outage(stamp):
         _FI_T0 + timedelta(hours=6), lambda k: k._energy_store,
         {"last_tick": stamp.isoformat()},
         lambda k: k._async_load_energy_totals())
-    return c._outage_recovery_until is not None
+    return c._power_cut.recovery_until is not None
 
 
 def _fi_outage_direct(stamp):
@@ -892,7 +895,7 @@ def _fi_outage_direct(stamp):
         _FI_T0 + timedelta(hours=6), lambda k: k._energy_store, {},
         lambda k: k._async_load_energy_totals())
     c._detect_outage(stamp.isoformat())
-    return c._outage_recovery_until is not None
+    return c._power_cut.recovery_until is not None
 
 
 try:
@@ -966,7 +969,7 @@ R.section("R9 N-plausibility: live inputs meet their physical window (D1-s2-02, 
 import asyncio as _np_aio  # noqa: E402
 from types import SimpleNamespace as _np_ns  # noqa: E402
 from harness import FakeEntry as _np_entry  # noqa: E402
-from heatpump_optimizer.coordinator import _plausible_forecast_rows  # noqa: E402
+from heatpump_optimizer.weather_feed import _plausible_forecast_rows  # noqa: E402
 
 # D1-s2-02, the weather family: the boundary is the validation at the storage
 # point, driven here directly. The first row is the null control -- a healthy
@@ -1015,12 +1018,12 @@ _np_wire.hass.services.async_register(
 )
 _np_aio.run(_np_wire._fetch_weather_forecast())
 R.check(
-    "the stored forecast is the validated one: an out-of-window field is "
-    "None and a non-dict row never reaches storage (D1-s2-02)",
-    len(_np_wire._weather_forecast) == 2
-    and _np_wire._weather_forecast[0]["temperature"] is None
-    and _np_wire._weather_forecast[1]["temperature"] == -5.0,
-    f"{_np_wire._weather_forecast!r}",
+    "the stored forecast is the validated one: an out-of-window temperature is "
+    "its neighbour's and a non-dict row never reaches storage (D1-s2-02, D1-s3-01)",
+    len(_np_wire._weather.rows) == 2
+    and _np_wire._weather.rows[0]["temperature"] == -5.0
+    and _np_wire._weather.rows[1]["temperature"] == -5.0,
+    f"{_np_wire._weather.rows!r}",
 )
 
 # The sibling seam the fetch pin cannot reach (fix review, round 1): a failed
@@ -1028,7 +1031,7 @@ R.check(
 # attributes, which is the same class of live input and was not windowed.
 # Driven on the production symbol; the metric is what the rows hand
 # _forecast_arrays, i.e. the series the solve receives (D1-s2-02's count key).
-from heatpump_optimizer.coordinator import _fabricated_forecast  # noqa: E402
+from heatpump_optimizer.weather_feed import _fabricated_forecast  # noqa: E402
 
 def _np_fab(**attrs):
     return _fabricated_forecast(
@@ -1180,7 +1183,7 @@ _R9F13_GUARDED = (
 # reads, not the first entry that started within the last hour.
 _r9f13_dt.freeze(_R9F13_NOW)
 _, _, _r9f13_quarters = _r9f13_make("f13_quarters")
-_r9f13_quarters._prices = [
+_r9f13_quarters._price_feed.rows = [
     {
         "total": 0.1 + 0.01 * i,
         "starts_at": (_R9F13_NOW + timedelta(minutes=15 * i)).isoformat(),
@@ -1195,7 +1198,7 @@ for _r9f13_i in range(96):
     _r9f13_got = _r9f13_quarters._current_spot_price()
     if (
         _r9f13_got != 0.1 + 0.01 * _r9f13_i
-        or _r9f13_got != _r9f13_quarters._known_prices_for([_r9f13_start])[0]
+        or _r9f13_got != _r9f13_quarters._price_feed.known_for([_r9f13_start])[0]
     ):
         _r9f13_wrong.append((_r9f13_i, round(_r9f13_got, 3)))
 R.check(
@@ -1204,7 +1207,7 @@ R.check(
     not _r9f13_wrong,
     f"{len(_r9f13_wrong)} of 96 quarters disagree, first {_r9f13_wrong[:3]}",
 )
-_r9f13_quarters._prices = [
+_r9f13_quarters._price_feed.rows = [
     {
         "total": 0.2 + 0.1 * h,
         "starts_at": (_R9F13_NOW + timedelta(hours=h)).isoformat(),
@@ -1389,7 +1392,7 @@ def _r9f13_press(reason, failed_key=None, mode=None):
 
     async def _no_prices():
         if failed_key == "tibber_fetch_failed":  # as the fetch itself fails with no price for this step
-            coord._known_prices_for = lambda steps: []
+            coord._price_feed.known_for = lambda steps: []
             coord._tibber_fetch_failed(PriceFailure("injected"))
         raise _r9f13_update_failed("injected", translation_key=failed_key)
 
@@ -2329,7 +2332,7 @@ def _r10do_slab(meter, drawn_kw, sampled=True, gap_h=0.5, *, mode=None, immersio
     now = _r10do_t0 + timedelta(minutes=30)
     learners_of(coord)._last_house_sample_time = now - timedelta(hours=gap_h) if sampled else None
     # The immersion latch, held from earlier cycles: one clear sample keeps it.
-    coord._immersion_active = immersion
+    coord._immersion.active = immersion
     coord._optimization_result = _r9f12_ns(
         slab_temp_trajectory=[25.0, 25.5, 26.0],
         timestamps=[now + timedelta(minutes=30 * i) for i in range(3)],
@@ -4147,17 +4150,11 @@ R.check(
 # fetch failing since yesterday — then shifts the whole horizon a day, and
 # quarter-hour entries (Tibber's 15-minute pricing) are each stretched to a
 # full hour.
-_pa = type(
-    "_PriceAlign",
-    (),
-    {
-        "_known_prices_for": Coord._known_prices_for,
-    },
-)()
+_pa = type("_PriceAlign", (), {"_price_feed": PriceFeed()})()
 _pa_mid = datetime(2026, 1, 6, 0, 0)
 _pa_steps = [_pa_mid + timedelta(minutes=15 * i) for i in range(8)]
 
-_pa._prices = [
+_pa._price_feed.rows = [
     {
         "total": 1.0 + h,
         "starts_at": (_pa_mid - timedelta(hours=24) + timedelta(hours=h)).isoformat(),
@@ -4166,18 +4163,18 @@ _pa._prices = [
 ]
 R.check(
     "a stale price list is not read as today's prices",
-    _pa._known_prices_for(_pa_steps) == [],
+    _pa._price_feed.known_for(_pa_steps) == [],
     "yesterday's midnight in position 0 must not become today's midnight",
 )
-_pa._prices = [
+_pa._price_feed.rows = [
     {"total": float(h), "starts_at": (_pa_mid + timedelta(hours=h)).isoformat()}
     for h in range(2)
 ]
 R.check(
     "hourly entries cover their own four quarters",
-    _pa._known_prices_for(_pa_steps) == [0.0] * 4 + [1.0] * 4,
+    _pa._price_feed.known_for(_pa_steps) == [0.0] * 4 + [1.0] * 4,
 )
-_pa._prices = [
+_pa._price_feed.rows = [
     {
         "total": float(i),
         "starts_at": (_pa_mid + timedelta(minutes=15 * i)).isoformat(),
@@ -4186,7 +4183,7 @@ _pa._prices = [
 ]
 R.check(
     "quarter-hour entries are not stretched to hours",
-    _pa._known_prices_for(_pa_steps) == [0.0, 1.0, 2.0, 3.0],
+    _pa._price_feed.known_for(_pa_steps) == [0.0, 1.0, 2.0, 3.0],
     "15-minute Tibber pricing maps one entry to one step",
 )
 
@@ -4196,13 +4193,12 @@ _wa = type(
     (),
     {
         "_weather_series": Coord._weather_series,
-        "_wind_speed_scale": lambda self: 1.0,
+        "_weather": WeatherFeed(),
     },
 )()
-_wa._solar_radiation_forecast = []
 _wa._solar_radiation = 0.0
 # Forecast fetched two hours ago: entry 0 describes 22:00 *yesterday*.
-_wa._weather_forecast = [
+_wa._weather.rows = [
     {
         "datetime": (_pa_mid - timedelta(hours=2) + timedelta(hours=h)).isoformat(),
         "temperature": -10.0 + h,
@@ -8983,7 +8979,7 @@ class _CopGate:
         learners_of(self).cop_scale = 1.0
         learners_of(self).cop_samples = 0
         learners_of(self).measured_cop = _CopRecord()
-        self._immersion_active = False
+        self._immersion.active = False
         # #1067: the supply/return learner the reference curve consults.
         # Inert unless a test gives it a supply reading, so every check
         # written before it existed judges against the bare curve exactly
@@ -9206,10 +9202,10 @@ class _LearnPersist:
         learners_of(self).vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
         learners_of(self).cop_health_cusum = _Cusum(threshold=0.8, drift=0.01, side=1)
         learners_of(self).cop_baseline = {}
-        self._immersion_events = []
-        self._snow_accum_cm = 0.0
-        self._snow_accum_last = None
-        self._last_heavy_snow = None
+        self._immersion.events = []
+        self._roof_snow.accum_cm = 0.0
+        self._roof_snow.read_at = None
+        self._roof_snow.heavy_at = None
         learners_of(self).capacity_envelope = {}
         learners_of(self).solar_aperture = {
             "n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0,
@@ -10974,7 +10970,7 @@ def _f15_outdoor_after(rows, states):
     if "sensor.outdoor" in states:
         cfg["outdoor_temp_entity"] = "sensor.outdoor"
     coord = _Coord(_FakeHass(states), _FakeEntry(data=cfg))
-    coord._weather_forecast = rows
+    coord._weather.rows = rows
     _asyncio.run(coord._update_current_state())
     return coord._current_state.outdoor_temperature
 
@@ -13571,7 +13567,7 @@ R.check(
 # non-None at all once two real prices are in, and a ratio that is always
 # None is the recommendation's only quantitative input silently switched off.
 _vr_two = _zone_coord(_BASE, mixing_valve_mode="manual", max_temperature=23.0)
-_vr_two._prices = [{"total": 1.0}, {"total": 4.0}]
+_vr_two._price_feed.rows = [{"total": 1.0}, {"total": 4.0}]
 _vr_two_ratio = _vr_two._mixing_valve_view()["valve_target_recommendation"][
     "price_ratio"
 ]
@@ -13582,7 +13578,7 @@ R.check(
     "0.25, and the >= 2 floor is the only thing that admits two",
 )
 _vr_one = _zone_coord(_BASE, mixing_valve_mode="manual", max_temperature=23.0)
-_vr_one._prices = [{"total": 1.0}]
+_vr_one._price_feed.rows = [{"total": 1.0}]
 _vr_one_ratio = _vr_one._mixing_valve_view()["valve_target_recommendation"][
     "price_ratio"
 ]
@@ -15690,7 +15686,7 @@ _legionella_load = lambda c: (c._legionella.store, {  # noqa: E731
 
 
 async def _price_fold(c):
-    c._prices = [{"starts_at": f"{_race_day}T{h:02d}:00:00+00:00", "total": 0.5 + 0.1 * (h % 7)}
+    c._price_feed.rows = [{"starts_at": f"{_race_day}T{h:02d}:00:00+00:00", "total": 0.5 + 0.1 * (h % 7)}
                  for h in range(24)]
     await c._async_learn_price_shape()
 
@@ -15888,9 +15884,9 @@ def _src_coord(hass_type=_SrcHass, sensors=_SRC_SENSORS):
         "outdoor_temp_entity": "sensor.outdoor", "dhw_temp_entity": "sensor.dhw",
         "heat_pump_power_entity": "sensor.power", "buffer_tank_temp_entity": "sensor.buffer"}))
     hour = _src_clock[0].replace(minute=0)
-    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
+    coord._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
                       "starts_at": (hour + timedelta(hours=h - 26)).isoformat()} for h in range(74)]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {"datetime": (_src_clock[0] + timedelta(hours=h)).isoformat(), "temperature": -5.0,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
 
@@ -18898,7 +18894,7 @@ _smear_coord = Coord(
     _FakeHass(),
     _FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}),
 )
-_smear_coord._prices = [
+_smear_coord._price_feed.rows = [
     {"total": 1.0 + h, "starts_at": f"2026-01-14T{h:02d}:00:00+00:00"}
     for h in range(4)
 ]
@@ -18906,7 +18902,7 @@ _smear_steps = [
     datetime(2026, 1, 14, 0, 0, tzinfo=UTC) + timedelta(minutes=15 * i)
     for i in range(16)
 ]
-_smeared = _smear_coord._known_prices_for(_smear_steps)
+_smeared = _smear_coord._price_feed.known_for(_smear_steps)
 R.check(
     "an hourly price smears across four 15-min steps, not four peaks",
     _smeared[:4] == [1.0, 1.0, 1.0, 1.0]
@@ -19718,8 +19714,8 @@ def _outage_coord(gap_minutes, **extra):
 _c4 = _outage_coord(180.0)
 R.check(
     "a three-hour silence reads as an outage and opens recovery",
-    _c4._outage_recovery_active(_now_t2)
-    and not _c4._outage_recovery_active(
+    _c4._power_cut.recovering(_now_t2)
+    and not _c4._power_cut.recovering(
         _now_t2 + timedelta(hours=OUTAGE_RECOVERY_HOURS, minutes=1)
     ),
 )
@@ -19740,7 +19736,7 @@ R.check(
 _c5 = _outage_coord(20.0)
 R.check(
     "an ordinary restart gap does nothing",
-    not _c5._outage_recovery_active(_now_t2)
+    not _c5._power_cut.recovering(_now_t2)
     and not _c5._outage_dhw_hold(_now_t2),
     "20 minutes is a reboot, not an outage",
 )
@@ -19748,14 +19744,14 @@ _c6 = _t2_coord()
 _c6._detect_outage((_now_t2 - timedelta(minutes=180)).isoformat())
 R.check(
     "switched off, even a real gap changes nothing",
-    not _c6._outage_recovery_active(_now_t2),
+    not _c6._power_cut.recovering(_now_t2),
 )
 _c7 = _t2_coord(outage_recovery_enabled=True)
 _c7._detect_outage("not a timestamp")
 _c7._detect_outage(None)
 R.check(
     "garbage in the stored tick is ignored, never fatal",
-    not _c7._outage_recovery_active(_now_t2),
+    not _c7._power_cut.recovering(_now_t2),
 )
 
 # --- #22 the heartbeat's full round trip through the store ----------------------
@@ -19768,7 +19764,7 @@ _cb = _t2_coord(outage_recovery_enabled=True)
 _asyncio.run(_cb._async_load_energy_totals())
 R.check(
     "a fresh restart right after a save is not an outage",
-    not _cb._outage_recovery_active(dt_util.now()),
+    not _cb._power_cut.recovering(dt_util.now()),
 )
 _payload = _asyncio.run(_ca._energy_store.async_load())
 _payload["last_tick"] = (dt_util.now() - timedelta(hours=3)).isoformat()
@@ -19777,7 +19773,7 @@ _cc = _t2_coord(outage_recovery_enabled=True)
 _asyncio.run(_cc._async_load_energy_totals())
 R.check(
     "a three-hour-old persisted heartbeat opens recovery on load",
-    _cc._outage_recovery_active(dt_util.now()),
+    _cc._power_cut.recovering(dt_util.now()),
     "the save->load->detect chain, not just the detector",
 )
 
@@ -20402,7 +20398,7 @@ R.check(
 # usable band at any setpoint (see the small-tank check below).
 _c9 = _t2_coord(dhw_tank_volume=1500.0)
 _c9._thermal_params.dhw_enabled = True
-_c9._prices = [{"total": 1.0}] * 24
+_c9._price_feed.rows = [{"total": 1.0}] * 24
 _sweep = _c9._dhw_setpoint_sweep()
 _rec1 = _sweep.get("recommended_setpoint")
 R.check(
@@ -20436,7 +20432,7 @@ R.check(
 )
 _c9s = _t2_coord()  # the default 200 L tank
 _c9s._thermal_params.dhw_enabled = True
-_c9s._prices = [{"total": 1.0}] * 24
+_c9s._price_feed.rows = [{"total": 1.0}] * 24
 _sweep_small = _c9s._dhw_setpoint_sweep()
 R.check(
     "a tank too small for its heavy days says 'as hot as allowed', honestly",
@@ -20451,7 +20447,7 @@ R.check(
 # the price: same tank, same draws, same recommendation as the +1.0 day above.
 _c9n = _t2_coord(dhw_tank_volume=1500.0)
 _c9n._thermal_params.dhw_enabled = True
-_c9n._prices = [{"total": -1.0}] * 24
+_c9n._price_feed.rows = [{"total": -1.0}] * 24
 _sweep_neg = _c9n._dhw_setpoint_sweep()
 R.check(
     "a negative-price day still ranks a hotter tank as the dearer one",
@@ -20477,7 +20473,7 @@ R.check(
 def _sweep_at(level):
     coord = _t2_coord(dhw_tank_volume=1500.0)
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": level}] * 24
+    coord._price_feed.rows = [{"total": level}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -20501,7 +20497,7 @@ from heatpump_optimizer.ledger import SPOT_PRICE_META as _r6_spot  # noqa: E402
 def _r6_costs(window, level=None):
     coord = _t2_coord(dhw_tank_volume=1500.0)
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": window}] * 24
+    coord._price_feed.rows = [{"total": window}] * 24
     if level is not None:
         coord._ledger.observe_meta_mean(_r6_cm.dt_util.now(), _r6_spot, level)
     data = coord._build_data_dict()
@@ -21065,7 +21061,7 @@ _c47._thermal_params.dhw_enabled = True
 _c47._thermal_params.dhw_elastic_legionella_enabled = True
 _c47._thermal_params.dhw_legionella_enabled = True
 _c47._legionella.last_cycle = dt_util.now() - timedelta(days=5)
-_c47._prices = [{"total": 1.0}] * 24
+_c47._price_feed.rows = [{"total": 1.0}] * 24
 R.check(
     "elastic opted in with a fresh prior sets NO ceiling",
     _c47._dhw_plan_fields(dt_util.now())["dhw_legionella_price_ceiling"] is None,
@@ -21724,21 +21720,21 @@ def _imm_coord(**cfg):
 _ci = _imm_coord()
 _ci._measured_power = 6.0  # 1.20 x the 5.0 kW nameplate
 _ci._detect_immersion()
-R.check("one over-nameplate sample is a spike, not a latch", not _ci._immersion_active)
+R.check("one over-nameplate sample is a spike, not a latch", not _ci._immersion.active)
 _ci._detect_immersion()
 R.check(
     "two agreeing samples latch, with evidence and an event on record",
-    _ci._immersion_active
-    and _ci._immersion_log.evidence
-    and len(_ci._immersion_events) == 1,
+    _ci._immersion.active
+    and _ci._immersion.log.evidence
+    and len(_ci._immersion.events) == 1,
 )
 _ci._measured_power = 3.0
 _ci._detect_immersion()
-R.check("one clean sample does not release either", _ci._immersion_active)
+R.check("one clean sample does not release either", _ci._immersion.active)
 _ci._detect_immersion()
 R.check(
     "two clean samples release, and the event history stays",
-    not _ci._immersion_active and len(_ci._immersion_events) == 1,
+    not _ci._immersion.active and len(_ci._immersion.events) == 1,
 )
 
 _cj = _imm_coord()
@@ -21747,14 +21743,14 @@ _cj._detect_immersion()
 _cj._detect_immersion()
 R.check(
     "a draw just under nameplate x factor never latches",
-    not _cj._immersion_active,
+    not _cj._immersion.active,
     "compressor spread must not read as a resistive element",
 )
 _ck0 = _imm_coord()
 _ck0._measured_power = None
 _ck0._detect_immersion()
 _ck0._detect_immersion()
-R.check("no meter, no detection", not _ck0._immersion_active)
+R.check("no meter, no detection", not _ck0._immersion.active)
 _cl = _imm_coord()
 _cl._measured_power = 6.0
 _cl._detect_immersion()
@@ -21764,7 +21760,7 @@ _cl._measured_power = 6.0
 _cl._detect_immersion()
 R.check(
     "alternating samples never latch: the count demands consecutive evidence",
-    not _cl._immersion_active,
+    not _cl._immersion.active,
 )
 
 # While latched, the COP learner must skip: a resistive kW in the ratio
@@ -21773,10 +21769,10 @@ _ck = _t2_coord()
 _ck._current_state.outdoor_temperature = 10.0  # outside the frost band
 _ck._current_action = {"power": 4.0}
 _ck._measured_power = 4.0
-_ck._immersion_active = True
+_ck._immersion.active = True
 learners_of(_ck)._learn_cop()
 R.check("an immersion interval never joins the COP learner", learners_of(_ck).cop_samples == 0)
-_ck._immersion_active = False
+_ck._immersion.active = False
 learners_of(_ck)._learn_cop()
 R.check(
     "the identical interval folds once the element is off — the guard is the "
@@ -21787,16 +21783,16 @@ R.check(
 # The gated feedback: recurring rescues raise the DHW planning margin.
 _now_imm = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
 _cm = _t2_coord(immersion_feedback_enabled=True)
-_cm._immersion_events = [
+_cm._immersion.events = [
     (_now_imm - timedelta(days=d)).isoformat() for d in (1, 3, 5)
 ]
 R.check(
     "three rescues in a fortnight ask the plan for two extra degrees",
     _cm._immersion_dhw_margin(_now_imm) == 2.0,
 )
-_cm._immersion_events = _cm._immersion_events[:2]
+_cm._immersion.events = _cm._immersion.events[:2]
 R.check("two rescues do not", _cm._immersion_dhw_margin(_now_imm) == 0.0)
-_cm._immersion_events = [
+_cm._immersion.events = [
     (_now_imm - timedelta(days=d)).isoformat() for d in (20, 21, 22)
 ]
 R.check(
@@ -21804,7 +21800,7 @@ R.check(
     _cm._immersion_dhw_margin(_now_imm) == 0.0,
 )
 _cn = _t2_coord()
-_cn._immersion_events = [
+_cn._immersion.events = [
     (_now_imm - timedelta(days=d)).isoformat() for d in (1, 3, 5)
 ]
 R.check(
@@ -21882,7 +21878,7 @@ _RL_LINES = ("immersion", "dhw_booster", "backup_heater")
 def _rl_book(actual_kw, plan_kw=2.0, *, latched=True, heat=None, **cfg):
     """Book one latched interval and return its energy lines, kWh."""
     c = _t2_coord(**cfg)
-    c._immersion_active = latched
+    c._immersion.active = latched
     if heat is not None:
         c._pump_signals = PumpSignals(electric_heat=heat)
     c._accumulate_energy(
@@ -22066,7 +22062,7 @@ R.check(
 # one flat spot, so the claim is volume-only.
 def _rl_savings(heat=None):
     c = _t2_coord()
-    c._immersion_active = True
+    c._immersion.active = True
     if heat is not None:
         c._pump_signals = PumpSignals(electric_heat=heat)
     c._accumulate_energy(
@@ -22199,7 +22195,7 @@ R.check(
 # proportionality across two different shortfall magnitudes.
 _sek_coord = _t2_coord()
 _cop_half_month(_sek_coord)  # 450 kWh over half the month: 900 kWh a month on any day this runs
-_sek_coord._prices = [{"total": 1.2}]
+_sek_coord._price_feed.rows = [{"total": 1.2}]
 
 
 def _raise_and_read(coord, baseline, current):
@@ -23290,7 +23286,7 @@ _cp = _t2_coord()
 learners_of(_cp).vent_cusum.stat = 0.66
 learners_of(_cp).vent_cusum.tripped = True
 learners_of(_cp).cop_baseline[(3, False)] = [3.0, 25]
-_cp._immersion_events = ["2026-01-01T00:00:00+00:00"]
+_cp._immersion.events = ["2026-01-01T00:00:00+00:00"]
 _t4_payload = learners_of(_cp).payload()
 _cq = _t2_coord()
 
@@ -23309,7 +23305,7 @@ R.check(
 R.check(
     "the COP baseline and the immersion history ride along",
     learners_of(_cq).cop_baseline.get((3, False)) == [3.0, 25]
-    and _cq._immersion_events == ["2026-01-01T00:00:00+00:00"],
+    and _cq._immersion.events == ["2026-01-01T00:00:00+00:00"],
 )
 _cq2 = _t2_coord()
 
@@ -23325,7 +23321,7 @@ R.check(
     learners_of(_cq2).house_heat_loss_scale == 1.2
     and not learners_of(_cq2).vent_cusum.tripped
     and not learners_of(_cq2).cop_baseline
-    and _cq2._immersion_events == [],
+    and _cq2._immersion.events == [],
 )
 
 # --- the accuracy sample's new field --------------------------------------------------
@@ -23480,7 +23476,7 @@ try:
     R.check(
         "with the flag off the snow memory never engages and never mutates",
         not _c30._update_snow_memory(_snow_t0, _heavy)
-        and _c30._snow_accum_last is None,
+        and _c30._roof_snow.read_at is None,
     )
     _c31 = _t2_coord(snow_roof_factor_enabled=True)
     _c31._update_snow_memory(_snow_t0, _heavy)  # seeds the clock
@@ -23489,8 +23485,8 @@ try:
     )
     R.check(
         "three hours of heavy snowfall cross the trip line and damp the sun",
-        _damped and _c31._snow_accum_cm >= SNOW_HEAVY_CM,
-        f"accumulated {_c31._snow_accum_cm:.1f} cm",
+        _damped and _c31._roof_snow.accum_cm >= SNOW_HEAVY_CM,
+        f"accumulated {_c31._roof_snow.accum_cm:.1f} cm",
     )
     R.check(
         "the roof is assumed clear again after the holding period",
@@ -24278,8 +24274,8 @@ R.check(
 # The snow clock persists: a restart after a multi-day outage must decay
 # the accumulator over the downtime instead of re-tripping on stale snow.
 _cp5 = _t2_coord()
-_cp5._snow_accum_cm = 3.0
-_cp5._snow_accum_last = NOW
+_cp5._roof_snow.accum_cm = 3.0
+_cp5._roof_snow.read_at = NOW
 _snow_payload = learners_of(_cp5).payload()
 _cq6 = _t2_coord()
 
@@ -24292,7 +24288,7 @@ learners_of(_cq6).store.async_load = _fake_snow_load
 _asyncio.run(learners_of(_cq6).async_load())
 R.check(
     "the snow accumulator's clock survives a restart with its value",
-    _cq6._snow_accum_last == NOW and abs(_cq6._snow_accum_cm - 3.0) < 1e-9,
+    _cq6._roof_snow.read_at == NOW and abs(_cq6._roof_snow.accum_cm - 3.0) < 1e-9,
 )
 
 # A pre-T4b snapshot restores EVERY T4b learner to inert — aperture and
@@ -25080,7 +25076,7 @@ R.check(
     "overstate",
 )
 _ci = _t2_coord()
-_ci._immersion_active = True
+_ci._immersion.active = True
 # A booster flag on, so #2729's carve-out runs and the partition below is the
 # relation it claims to pin: with no element nothing is carved and the check
 # would hold vacuously.
@@ -27126,7 +27122,7 @@ R.check(
     learners_of(_cf).freq_map.buckets and learners_of(_cf).freq_map.buckets[2][1] == 1,
 )
 _cfi = _freq_coord()
-_cfi._immersion_active = True
+_cfi._immersion.active = True
 _cfi._observe_frequency()
 R.check(
     "immersion intervals never teach the map",
@@ -27886,11 +27882,11 @@ _svc_coord = _svc_entry.runtime_data
 # #924: the fixed first refresh fetches the seeded sensor, so the dead feed
 # this block documents is restored by hand -- the state under test is a
 # coordinator whose feed went away after a healthy setup.
-_svc_coord._prices = []
+_svc_coord._price_feed.rows = []
 R.check(
     "the driven coordinator really has no prices, plan or snapshot",
-    not _svc_coord._prices and _svc_coord._optimization_result is None,
-    f"prices={len(_svc_coord._prices)} "
+    not _svc_coord._price_feed.rows and _svc_coord._optimization_result is None,
+    f"prices={len(_svc_coord._price_feed.rows)} "
     f"plan={_svc_coord._optimization_result is not None}",
 )
 
@@ -27917,7 +27913,7 @@ _stale_entry = FakeEntry(data=_LC_DATA, entry_id="stuck_prices")
 _asyncio.run(_ha_setup_entry(_integ, _stale_hass, _stale_entry))
 _stale_coord = _stale_entry.runtime_data
 _stale_yesterday = _STALE_NOW.replace(hour=0) - timedelta(days=2)
-_stale_coord._prices = [
+_stale_coord._price_feed.rows = [
     {
         "total": 0.6 + 0.5 * (h % 12) / 12.0,
         "starts_at": (_stale_yesterday + timedelta(hours=h)).isoformat(),
@@ -27961,7 +27957,7 @@ _cover_entry = FakeEntry(data=_LC_DATA, entry_id="covering_prices")
 _asyncio.run(_ha_setup_entry(_integ, _cover_hass, _cover_entry))
 _cover_coord = _cover_entry.runtime_data
 _cover_mid = _STALE_NOW.replace(hour=0, minute=0, second=0, microsecond=0)
-_cover_coord._prices = [
+_cover_coord._price_feed.rows = [
     {
         "total": 0.6 + 0.5 * (h % 12) / 12.0,
         "starts_at": (_cover_mid + timedelta(hours=h)).isoformat(),
@@ -28110,7 +28106,7 @@ _svc_crash_entry = FakeEntry(data=_LC_DATA, entry_id="crash_pump")
 _asyncio.run(_ha_setup_entry(_integ, _svc_crash_hass, _svc_crash_entry))
 _svc_crash_coord = _svc_crash_entry.runtime_data
 _svc_cover_mid = _stale_dt.now().replace(minute=0, second=0, microsecond=0)
-_svc_crash_coord._prices = [
+_svc_crash_coord._price_feed.rows = [
     {
         "total": 0.8,
         "starts_at": (_svc_cover_mid + timedelta(hours=h)).isoformat(),
@@ -28147,7 +28143,7 @@ def _dd_pushed(overrides):
                       entry_id=f"dd_push_{len(overrides)}")
     _asyncio.run(_ha_setup_entry(_integ, hass, entry))
     coord = entry.runtime_data
-    coord._prices = list(_svc_crash_coord._prices)
+    coord._price_feed.rows = list(_svc_crash_coord._price_feed.rows)
 
     coord._opt_config.peak_distinct_days = None
     solved = coord._solve_hubs(4)[0].peak_distinct_days
@@ -28172,8 +28168,8 @@ def _dsp_pushed(learner):
     entry = FakeEntry(data={**_LC_DATA}, entry_id="dsp_push")
     _asyncio.run(_ha_setup_entry(_integ, hass, entry))
     coord = entry.runtime_data
-    coord._prices = list(_svc_crash_coord._prices)
-    never = coord._solve_hubs(4)[0]
+    coord._price_feed.rows = list(_svc_crash_coord._price_feed.rows)
+    never = coord._solve_hubs(4, banded=True)[0]
     _dsp_push_ds.record_for(coord).learner = learner
     return never, coord._solve_hubs(4)[0], coord._opt_config
 
@@ -28226,14 +28222,14 @@ _svc_sim_entry = FakeEntry(data=_LC_DATA, entry_id="sim_pump")
 _asyncio.run(_ha_setup_entry(_integ, _svc_sim_hass, _svc_sim_entry))
 _svc_sim_coord = _svc_sim_entry.runtime_data
 _svc_sim_coord._optimization_result = object()  # non-None: "a plan exists"
-_svc_sim_coord._prices = []  # #924: setup fetched the seeded feed; the
+_svc_sim_coord._price_feed.rows = []  # #924: setup fetched the seeded feed; the
 # no-prices arm under test needs the feed gone again
 _svc_check(
     "simulate_plan with a plan but no prices raises the no-prices error",
     _svc_call(_svc_sim_hass, "simulate_plan", {"target_temp": 21.0}),
     "simulate_plan_no_prices",
 )
-_svc_sim_coord._prices = [
+_svc_sim_coord._price_feed.rows = [
     {
         "total": 0.8,
         "starts_at": (_svc_cover_mid + timedelta(hours=h)).isoformat(),
@@ -30093,7 +30089,7 @@ R.check(
     "persisted parameter",
 )
 _ip._measured_power = 2.0
-_ip._immersion_active = True
+_ip._immersion.active = True
 R.check(
     "an immersion-latched meter is a different appliance's reading — skip",
     _ip._interval_space_power() is None,
@@ -30230,7 +30226,7 @@ async def _fr_prices_ok() -> None:
     # D10-07 made a failed Tibber fetch fail the whole update (entities go
     # unavailable -- the honest signal). These two checks are about the
     # solve-skip flag, not the fetch, so the fetch succeeds trivially.
-    _fr_coord._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+    _fr_coord._price_feed.rows = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
 
 
 _fr_coord._fetch_tibber_prices = _fr_prices_ok
@@ -30374,7 +30370,7 @@ R.check(
 
 # D10-09: the outage latches. The first failure logs ERROR; the second must
 # not -- a day-long outage used to print the same ERROR on every cycle.
-_tib._tibber_outage_cycles = 0
+_tib._price_feed.outage.cycles = 0
 for _ in range(2):
     try:
         _asyncio.run(_tib._fetch_tibber_prices())
@@ -30382,14 +30378,14 @@ for _ in range(2):
         pass
 R.check(
     "two failed fetches count two outage cycles (the ERROR logged once)",
-    _tib._tibber_outage_cycles == 2,
-    f"cycles: {_tib._tibber_outage_cycles}",
+    _tib._price_feed.outage.cycles == 2,
+    f"cycles: {_tib._price_feed.outage.cycles}",
 )
 _tib._tibber_fetch_recovered()
 R.check(
     "a successful fetch clears the outage latch",
-    _tib._tibber_outage_cycles == 0,
-    f"cycles: {_tib._tibber_outage_cycles}",
+    _tib._price_feed.outage.cycles == 0,
+    f"cycles: {_tib._price_feed.outage.cycles}",
 )
 
 # Price outage with still-valid prices: the failed fetch is bridged (warning +
@@ -30438,20 +30434,20 @@ _logging_pf.getLogger("heatpump_optimizer").addHandler(_pf_handler)
 _pf_issue_ids = lambda: [notice_key(i[1]) for i in getattr(_tib.hass, "issues", [])]  # noqa: E731
 
 _tib.hass.issues = []
-_tib._tibber_outage_cycles = 0
+_tib._price_feed.outage.cycles = 0
 _pf_raised = _pf_fetch("ok", _pf_rows((0, 1, 2)))
 R.check(
     "null control: a healthy price fetch neither fails the update nor raises the price_feed_stale repair",
-    _pf_raised is None and _pf_issue_ids() == [] and _tib._tibber_outage_cycles == 0,
+    _pf_raised is None and _pf_issue_ids() == [] and _tib._price_feed.outage.cycles == 0,
     f"raised {_pf_raised!r}, issues {_pf_issue_ids()}",
 )
-_tib._prices = _pf_rows((-1, 0, 1, 2))
+_tib._price_feed.rows = _pf_rows((-1, 0, 1, 2))
 _pf_levels.clear()
 _pf_raised = _pf_fetch()
 R.check(
     "a failed price fetch while the last prices still cover now does not fail the update",
-    _pf_raised is None and _tib._tibber_outage_cycles == 1 and len(_tib._prices) == 4,
-    f"raised {_pf_raised!r}, cycles {_tib._tibber_outage_cycles}",
+    _pf_raised is None and _tib._price_feed.outage.cycles == 1 and len(_tib._price_feed.rows) == 4,
+    f"raised {_pf_raised!r}, cycles {_tib._price_feed.outage.cycles}",
 )
 R.check(
     "...and raises the price_feed_stale repair, logging a WARNING and no ERROR",
@@ -30461,11 +30457,11 @@ R.check(
 _pf_raised = _pf_fetch("ok", _pf_rows((0, 1, 2)))
 R.check(
     "a recovered fetch clears the repair and the outage latch",
-    _pf_raised is None and _pf_issue_ids() == [] and _tib._tibber_outage_cycles == 0,
+    _pf_raised is None and _pf_issue_ids() == [] and _tib._price_feed.outage.cycles == 0,
     f"raised {_pf_raised!r}, issues {_pf_issue_ids()}",
 )
 _pf_fetch()  # bridged again: the repair is up when the prices run out below
-_tib._prices = _pf_rows((-5, -4, -3))
+_tib._price_feed.rows = _pf_rows((-5, -4, -3))
 _pf_levels.clear()
 _pf_raised = _pf_fetch()
 R.check(
@@ -30474,8 +30470,8 @@ R.check(
     f"raised {_pf_raised!r}, issues {_pf_issue_ids()}",
 )
 _tib.hass.issues = []
-_tib._tibber_outage_cycles = 0
-_tib._prices = []
+_tib._price_feed.outage.cycles = 0
+_tib._price_feed.rows = []
 _pf_levels.clear()
 _pf_fetch()
 R.check(
@@ -30483,8 +30479,8 @@ R.check(
     "ERROR" not in _pf_levels and _pf_issue_ids() == [],
     f"levels {_pf_levels}, issues {_pf_issue_ids()}",
 )
-_tib._tibber_outage_cycles = 0
-_tib._prices = _pf_rows((-1, 0, 1, 2))
+_tib._price_feed.outage.cycles = 0
+_tib._price_feed.rows = _pf_rows((-1, 0, 1, 2))
 _pf_raised = _pf_fetch("reauth", _pf_mod.PriceFailure("token refused", "auth", 401))
 R.check(
     "null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair",
@@ -30493,9 +30489,9 @@ R.check(
 )
 _logging_pf.getLogger("heatpump_optimizer").removeHandler(_pf_handler)
 _tib.hass.issues = []
-_tib._tibber_outage_cycles = 0
-_tib._tibber_reauth_started = False
-_tib._prices = []
+_tib._price_feed.outage.cycles = 0
+_tib._price_feed.outage.reauth_asked = False
+_tib._price_feed.rows = []
 
 # #216 (round-2 D10-B): the latch must OWN the outage's logging. The four
 # in-try failure verdicts (401/403, HTTP != 200, GraphQL errors, no homes)
@@ -30630,13 +30626,13 @@ try:
     R.check("five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
             _error_count(_c500_records) == 0, f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}")
     R.check("five HTTP-500 polls count five outage cycles, not ten (#216)",
-            _c500._tibber_outage_cycles == 5, f"cycles: {_c500._tibber_outage_cycles}")
+            _c500._price_feed.outage.cycles == 5, f"cycles: {_c500._price_feed.outage.cycles}")
     _c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
 finally: _dtu_pf.freeze(None)
 _c500_infos = [m for lvl, m in _c500_recovery if lvl == _logging.INFO]
 R.check("recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
         len(_c500_infos) == 1 and "recovered after 5 failed cycle(s)" in _c500_infos[0]
-        and _c500._tibber_outage_cycles == 0, f"INFO records: {_c500_infos}")
+        and _c500._price_feed.outage.cycles == 0, f"INFO records: {_c500_infos}")
 
 # The first-refresh path has its own wrapper with the same rule: no integration
 # ERROR before UpdateFailed reaches Home Assistant.
@@ -30645,9 +30641,9 @@ _cfirst._skip_solve_once = True  # the setup-time light refresh
 _cfirst_records = _asyncio.run(_drive_outage_polls(_cfirst, [(500, None)]))
 R.check(
     "a failed first-refresh poll (zero-evidence install) logs 0 ERROR before UpdateFailed (#216, #4468)",
-    _error_count(_cfirst_records) == 0 and _cfirst._tibber_outage_cycles == 1,
+    _error_count(_cfirst_records) == 0 and _cfirst._price_feed.outage.cycles == 1,
     f"ERROR records: {_error_count(_cfirst_records)}, "
-    f"cycles: {_cfirst._tibber_outage_cycles}",
+    f"cycles: {_cfirst._price_feed.outage.cycles}",
 )
 
 # Connect failures (aiohttp.ClientError) never re-entered the latch; both numbers hold.
@@ -30664,8 +30660,8 @@ R.check(
 )
 R.check(
     "five connect-failure polls count five outage cycles (already single-counted)",
-    _cconn._tibber_outage_cycles == 5,
-    f"cycles: {_cconn._tibber_outage_cycles}",
+    _cconn._price_feed.outage.cycles == 5,
+    f"cycles: {_cconn._price_feed.outage.cycles}",
 )
 
 # D10-s1-03: a refused token is ConfigEntryAuthFailed, not a transient
@@ -31231,7 +31227,7 @@ def _solve_coord() -> Coord:
     _t0 = dt_util.now().replace(minute=0, second=0, microsecond=0) - timedelta(
         hours=1
     )
-    coord._prices = [
+    coord._price_feed.rows = [
         {
             "total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
             "starts_at": (_t0 + timedelta(hours=h)).isoformat(),
@@ -31239,7 +31235,7 @@ def _solve_coord() -> Coord:
         }
         for h in range(48)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {
             "datetime": (_t0 + timedelta(hours=h)).isoformat(),
             "temperature": -5.0,
@@ -31249,7 +31245,6 @@ def _solve_coord() -> Coord:
         }
         for h in range(48)
     ]
-    coord._solar_radiation_forecast = [0.0] * 48
 
     async def _noop():
         return None
@@ -32450,7 +32445,7 @@ async def _st_aged(age, asks=None, step=4.0, extra=None):
     if extra:
         with_config(coord, extra)
     day0 = _st_dt.now().date()
-    for row in coord._weather_forecast:
+    for row in coord._weather.rows:
         if _st_dt.parse_datetime(row["datetime"]).date() > day0:
             row["temperature"] = -5.0 + step
     coord._fuse_advisor_due = _st_dt.now() + timedelta(days=7)
@@ -34116,7 +34111,7 @@ _df_cop = _t2_coord()
 _df_cop._current_state.outdoor_temperature = -3.0
 _df_cop._current_action = {"power": 3.0}
 _df_cop._measured_power = 2.6
-_df_cop._immersion_active = False
+_df_cop._immersion.active = False
 _df_cop._pump_signals = PumpSignals(defrosting=True)
 learners_of(_df_cop)._learn_cop()
 R.check(
@@ -34128,7 +34123,7 @@ _df_cop_ok = _t2_coord()
 _df_cop_ok._current_state.outdoor_temperature = -3.0
 _df_cop_ok._current_action = {"power": 3.0}
 _df_cop_ok._measured_power = 2.6
-_df_cop_ok._immersion_active = False
+_df_cop_ok._immersion.active = False
 _df_cop_ok._pump_signals = PumpSignals(defrosting=False)
 learners_of(_df_cop_ok)._learn_cop()
 R.check(
@@ -34203,7 +34198,7 @@ class _Split:
         self._current_action = {"power": 2.0, "dhw_power": 1.0}
         self._config = EntryConfig.from_mapping({"heat_pump_power_entity": "sensor.pump"})
         self._measured_power = measured
-        self._immersion_active = False
+        self._immersion.active = False
         self._pump_signals = signals
         self._accuracy, self._thermal_params = AccuracyTracker(), ThermalParameters()  # R11-OUTSIDE-START-APPROACH; #4647: store capacity
 
@@ -34600,7 +34595,7 @@ def _eh_envelope_coord(signals):
     # Near nameplate (5.0 kW), which is what the envelope accepts as evidence.
     c._current_action = {"power": 4.9}
     c._measured_power = 4.6
-    c._immersion_active = False
+    c._immersion.active = False
     c._pump_signals = signals
     learners_of(c)._learn_cop()
     return c
@@ -34693,13 +34688,13 @@ for _eh_cycle in range(3):
     _eh_ev._detect_immersion()
 R.check(
     "three consecutive booster-on cycles book exactly one immersion event",
-    len(_eh_ev._immersion_events) == 1,
-    f"{_eh_ev._immersion_events} — one per run, matching what the "
+    len(_eh_ev._immersion.events) == 1,
+    f"{_eh_ev._immersion.events} — one per run, matching what the "
     "meter-driven detector books per latch",
 )
 R.check(
     "and the meter's own latch is untouched by the flag",
-    not _eh_ev._immersion_active,
+    not _eh_ev._immersion.active,
     "that latch is the meter's, released by the meter; a flag cannot set or "
     "release it",
 )
@@ -34709,8 +34704,8 @@ _eh_no_ev._current_action = {"power": 0.0}
 _eh_no_ev._detect_immersion()
 R.check(
     "the null control: an install with no booster slot books nothing",
-    _eh_no_ev._immersion_events == [],
-    f"{_eh_no_ev._immersion_events}",
+    _eh_no_ev._immersion.events == [],
+    f"{_eh_no_ev._immersion.events}",
 )
 R.check(
     "and the feedback margin is off by default, so the event is inert",
@@ -35160,7 +35155,7 @@ for _fl_name, _fl_kwargs, _fl_mutate in (
     (
         "the meter's own immersion latch",
         {},
-        lambda c: setattr(c, "_immersion_active", True),
+        lambda c: setattr(c._immersion, "active", True),
     ),
     (
         "the pump's own backup heater",
@@ -41682,19 +41677,19 @@ _wx.hass.services.async_call = _wx_call
 _asyncio.run(_wx._fetch_weather_forecast())
 R.check(
     "a failed weather fetch latches the outage and marks the forecast stale",
-    _wx._weather_outage_cycles == 1
-    and _wx._weather_stale_since is not None
+    _wx._weather.outage.cycles == 1
+    and _wx._weather.outage.since is not None
     and _wx.weather_stale_hours() is not None
     and _wx.weather_stale_hours() >= 0.0,
-    f"cycles {_wx._weather_outage_cycles}, stale since "
-    f"{_wx._weather_stale_since}, age {_wx.weather_stale_hours()}",
+    f"cycles {_wx._weather.outage.cycles}, stale since "
+    f"{_wx._weather.outage.since}, age {_wx.weather_stale_hours()}",
 )
 
 _asyncio.run(_wx._fetch_weather_forecast())
 R.check(
     "a second failed cycle counts the outage but keeps one staleness start",
-    _wx._weather_outage_cycles == 2 and _wx.weather_stale_hours() is not None,
-    f"cycles {_wx._weather_outage_cycles}",
+    _wx._weather.outage.cycles == 2 and _wx.weather_stale_hours() is not None,
+    f"cycles {_wx._weather.outage.cycles}",
 )
 
 # A failing FIRST fetch with a live entity state fabricates the constant
@@ -41717,12 +41712,12 @@ _wx_fab.hass.states.set(
 _asyncio.run(_wx_fab._fetch_weather_forecast())
 R.check(
     "the fabricated fallback forecast exists and is stale from birth",
-    len(_wx_fab._weather_forecast) == 48
-    and _wx_fab._weather_stale_since is not None
+    len(_wx_fab._weather.rows) == 48
+    and _wx_fab._weather.outage.since is not None
     and all(
-        fc["temperature"] == -8.0 for fc in _wx_fab._weather_forecast
+        fc["temperature"] == -8.0 for fc in _wx_fab._weather.rows
     ),
-    f"entries {len(_wx_fab._weather_forecast)}, stale "
+    f"entries {len(_wx_fab._weather.rows)}, stale "
     f"{_wx_fab.weather_stale_hours()} h",
 )
 
@@ -41742,13 +41737,13 @@ _wx_ok.hass.services.async_call = _wx_good_call
 _asyncio.run(_wx_ok._fetch_weather_forecast())
 R.check(
     "a successful fetch clears the outage and the staleness",
-    _wx_ok._weather_outage_cycles == 0
-    and _wx_ok._weather_stale_since is None
+    _wx_ok._weather.outage.cycles == 0
+    and _wx_ok._weather.outage.since is None
     and _wx_ok.weather_stale_hours() is None
-    and len(_wx_ok._weather_forecast) == 24
-    and _wx_ok._solar_radiation_forecast[:1] == [10.0],
-    f"cycles {_wx_ok._weather_outage_cycles}, stale "
-    f"{_wx_ok.weather_stale_hours()}, entries {len(_wx_ok._weather_forecast)}",
+    and len(_wx_ok._weather.rows) == 24
+    and _wx_ok._weather.rows[0]["solar_irradiance"] == 10.0,
+    f"cycles {_wx_ok._weather.outage.cycles}, stale "
+    f"{_wx_ok.weather_stale_hours()}, entries {len(_wx_ok._weather.rows)}",
 )
 
 # D8-02's half: an EMPTY result keeps the previous forecast -- marked
@@ -41761,15 +41756,15 @@ async def _wx_empty_call(domain, service, data=None, **kwargs):
 
 
 _wx_empty.hass.services.async_call = _wx_empty_call
-_wx_empty._weather_forecast = [{"temperature": 2.0}] * 24
+_wx_empty._weather.rows = [{"temperature": 2.0}] * 24
 _asyncio.run(_wx_empty._fetch_weather_forecast())
 R.check(
     "an empty result keeps the previous forecast, marked stale",
-    len(_wx_empty._weather_forecast) == 24
-    and _wx_empty._weather_stale_since is not None
-    and _wx_empty._weather_outage_cycles == 1,
-    f"entries {len(_wx_empty._weather_forecast)}, stale since "
-    f"{_wx_empty._weather_stale_since}",
+    len(_wx_empty._weather.rows) == 24
+    and _wx_empty._weather.outage.since is not None
+    and _wx_empty._weather.outage.cycles == 1,
+    f"entries {len(_wx_empty._weather.rows)}, stale since "
+    f"{_wx_empty._weather.outage.since}",
 )
 
 # The raise path's two other rungs (R10 D3-s1-01). With a previous forecast
@@ -41783,15 +41778,15 @@ _wx_kept.hass.states.set(
     _WX_ENTITY,
     FakeState("cold", attributes={"temperature": "-8.0", "wind_speed": "3.0"}),
 )
-_wx_kept._weather_forecast = [{"temperature": 2.0} for _ in range(24)]
+_wx_kept._weather.rows = [{"temperature": 2.0} for _ in range(24)]
 _asyncio.run(_wx_kept._fetch_weather_forecast())
 R.check(
     "a raising fetch with a previous forecast keeps it, marked stale",
-    len(_wx_kept._weather_forecast) == 24
-    and all(fc["temperature"] == 2.0 for fc in _wx_kept._weather_forecast)
-    and _wx_kept._weather_stale_since is not None,
-    f"entries {len(_wx_kept._weather_forecast)}, stale since "
-    f"{_wx_kept._weather_stale_since}",
+    len(_wx_kept._weather.rows) == 24
+    and all(fc["temperature"] == 2.0 for fc in _wx_kept._weather.rows)
+    and _wx_kept._weather.outage.since is not None,
+    f"entries {len(_wx_kept._weather.rows)}, stale since "
+    f"{_wx_kept._weather.outage.since}",
 )
 _wx_bare = Coord(_FakeHass(), _FakeEntry(data=_wx_cfg))
 _wx_bare.hass.services.async_call = _wx_raising_call
@@ -41803,15 +41798,15 @@ except Exception as _exc:  # the check below names it
 R.check(
     "a raising fetch with no forecast and no entity state fabricates nothing",
     _wx_bare_err is None
-    and not _wx_bare._weather_forecast
-    and _wx_bare._weather_stale_since is not None,
-    f"raised {_wx_bare_err!r}, entries {len(_wx_bare._weather_forecast)}",
+    and not _wx_bare._weather.rows
+    and _wx_bare._weather.outage.since is not None,
+    f"raised {_wx_bare_err!r}, entries {len(_wx_bare._weather.rows)}",
 )
 
 # R5-D1-07 (#1298): the success path must be exception-safe. One hostile
 # entry in an otherwise healthy forecast reached the bare float() at the
-# parse seam, so the fetch threw AFTER _weather_forecast was replaced but
-# BEFORE _weather_fetch_recovered(): the fresh forecast was latched
+# parse seam, so the fetch threw AFTER the held rows were replaced but
+# BEFORE the outage was closed: the fresh forecast was latched
 # permanently stale, and _solar_radiation_forecast was left truncated at
 # the hostile entry -- a torn pair every consumer indexes against. Home
 # Assistant's Forecast type allows a non-numeric irradiance, and the
@@ -41846,29 +41841,30 @@ for _wx_key in ("solar_irradiance", "native_solar_irradiance"):
     _wx_latch_free = True
     for _ in range(3):
         _asyncio.run(_wx_hostile._fetch_weather_forecast())
-        _wx_latch_free = _wx_latch_free and _wx_hostile._weather_stale_since is None
+        _wx_latch_free = _wx_latch_free and _wx_hostile._weather.outage.since is None
     R.check(
         "a non-numeric %s entry does not latch the fresh forecast stale" % _wx_key,
         _wx_latch_free
-        and _wx_hostile._weather_outage_cycles == 0
+        and _wx_hostile._weather.outage.cycles == 0
         and _wx_hostile.weather_stale_hours() is None,
         "cycles %d, stale since %s, age %s"
         % (
-            _wx_hostile._weather_outage_cycles,
-            _wx_hostile._weather_stale_since,
+            _wx_hostile._weather.outage.cycles,
+            _wx_hostile._weather.outage.since,
             _wx_hostile.weather_stale_hours(),
         ),
     )
-    _wx_solar = _wx_hostile._solar_radiation_forecast
+    _wx_solar = _wx_hostile._weather.series(
+        [datetime.fromisoformat(r["datetime"]) for r in _wx_hostile._weather.rows], datetime.now(timezone.utc), 24, None, None)[3]
     R.check(
         "a non-numeric %s entry does not tear the solar series" % _wx_key,
-        len(_wx_solar) == len(_wx_hostile._weather_forecast) == 24
+        len(_wx_solar) == len(_wx_hostile._weather.rows) == 24
         and _wx_solar[7] == 0.0
         and _wx_solar[8] == 100.0,
         "solar len %d of %d, entry 7 = %r, entry 8 = %r"
         % (
             len(_wx_solar),
-            len(_wx_hostile._weather_forecast),
+            len(_wx_hostile._weather.rows),
             _wx_solar[7] if len(_wx_solar) > 7 else None,
             _wx_solar[8] if len(_wx_solar) > 8 else None,
         ),
@@ -49592,7 +49588,7 @@ R.check(
     and abs(_sv_idle._ledger.line(_sv_m, "savings_actual")["kwh"] - 0.0) < 1e-12,
 )
 _sv_imm = _t2_coord()
-_sv_imm._immersion_active = True
+_sv_imm._immersion.active = True
 # A booster flag on, so the carve-out actually happens: without it #2729's
 # "no evidence, no line" books the whole interval to spot and the check below
 # would pass on a carve that never ran.
@@ -51942,7 +51938,7 @@ _t1_ov_on._current_action = {"setpoint": 21.0}
 from homeassistant.util import dt as _t1_ov_dt
 
 _t1_ov_t = datetime(2026, 1, 15, 10, 30, tzinfo=timezone.utc)
-_t1_ov_on._prices = [{"total": 1.0, "starts_at": "2026-01-15T10:00:00+00:00"},
+_t1_ov_on._price_feed.rows = [{"total": 1.0, "starts_at": "2026-01-15T10:00:00+00:00"},
                      {"total": 3.0, "starts_at": "2026-01-15T11:00:00+00:00"}]
 _t1_ov_on_weight = _t1_ov_on._comfort_learner.learned_weight
 _t1_ov_dt.freeze(_t1_ov_t)
@@ -51965,7 +51961,7 @@ R.check(
 # observable: the learner consumed it by design.
 _t1_ov_flat = _t1_coord(comfort_learning_enabled=True)
 _t1_ov_flat._current_action = {"setpoint": 21.0}
-_t1_ov_flat._prices = [{"total": 0.0}, {"total": 0.0}]
+_t1_ov_flat._price_feed.rows = [{"total": 0.0}, {"total": 0.0}]
 _t1_ov_flat_weight = _t1_ov_flat._comfort_learner.learned_weight
 _t1_ov_flat.record_setpoint_override(23.0)
 R.check(
@@ -51984,7 +51980,7 @@ R.check(
 # record_override returns before it touches the counter.
 _t1_ov_tiny = _t1_coord(comfort_learning_enabled=True)
 _t1_ov_tiny._current_action = {"setpoint": 21.0}
-_t1_ov_tiny._prices = [{"total": 1.0}, {"total": 3.0}]
+_t1_ov_tiny._price_feed.rows = [{"total": 1.0}, {"total": 3.0}]
 _t1_ov_tiny.record_setpoint_override(21.2)
 R.check(
     "a sub-threshold nudge is not recorded as a complaint",
@@ -52342,16 +52338,16 @@ R.check(
     and learners_of(_t2_store_good).cop_samples == 9
     and learners_of(_t2_store_good).house_heat_loss_samples == 11
     and learners_of(_t2_store_good).buffer_cooling_samples == 4
-    and _t2_store_good._snow_accum_cm == 5.0
-    and _t2_store_good._last_heavy_snow == datetime(2026, 1, 2, 3, 4, 5)
-    and _t2_store_good._snow_accum_last == datetime(2026, 1, 3, 4, 5, 6)
+    and _t2_store_good._roof_snow.accum_cm == 5.0
+    and _t2_store_good._roof_snow.heavy_at == datetime(2026, 1, 2, 3, 4, 5)
+    and _t2_store_good._roof_snow.read_at == datetime(2026, 1, 3, 4, 5, 6)
     and dict(learners_of(_t2_store_good).cop_baseline)
     == {(4, False): [3.0, 7], (5, True): [2.0, 3]},
     f"ratio {lower_split(_t2_store_good).ratio!r} "
     f"cop {learners_of(_t2_store_good).cop_scale!r}/{learners_of(_t2_store_good).cop_samples!r} "
     f"hhl_samples {learners_of(_t2_store_good).house_heat_loss_samples!r} "
-    f"snow {_t2_store_good._snow_accum_cm!r} "
-    f"heavy {_t2_store_good._last_heavy_snow!r} "
+    f"snow {_t2_store_good._roof_snow.accum_cm!r} "
+    f"heavy {_t2_store_good._roof_snow.heavy_at!r} "
     f"baseline {dict(learners_of(_t2_store_good).cop_baseline)!r}",
 )
 
@@ -52415,47 +52411,47 @@ def _t2_load_over(preset, payload, **config):
     """Load `payload` over a coordinator already holding `preset`."""
     c = _t2_coord(**config)
     for name, value in preset.items():
-        setattr(learners_of(c) if name in _LEARN_OLD else c, name, value)
+        setattr(learners_of(c) if name in _LEARN_OLD else c._roof_snow, name, value)
     learners_of(c).store = _T2Store(payload)
     _asyncio.run(learners_of(c).async_load())
     return c
 
 
 _t2_store_snow = _t2_load_over(
-    {"_snow_accum_cm": 7.5}, dict(_T2_GOOD_STORE, snow_accum_cm="nope")
+    {"accum_cm": 7.5}, dict(_T2_GOOD_STORE, snow_accum_cm="nope")
 )
 R.check(
     "a non-numeric snow accumulation is reset to zero, not left standing",
-    _t2_store_snow._snow_accum_cm == 0.0
-    and _t2_store_snow._last_heavy_snow == datetime(2026, 1, 2, 3, 4, 5),
-    f"snow 7.5 -> {_t2_store_snow._snow_accum_cm!r} "
-    f"heavy {_t2_store_snow._last_heavy_snow!r} -- resetting the depth but "
+    _t2_store_snow._roof_snow.accum_cm == 0.0
+    and _t2_store_snow._roof_snow.heavy_at == datetime(2026, 1, 2, 3, 4, 5),
+    f"snow 7.5 -> {_t2_store_snow._roof_snow.accum_cm!r} "
+    f"heavy {_t2_store_snow._roof_snow.heavy_at!r} -- resetting the depth but "
     "keeping the date is deliberate: a roof with no measured depth damps "
     "nothing, while the date still gates the next accumulation",
 )
 
 _t2_store_heavy = _t2_load_over(
-    {"_last_heavy_snow": datetime(2020, 1, 1)},
+    {"heavy_at": datetime(2020, 1, 1)},
     dict(_T2_GOOD_STORE, last_heavy_snow="not-a-date"),
 )
 R.check(
     "an unparseable last-heavy-snow date is cleared, not left standing",
-    _t2_store_heavy._last_heavy_snow is None
-    and _t2_store_heavy._snow_accum_cm == 5.0,
-    f"2020-01-01 -> {_t2_store_heavy._last_heavy_snow!r} "
-    f"snow {_t2_store_heavy._snow_accum_cm!r}",
+    _t2_store_heavy._roof_snow.heavy_at is None
+    and _t2_store_heavy._roof_snow.accum_cm == 5.0,
+    f"2020-01-01 -> {_t2_store_heavy._roof_snow.heavy_at!r} "
+    f"snow {_t2_store_heavy._roof_snow.accum_cm!r}",
 )
 
 _t2_store_last = _t2_load_over(
-    {"_snow_accum_last": datetime(2020, 1, 1)},
+    {"read_at": datetime(2020, 1, 1)},
     dict(_T2_GOOD_STORE, snow_accum_last="not-a-date"),
 )
 R.check(
     "an unparseable accumulator clock is cleared, not left standing",
-    _t2_store_last._snow_accum_last is None
-    and _t2_store_last._last_heavy_snow == datetime(2026, 1, 2, 3, 4, 5),
-    f"2020-01-01 -> {_t2_store_last._snow_accum_last!r} "
-    f"heavy {_t2_store_last._last_heavy_snow!r} -- a clock read as stale "
+    _t2_store_last._roof_snow.read_at is None
+    and _t2_store_last._roof_snow.heavy_at == datetime(2026, 1, 2, 3, 4, 5),
+    f"2020-01-01 -> {_t2_store_last._roof_snow.read_at!r} "
+    f"heavy {_t2_store_last._roof_snow.heavy_at!r} -- a clock read as stale "
     "would skip the downtime's decay after an outage, which is the bug the "
     "key was added for",
 )
@@ -52525,7 +52521,7 @@ from plants import _t2_quarterly  # noqa: E402
 def _t2_prices(entries, **config):
     """Fold `entries` into the learned price shape, counting the saves."""
     c = _t2_coord(**config)
-    c._prices = entries
+    c._price_feed.rows = entries
     c._t2_price_saves = []
 
     async def counted():
@@ -53796,18 +53792,18 @@ _T3_WX_MIDNIGHT = datetime(2026, 2, 1, 0, 0, 0)
 _T3_WX_ENTRIES = [{"temperature": 1.0}, {"temperature": 9.0}]
 
 _t3_wx_pos = _t3_coord()
-_t3_wx_pos._weather_forecast = [dict(e) for e in _T3_WX_ENTRIES]
+_t3_wx_pos._weather.rows = [dict(e) for e in _T3_WX_ENTRIES]
 _t3_wx_pos_got = _t3_call(_t3_wx_pos._weather_series, 8, _T3_WX_MIDNIGHT, 0)
 _t3_wx_pos_out = (
     _t3_wx_pos_got[0] if isinstance(_t3_wx_pos_got, tuple) else _t3_wx_pos_got
 )
 _t3_wx_bad = _t3_coord()
-_t3_wx_bad._weather_forecast = [
+_t3_wx_bad._weather.rows = [
     dict(e, datetime="not-a-date") for e in _T3_WX_ENTRIES
 ]
 _t3_wx_bad_out = _t3_wx_bad._weather_series(8, _T3_WX_MIDNIGHT, 0)[0]
 _t3_wx_timed = _t3_coord()
-_t3_wx_timed._weather_forecast = [
+_t3_wx_timed._weather.rows = [
     dict(_T3_WX_ENTRIES[0], datetime=_T3_WX_MIDNIGHT.isoformat()),
     dict(
         _T3_WX_ENTRIES[1],
@@ -53841,25 +53837,25 @@ R.check(
 _T3_STEPS = [_T3_WX_MIDNIGHT + timedelta(minutes=15 * i) for i in range(8)]
 R.check(
     "an empty step grid is covered by nothing, checked before any parsing",
-    _t3_coord()._known_prices_for([]) == [],
-    f"{_t3_coord()._known_prices_for([])!r}",
+    _t3_coord()._price_feed.known_for([]) == [],
+    f"{_t3_coord()._price_feed.known_for([])!r}",
 )
 _t3_kp_pos = _t3_coord()
-_t3_kp_pos._prices = [{"total": 1.0}, {"total": 2.0}]
+_t3_kp_pos._price_feed.rows = [{"total": 1.0}, {"total": 2.0}]
 R.check(
     "untimestamped prices cover nothing: no row is placed by its position "
     "(R10 #2236 -- 95 of 96 startless quarters landed in the wrong slot)",
-    _t3_kp_pos._known_prices_for(_T3_STEPS) == [],
-    f"{_t3_kp_pos._known_prices_for(_T3_STEPS)!r}",
+    _t3_kp_pos._price_feed.known_for(_T3_STEPS) == [],
+    f"{_t3_kp_pos._price_feed.known_for(_T3_STEPS)!r}",
 )
 _t3_kp_late = _t3_coord()
-_t3_kp_late._prices = [
+_t3_kp_late._price_feed.rows = [
     {
         "starts_at": (_T3_WX_MIDNIGHT + timedelta(hours=3)).isoformat(),
         "total": 5.0,
     }
 ]
-_t3_kp_late_out = _t3_call(_t3_kp_late._known_prices_for, _T3_STEPS)
+_t3_kp_late_out = _t3_call(_t3_kp_late._price_feed.known_for, _T3_STEPS)
 R.check(
     "prices that begin after the grid does cover none of it, rather than the first",
     _t3_kp_late_out == [],
@@ -53868,13 +53864,13 @@ R.check(
     "a tariff that has not started",
 )
 _t3_kp_one = _t3_coord()
-_t3_kp_one._prices = [
+_t3_kp_one._price_feed.rows = [
     {"starts_at": _T3_WX_MIDNIGHT.isoformat(), "total": 5.0}
 ]
 R.check(
     "a single published entry covers exactly one hour, then the run stops",
-    _t3_kp_one._known_prices_for(_T3_STEPS) == [5.0, 5.0, 5.0, 5.0],
-    f"{_t3_kp_one._known_prices_for(_T3_STEPS)!r} over eight quarter-hour "
+    _t3_kp_one._price_feed.known_for(_T3_STEPS) == [5.0, 5.0, 5.0, 5.0],
+    f"{_t3_kp_one._price_feed.known_for(_T3_STEPS)!r} over eight quarter-hour "
     "steps -- with no successor and no predecessor there is no spacing to "
     "infer, so the hour is assumed rather than extended to the horizon",
 )
@@ -54151,21 +54147,21 @@ _t3_out_naive = _t3_outage(
 _t3_out_aware = _t3_outage((_T3_OUTAGE_NOW - timedelta(hours=5)).isoformat())
 R.check(
     "a naive stored tick adopts the clock's zone and detects the same gap",
-    _t3_out_naive._outage_recovery_until
-    == _t3_out_aware._outage_recovery_until
+    _t3_out_naive._power_cut.recovery_until
+    == _t3_out_aware._power_cut.recovery_until
     == _T3_OUTAGE_NOW + timedelta(hours=2),
-    f"naive -> {_t3_out_naive._outage_recovery_until!r}, aware -> "
-    f"{_t3_out_aware._outage_recovery_until!r} -- subtracting a naive "
+    f"naive -> {_t3_out_naive._power_cut.recovery_until!r}, aware -> "
+    f"{_t3_out_aware._power_cut.recovery_until!r} -- subtracting a naive "
     "datetime from an aware one raises, so without the adoption a store "
     "written by an older version takes the update loop down on every restart",
 )
 R.check(
     "a recent tick, an unparseable one and an absent one open no window",
-    _t3_outage((_T3_OUTAGE_NOW - timedelta(minutes=1)).isoformat())._outage_recovery_until
+    _t3_outage((_T3_OUTAGE_NOW - timedelta(minutes=1)).isoformat())._power_cut.recovery_until
     is None
-    and _t3_outage("not-a-date")._outage_recovery_until is None
+    and _t3_outage("not-a-date")._power_cut.recovery_until is None
     and not isinstance(_t3_outage("not-a-date")._t3_escaped, Exception)
-    and _t3_outage(None)._outage_recovery_until is None,
+    and _t3_outage(None)._power_cut.recovery_until is None,
     "a 1-minute gap, 'not-a-date' and None all leave the window closed, "
     "against a 90-minute bar",
 )
@@ -54173,9 +54169,9 @@ R.check(
     "with staggered recovery disabled even a five-hour gap opens no window",
     _t3_outage(
         (_T3_OUTAGE_NOW - timedelta(hours=5)).isoformat(), enabled=False
-    )._outage_recovery_until
+    )._power_cut.recovery_until
     is None,
-    f"{_t3_outage((_T3_OUTAGE_NOW - timedelta(hours=5)).isoformat(), enabled=False)._outage_recovery_until!r}",
+    f"{_t3_outage((_T3_OUTAGE_NOW - timedelta(hours=5)).isoformat(), enabled=False)._power_cut.recovery_until!r}",
 )
 
 
@@ -54479,13 +54475,13 @@ _t3_wx_noentity = HeatPumpOptimizerCoordinator(
 _t3_drive(_t3_wx_noentity, "_fetch_weather_forecast")
 R.check(
     "with no weather entity the forecast is marked stale, not fabricated",
-    _t3_wx_noentity._weather_outage_cycles == 1
-    and _t3_wx_noentity._weather_stale_since is not None
-    and _t3_wx_noentity._weather_forecast == []
+    _t3_wx_noentity._weather.outage.cycles == 1
+    and _t3_wx_noentity._weather.outage.since is not None
+    and _t3_wx_noentity._weather.rows == []
     and _t3_wx_noentity._t3_escaped is None,
-    f"cycles {_t3_wx_noentity._weather_outage_cycles} stale_since set "
-    f"{_t3_wx_noentity._weather_stale_since is not None} forecast "
-    f"{_t3_wx_noentity._weather_forecast!r} -- a 48 h flat forecast "
+    f"cycles {_t3_wx_noentity._weather.outage.cycles} stale_since set "
+    f"{_t3_wx_noentity._weather.outage.since is not None} forecast "
+    f"{_t3_wx_noentity._weather.rows!r} -- a 48 h flat forecast "
     "fabricated from the current temperature cost +41.9 % realized on the "
     "verification panel's cold-front scenario, which is why this arm marks "
     "rather than invents",
@@ -56565,7 +56561,7 @@ _T5_SIM_MIDNIGHT = _T5_NOW.replace(hour=0, minute=0, second=0, microsecond=0)
 def _t5_solved():
     """A coordinator carrying a real solved plan, from a covering price list."""
     c = _t5_coord()
-    c._prices = [
+    c._price_feed.rows = [
         {
             "total": 0.6 + 0.5 * (h % 12) / 12.0,
             "starts_at": (_T5_SIM_MIDNIGHT + timedelta(hours=h)).isoformat(),
@@ -56702,7 +56698,7 @@ R.check(
 def _t5_solve_spy(**config):
     """A solvable coordinator that records `min_temp` at the solve itself."""
     c = _t5_coord(**config)
-    c._prices = [
+    c._price_feed.rows = [
         {
             "total": 0.6 + 0.5 * (h % 12) / 12.0,
             "starts_at": (_T5_SIM_MIDNIGHT + timedelta(hours=h)).isoformat(),
@@ -56995,22 +56991,22 @@ R.check(
 )
 
 
-# -- `_weather_fetch_recovered`: the latch, cleared once ------------------
+# -- `WeatherFeed._recovered`: the latch, cleared once ------------------
 _t6_wx_recovered = _t6_coord()
-_t6_wx_recovered._weather_outage_cycles = 3
-_t6_wx_recovered._weather_stale_since = datetime(2026, 2, 1, 9, 0, 0)
-_t6_call(_t6_wx_recovered._weather_fetch_recovered)
+_t6_wx_recovered._weather.outage.cycles = 3
+_t6_wx_recovered._weather.outage.since = datetime(2026, 2, 1, 9, 0, 0)
+_t6_call(_t6_wx_recovered._weather._recovered)
 _t6_wx_never = _t6_coord()
-_t6_call(_t6_wx_never._weather_fetch_recovered)
+_t6_call(_t6_wx_never._weather._recovered)
 R.check(
     "a recovered forecast clears both the outage count and the staleness",
-    _t6_wx_recovered._weather_outage_cycles == 0
-    and _t6_wx_recovered._weather_stale_since is None
-    and _t6_wx_never._weather_outage_cycles == 0
-    and _t6_wx_never._weather_stale_since is None,
+    _t6_wx_recovered._weather.outage.cycles == 0
+    and _t6_wx_recovered._weather.outage.since is None
+    and _t6_wx_never._weather.outage.cycles == 0
+    and _t6_wx_never._weather.outage.since is None,
     f"after three failed cycles -> count "
-    f"{_t6_wx_recovered._weather_outage_cycles!r}, stale_since "
-    f"{_t6_wx_recovered._weather_stale_since!r} -- both must clear, because "
+    f"{_t6_wx_recovered._weather.outage.cycles!r}, stale_since "
+    f"{_t6_wx_recovered._weather.outage.since!r} -- both must clear, because "
     "`weather_forecast_stale_hours` is published off the timestamp while the "
     "log's once-per-outage behaviour keys on the count",
 )
@@ -57176,7 +57172,7 @@ R.check(
 )
 
 
-# -- `_current_humidity`: the entry covering NOW, not the first one -------
+# -- `WeatherFeed.humidity`: the entry covering NOW, not the first one -------
 # The last positional read the v3.8.0 audit left aligned. It feeds the
 # defrost bucket, which tolerates a stale-by-hours humidity but not a
 # wrong-by-a-day one, so the entry nearest the current time wins and a
@@ -57190,10 +57186,10 @@ _T6_HUM_NOW = datetime(2026, 2, 1, 12, 0, 0, tzinfo=timezone.utc)
 def _t6_humidity(entries):
     """Read the outdoor humidity from `entries` at a fixed instant."""
     c = _t6_coord()
-    c._weather_forecast = entries
+    c._weather.rows = entries
     dt_util.freeze(_T6_HUM_NOW)
     try:
-        return _t6_call(c._current_humidity)
+        return _t6_call(c._weather.humidity, _T6_HUM_NOW)
     finally:
         dt_util.freeze(None)
 
@@ -57598,7 +57594,7 @@ R.check(
 # does not, because it reads the flag, not the meter.
 def _f15_defrost_fold(immersion_latched):
     c = _t6_coord()
-    c._immersion_active = immersion_latched
+    c._immersion.active = immersion_latched
     c._t6_folds = []
     c._defrost.observe_duty = lambda *args: c._t6_folds.append(("duty",) + args)
     c._defrost.observe = lambda *args: c._t6_folds.append(("ratio",) + args)
@@ -59380,13 +59376,13 @@ R.check(
 
 # -- the Tibber payload, and pull_prices' four outcomes ---------------------
 _g8_tp = {
-    "not a dict": _g8_pm.prices_from_tibber_payload(None),
-    "errors": _g8_pm.prices_from_tibber_payload({"errors": [{"message": "nope"}]}),
-    "no homes": _g8_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": []}}}),
-    "no subscription": _g8_pm.prices_from_tibber_payload(
+    "not a dict": _tibber_mod.prices_from_tibber_payload(None),
+    "errors": _tibber_mod.prices_from_tibber_payload({"errors": [{"message": "nope"}]}),
+    "no homes": _tibber_mod.prices_from_tibber_payload({"data": {"viewer": {"homes": []}}}),
+    "no subscription": _tibber_mod.prices_from_tibber_payload(
         {"data": {"viewer": {"homes": [{"currentSubscription": None}]}}}),
 }
-_g8_tp_rows = _g8_pm.prices_from_tibber_payload({
+_g8_tp_rows = _tibber_mod.prices_from_tibber_payload({
     "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
         "today": [{"total": 1.0, "startsAt": "2026-01-15T18:00:00+00:00"},
                   "not a row"],
@@ -59415,7 +59411,7 @@ R.check(
 # #5188: no subscription on the first home: plan on the only one that has; never guess among several.
 def _g8_homes(*totals):
     """A Tibber answer with one home per total; None is a home with no subscription, "x" a null home."""
-    return _g8_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": [
+    return _tibber_mod.prices_from_tibber_payload({"data": {"viewer": {"homes": [
         None if t == "x" else {"currentSubscription": None if t is None else {"priceInfo": {
             "today": [{"total": t, "startsAt": "2026-01-15T18:00:00+00:00"}]}},
             "appNickname": "Nickname", "address": {"address1": "Street 1"}}
@@ -59442,7 +59438,7 @@ R.check(
     and "Nickname" not in _g8_several and "Street" not in _g8_several,
     f"{_g8_several!r}",
 )
-_g8_null = [_g8_pm.prices_from_tibber_payload(p) for p in ({"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
+_g8_null = [_tibber_mod.prices_from_tibber_payload(p) for p in ({"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
 R.check(
     "a null container in the Tibber answer names no home instead of raising (#5188)",
     [getattr(p, "kind", p) for p in _g8_null] == ["no_homes"] * 3,
@@ -59459,7 +59455,7 @@ R.check(
 # pins: a NUMERIC STRING coerces, exactly as the entity path already
 # treats the same shape in `raw_today`; only what will not float to a
 # finite number drops.
-_g8_nf_rows = _g8_pm.prices_from_tibber_payload({
+_g8_nf_rows = _tibber_mod.prices_from_tibber_payload({
     "data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
         "today": [
             {"total": 0.42, "startsAt": "2026-01-15T18:00:00+00:00"},
@@ -59501,13 +59497,13 @@ from harness import FakeEntry as _G8NFEntry
 _g8_nf_spot_coord = Coord(
     FakeHass(), _G8NFEntry(data={"dhw_tank_volume": 180.0})
 )
-_g8_nf_spot_coord._prices = [
+_g8_nf_spot_coord._price_feed.rows = [
     {"total": "0.55", "starts_at": "2099-01-01T00:00:00+00:00"},
 ]
 _g8_nf_spot_none = Coord(
     FakeHass(), _G8NFEntry(data={"dhw_tank_volume": 180.0})
 )
-_g8_nf_spot_none._prices = [
+_g8_nf_spot_none._price_feed.rows = [
     {"total": None, "starts_at": "2099-01-01T00:00:00+00:00"},
 ]
 from homeassistant.util import dt as _g8_nf_dt
@@ -59527,13 +59523,13 @@ R.check(
 
 
 class _G8Tibber:
-    """A scripted `_tibber_post`: one (status, payload) per call."""
+    """A scripted `tibber._post`: one (status, payload) per call."""
 
     def __init__(self, *replies):
         self.replies = list(replies)
         self.calls = []
 
-    async def __call__(self, session, token, body):
+    async def __call__(self, session, token, body, timeout_s):
         self.calls.append(body)
         return self.replies[min(len(self.calls) - 1, len(self.replies) - 1)]
 
@@ -59545,12 +59541,12 @@ _G8_TIBBER_OK = {"data": {"viewer": {"homes": [{"currentSubscription": {
 
 def _g8_pull(config, *replies, entity_state=None):
     scripted = _G8Tibber(*replies)
-    real = _g8_pm._tibber_post
+    real = _tibber_mod._post
     try:
-        _g8_pm._tibber_post = scripted
-        out = _asyncio.run(_g8_pm.pull_prices(None, config, entity_state))
+        _tibber_mod._post = scripted
+        out = _asyncio.run(_price_feed_mod.pull_prices(None, config, entity_state))
     finally:
-        _g8_pm._tibber_post = real
+        _tibber_mod._post = real
     return out, scripted
 
 
@@ -64111,7 +64107,7 @@ def _r7d203_sweep(volume, heavy):
               "dhw_tank_volume": volume},
     ))
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     reservoirs = coord._dhw_learner.draw_stats.reservoirs
     for label in _r7d203_labels(coord._thermal_params.dhw_demand_windows):
         reservoirs[label] = [heavy] * 10
@@ -69554,7 +69550,7 @@ _f33_got = {
     "entity": _f33_count(lambda: _f33_pm.prices_from_entity_attributes(
         {"raw_today": _f33_rows, "unit_of_measurement": "SEK/kWh"}
     )),
-    "tibber": _f33_count(lambda: _f33_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": [
+    "tibber": _f33_count(lambda: _tibber_mod.prices_from_tibber_payload({"data": {"viewer": {"homes": [
         {"currentSubscription": {"priceInfo": {"today": [
             {"total": r["value"], "startsAt": r["start"]} for r in _f33_rows
         ]}}}
@@ -69672,7 +69668,7 @@ def _p5_night(how):
         c._input_health = health
         # R10 #2229: a published price must cover the night -- an unknown
         # price never starts an experiment -- so hourly rows span it.
-        c._prices = [{"total": 1.0, "starts_at": (_P5_T0 + timedelta(hours=h)).isoformat()}
+        c._price_feed.rows = [{"total": 1.0, "starts_at": (_P5_T0 + timedelta(hours=h)).isoformat()}
                      for h in range(-12, 13)]
         c._sysid.config.min_days_between_runs = 0.0
         c._sysid.arm(_P5_T0, plant=c._thermal_params)
@@ -70036,8 +70032,6 @@ _P5_DISPOSED = {
     "reset_buffer": "the user's service write resets the rate and its count",
     "async_release_vent": "releases a starved ventilation latch; "
     "no evidence enters",
-    "_record_rescue": "an electric rescue happened whatever learning is frozen (#4434)",
-    "async_start": "clears the watch where nothing measures a COP; no evidence enters",
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
@@ -71209,10 +71203,10 @@ async def _f11_midsolve(away: bool):
                              "dhw_tank_volume": 180.0}, entry_id="f11midsolve")
     c = _f11_cm.HeatPumpOptimizerCoordinator(hass, entry)
     c._away_state.migrated_helpers = True
-    c._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
+    c._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
                   "starts_at": (t0 + timedelta(hours=h)).isoformat(),
                   "level": "NORMAL"} for h in range(48)]
-    c._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(),
+    c._weather.rows = [{"datetime": (t0 + timedelta(hours=h)).isoformat(),
                             "temperature": -5.0, "wind_speed": 3.0,
                             "precipitation": 0.0, "humidity": 85.0}
                            for h in range(48)]
@@ -72657,7 +72651,7 @@ def _r9p3_sweep(rate, cold):
     tp.dhw_enabled, tp.dhw_cooling_rate = True, rate
     if cold:
         tp.dhw_min_temp = -40.0
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -74161,7 +74155,7 @@ def _r9egb9_make(entry_id, extra=None, anchor=None):
     }, entry_id=entry_id))
     hass.spawn_real = True
     coord._skip_solve_once = False
-    coord._prices, coord._weather_forecast = _r9egb9_series(
+    coord._price_feed.rows, coord._weather.rows = _r9egb9_series(
         anchor or _R9EGB9_NOW
     )
 
@@ -74202,7 +74196,7 @@ def _r9egb9_boost_arm(name, *, channel, boosted, outcome):
         if boosted:
             await _r9egb9_boost.set_channel(coord, channel, False, refresh=False)
         if outcome == "no_prices":
-            coord._prices = []
+            coord._price_feed.rows = []
         elif outcome == "solve_failed":
             _R9EGB9Gate.fail = True
         n0 = len(coord.hass.services.calls)
@@ -74320,7 +74314,7 @@ def _r9egb9_persistence():
         await _r9egb9_boost.set_channel(coord, "space", True, refresh=False)
         await coord._async_update_data()
         await _r9egb9_boost.set_channel(coord, "space", False, refresh=False)
-        coord._prices = []
+        coord._price_feed.rows = []
         rows = []
         for k in (1, 2, 3):
             _r9egb9_dt.freeze(_R9EGB9_NOW + timedelta(minutes=30 * k))
@@ -75381,9 +75375,9 @@ R.check(
 _r9egb1_v = _solve_coord()
 with_config(_r9egb1_v, {_r9egb1_const.CONF_PEAK_TARIFF_ENABLED: True})
 _r9egb1_v_now = dt_util.now()
-_r9egb1_v_off = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
-_r9egb1_v._outage_recovery_until = _r9egb1_v_now + timedelta(hours=2)
-_r9egb1_v_on = _r9egb1_v._solve_hubs(4)[0].peak_threshold_kw
+_r9egb1_v_off = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
+_r9egb1_v._power_cut.recovery_until = _r9egb1_v_now + timedelta(hours=2)
+_r9egb1_v_on = _r9egb1_v._solve_hubs(4, banded=True)[0].peak_threshold_kw
 R.check(
     "#1736 post-outage recovery prices a month with no peak reference from "
     "zero; outside recovery the term stays off (an infinite threshold)",
@@ -75405,7 +75399,7 @@ R.check(
 )
 _r9egb1_o = _solve_coord()
 _r9egb1_o._thermal_params.dhw_enabled = True
-_r9egb1_o._outage_dhw_until = dt_util.now() + timedelta(hours=2)
+_r9egb1_o._power_cut.dhw_until = dt_util.now() + timedelta(hours=2)
 _r9egb1_o_floor = float(_r9egb1_o._thermal_params.dhw_min_temp)
 
 
@@ -75529,7 +75523,7 @@ def _r9egb1_ceiling(interval_days, total):
     coord._thermal_params.dhw_legionella_enabled = True
     coord._thermal_params.dhw_legionella_interval_days = float(interval_days)
     coord._legionella.last_cycle = _r9egb1_mon
-    coord._prices = [{"total": total}]
+    coord._price_feed.rows = [{"total": total}]
     # A confident price shape whose weekend hours dip under the weekday ones,
     # so a horizon that gains a Saturday prices a different cheapest hour.
     coord._price_model.shapes = [[0.5] * 24, [0.2] * 24]
@@ -76101,7 +76095,7 @@ async def _dbg_unload(entry):
 
 # -- the row: read from the published payload and the coordinator's views -----
 _dbg_rowc = _DbgCoord(FakeHass(), _dbg_entry())
-_dbg_rowc._prices = [{"start": "x", "price": 1.0}] * 5
+_dbg_rowc._price_feed.rows = [{"start": "x", "price": 1.0}] * 5
 _dbg_rowc._solve_failures = 2
 _dbg_rowc._accuracy.record(_DbgSample(
     when=_DBG_T0, predicted_power_kw=1.0, actual_power_kw=1.2, predicted_temp=21.0,
@@ -81587,7 +81581,7 @@ R.check(
     f"{list(_dr_cycle._accuracy.draw.samples)}",
 )
 for _dr_label, _dr_mut in (
-    ("an immersion latch", lambda c: setattr(c, "_immersion_active", True)),
+    ("an immersion latch", lambda c: setattr(c._immersion, "active", True)),
     ("an external heat freeze", lambda c: setattr(c, "_external_heat_active", True)),
     ("a hot-water ask", lambda c: c._current_action.update(dhw_power=2.0)),
 ):
@@ -84279,7 +84273,7 @@ from harness import FakeEntry as _FdEntry  # noqa: E402
 from homeassistant.helpers.update_coordinator import UpdateFailed as _FdUpdateFailed  # noqa: E402
 from homeassistant.util import dt as _fd_dt  # noqa: E402
 from heatpump_optimizer import coordinator as _fd_cm  # noqa: E402
-from heatpump_optimizer import price_model as _fd_pm  # noqa: E402
+from heatpump_optimizer import price_model as _fd_pm, weather_feed as _fd_wf  # noqa: E402
 
 _FD_T0 = datetime(2026, 1, 15, 10, 0, tzinfo=timezone.utc)
 _FD_CFG = {"tibber_token": "x", "price_source": "tibber", "weather_entity": "weather.home",
@@ -84503,7 +84497,7 @@ R.check(
 )
 
 _fd_spot = _fd_coord()
-_fd_spot._prices = [{"total": round(1.0 + 0.1 * k, 2), "starts_at": (_FD_T0 + timedelta(hours=k)).isoformat(),
+_fd_spot._price_feed.rows = [{"total": round(1.0 + 0.1 * k, 2), "starts_at": (_FD_T0 + timedelta(hours=k)).isoformat(),
                      "level": "NORMAL"} for k in range(-2, 4)]
 _fd_spot_read = {}
 for _fd_h in (0.5, 3.5, 4.0, 5.0, 50.0):
@@ -84521,7 +84515,7 @@ R.check(
 _fd_dt.freeze(_FD_T0)
 _fd_none = _fd_coord()
 _fd_future = _fd_coord()
-_fd_future._prices = [{"total": 0.55, "starts_at": "2099-01-01T00:00:00+00:00"}]
+_fd_future._price_feed.rows = [{"total": 0.55, "starts_at": "2099-01-01T00:00:00+00:00"}]
 R.check(
     "#2229: no prices, or none started yet, is no current price -- never 0.0, the "
     "cheapest price there is, and never the head of a list that covers a later hour",
@@ -84535,10 +84529,10 @@ _fd_fc = [{"datetime": (_FD_T0 + timedelta(hours=k)).isoformat(), "temperature":
 _fd_plan = _FdNS(timestamps=[_FD_T0 + timedelta(minutes=15 * k) for k in range(12)],
                  dhw_temp_trajectory=[50.0 - 0.5 * k for k in range(12)])
 _fd_series = {
-    "fc_before": _fd_cm.forecast_outdoor_now(_fd_fc, _FD_T0 - timedelta(minutes=30)),
-    "fc_cover": _fd_cm.forecast_outdoor_now(_fd_fc, _FD_T0 + timedelta(minutes=90)),
-    "fc_last": _fd_cm.forecast_outdoor_now(_fd_fc, _FD_T0 + timedelta(minutes=230)),
-    "fc_past": _fd_cm.forecast_outdoor_now(_fd_fc, _FD_T0 + timedelta(hours=50)),
+    "fc_before": _fd_wf.WeatherFeed(_fd_fc).outdoor_now(_FD_T0 - timedelta(minutes=30)),
+    "fc_cover": _fd_wf.WeatherFeed(_fd_fc).outdoor_now(_FD_T0 + timedelta(minutes=90)),
+    "fc_last": _fd_wf.WeatherFeed(_fd_fc).outdoor_now(_FD_T0 + timedelta(minutes=230)),
+    "fc_past": _fd_wf.WeatherFeed(_fd_fc).outdoor_now(_FD_T0 + timedelta(hours=50)),
     "plan_cover": _fd_cm._open_loop_plan_value(_fd_plan, "dhw_temp_trajectory", _FD_T0 + timedelta(minutes=20)),
     "plan_last": _fd_cm._open_loop_plan_value(_fd_plan, "dhw_temp_trajectory", _FD_T0 + timedelta(minutes=179)),
     "plan_past": _fd_cm._open_loop_plan_value(_fd_plan, "dhw_temp_trajectory", _FD_T0 + timedelta(hours=50)),
@@ -84563,12 +84557,12 @@ def _fd_body(today, tomorrow=()):
 
 
 _fd_parse = {
-    "empty": _fd_pm.prices_from_tibber_payload(_fd_body([])),
-    "startless": _fd_pm.prices_from_tibber_payload(
+    "empty": _tibber_mod.prices_from_tibber_payload(_fd_body([])),
+    "startless": _tibber_mod.prices_from_tibber_payload(
         _fd_body([{"total": 1.0, "level": "NORMAL"}] * 4)),
-    "bad_start": _fd_pm.prices_from_tibber_payload(
+    "bad_start": _tibber_mod.prices_from_tibber_payload(
         _fd_body([{"total": 1.0, "startsAt": "noon"}, _fd_good[0]])),
-    "good": _fd_pm.prices_from_tibber_payload(_fd_body(_fd_good)),
+    "good": _tibber_mod.prices_from_tibber_payload(_fd_body(_fd_good)),
 }
 R.check(
     "#2233/#2236: a Tibber body with no usable row is a failure reason, a row with no "
@@ -84624,9 +84618,9 @@ _fd_session_getter = _fd_cm.async_get_clientsession
 _fd_tib = _fd_coord()
 _fd_dt.freeze(_fd_mid + timedelta(hours=1))
 try:
-    _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
+    _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._price_feed.rows)]
     _fd_dt.freeze(_fd_mid + timedelta(hours=26))  # past 96 rows' coverage so empty days cannot bridge
-    _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices), _fd_tib._tibber_outage_cycles]
+    _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._price_feed.rows), _fd_tib._price_feed.outage.cycles]
 finally: _fd_dt.freeze(None)
 _fd_cm.async_get_clientsession = _fd_session_getter
 R.check(
@@ -84650,16 +84644,16 @@ _fd_wx.hass.services = _fd_wx_svc = _FdWeather()
 _fd_wx_svc.rows = [{"datetime": (datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) + timedelta(hours=h)).isoformat(), "temperature": 3.0}
                    for h in range(48)]
 _fd_asyncio.run(_fd_wx._fetch_weather_forecast())
-_fd_wx_good = (len(_fd_wx._weather_forecast), _fd_wx._weather_stale_since)
+_fd_wx_good = (len(_fd_wx._weather.rows), _fd_wx._weather.outage.since)
 _fd_wx_svc.rows = ["x"] * 48
 _fd_asyncio.run(_fd_wx._fetch_weather_forecast())
 R.check(
     "#2233: a forecast whose rows all fail plausibility is a failed fetch: the held "
     "48 rows stay and are marked stale; the good fetch (null control) is not stale",
-    _fd_wx_good == (48, None) and len(_fd_wx._weather_forecast) == 48
-    and _fd_wx._weather_stale_since is not None and _fd_wx._weather_outage_cycles == 1,
-    f"good={_fd_wx_good} after={len(_fd_wx._weather_forecast)} "
-    f"stale={_fd_wx._weather_stale_since} outage={_fd_wx._weather_outage_cycles}",
+    _fd_wx_good == (48, None) and len(_fd_wx._weather.rows) == 48
+    and _fd_wx._weather.outage.since is not None and _fd_wx._weather.outage.cycles == 1,
+    f"good={_fd_wx_good} after={len(_fd_wx._weather.rows)} "
+    f"stale={_fd_wx._weather.outage.since} outage={_fd_wx._weather.outage.cycles}",
 )
 
 # -- N-log-flood (#2226): a held condition logs its transitions only ---------
@@ -84684,8 +84678,8 @@ R.check(
 )
 
 _fd_flood = _fd_coord()
-_fd_flood._prices = []
-_fd_flood._weather_forecast = []
+_fd_flood._price_feed.rows = []
+_fd_flood._weather.rows = []
 
 
 def _fd_flood_run():
@@ -84873,7 +84867,7 @@ R.check(
 
 _fd_ov = _fd_coord()
 with_config(_fd_ov, {"comfort_learning_enabled": True})
-_fd_ov._prices = [{"total": 1.0, "starts_at": "2099-01-01T00:00:00+00:00"}]
+_fd_ov._price_feed.rows = [{"total": 1.0, "starts_at": "2099-01-01T00:00:00+00:00"}]
 _fd_ov_seen = []
 _fd_ov._comfort_learner = _FdNS(record_override=_fd_ov_seen.append,
                                 weight_in_force=lambda _learning: 1.0)
@@ -87163,7 +87157,7 @@ def _pli_sweep(derate):
     params.dhw_enabled = True
     params.min_electrical_power = 0.0
     params.cop_partload_derate = derate
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -88509,7 +88503,7 @@ def _he_bridge(sees_dhw, duty=_he.DHW, immersion=False, backup=False, counter=Tr
     meter.counter, meter.cycle = counter, (NOW - timedelta(hours=0.5), NOW)
     meter.dwell.observe(NOW - timedelta(hours=1), duty, None)
     meter.dwell.observe(NOW, duty, None)
-    coord._immersion_active = immersion
+    coord._immersion.active = immersion
     coord._pump_signals = replace(
         coord._pump_signals, electric_heat=replace(coord._pump_signals.electric_heat, backup_heater=backup))
     return learners_of(coord)._replay_gate(None, None, None)[1]
@@ -90651,7 +90645,7 @@ async def _fz_frost(switch, frost=True, since=-30):
                      _FZ_FAULT: FakeState("on", last_updated=_PA_T0 + timedelta(minutes=since))})
     coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_switch_entity": "switch.hp", "pump_duty_mode": "observe",
                                         "heat_pump_fault_entity": _FZ_FAULT, "frost_hold": frost}))
-    coord._mode, coord._input_health, coord._weather_forecast = "auto", None, []
+    coord._mode, coord._input_health, coord._weather.rows = "auto", None, []
     _sa_dt.freeze(_PA_T0)
     try:
         await coord._write_supply(False)
@@ -99865,7 +99859,7 @@ _sce_s1.set("sensor.kw", _sce_kw(_sce_over + 1.0), _SCE_T0 + timedelta(minutes=1
 _sce_s1.at(_SCE_T0 + timedelta(minutes=10))
 _sce_s1.refresh(_SCE_T0 + timedelta(seconds=_SCE_PERIOD_S))
 _sce_s1.refresh(_SCE_T0 + timedelta(seconds=2 * _SCE_PERIOD_S))
-_sce_s1_latched = _sce_s1.c._immersion_active
+_sce_s1_latched = _sce_s1.c._immersion.active
 _sce_s1.set("sensor.kw", "0.0", _SCE_T0 + timedelta(seconds=2 * _SCE_PERIOD_S + 60), unit="kW")
 _sce_s1.at(_SCE_T0 + timedelta(seconds=2 * _SCE_PERIOD_S + 120))
 # S5: over and back inside one refresh period, never latched.
@@ -99904,12 +99898,12 @@ R.check(
     "start under the element counts once, when it releases (S4)",
     _sce_s1_latched and _sce_s1.counter.lifetime == 0
     and _sce_s5.counter.lifetime == 0
-    and _sce_s3_started == 1 and _sce_s3.c._immersion_active and _sce_s3_read is None
+    and _sce_s3_started == 1 and _sce_s3.c._immersion.active and _sce_s3_read is None
     and _sce_s3.counter.lifetime == 1
-    and not _sce_s4.c._immersion_active and _sce_s4.counter.lifetime == 1,
+    and not _sce_s4.c._immersion.active and _sce_s4.counter.lifetime == 1,
     f"S1 {_sce_s1_latched} {_sce_s1.counter.lifetime}; S5 {_sce_s5.counter.lifetime}; S3 "
-    f"{_sce_s3_started} {_sce_s3.c._immersion_active} {_sce_s3_read}; S4 "
-    f"{_sce_s4.c._immersion_active} {_sce_s4.counter.lifetime}",
+    f"{_sce_s3_started} {_sce_s3.c._immersion.active} {_sce_s3_read}; S4 "
+    f"{_sce_s4.c._immersion.active} {_sce_s4.counter.lifetime}",
 )
 # The over test reads the frequency source not at all: a frequency install
 # with a meter reading over still counts its start.
@@ -99918,7 +99912,7 @@ _sce_fq = _SceRig({"sensor.freq": FakeState("0"), "sensor.kw": FakeState(_sce_kw
                   compressor_freq_sensor="sensor.freq", heat_pump_power_entity="sensor.kw")
 _sce_fq.load(None)
 _sce_fq.c._current_action = {**_sce_fq.c._current_action, "power": 2.0, "dhw_power": 0.0}
-_sce_fq.c._immersion_active = True
+_sce_fq.c._immersion.active = True
 _sce_fq.set("sensor.freq", "40", _SCE_T0 + timedelta(minutes=1))
 _sce_fq.at(_SCE_T0 + timedelta(minutes=2))
 R.check(
@@ -100042,7 +100036,7 @@ def _sce_s7_cutout(window_s):
     rig.set("sensor.kw", "0.0", _SCE_T0 + timedelta(minutes=5, seconds=window_s), unit="kW")
     for k in (1, 2, 3):
         rig.refresh(_SCE_T0 + timedelta(seconds=k * _SCE_PERIOD_S))
-    return rig.counter.lifetime, rig.c._immersion_active
+    return rig.counter.lifetime, rig.c._immersion.active
 
 
 # The controls, on the same rig and refreshes: a real start counts once, in
@@ -100109,7 +100103,7 @@ def _sce_reread(move):
     if move == "commanded":
         rig.c._current_action = {**rig.c._current_action, "power": 2.0}
     elif move == "latch":
-        rig.c._immersion_active, rig.c._immersion_clear_count = True, 0  # as _detect_immersion latches
+        rig.c._immersion.active, rig.c._immersion._clear = True, 0  # as _detect_immersion latches
     rig.refresh(_SCE_T0 + timedelta(seconds=2 * _SCE_PERIOD_S))
     rig.at(_SCE_T0 + timedelta(seconds=2 * _SCE_PERIOD_S + 2 * _SCE_DEBOUNCE_S))
     return rig.counter.lifetime
@@ -103217,7 +103211,7 @@ async def _rh_coord_cycles():
         "outdoor_temp_entity": "sensor.outdoor", "heat_pump_power_entity": "sensor.power",
         _RH_FR: "sensor.floor_return"}))
     hour = _src_clock[0].replace(minute=0)
-    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
+    coord._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
                       "starts_at": (hour + timedelta(hours=h - 26)).isoformat()} for h in range(74)]
 
     async def _no_fetch():
@@ -104103,7 +104097,7 @@ def _uc_room_cycle(rise, settled, upcoming=(2.0, 0.0)):
     houses, real = [], _lf_cm._observe_heat_energy
 
     async def prices():
-        c._prices = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
+        c._price_feed.rows = [{"total": 1.0, "starts_at": "2026-03-28T00:00:00Z"}] * 24
 
     async def plan():
         boost_mod.adopt_plan(c, {"mode": "plan", "power": upcoming[0], "dhw_power": upcoming[1]})

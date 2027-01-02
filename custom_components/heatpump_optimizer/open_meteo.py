@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import logging
 import math
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -106,7 +107,7 @@ class SolarDiagnostics(TypedDict):
 class IrradianceSeries:
     """A uniformly spaced irradiance series in W/m^2.
 
-    ``times`` are timezone-aware UTC and mark the END of each sample's
+    ``times`` are timezone-aware UTC, ascending, and mark the END of each sample's
     averaging interval, so sample ``i`` describes ``(t_i - resolution, t_i]``.
     """
 
@@ -139,7 +140,10 @@ class IrradianceSeries:
 
         total_weight = 0.0
         total = 0.0
-        for t, v in zip(self.times, self.values):
+        # Ascending (``_parse_block``), so the samples the span touches lie
+        # together: one that ends at ``start`` or begins at ``end`` is outside.
+        first, past = bisect_right(self.times, start), bisect_left(self.times, end + self.resolution)
+        for t, v in zip(self.times[first:past], self.values[first:past]):
             sample_start = t - self.resolution
             overlap = min(end, t) - max(start, sample_start)
             seconds = overlap.total_seconds()
@@ -161,15 +165,10 @@ class IrradianceSeries:
     def latest_before(self, when: datetime, max_age: timedelta) -> float | None:
         """Most recent sample at or before ``when``, if fresh enough."""
         when = utc_instant(when)
-        best: tuple[datetime, float] | None = None
-        for t, v in zip(self.times, self.values):
-            if t <= when and (best is None or t > best[0]):
-                best = (t, v)
-        if best is None:
+        at = bisect_right(self.times, when) - 1
+        if at < 0 or when - self.times[at] > max_age:
             return None
-        if when - best[0] > max_age:
-            return None
-        return best[1]
+        return self.values[bisect_left(self.times, self.times[at])]  # the first of equal stamps
 
 
 _EMPTY = IrradianceSeries(times=(), values=(), resolution=timedelta(hours=1))
@@ -269,6 +268,8 @@ class OpenMeteoSolar:
         self._last_success: datetime | None = None
         self._last_attempt: datetime | None = None
         self._failures = 0
+        #: The sources that fail while the other answers, each said once.
+        self._silent: set[str] = set()
 
     # ---- state ----------------------------------------------------------
 
@@ -354,6 +355,11 @@ class OpenMeteoSolar:
             self._observed = observed
 
         if forecast or observed:
+            # Each source latches its own outage, so the one that answers does
+            # not hide the one that fails (D1-s3-79). One that answers without
+            # data has not failed: the satellites do not see every house.
+            self._note_source("solar forecast", forecast is None)
+            self._note_source("satellite irradiance", observed is None)
             self._last_success = now
             if self._failures:
                 _LOGGER.info(
@@ -381,9 +387,18 @@ class OpenMeteoSolar:
 
         return self.available
 
+    def _note_source(self, source: str, failed: bool) -> None:
+        """Log that one source went silent, or came back: once each, not once a cycle."""
+        if failed and source not in self._silent:
+            self._silent.add(source)
+            _LOGGER.warning("Could not fetch the %s from Open-Meteo; continuing without a new one", source)
+        elif not failed and source in self._silent:
+            self._silent.discard(source)
+            _LOGGER.info("Open-Meteo's %s is back", source)
+
     @staticmethod
-    async def _fenced(fetch: Awaitable[IrradianceSeries]) -> IrradianceSeries:
-        """The fetch's series, or no data when parsing a body raised.
+    async def _fenced(fetch: Awaitable[IrradianceSeries | None]) -> IrradianceSeries | None:
+        """The fetch's series, or ``None`` when it failed or parsing a body raised.
 
         The shape guards in ``_parse_block`` cover the shapes seen so far; this
         fence covers the next one, so the "never raises" above holds by
@@ -393,7 +408,7 @@ class OpenMeteoSolar:
             return await fetch
         except Exception as err:  # noqa: BLE001 - never break the update cycle
             _LOGGER.debug("Open-Meteo response could not be parsed: %r", err)
-            return _EMPTY
+            return None
 
     async def _get_json(
         self, session: aiohttp.ClientSession, url: str, params: dict[str, Any]
@@ -435,7 +450,7 @@ class OpenMeteoSolar:
 
     async def _fetch_forecast(
         self, session: aiohttp.ClientSession
-    ) -> IrradianceSeries:
+    ) -> IrradianceSeries | None:
         """Forward horizon, at 15 minute resolution where the model offers it."""
         data = await self._get_json(
             session,
@@ -455,7 +470,7 @@ class OpenMeteoSolar:
             },
         )
         if data is None:
-            return _EMPTY
+            return None
 
         # The side series (#21 #30) parse from the same hourly block; a
         # missing variable leaves the previous series in place, exactly
@@ -483,7 +498,7 @@ class OpenMeteoSolar:
 
     async def _fetch_observed(
         self, session: aiohttp.ClientSession
-    ) -> IrradianceSeries:
+    ) -> IrradianceSeries | None:
         """Recent observed irradiance from the geostationary satellite archive."""
         data = await self._get_json(
             session,
@@ -499,7 +514,7 @@ class OpenMeteoSolar:
             },
         )
         if data is None:
-            return _EMPTY
+            return None
         return _parse_block(data.get("hourly") or {}, _VARIABLE)
 
     def diagnostics(self) -> SolarDiagnostics:

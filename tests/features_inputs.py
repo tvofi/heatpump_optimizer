@@ -180,7 +180,7 @@ R.check(
 
 def _nh_solve(c):
     midnight = _NH_NOW.replace(hour=0)
-    c._prices = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
+    c._price_feed.rows = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
                   "starts_at": (midnight + timedelta(hours=h)).isoformat()} for h in range(48)]
     _nh_await(c, "async_run_optimization")
     r = c._optimization_result
@@ -1940,7 +1940,7 @@ R.check(
 def _uf_wired(sees_dhw, immersion=False):
     c = _t2_coord(**{_rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat", _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw})
     c._current_action = {"power": 3.0, "dhw_power": 0.0}
-    c._immersion_active = immersion
+    c._immersion.active = immersion
     hass = FakeHass({})
     reader = _RcReader(hass, {_rc_const.CONF_DHW_TEMP_ENTITY: "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat"}, now=lambda: _RC_NOW)
     for i, temp in enumerate((50.0, 53.0)):
@@ -4340,7 +4340,7 @@ try:
     def _gf_coord(state, mode="entity"):
         cfg = {**_GF_CFG, "grid_fee_mode": mode}
         c = _SlCoord(FakeHass({"sensor.fee": state}), _SlEntry(data=cfg))
-        c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+        c._price_feed.rows = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
         _sl_asyncio.run(c._update_current_state())
         return c
 
@@ -4601,8 +4601,8 @@ def _sm_cell(setup, mode):
            for e, v, u in _SM_KEYS.values()},
     }
     c = _SlCoord(FakeHass(states), _SlEntry(data={
-        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, "pv_enabled": True, **fee, **keys, **setup}))
-    c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
+    c._price_feed.rows = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
     _sl_asyncio.run(c._update_current_state())
     data = c._build_data_dict()
     booked = data["current_grid_fee"]
@@ -4851,33 +4851,33 @@ def _b_run():
     for _ in range(3):
         _b_fire(c.hass, _B_ENTITY, "off", "on")
         _b_fire(c.hass, _B_ENTITY, "on", "off")
-    between = len(c._immersion_events)
+    between = len(c._immersion.events)
     # Spanning run: off->on fired by listener, then cycle sees dhw_booster_started=True; still books 1.
     _b_fire(c.hass, _B_ENTITY, "off", "on")
     c._measured_power = 0.0
     c._current_action = {"power": 0.0}
     c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=True, dhw_booster_started=True))
     c._detect_immersion()
-    after_span = len(c._immersion_events) - between
+    after_span = len(c._immersion.events) - between
     # Missed-event fallback: on->off clears the listener latch, then cycle rising edge still books 1.
     _b_fire(c.hass, _B_ENTITY, "on", "off")
     c._detect_immersion()
-    after_fallback = len(c._immersion_events) - between - after_span
+    after_fallback = len(c._immersion.events) - between - after_span
     # Missed off event: the listener books a run and its off never arrives; a cycle that reads the
     # booster off clears the latch, so the next run, seen by the cycle alone, books 1.
     _b_fire(c.hass, _B_ENTITY, "off", "on")
     _b_on = c._pump_signals
     c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=False))
     c._detect_immersion()
-    before_unseen = len(c._immersion_events)
+    before_unseen = len(c._immersion.events)
     c._pump_signals = _b_on
     c._detect_immersion()
-    after_missed_off = len(c._immersion_events) - before_unseen
+    after_missed_off = len(c._immersion.events) - before_unseen
     # Release unsubscribes so a later transition books nothing.
     c._release_registrations()
-    before_release = len(c._immersion_events)
+    before_release = len(c._immersion.events)
     _b_fire(c.hass, _B_ENTITY, "off", "on")
-    after_release = len(c._immersion_events) - before_release
+    after_release = len(c._immersion.events) - before_release
     # Null control: no booster configured registers no booster listener.
     c0 = _t2_coord(dhw_tank_volume=200.0)
     unwatched = [e for e, _ in getattr(c0.hass, "state_listeners", []) if _B_ENTITY in e]
@@ -5657,9 +5657,8 @@ def _fx_plan(ends_h, sensor, rows=48, shape=lambda at: (4.0, 6.0, 0.5, 100.0, 80
     c = _ff_coord({_in_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"} if sensor else {}, {"sensor.out": _ff_at("-12", 1, False, "°C")})
     now = _FR_NOW + timedelta(hours=2)
     end, keys = now - timedelta(hours=ends_h), ("temperature", "wind_speed", "precipitation", "solar_irradiance", "humidity")
-    c._weather_forecast = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
+    c._weather.rows = [{"datetime": at.isoformat(), **dict(zip(keys, shape(at)))}
                            for at in (end - timedelta(hours=wide * h) for h in range(rows, 0, -1))]
-    c._solar_radiation_forecast = []
     midnight = now.replace(hour=0)
     return [list(col) for col in c._weather_series(96, midnight, 56)]
 
@@ -6006,7 +6005,7 @@ R.check(
 def _ff_forecast(client):
     """The horizon with ``client`` as Open-Meteo, and the step-time walks the overlay asked for."""
     c = _SlCoord(FakeHass({}), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
-    c._prices = [{"starts_at": (_FR_NOW + _sl_td(hours=h)).isoformat(), "total": 1.0} for h in range(24)]
+    c._price_feed.rows = [{"starts_at": (_FR_NOW + _sl_td(hours=h)).isoformat(), "total": 1.0} for h in range(24)]
     c._open_meteo = client
     walks, real = [], _ff_om.utc_step_starts
     _ff_om.utc_step_starts = lambda *a: walks.append(a[1]) or real(*a)
@@ -6137,7 +6136,7 @@ def _al_logged(run):
 
 
 def _al_fees(coord):
-    coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
+    coord._price_feed.rows, coord._price_feed.known_for = [1], lambda starts: [1.0] * len(starts)
     prices = coord._price_series(8, _AL_T0, 0)[0]
     return prices.tolist(), sorted(notice_key(i[1]) for i in getattr(coord.hass, "issues", []) if notice_key(i[1]).startswith("grid_fee"))
 
@@ -6536,8 +6535,8 @@ for _cd_name, _cd_draw, _cd_kw, _cd_latched in (
         ("beside its flag", lambda m: _cd_rests(m) + (6.0 if 5 <= m % 30 < 10 else 0.0), _CD_FLAG, False)):
     _cd_got, _cd_was = _cd_solved(_cd_draw, solve=False, asked=2.0, **_cd_kw)
     R.check(f"matrix, an element on the pump's meter {_cd_name}: the settled draw is the cycle's mean",
-            _cd_near(_cd_got.drawn, _cd_minutes(_cd_draw, 2)) and _cd_got.coord._immersion_active is _cd_latched,
-            f"{_cd_got.drawn} {_cd_got.coord._immersion_active}")
+            _cd_near(_cd_got.drawn, _cd_minutes(_cd_draw, 2)) and _cd_got.coord._immersion.active is _cd_latched,
+            f"{_cd_got.drawn} {_cd_got.coord._immersion.active}")
     if _cd_latched or _cd_kw:
         R.check(f"matrix, an element {_cd_name} is no heat of the pump's: the slab is the closing reading's bit for bit",
                 _cd_got.slabs == _cd_was.slabs, f"{_cd_got.slabs} {_cd_was.slabs}")
@@ -6909,7 +6908,7 @@ R.check("one dark interval on plain ports, no coordinator, folds the scale a coo
 
 R.section("N-missing-unit-scale barrier: table-driven normaliser checks")
 import math as _mus_math  # noqa: E402
-from heatpump_optimizer import coordinator as _mus_cm  # noqa: E402
+from heatpump_optimizer import coordinator as _mus_cm, weather_feed as _mus_wf  # noqa: E402
 from heatpump_optimizer.inputs import (  # noqa: E402
     normalize_energy_kwh as _mus_energy_kwh,
     normalize_flow_kg_s as _mus_flow_kg_s,
@@ -6935,8 +6934,8 @@ _mus_power_tbl = _in_const.POWER_UNIT_TO_KW
 _mus_flow_tbl = _in_const.FLOW_UNIT_TO_KG_S
 _mus_temp_tbl = _in_const.TEMPERATURE_UNIT_TO_C
 _mus_energy_tbl = _in_const.ENERGY_UNIT_TO_KWH
-_mus_wind_tbl = _mus_cm._WIND_UNIT_TO_MS
-_mus_rain_tbl = _mus_cm._PRECIPITATION_UNIT_TO_MM
+_mus_wind_tbl = _mus_wf._WIND_UNIT_TO_MS
+_mus_rain_tbl = _mus_wf._PRECIPITATION_UNIT_TO_MM
 
 R.check(
     "N-missing-unit-scale precondition: every declared unit table is non-empty, "
@@ -7077,7 +7076,7 @@ R.check(
 
 _mus_fc_bad = []
 for _mus_u, (_mus_off, _mus_f) in _mus_temp_tbl.items():
-    _mus_row = _mus_cm._forecast_in_model_units(
+    _mus_row = _mus_wf._forecast_in_model_units(
         FakeState("cloudy", attributes={"temperature_unit": _mus_u}),
         [{"temperature": _mus_temp}],
     )[0]
@@ -7088,7 +7087,7 @@ for _mus_attr, _mus_field, _mus_tbl in (
     ("precipitation_unit", "precipitation", _mus_rain_tbl),
 ):
     for _mus_u, _mus_f in _mus_tbl.items():
-        _mus_row = _mus_cm._forecast_in_model_units(
+        _mus_row = _mus_wf._forecast_in_model_units(
             FakeState("cloudy", attributes={_mus_attr: _mus_u}),
             [{_mus_field: _mus_val}],
         )[0]

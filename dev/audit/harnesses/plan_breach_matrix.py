@@ -63,8 +63,8 @@ def build(config, *, hass=None, entry_id="test_entry", house=10.9, mode="Heating
     coord = HeatPumpOptimizerCoordinator(hass, FakeEntry(entry_id=entry_id, data={
         "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.i",
         "outdoor_temp_entity": "sensor.o", "house_power_entity": "sensor.h", "heat_pump_power_entity": "sensor.p", **config}))
-    coord._prices = [{"total": 1.0, "level": "NORMAL", "starts_at": (NOW + timedelta(hours=k - 26)).isoformat()} for k in range(74)]
-    coord._weather_forecast = [{"datetime": (NOW + timedelta(hours=k)).isoformat(), "temperature": out, "wind_speed": 2.0,
+    coord._price_feed.rows = [{"total": 1.0, "level": "NORMAL", "starts_at": (NOW + timedelta(hours=k - 26)).isoformat()} for k in range(74)]
+    coord._weather.rows = [{"datetime": (NOW + timedelta(hours=k)).isoformat(), "temperature": out, "wind_speed": 2.0,
                                 "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
 
     async def none():

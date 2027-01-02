@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -60,8 +60,8 @@ def covering_index(
     """The index of the entry whose ``[start, end)`` covers ``now``, or ``None``.
 
     ``starts`` is sorted. An entry ends where the next begins. The last ends
-    one predecessor's span after its own start (``lone_span`` when it is the
-    only entry). So a series its source stopped extending stops covering now
+    one predecessor's span after its own start (``lone_span`` when no entry
+    starts before it). So a series its source stopped extending stops covering now
     (R10 N-no-expiry, #2229: ``bisect_right(...) - 1`` alone held the last
     entry current forever, and a stale price was published and booked). Before
     the first entry nothing covers ``now`` either; a caller wanting the head
@@ -79,11 +79,13 @@ def covering_index(
         return None
     if i + 1 < len(starts):
         return i
-    previous, start = (s if key is None else key(s) for s in (starts[i - 1], starts[i]))
-    if last_span is not None:
-        span = last_span
-    else:
-        span = start - previous if i > 0 else lone_span
+    start = starts[i] if key is None else key(starts[i])
+    span = last_span
+    if span is None:
+        # The last stamp may be there twice (two lists of one price entity): its
+        # width is its distance to the one before it, never zero (D2-s3-71).
+        before = bisect_left(starts, start, hi=i, key=key) - 1
+        span = lone_span if before < 0 else start - (starts[before] if key is None else key(starts[before]))
     return i if point < start + span else None
 
 

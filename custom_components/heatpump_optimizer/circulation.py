@@ -40,6 +40,7 @@ from .const import CONF_OUTDOOR_TEMP_ENTITY
 from .entry_config import EntryConfig
 from .inputs import InputHealth, delivers_to
 from .learning_freeze import PUMP_MIXED, PUMP_STILL
+from .log_latch import log_held
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -118,8 +119,10 @@ async def command(
                 return
             await _send(hass, entity_id, on)
     except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
-        _LOGGER.warning("Could not command pump %s: %s", entity_id, err)
+        # Sent again next cycle; said once while it keeps failing (D1-s3-02).
+        log_held(entry, f"pump_command:{entity_id}", True, "Could not command pump %s: %s", entity_id, err)
         return
+    log_held(entry, f"pump_command:{entity_id}", False)
     _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
     record[entity_id] = on
 

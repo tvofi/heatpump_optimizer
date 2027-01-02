@@ -34,6 +34,8 @@ HISTORY_LENGTH: Final = 672
 
 # Configuration keys
 CONF_TIBBER_TOKEN: Final = "tibber_token"
+#: A digest of the Tibber user the prices came from: no setting, the cycle writes it (``tibber.account_of``).
+CONF_TIBBER_ACCOUNT: Final = "tibber_account"
 CONF_PRICE_SOURCE: Final = "price_source"
 PRICE_SOURCE_TIBBER: Final = "tibber"
 PRICE_SOURCE_ENTITY: Final = "entity"
@@ -281,7 +283,7 @@ ENERGY_UNIT_TO_KWH: Final = {
 # major one. An ISO code or one of the symbols is the major unit itself.
 PRICE_ENERGY_TO_KWH: Final = {"kwh": 1.0, "mwh": 0.001, "wh": 1000.0}
 PRICE_MINOR_UNITS: Final = frozenset(
-    {"öre", "ore", "øre", "c", "ct", "cent", "cents", "snt", "p", "gr"}
+    {"öre", "ore", "øre", "c", "¢", "ct", "cent", "cents", "snt", "p", "gr"}
 )
 PRICE_MAJOR_SYMBOLS: Final = frozenset({"kr", "€", "$", "£", "zł"})
 

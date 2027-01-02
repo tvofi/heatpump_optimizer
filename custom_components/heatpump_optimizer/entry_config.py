@@ -573,6 +573,7 @@ _WIRING: dict[str, str] = {
     const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
+    const.CONF_TIBBER_ACCOUNT: "whose credential that is",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
     "its default would leave an assigned radiation sensor unread",
     const.CONF_TWO_ZONE_MODE: "zone topology, written as the settings in force derive it",
@@ -623,7 +624,7 @@ FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
 Settings = tuple[Mapping[str, Any], Mapping[str, Any]]
 
 #: The keys ``entry.data`` stores: the first-screen answers no options page
-#: edits. Every other key is stored in ``entry.options``, so a key has one
+#: edits, and the account the cycle notes beside the token. Every other key is stored in ``entry.options``, so a key has one
 #: place and every writer agrees with the reader, ``{**data, **options}``
 #: (R11-SEAM-config, #4505). ``tests/config_flow_steps.py`` derives the set from
 #: the first screen and the options registry and fails when it moves.
@@ -631,6 +632,7 @@ DATA_ONLY: frozenset[str] = frozenset({
     "name",
     const.CONF_PRICE_SOURCE,
     const.CONF_TIBBER_TOKEN,
+    const.CONF_TIBBER_ACCOUNT,
     const.CONF_WEATHER_ENTITY,
 })
 
@@ -640,6 +642,12 @@ def placed(effective: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]
     pair storing each key in its one place: ``DATA_ONLY`` in data, the rest in options."""
     return ({k: v for k, v in effective.items() if k in DATA_ONLY},
             {k: v for k, v in effective.items() if k not in DATA_ONLY})
+
+
+def same_settings(one: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
+    """Whether two effective configurations set the same: the noted Tibber account sets nothing."""
+    noted = (const.CONF_TIBBER_ACCOUNT,)
+    return {k: v for k, v in one.items() if k not in noted} == {k: v for k, v in other.items() if k not in noted}
 
 
 def settings_of(data: Mapping[str, Any], options: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:

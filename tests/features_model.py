@@ -1966,7 +1966,7 @@ def _tr_coord(room, entry_id, probe=None, **options):
 def _tr_sweep(room):
     coord = _tr_coord(room, f"trs{room}")
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -2092,7 +2092,7 @@ for _tr_r in _TR_ROOMS:
     _tr_c = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
                                         options={} if _tr_r is None else {_tr_const.CONF_TANK_ROOM_TEMP: _tr_r},
                                         entry_id=f"trn{_tr_r}"))
-    _tr_c._prices = [{"total": 1.0}] * 24
+    _tr_c._price_feed.rows = [{"total": 1.0}] * 24
     _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), learners_of(_tr_c).buffer_cooling_rate,
                       _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
                                  publish=None, frozen=None, heating_active=None, external_heat_active=None).standby.rate))
@@ -2109,7 +2109,7 @@ def _tr_sweep_at(room, dhw_min):
                                         options={_tr_const.CONF_TANK_ROOM_TEMP: room, _tr_const.CONF_DHW_MIN_TEMP: dhw_min},
                                         entry_id=f"trw{room}{dhw_min}"))
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -5952,7 +5952,7 @@ R.check("store: no charge keys until sampled; a window round-trips; an out-of-do
 def _tt_sweep(**options):
     coord = _tr_coord(None, f"ttsw{len(options)}", **options)
     coord._thermal_params.dhw_enabled = True
-    coord._prices = [{"total": 1.0}] * 24
+    coord._price_feed.rows = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
@@ -8826,7 +8826,7 @@ def _r12m_free_coord():
     coord = _r12m_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
         **_r12m_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
     hour = _r12m_t0.replace(minute=0)
-    coord._prices = [{"starts_at": (hour + timedelta(hours=h)).isoformat(), "total": 0.0} for h in range(24)]
+    coord._price_feed.rows = [{"starts_at": (hour + timedelta(hours=h)).isoformat(), "total": 0.0} for h in range(24)]
     coord._ctx.publish(coord, _r12m_cm.replace(_r12m_cm._ctx_of(coord)._current_state,
                                                room_temperature=21.0, outdoor_temperature=-5.0))
     return coord
@@ -10501,7 +10501,7 @@ def _la_house(drawn, latched=False, asked=2.0, **flags):
     c = _la_coord(entry_id="la_house")
     st = c._ctx._current_state
     st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, 0.0
-    c._current_action, c._measured_power, c._immersion_active = {"power": asked, "heat_pump_on": asked > 0.0}, drawn, latched
+    c._current_action, c._measured_power, c._immersion.active = {"power": asked, "heat_pump_on": asked > 0.0}, drawn, latched
     c._pump_signals = _la_ps.PumpSignals(electric_heat=_la_ps.PumpElectricHeat(**flags))
     power = c._interval_space_power()
     try:
@@ -10565,7 +10565,7 @@ R.check("D7-s2-04: the house learner's sunlit interval teaches the aperture, a m
 def _la_notice(hours, kwh=30.0):
     c = _la_coord(entry_id="la_cop")
     now = _la_datetime(2026, 1, 1, 0, 30, tzinfo=_la_tz.utc) + _la_td(hours=hours)
-    c._prices, learners_of(c).measured_cop.cop = [{"total": 2.0}], 2.4
+    c._price_feed.rows, learners_of(c).measured_cop.cop = [{"total": 2.0}], 2.4
     c._ledger._month(_la_led.month_key(now)).update(
         lines={"spot": {"kwh": kwh, "sek": 0.0}}, meta={_la_led.SETTLED_HOURS_META: {"sum": hours, "count": 4}})
     _la_dt.freeze(now)
@@ -11880,8 +11880,8 @@ def _sf_outage(minutes, age, on=True):
         _la_aio.run(c._async_load_energy_totals())
     finally:
         _la_dt.freeze(None)
-    assert (c._outage_recovery_until is None) == (c._outage_dhw_until is None)
-    return c._outage_recovery_until is not None
+    assert (c._power_cut.recovery_until is None) == (c._power_cut.dhw_until is None)
+    return c._power_cut.recovery_until is not None
 
 
 _sf_cuts = {k: _sf_outage(*k) for k in ((120, 115), (120, 125), (120, 150), (90, 112), (30, 35), (30, 90), (72, 90))}
@@ -12147,7 +12147,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
     hass, _entry, c = _xi_pl._r9f13_make(f"xi_{minutes}_{how}", {
         "optimization_interval": float(minutes), "comfort_learning_enabled": True, "dhw_enabled": False,
         "heat_pump_power_entity": "sensor.p", "heat_pump_max_power": 5.0})
-    c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
+    c._price_feed.rows = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
                  for t in (start + timedelta(hours=h - 2) for h in range(72))]
     credit, asked, wrong, filed, days, now, cuts = [], set(), 0, 0, 0.0, start, 0
     c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
@@ -13116,7 +13116,7 @@ R.check("a space circulation pump that reads off, and a defrost, void the draw",
                 {"binary_sensor.frost": FakeState("on", last_updated=_oy_t0 + timedelta(minutes=30 * i))})))) and _oy_lr.count > 5)
 
 R.check("an immersion element on the pump's meter voids the draw: its heat is no pump's",
-        (lambda c: (learners_of(c).emitter_learner.count, c._immersion_active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
+        (lambda c: (learners_of(c).emitter_learner.count, c._immersion.active))(_oy_run(_oy_coord("oy-element"), hours=3, watts="9000")) == (0, True)
         and learners_of(_oy_run(_oy_coord("oy-pump"), hours=6)).emitter_learner.count > 0,
         f"el={learners_of(_oy_run(_oy_coord('oy-el-dbg'), hours=3, watts='9000')).emitter_learner.count} pump={learners_of(_oy_run(_oy_coord('oy-pm-dbg'), hours=6)).emitter_learner.count}")
 _oy_saves, _oy_writer = [], _oy_coord("oy-save")
@@ -16344,7 +16344,7 @@ else:
 
     # F6: _dhw_setpoint_sweep hides advice on one_store
     _cl_adv_c = _cl_coord.HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
-    _cl_adv_c._prices = [1.0] * 96
+    _cl_adv_c._price_feed.rows = [1.0] * 96
     _cl_adv_c._ctx = replace(_cl_adv_c._ctx, _thermal_params=_cl_p)
     R.check(
         "_dhw_setpoint_sweep returns empty dict on one_store (F6)",

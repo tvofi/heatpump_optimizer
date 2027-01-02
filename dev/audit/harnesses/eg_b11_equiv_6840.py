@@ -100,7 +100,7 @@ for flag in (False, True):
                 c = HeatPumpOptimizerCoordinator(FakeHass(), entry)
                 n = c._ctx._opt_config.n_steps
                 c._price_series = lambda n, m, o: (np.ones(n), np.ones(n, dtype=bool), np.zeros(n))
-                c._weather_forecast = fc
+                c._weather.rows = fc
                 c._update_snow_memory = lambda *a: False
                 if snow == "none-avail":
                     c._open_meteo = None

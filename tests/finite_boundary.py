@@ -392,7 +392,7 @@ def _solve_prices_are_finite() -> None:
                 const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.fee",
                 const.CONF_PV_EXPORT_PRICE: bad,
             })
-            coord._prices = [
+            coord._price_feed.rows = [
                 {"starts_at": (now + _dt.timedelta(hours=h)).isoformat(), "total": bad if h == at else 1.0 + h / 24}
                 for h in range(24)
             ]
@@ -1063,16 +1063,15 @@ def _publish_setup():
     set, and its optimizer config: the input both publish sweeps start from."""
     start = _dt.datetime(2026, 1, 15, 0, 0, tzinfo=_dt.timezone.utc)
     coord = _build_coord()
-    coord._prices = [
+    coord._price_feed.rows = [
         {"total": 0.7, "starts_at": (start + _dt.timedelta(hours=h)).isoformat(), "level": "NORMAL"}
         for h in range(48)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {"datetime": (start + _dt.timedelta(hours=h)).isoformat(), "temperature": 2.0,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 80.0}
         for h in range(48)
     ]
-    coord._solar_radiation_forecast = [0.0] * 48
     coord._forecast_arrays()
     healthy = coord._build_data_dict()
     healthy["reading_ok"] = {k: True for k in healthy.get("reading_ok") or {}}
@@ -1622,7 +1621,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
             actual_temp=21.2, predicted_cost=0.5, actual_cost=0.6, outdoor_temp=-2.0,
             humidity=80.0, cop_residual=0.1,
         ))
-    coord._immersion_events.append(t0.isoformat())
+    coord._immersion.events.append(t0.isoformat())
     coord._fuse_advisor = {"month": "2026-01", "current_fuse_a": 25, "candidate_fuse_a": 20,
                            "candidate_kw": 13.8, "feasible": True, "comfort_shortfall_c": 0.0,
                            "worst_margin_kw": 2.5, "cost_delta_sek_month": -30.0}
@@ -2296,8 +2295,8 @@ def _a6_enrich(coord, t0) -> None:
     learners_of(coord).cop_baseline[(4, False)] = [3.1, 5]
     learners_of(coord).cop_baseline[(4, True)] = [2.4, 3]
     learners_of(coord).internal_gains_profile = [round(0.2 + 0.01 * h, 3) for h in range(24)]
-    coord._snow_accum_last = t0
-    coord._last_heavy_snow = t0
+    coord._roof_snow.read_at = t0
+    coord._roof_snow.heavy_at = t0
     for cusum in (learners_of(coord).vent_cusum, learners_of(coord).cop_health_cusum):
         cusum.stat = 0.3
         cusum.evidence = ["a reading"]

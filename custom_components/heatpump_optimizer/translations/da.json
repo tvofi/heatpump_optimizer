@@ -478,6 +478,7 @@
     },
     "error": {
       "invalid_tibber_token": "Det Tibber-token blev ikke accepteret. Kontrollér det på developer.tibber.com, og prøv igen.",
+      "tibber_wrong_account": "Det token tilhører en anden Tibber-konto. Indtast et token fra den konto, denne post blev sat op med. Vælg Konfigurer igen, hvis du vil skifte konto.",
       "tibber_token_required": "Et Tibber-token er nødvendigt, når priskilden er Tibber.",
       "price_entity_required": "En prissensor er nødvendig, når priskilden er en entitet.",
       "price_entity_empty": "Den prissensor mangler eller er utilgængelig lige nu. Vælg en prissensor, der har en værdi, eller tjek dens integration.",
@@ -523,7 +524,8 @@
     "abort": {
       "already_configured": "Denne integration er allerede sat op.",
       "reauth_successful": "Genbekræftelse lykkedes; genindlæser med det nye token.",
-      "reconfigure_successful": "Omkonfigurering lykkedes; genindlæser med de nye indstillinger."
+      "reconfigure_successful": "Omkonfigurering lykkedes; genindlæser med de nye indstillinger.",
+      "entry_not_found": "Den post, formularen blev åbnet for, findes ikke længere."
     }
   },
   "exceptions": {
@@ -2824,6 +2826,10 @@
     "price_feed_stale_entity_no_series": {
       "title": "Elpriserne er forældede",
       "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "weather_feed_stale": {
+      "title": "Vejrudsigten er stoppet",
+      "description": "{entity} har ikke leveret nogen brugbar udsigt i mindst seks timer. Opvarmningen planlægges videre på en erstatning: den seneste udsigt, flyttet til den temperatur, vejrentiteten viser nu, hvis den viser en. Planerne er mindre præcise, indtil udsigten er tilbage. Kontrollér vejrintegrationen. Meddelelsen forsvinder af sig selv, så snart der kommer en udsigt."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",

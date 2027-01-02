@@ -82,7 +82,7 @@ from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, f
 from . import plan_rows, pump_arbiter, replay_doc, room_record, solve_gate
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
-    CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+    CONF_TIBBER_ACCOUNT, CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
     typed_number,
 )
 from .drift import stored_age_seconds
@@ -114,7 +114,7 @@ AWAY_ENTITY_KEYS = frozenset({
 #: blanking an internal label a future summary adds is a far cheaper failure
 #: than publishing a household name, and a privacy control fails safe. The away
 #: options' entities go by key whatever their domain (``AWAY_ENTITY_KEYS``).
-TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
+TO_REDACT = {CONF_TIBBER_TOKEN, CONF_TIBBER_ACCOUNT, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
 
 #: The input watchdog's published keys (the coordinator's input health view).
 INPUT_KEYS = (

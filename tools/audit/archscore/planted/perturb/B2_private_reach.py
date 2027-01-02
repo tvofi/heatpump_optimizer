@@ -1,7 +1,7 @@
 """B2 (BAD): five new private reaches from a collaborator into the coordinator.
 pump_arbiter.diagnostics_view starts publishing coordinator internals it has
 no business knowing: _measured_power, _freq_fallback, _learner_freeze_reason,
-_solve_failures and _outage_recovery_until.
+_solve_failures and _price_known_steps.
 """
 import sys
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
@@ -15,6 +15,6 @@ s = replace_once(s, '''        "duty_mode": duty_mode(coord._config),
         "freq_fallback": coord._freq_fallback,
         "learner_freeze": coord._learner_freeze_reason,
         "solve_failures": coord._solve_failures,
-        "outage_until": str(coord._outage_recovery_until),
+        "outage_until": str(coord._price_known_steps),
 ''')
 write(rel, s)
