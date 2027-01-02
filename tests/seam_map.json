@@ -242,6 +242,7 @@
   "coordinator._async_hand_back": "core",
   "coordinator._space_facts": "core",
   "coordinator._power_windows": "views",
+  "coordinator._plan_rooms": "core",
   "coordinator._price_reads": "core",
   "coordinator._publish_params": "core",
   "coordinator._publish_uncycled": "core",

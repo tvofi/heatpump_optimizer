@@ -540,27 +540,18 @@ async def _run_what_if(gate: solve_gate.SolveGate, extras: solve_gate.Steps, int
 
 
 async def _plan_rooms(coord: "HeatPumpOptimizerCoordinator", record: solve_record.SolveRecord) -> None:
-    """The room law's run behind the live plan (``room_alloc.review``), in a house with a room chosen for control."""
-    if any(map(room_alloc.controlled, record.params.zone_groups)):
-        await room_alloc.review(
-            room_alloc.shadow_for(coord), solve_gate.gate_for(coord), record, coord._optimization_result,
-            refused=lambda: room_alloc.refusal(record.params, _ctx_of(coord)._config, cooling=bool(coord._pump_signals.mode.cooling)),
-            read=lambda: read_setpoints(_live_reader(coord), record.params.zone_groups),
-            tell=functools.partial(_publish_uncycled, coord), run=functools.partial(_await_process, coord.hass))
+    """The rooms' ceilings, planned behind the live plan and shown in diagnostics (``room_alloc.review``)."""
+    await room_alloc.review(
+        coord, solve_gate.gate_for(coord), record, coord._optimization_result, _ctx_of(coord)._config, bool(coord._pump_signals.mode.cooling),
+        lambda: read_setpoints(_live_reader(coord), record.params.zone_groups),
+        functools.partial(_publish_uncycled, coord), functools.partial(_await_process, coord.hass))
 
 
 def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -> None:
-    """Count a failed solve and raise the repair issue at its threshold.
-
-    Module level like the fences beside it: it reads the coordinator but
-    owns none of its state, and the failure branch it serves must stay one
-    screen (#1644, D1-s4-02 moved its third caller into it).
-    """
+    """Count a failed solve and raise the repair issue at its threshold."""
     log_held(coord, "solve_failure", True, "Optimization failed: %s", err, exc_info=err)
     if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:
-        # Exactly-at, not at-or-above: the issue is idempotent to
-        # re-create, but re-raising it every cycle would refresh its
-        # timestamp and bury when the failures started. Persistent: the
+        # Exactly at: raising it again each cycle would bury when the failures started. Persistent: the
         # stale plan survives a restart (it is simply re-solved — or not),
         # so the notice must too.
         issues.set_issue(
@@ -4167,10 +4158,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._file_lead_predictions(result, solve_now)
 
     async def _solve_tail(self, record: solve_record.SolveRecord) -> None:
-        """The next cycle's interval, the fit an experiment left, the what-ifs for later and the quiet period's learning (#1644)."""
+        """The next cycle's interval, the fit an experiment left, one what-if for once the plan is out, the first due, and the quiet period's learning (#1644)."""
         _schedule_next_cycle(self)
         self._adopt_system_identification()
-        # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
         solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
         solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                             (functools.partial(_plan_rooms, self, record), "Room plan skipped: %s"),

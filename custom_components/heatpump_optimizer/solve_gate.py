@@ -476,6 +476,13 @@ def take_trailing(gate: SolveGate) -> bool:
     return trailing
 
 
+def _take_background(gate: SolveGate) -> None:
+    """Spend the cycle's background budget, whose time limit starts now."""
+    gate.background_taken = True
+    if gate.what_if is not None:
+        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+
+
 def admit_background(gate: SolveGate, name: str) -> Turn | None:
     """The turn in which the background what-if ``name`` may solve now, or None: once per main solve.
 
@@ -485,9 +492,7 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
     going = under_way(gate)
     if gate.background_taken or too_slow(gate, name) or going not in (None, name):
         return None
-    gate.background_taken = True
-    if gate.what_if is not None:
-        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+    _take_background(gate)
     if gate.turn is None or going is None:
         gate.turn = Turn(name, gate.asked, gate.slow)
     turn = gate.turn
@@ -500,9 +505,7 @@ def admit_yielding(gate: SolveGate) -> bool:
     makes the machine slow for the what-ifs; one of those under way goes first."""
     if gate.background_taken or under_way(gate) is not None:
         return False
-    gate.background_taken = True
-    if gate.what_if is not None:
-        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+    _take_background(gate)
     return True
 
 

@@ -1615,16 +1615,9 @@ def _with_group_continuation(
 def _gil_yield() -> None:
     """Release the GIL for one scheduler tick, from INSIDE a solve.
 
-    A single L-BFGS-B run is tens of milliseconds of contiguous Python (each
-    objective evaluation simulates the horizon, each batched gradient runs one
-    vectorized batch), so it holds the GIL even on an executor thread and
-    starves a co-located event loop. The between-run ``sleep``s cannot bound
-    that hold: they sit *between* runs, and the gap is set by the longest
-    run, not by what happens between runs (round 6 D9-01). A zero-length
-    sleep drops and re-acquires the GIL with no measurable delay, which is
-    exactly the yield a loop's 1 ms heartbeat needs, and it changes no
-    number. Inert on the shipped path, where the solve runs in a separate
-    interpreter, but that path does not need the yield.
+    One L-BFGS-B run is tens of milliseconds of contiguous Python, which starves a co-located event loop
+    even from an executor thread; the sleeps between runs cannot bound that. It changes no number, and the shipped
+    path, which solves in another interpreter, does not need it.
     """
     _time_mod.sleep(0)
 

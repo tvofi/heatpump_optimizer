@@ -24,12 +24,11 @@ Pure but for :func:`review`, whose reads and effects are handed in: no Home Assi
 from __future__ import annotations
 
 import asyncio
-import logging
 import math
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import partial
-from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn, Protocol
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 from weakref import WeakKeyDictionary
 
 import numpy as np
@@ -48,8 +47,6 @@ if TYPE_CHECKING:
     from .solve_record import SolveRecord
     from .thermal_model import ThermalParameters
     from .zone_groups import ZoneGroupSpec
-
-_LOGGER = logging.getLogger(__name__)
 
 #: Hours of a block. A thermostat's setpoint falls at most once in one, so a day wears its battery four times.
 BLOCK_HOURS = 6
@@ -86,24 +83,6 @@ class Ceilings(NamedTuple):
     low: np.ndarray
     high: np.ndarray
     ours: np.ndarray
-
-
-class Day(Protocol):
-    """One day of one house, as :func:`choose` asks about it. ``House`` is the product's; the tests bring a plant of their own."""
-
-    ceilings: Ceilings
-
-    def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
-        """The heat plan that costs least under ``setpoints``, searched from ``start``, and its objective."""
-
-    def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
-        """The objective of ``heat`` under each of ``setpoints``, ``[B, blocks, K]``."""
-
-    def warmest(self, heat: np.ndarray) -> np.ndarray:
-        """Each room's highest temperature in each block under ``heat`` and the thermostats as found, ``[blocks, K]``."""
-
-    def played(self, heat: np.ndarray, setpoints: np.ndarray, moved: tuple[int, float] | None = None) -> tuple[float, np.ndarray]:
-        """What the day costs without its credit for heat left over, and where each node ends; with node ``moved[0]`` started ``moved[1]`` K off."""
 
 
 class Choice(NamedTuple):
@@ -201,8 +180,9 @@ class Ask(NamedTuple):
     last: RoomPlan | None
 
 
-class House:
-    """A :class:`Day` of the product: its own solver, objective and walk, on the horizon ``h`` of a solve. The hot-water plan stands as it is."""
+class Day:
+    """One day of the house as :func:`choose` asks about it: the product's own solver, objective and walk, on the horizon ``h``
+    of a solve. The hot-water plan stands as it is. ``tests/room_plant.py`` brings another, of a plant of its own."""
 
     def __init__(self, optimizer: HeatPumpOptimizer, h: Any, ask: Ask) -> None:
         self.opt, self.h, self.hot_water = optimizer, h, ask.hot_water
@@ -234,6 +214,7 @@ class House:
         return replace(self.h, rooms=self.law._replace(ceilings=setpoints[..., self.block, :]), **changed)
 
     def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
+        """The heat plan that costs least under ``setpoints``, ``[blocks, K]``, searched from ``start``, and its objective."""
         # ``few_starts`` is R13-QUICK-SOLVE's: the plan in hand beside the one best usual start. Without it every solve is whole.
         few = {"few_starts": True} if not whole and hasattr(self.h, "few_starts") else {}
         if self.hot_water is None:
@@ -253,6 +234,7 @@ class House:
         return () if self.hot_water is None else (self.hot_water, self.opt._space_avail)
 
     def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
+        """The objective of ``heat`` under each of ``setpoints``, ``[B, blocks, K]``."""
         rows = np.broadcast_to(heat, (len(setpoints), len(heat)))
         return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, *self._beside()))
 
@@ -263,10 +245,12 @@ class House:
         return walk[0], np.concatenate([walk[0], walk[1][self.slabs]])
 
     def warmest(self, heat: np.ndarray) -> np.ndarray:
+        """Each room's highest temperature in each block under ``heat`` and the thermostats as found, ``[blocks, K]``."""
         air = self._rooms(self.under(self.ceilings.found), heat)[0][:, 1:]
         return np.array([air[:, self.block == b].max(axis=1) for b in range(len(self.ceilings.found))])
 
     def played(self, heat: np.ndarray, setpoints: np.ndarray, moved: tuple[int, float] | None = None) -> tuple[float, np.ndarray]:
+        """What the day costs without its credit for heat left over, and where each node ends; with node ``moved[0]`` started ``moved[1]`` K off."""
         h = self.under(setpoints)
         if moved is not None:
             p, (node, kelvin) = self.opt.model.params, moved
@@ -298,13 +282,13 @@ class _Planned(Exception):
 
 def _in_its_place(ask: Ask, optimizer: HeatPumpOptimizer, h: Any, planner: Any) -> NoReturn:
     """The run, in the place of the live solve's descent on its own horizon ``h``. The first run of a day searches whole."""
-    house, heat, ceilings, whole = House(optimizer, h, ask), ask.heat, None, True
+    day, heat, ceilings, whole = Day(optimizer, h, ask), ask.heat, None, True
     if ask.last is not None:
         whole = ask.last.start.date() != h.start_time.date()
         heat, by_step = ask.last.moved_on(h.start_time, h.n_steps)
         if by_step is not None:
-            ceilings = by_step[np.unique(house.block, return_index=True)[1]]
-    raise _Planned(house.plan(choose(house, heat, ceilings, whole)))
+            ceilings = by_step[np.unique(day.block, return_index=True)[1]]
+    raise _Planned(day.plan(choose(day, heat, ceilings, whole)))
 
 
 def plan_rooms(optimizer: HeatPumpOptimizer, inputs: SolveInputs, ask: Ask) -> RoomPlan:
@@ -333,11 +317,6 @@ class RoomShadow:
 _SHADOWS: WeakKeyDictionary[Any, RoomShadow] = WeakKeyDictionary()
 
 
-def shadow_for(owner: Any) -> RoomShadow:
-    """``owner``'s shadow, created on first use."""
-    return _SHADOWS.setdefault(owner, RoomShadow())
-
-
 def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Sequence[Thermostat]) -> tuple[Thermostat, ...]:
     """``read``, each silent thermostat at the last setpoint it reported."""
     shadow.setpoints |= {g.group_id: t.setpoint_c for g, t in zip(groups, read) if t.answers and t.setpoint_c is not None}
@@ -345,7 +324,7 @@ def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Seque
 
 
 async def review(
-    shadow: RoomShadow, gate: solve_gate.SolveGate, record: SolveRecord, live: Any, *, refused: Callable[[], str | None],
+    owner: Any, gate: solve_gate.SolveGate, record: SolveRecord, live: Any, config: EntryConfig, cooling: bool,
     read: Callable[[], Sequence[Thermostat]], tell: Callable[[], Awaitable[Any]], run: Callable[..., Awaitable[RoomPlan]],
 ) -> None:
     """Plan the rooms once in this block of the day, behind the published ``live`` plan that ``record`` made.
@@ -353,8 +332,11 @@ async def review(
     The block is spent by a run that finished, or that took the whole interval. One that another ask ended, or that
     failed, is tried again next cycle. ``run`` carries :func:`plan_rooms` to the worker.
     """
+    if not any(map(controlled, record.params.zone_groups)):
+        return
+    shadow = _SHADOWS.setdefault(owner, RoomShadow())
     shortened = record.inputs.limits.work_budget is not None
-    if (why := refused() or ("shortened_plan" if shortened else None)) is not None:
+    if (why := refusal(record.params, config, cooling=cooling) or ("shortened_plan" if shortened else None)) is not None:
         shadow.reason = why
         return
     start = record.inputs.start_time

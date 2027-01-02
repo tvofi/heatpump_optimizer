@@ -154,6 +154,7 @@ NOT_A_TEST = {
     # The zone groups' fixture and its contract with the producer
     # (R12-NZONE-CARD-DOCS): plan_view.py and features_surface.py import it.
     # Measured through the closure of each script reading it.
+    "room_plant.py",
     "zone_rows.py",
     # The case runner and recorder (R11-CI-CASE-SELECT): a gate file below,
     # never a test of its own; tests/entities.py runs its self-test.
