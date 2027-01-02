@@ -1,7 +1,10 @@
 {
   "job_id": "r13-trial-g2-cont",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T11:49:59Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r12-text-comments-tooling-agy"
+  ],
+  "updated_at": "2027-01-02T12:19:13Z",
+  "note": "commit 12f88e80f0c62cc500dd3ad05c951a327ed5a567 atop 92ac94dc1a (7 new commits, 204 new passages, 304 total across 133 files); ast_check.py rc=0 'Checked 133 file(s): PASS'; rules_sync.mjs --check rc=0 'RULES-SYNC ok: every generated rule is the generated form of its source'; policy_lint.mjs --budgets rc=0 'Re-record an aggregate down when it falls more than 500 below its cap, and on any reclassification.'; closure.py selftest rc=0 'ALL 188 closure shrink pins PASSED'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; git push rc=0 '1e03b3f5e2..12f88e80f0 HEAD -> handoff-wip/r12-text-comments-tooling-agy'; NOT RUN: entities.py, tests/run.sh/replay.py/stress.py, prepr.sh, probe/agy-g2 push, bridge.py notify, per-script --self-test drivers, origin/main merge"
 }
