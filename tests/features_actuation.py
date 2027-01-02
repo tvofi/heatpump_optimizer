@@ -12263,6 +12263,32 @@ R.check("a setup ends the timer an unload left, also while that waits for a slow
 R.check("null: with no setup the same timer gives everything back and runs no more", _hl_sl[False][1:] == ([], []), f"{_hl_sl}")
 
 
+# Two slots that trade entities while one of them is away: each hold follows its entity.
+async def _hl_traded(one, two, away):
+    hass, entry = _hl_plant()
+    a, b = _HL_KEYS[one], _HL_KEYS[two]
+    for entity in (a, b):
+        hass.states.get(entity).attributes.update({"min": 15, "max": 90} if entity.startswith("number") else {})
+    base = _hl_read(hass)
+    await _hl_start(hass, entry)
+    gone = hass.states.get((a, b)[away])
+    was, gone.state = gone.state, "unavailable"
+    await _hl_gone(hass, entry, False)
+    entry.data.update({one: b, two: a})
+    await _hl_start(hass, entry, minute=17)
+    gone.state = was
+    await _hl_pass(entry.runtime_data, "ssssssss", 32)
+    await _hl_off(hass, entry, 47)
+    now = _hl_read(hass)
+    return [e for e in base if now[e] != base[e]]
+
+
+_hl_td = {(one, two, away): _hl_run(_hl_traded(one, two, away)) for away in (0, 1) for one, two in (
+    ("mixing_valve_write_entity", "space_setpoint_entity"), ("vvc_pump_entity", "space_circulation_pump_entity"))}
+R.check("two entities that trade slots while one is away both go back to what they read before the optimizer",
+        list(_hl_td.values()) == [[]] * 4, f"{_hl_td}")
+
+
 async def _hl_renamed(gone):
     """The valve under another entity id, showing what it was last written: what it goes back to."""
     hass, entry = _hl_plant()

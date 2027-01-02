@@ -340,13 +340,13 @@ def _hold_of(stored: Mapping[str, Any]) -> Hold | None:
 def _holds_of(owner: Any, raw: Mapping[str, Any]) -> tuple[dict[str, Hold], list[tuple[str, Hold]]]:
     """The stored holds, and those on entities their slot had already left; each unusable one is logged once per ``owner``."""
     armed, left = raw.get("armed"), raw.get("left")
-    now = _read(owner, armed.items() if isinstance(armed, Mapping) else ())
-    past = _read(owner, ((key, v) for key, rows in (left.items() if isinstance(left, Mapping) else ())
+    now = _sound_holds(owner, armed.items() if isinstance(armed, Mapping) else ())
+    past = _sound_holds(owner, ((key, v) for key, rows in (left.items() if isinstance(left, Mapping) else ())
                          for v in (rows if isinstance(rows, list) else ())))
     return dict(now), past
 
 
-def _read(owner: Any, rows: Iterable[tuple[Any, Any]]) -> list[tuple[str, Hold]]:
+def _sound_holds(owner: Any, rows: Iterable[tuple[Any, Any]]) -> list[tuple[str, Hold]]:
     found: list[tuple[str, Hold]] = []
     for key, stored in rows:
         hold = _hold_of(stored) if isinstance(stored, Mapping) else None  # the pump's mode is its only word
@@ -806,10 +806,10 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         restorer = _restorer(key, config)
         if restorer is not None and not restorer.would_arm(hold):
             _leave(held, key, hold, restorer)
-    for key, hold in list(held.left):  # its slot names it again
-        restorer = _restorer(key, config)
-        if restorer is not None and restorer.would_arm(hold) and key not in held.armed:
-            held.left.remove((key, hold))
+    for was, hold in list(held.left):  # its slot names it again, or another one does
+        free = [k for k in (was, *_FACTORIES) if k not in held.armed]
+        for key in [k for k in free if (r := _restorer(k, config)) is not None and r.would_arm(hold)][:1]:
+            held.left.remove((was, hold))
             held.armed[key] = hold
     back = _not_ours(held, config)
     for key in held.armed.keys() - back:

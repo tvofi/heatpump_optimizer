@@ -51326,7 +51326,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_async_watch_learning_drift"): 1, ("ledger.py", "roll_receipts"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT: a baseline with no writer left is
         # named once and disarmed in the same call, so it cannot repeat.
-        ("off_restore.py", "_restore_baseline"): 1,
+        ("off_restore.py", "_restore_one"): 1,
         # R11 D14-s2-03: a fit that raises ends the experiment in the same
         # call (phase done, a refusal published), so it logs once per night armed.
         ("sysid.py", "_finish"): 1,
