@@ -1,0 +1,1 @@
+fix(seat): a self-test moves no checkout, and train.sh reaches the refusals it claims (R13-LOOPS-end)
