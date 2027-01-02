@@ -28,10 +28,11 @@ Head 08c11494b81cf482f8b8258b740f578d51ec0f3c, base 4989674191b5. F1 to F11 of t
    Should: the spelling joins SERIES_TIME_KEYS (replay_doc.py:93), and a series that lost rows is named.
 5. Proven for the table, by reading for the rest. assumed_state is not on ATTRIBUTE_KEYS and is not named as left out.
    Who: a home whose mode entity only repeats what was sent to it. At home it is no evidence that hot water ran (inputs.py:615, duty_ledger.py:72-87, asked at duty_switch.py:953 and pump_arbiter.py:1672); in the replay the mark is gone and the same entity is evidence. Should: the mark joins ATTRIBUTE_KEYS as a yes or no.
+6. Note, proven against the base of the branch. v12.0.0 holds the same lines. Going back to the release before in the middle of a collection loses rows.
+   store_schema.py gives a stored row the new field cycle, and the older _repair (debugger.py:211-233) refuses a whole row that holds a field it does not know. Probe: the older code takes back a row without cycle and drops the same row with it; the head takes both. Who: a home that updates during its seven days and then returns to the release before; each row written in between is gone. Should: be said in the release notes, or the new figure stands outside the row.
 
 ## Suspected, not settled
 
-- Going back from this release to v12.0.0 in the middle of a collection: the older release may drop the stored rows that carry the new field cycle.
 - bundles.json now lists frost_hold, frost_hold_below_c and vvc_lead_minutes as unread for the house issue-r12-circ-tank-stop, which does map the switch of its pump. That waives the proof that these settings reached the solve. Whether a replayed day can reach them was not checked.
 
 ## Findings and carries of the roster at this head
