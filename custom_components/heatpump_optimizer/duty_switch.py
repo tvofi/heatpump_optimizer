@@ -815,7 +815,7 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     leg entered from hot water while younger than ``rule.heat_min``. Nor is
     the leg left for a duty the plan (``legs``, from the step starting at
     ``start``) gives less than that duty's minimum, within
-    ``duty_legs.LEG_TOLERANCE_MINUTES`` (:func:`_planned_minutes`). A run the
+    ``duty_legs.LEG_TOLERANCE_MINUTES`` (:func:`_planned_minutes`). Hot water the
     plan made long enough is entered however late the plan or the pass came:
     its minimum carries it into the next step (#5079). A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
@@ -861,14 +861,16 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
 def _planned_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
     """Minutes the plan gives the run of ``duty`` covering ``now``, idle continuing it; 0 with none, unbounded past the plan's end.
 
-    Its whole length from ``start``, where ``legs`` begin, and never what is left of it. A pass lands after the leg
-    it serves begins: by seconds (#4401), or by the minutes a cold tank or a slow solve came late (#5079).
+    Hot water is read whole, from ``start`` where ``legs`` begin, however late a cold tank or a slow solve came (#5079).
+    Heating with hot water after it is read by what is left, a pass up to a minute late allowed (#4401):
+    a few minutes of it in between would make two charges of one.
     """
     elapsed, at, begun = utc_elapsed_seconds(now, start) / 60.0, 0.0, None
     for leg, minutes in (leg for step in legs for leg in step):
         if leg in (duty, "idle"):
             begun = at if begun is None else begun
         elif at + minutes > elapsed:
+            begun = max(begun, elapsed - 1.0) if begun is not None and duty == "space" else begun
             return 0.0 if at <= elapsed or begun is None else at - begun
         else:
             begun = None
