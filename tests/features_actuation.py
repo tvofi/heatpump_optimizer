@@ -676,8 +676,8 @@ R.check(
 # The hand-back. A heating pass arms each writer (and the cycle writes the supply
 # switch off). The select turned to cooling restores each to its baseline once:
 # curve offset and topic to neutral 0, the valve to the 21 it read, the pump idled
-# off by the heating pass back on, the supply switch the idle step had off on
-# again (D16-s3-06). A second cooling pass writes nothing. Null control: back to Heating, the pump, the
+# off by the heating pass back on. So is the supply switch the idle step had
+# off (D16-s3-06). A second cooling pass writes nothing. Null control: back to Heating, the pump, the
 # valve and the topic are written again (the curve entity's own rate guard holds).
 async def _cw_handback():
     hass, coord = _cw_coord("Heating", displace=0.0)
