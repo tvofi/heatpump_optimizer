@@ -1,3 +1,4 @@
 1798860544 INIT r12-fix-r13-outlet-offset
 1798860678 HB harness set up, first runs
 1798860760 CKPT movement rule pushed snapshot e86edd60342f
+1798860787 HB waits for done-q1
