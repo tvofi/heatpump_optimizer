@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g21",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-NZONE-PUBLISH-join",
+  "pr": null,
+  "head": "29bf5b4a4d4c56dc4bc2a069ee1e55f96d343c14",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g21.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-nzone-publish-2"
+  ],
+  "created_at": "2027-01-02T12:55:33Z"
+}
