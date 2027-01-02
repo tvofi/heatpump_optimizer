@@ -685,4 +685,8 @@ R.check("a sentence that several parts of one row share is written once in the p
         next(r for r in _hp_comf_ans["rows"] if r["id"] == "your_choice")["text"] == ["unproved"] * 4 and _hp_yours.count("unproved") == 1,
         _hp_yours)
 
+R.check("while updates fail a sensor that reports only changes is said to be quiet, not faulty, and one with no reason stays unanswered",
+        _hpr(("sensors",), H={"a": {"ok": False, "quiet": True, "problem": "stale", "entity": "s"}, "b": {"ok": False, "quiet": False, "problem": None, "entity": "t"}},
+                C={"update_failed": True, "health_live": True})["sensors"] == [("shown", "quiet"), ("cannot_tell", "no_answer"), ("cannot_tell", "old")], "")
+
 sys.exit(R.close("HELP PAGE CHECKS"))
