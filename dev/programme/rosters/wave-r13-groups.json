@@ -5373,9 +5373,12 @@
     5287,
     5290,
     5293,
-    5306
+    5306,
+    5828
    ],
-   "fixes": [],
+   "fixes": [
+    5828
+   ],
    "findings": [],
    "source": "user",
    "after": [
@@ -11931,7 +11934,8 @@
    "adr": "ADR-R13-017",
    "design": "owed",
    "carry": [
-    "Night findings of 2 January for this group (R13-ONE-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The reviewer sign of life and the multi-pull-request handoff sentences are missing from the one-record design. Source: probe/pre-t-par-e-one-record@e42502b2d94 RESULT.md."
+    "Night findings of 2 January for this group (R13-ONE-RECORD). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The reviewer sign of life and the multi-pull-request handoff sentences are missing from the one-record design. Source: probe/pre-t-par-e-one-record@e42502b2d94 RESULT.md.",
+    "One published total for the whole plan (from R13-CARD-HOUSE, 2 January): the space and the hot-water plan sensors each publish their own kWh and cost, and the card adds the two; the narrative sensor's rows add up to the same plan but leave out a reason under 0.05 kWh and round each row, so a home can see two sums that differ a little. Under the one-source rule the plan's total energy and cost are worked out once in Python and published, and the card, the narrative and the savings read that one. Null control: with every reason over 0.05 kWh both sums are equal (41.6 kWh and 31.46 in the card's test plan)."
    ],
    "architect_note": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database.",
    "brief": "One record and one writer for claims, messages, results and verdicts, one queue, an archive of finished records. No database."
