@@ -172,9 +172,9 @@ FloorsAt = Callable[[datetime], tuple[float, ...]]
 def _held_floor(data: Payload, floors_at: FloorsAt | None, at: str, floor: float) -> float:
     """The floor the plan keeps at ``at``, never above the payload's ``floor``: away's or a holiday date's there, Economy's
     widening of it in that mode; ``floor`` itself where nothing lowers it."""
-    if floors_at is None:
+    if floors_at is None or (when := dt_util.parse_datetime(at)) is None:
         return floor
-    held = min(floor, floors_at(dt_util.as_local(datetime.fromisoformat(at)))[0])
+    held = min(floor, floors_at(dt_util.as_local(when))[0])
     return widened_floor(held, (ECONOMY_MIN_TEMP_WIDENING,)) if data.get("mode") == MODE_ECONOMY else held
 
 

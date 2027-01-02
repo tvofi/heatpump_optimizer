@@ -181,7 +181,7 @@ event first came to your installation is not announced.
 
 The message about a plan under your minimum is held to the floor in force at the
 plan's coldest step (away, holiday dates, mode Economy), and names it. The
-`comfort_at_risk` event below is by your minimum, as before.
+`comfort_at_risk` event below is by your minimum temperature.
 
 The action needs an administrator when a person calls it; an automation runs it.
 

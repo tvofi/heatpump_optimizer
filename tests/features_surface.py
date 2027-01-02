@@ -17845,6 +17845,37 @@ R.check("while away the setback is the floor named", _mp_held["away"] == (["16.0
 R.check("a house without away, holiday dates or Economy is told as before", _mp_held["plain"] == (["19.0 °C."], [19.0]), f"{_mp_held}")
 
 
+def _mp_plan(low, floor, mode="auto", at=_MP_NIGHT):
+    return {"mode": mode, "min_temperature": floor, "horizon": {"t": [at], "room": [low], "space_reason": [""]}}
+
+
+def _mp_seen(low, floors, **plan):
+    seen = _mp_no._comfort(_mp_plan(low, 19.0, **plan), lambda when: (floors,))["comfort"]
+    return seen.kept, seen.slight, seen.told[0][1]["floor"]
+
+
+_mp_edges_of_floor = [_mp_seen(17.5, 19.0, mode="economy"), _mp_seen(17.0, 19.0, mode="economy"), _mp_seen(18.0, 21.0),
+                      _mp_seen(18.0, 16.0, at="x")]
+R.check("a plan exactly on the floor in force is kept, half a degree under it is told, a higher floor than the payload's never raises it, "
+        "and a step with no readable time keeps the payload's",
+        _mp_edges_of_floor == [(True, True, "17.5"), (False, False, "17.5"), (False, False, "19.0"), (False, False, "19.0")], f"{_mp_edges_of_floor}")
+
+
+async def _mp_overtaken():
+    """A warning told, which the floor in force then overtakes."""
+    with _mp_world() as home:
+        h = await home("mp_kept").start()
+        told = await h.cycle(0.5, **_mp_plan(18.0, 19.0))
+        before = await h.ask(since=_MP_T0, until=h.now)
+        await h.cycle(0.5, **_mp_plan(18.0, 19.0, mode="economy"))
+        return told, before, await h.ask(since=_MP_T0, until=h.now)
+
+
+_mp_over = _mp_aio.run(_mp_overtaken())
+R.check("a warning the floor in force has overtaken is not given again when messages are asked for",
+        _mp_over[0] == ["comfort"] and _mp_over[2] == [], f"{_mp_over}")
+
+
 async def _mp_fed():
     """What the line that feeds the cold alarm hands on, on a real coordinator."""
     async def read(coord, state):
