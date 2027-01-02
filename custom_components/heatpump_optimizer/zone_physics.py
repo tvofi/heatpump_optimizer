@@ -33,7 +33,7 @@ from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zone_conductances
 from .valve_store import (
-    SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, buffer_loss_law, coupling_phi, coupling_spread_k,
+    SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_law, coupling_phi, coupling_spread_k,
     direct_excess_kw, direct_limits, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
     tank_bounded_draw, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, zone_circuits,
 )
@@ -333,7 +333,7 @@ def _valved_flows(
     With ``step.bounded`` false the tanks' bounds are left out, and :func:`_bound_at` asks them of many sub-steps at once."""
     c_buf, c_w = circuits.c_buf, circuits.c_wood
     modelled = wood if two_tank else None
-    charge, loss = pump_kw if two_tank or not step.ext else pump_kw + step.ext, buffer_loss_kw(p, buffer)
+    charge, loss = pump_kw if two_tank or not step.ext else pump_kw + step.ext, buffer_loss_law(p)(buffer)
     flow_set = shifted_flow_set(step.flow_set, p, list(node if rooms is None else rooms)) if p.valve_curve_shift_k != 0.0 else step.flow_set
     got = nzone_valve_delivery(
         p, circuits, node, (buffer, modelled), flow_set, (charge, loss, step.ext), dt, step.source, step.bounded)
