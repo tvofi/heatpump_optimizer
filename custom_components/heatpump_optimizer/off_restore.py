@@ -934,13 +934,17 @@ def _end_grace(held: _Held) -> None:
         held.later = None
 
 
+def _still_off(hass: HomeAssistant, entity_id: str) -> bool:
+    return not (entity_id.startswith((*_ON_OFF, "climate.")) and switch_reads(hass, entity_id) is True)
+
+
 async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """``async_setup_entry``, its runtime set: keep the holds this config still commands, give the others back."""
     held = await _armed_record(hass, entry)
     _end_grace(held)
     held.closing = False
     await _disarm_unwatched(hass, entry, config)
-    if stood := [key for key in held.armed if STOP in _exits(key) and switch_reads(hass, held.armed[key].entity_id) is not True]:
+    if stood := [key for key in held.armed if STOP in _exits(key) and _still_off(hass, held.armed[key].entity_id)]:
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now", _names(stood))
 
     _unwatch(held)  # what the last run left listening
