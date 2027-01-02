@@ -84612,7 +84612,7 @@ def _df_write(slot, entity, state, instance, value_c):
     hass = _df_hass({entity: state}, instance)
     coord = _DfCoord()
     coord.hass, coord.entry = hass, _pa_entry(entry_id=f"df{next(_df_ids)}")
-    inp = _DfNS(hass=hass, config={f"{slot}_entity": entity})
+    inp = _DfNS(hass=hass, config={f"{slot}_entity": entity}, params=_WfTP())
     _df_aio.run(_df_pa._write(coord, inp, slot, value_c, _DF_T0))
     calls = [c for c in hass.services.calls if (c[2] or {}).get("entity_id") == entity]
     data = calls[-1][2] if calls else {}
