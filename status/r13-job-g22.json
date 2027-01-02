@@ -1,7 +1,7 @@
 {
   "id": "r13-job-g22",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T14:32:08Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T15:43:37Z",
+  "note": "37331f8838f1067a59e055b62a01a48450566dde - partial: merged r13-write-door-joined, aligned both docs to 22 LEARNER_SENSORS, cleared name_kept_members 34->33, cherry-picked 51 pins (54/117 sites); 64 sites remain unpinned; features/features_model/entities not run"
 }
