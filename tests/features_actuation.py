@@ -9010,7 +9010,8 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
 _fk_kept = {
     "a charge kept over a heating step": _r11ar_try(_fk_day, "ssss", "dsss"),
     "the same, kept to the step's last minute": _r11ar_try(lambda: _fk_day("ssss", "dsss", at=14, mode_leg_dhw_min_minutes=15)),
-    "heating kept over a hot-water step": _r11ar_try(_fk_day, "dddd", "sddd"),
+    "heating kept over a hot-water step": _r11ar_try(lambda: _fk_day("dsss", "dddd", at=20)),
+    "a charge kept through what is left of a heating step": _r11ar_try(_fk_day, "dddd", "sddd"),
     "a disinfection held over a heating step": _r11ar_try(lambda: _fk_day("dsss", cycle=range(30))),
     "one that begins with a harder heating step": _r11ar_try(lambda: _fk_day("sSSS", cycle=range(15, 40))),
 }
@@ -9023,8 +9024,9 @@ R.check(
         "the same, kept to the step's last minute": (
             [(0, 30.0, "Heating"), (14, 40.0, _DHW_AL), (29, 30.0, "Heating")], [(0, 30.0), (14, 40.0), (15, None), (29, 30.0)]),
         "heating kept over a hot-water step": (
-            [(0, 40.0, _DHW_AL), (10, 30.0, "Heating"), (20, 40.0, _DHW_AL)],
-            [(0, 40.0), (8, None), (10, 30.0), (15, None), (20, 40.0)]),
+            [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (25, 40.0, _DHW_AL)],
+            [(0, 40.0), (15, 30.0), (20, None), (25, 40.0)]),
+        "a charge kept through what is left of a heating step": ([(0, 40.0, _DHW_AL)], [(0, 40.0), (8, None), (15, 40.0)]),
         "a disinfection held over a heating step": (
             [(0, 40.0, _DHW_AL), (30, 30.0, "Heating")], [(0, 40.0), (15, None), (30, 30.0)]),
         "one that begins with a harder heating step": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
