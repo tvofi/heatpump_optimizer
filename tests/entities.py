@@ -11958,7 +11958,7 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
 
     def _dynamic_keys(fname: str, call: ast.Call, key_expr: ast.AST) -> set[str] | None:
         src = ast.unparse(key_expr)
-        if fname == "__init__.py" and src.startswith("f'setting_{"):
+        if fname == "issues.py" and src.startswith("f'setting_{"):
             return {f"setting_{rule.code}" for rule in setting_rules.RULES if rule.stands is not None}
         if fname == "coordinator.py" and "pump_mode_unreadable_" in src:
             return {f"pump_mode_unreadable_{c.text_key}" for c in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)}

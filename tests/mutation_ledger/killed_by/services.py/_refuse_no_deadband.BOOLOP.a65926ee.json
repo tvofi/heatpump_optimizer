@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_refuse_no_deadband BOOLOP a65926ee",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if asked.keys() & {CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT} and minimum > ceiling:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if asked.keys() & {CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT} or minimum > ceiling:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

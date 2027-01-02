@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_rule_errors RETURN_DEL 0f1d967b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return {field if field in shown else \"base\": code for field, code in setting_rules.refusals(saved, current).items()}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

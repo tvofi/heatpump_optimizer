@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_dhw GUARD_OFF 088aa34b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "                if user_input.get(CONF_DHW_ENABLED) is not False:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

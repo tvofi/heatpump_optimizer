@@ -17399,6 +17399,49 @@ for _st_answer in ("unasked", "unasked", "unasked", "layered"):
 R.check("a mixed tank whose question is unanswered has one standing notice however many updates pass, and none once answered",
         _st_notices[0] == _st_notices[1] == _st_notices[2] and len(_st_notices[0]) == 1 and not _st_notices[3], str(_st_notices))
 
+# A notice over its life: a saved option reloads the entry, and a deleted id forgets that the user ignored it.
+_st_hass, _st_gone = FakeHass(), []
+_st_hass.issues = []
+_fl_seed_prices(_st_hass)
+_st_faulty = {**_FL_LC_DATA, "grid_fee_mode": "entity", "price_vat": 0.25}
+_st_homes = [FakeEntry(data=dict(_st_faulty), entry_id=home) for home in ("one", "two")]
+
+
+def _st_up():
+    return sorted(key.removeprefix("setting_") for _domain, key in _st_registry.async_get(_st_hass).issues if key.startswith("setting_"))
+
+
+async def _st_life():
+    seen, real = [], _st_registry.async_delete_issue
+    _st_registry.async_delete_issue = lambda hass, domain, key: (_st_gone.append(key) if key in {i[1] for i in hass.issues} else None, real(hass, domain, key))[1]
+    try:
+        for home in _st_homes:
+            await _fl_setup_entry(_fl_integ, _st_hass, home)
+        seen.append(_st_up())
+        await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[0])
+        await _fl_setup_entry(_fl_integ, _st_hass, _st_homes[0])
+        seen.append([key for key in _st_gone if key.startswith("setting_")])
+        await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[0])
+        _st_homes[0].options = {"price_vat": 1.25}
+        await _fl_setup_entry(_fl_integ, _st_hass, _st_homes[0])
+        seen.append(_st_up())
+        await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[0])
+        await _fl_integ.async_remove_entry(_st_hass, _st_homes[0])
+        seen.append(_st_up())
+        await _fl_unload_entry(_fl_integ, _st_hass, _st_homes[1])
+    finally:
+        _st_registry.async_delete_issue = real
+    return seen
+
+
+_st_life_seen = _ad_asyncio.run(_st_life())
+_st_both = ["grid_fee_needs_entity", "price_vat_is_a_rate"]
+R.check("a stored fault raises its notice at a start, one per home; a reload never deletes it, so an ignored one stays "
+        "ignored; mending it clears its own alone, and so does removing the home",
+        _st_life_seen == [[f"{fault}_{home}" for fault in _st_both for home in ("one", "two")], [],
+                          ["grid_fee_needs_entity_one", "grid_fee_needs_entity_two", "price_vat_is_a_rate_two"],
+                          [f"{fault}_two" for fault in _st_both]], str(_st_life_seen))
+
 
 # -- the small readings of the table, each at its edge ----------------------------
 _st_rows = {row.key: row for row in _st_rng.OPTION_ROWS if row.key}
@@ -19203,8 +19246,6 @@ R.check("every sentence of the texts is one the notifier asks for, and every one
 _mp_titles = {(lang, k): doc["issues"][k]["title"] for lang, doc in _MP_DOCS.items() for k in doc["issues"]}
 R.check("a notice's title is short enough to be a phone message",
         max(map(len, _mp_titles.values())) <= 110, f"{max(_mp_titles.items(), key=lambda t: len(t[1]))}")
-
-
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

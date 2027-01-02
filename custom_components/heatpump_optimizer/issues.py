@@ -8,7 +8,7 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
@@ -448,6 +448,16 @@ def sync_combi_store_issue(
         fixable=True,
         entry_id=entry_id,
     )
+
+
+def sync_setting_faults(hass: Any, entry_id: str, standing: Mapping[str, bool]) -> None:
+    """Raise or clear the notice of each fault the stored settings hold (``setting_rules.standing``).
+
+    Each id carries the entry and names no holder: every saved option reloads the entry, and :func:`release` would
+    drop the id and with it the user's "ignored". A start clears what was mended, a removal all of them.
+    """
+    for fault, held in standing.items():
+        set_issue(hass, f"setting_{fault}_{entry_id}", held, translation_key=f"setting_{fault}")
 
 
 #: Shortened plans in a row before the notice: a day of them at the default interval.

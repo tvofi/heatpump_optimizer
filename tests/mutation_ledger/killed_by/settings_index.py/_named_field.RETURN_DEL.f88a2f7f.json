@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/settings_index.py:_named_field RETURN_DEL f88a2f7f",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return named_range(label, max(lows, default=None), min(highs, default=None), bounds.get(\"unit_of_measurement\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}
