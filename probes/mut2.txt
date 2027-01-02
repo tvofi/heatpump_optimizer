@@ -1,0 +1,10 @@
+D1 both duties feed one watch rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
+D2 the heating watch holds for both rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
+noop rc 0 
+D3 a held row loses its duty rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
+D4 a live row loses its duty at the fold rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
+D5 a live row has no split rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
+D6 the hot watch is not told of a fold rc 0 
+D8 the hot watch is not loaded rc 0 
+D7 the hot watch is not stored rc 0 
+D9 the hot watch's restore is not owed rc 1 ["FAIL hot water at a power of its own, found an echo over a summer, takes nothing from the heating's learning: the next winter learns the true scale again (#5133)  [[0.887", '1 of 43 FEATURE CHECKS (MODEL SEAM) FAILED']
