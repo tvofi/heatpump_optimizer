@@ -1394,6 +1394,12 @@ Self-learning and diagnostics, and then trigger it with the **Learning Run
 System Identification** button — until the option is on, a press on that button is
 refused with the message that system identification is turned off.
 
+The fit steps the house in the wind and rain the forecast reports for the hour.
+Nobody has measured how much your house loses to them, so the experiment allows
+for that. On the default wind sensitivity, about 3 m/s of wind or heavy rain is
+enough that the result could not be trusted. The armed experiment then waits for a
+calmer night, and its result says so.
+
 **Experiments and the update interval.** While an experiment settles, steps or
 relaxes, the plan is recalculated every 30 minutes (15 where *Recalculate every*
 is 15 to 25 minutes, 10 at 10), so its half-hour levels are half an hour at any setting. Your

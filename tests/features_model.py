@@ -12150,6 +12150,7 @@ def _xi_live(minutes, how, kind="fit", commands=None):
     c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
                  for t in (start + timedelta(hours=h - 2) for h in range(72))]
     credit, asked, wrong, filed, days, now, cuts = [], set(), 0, 0, 0.0, start, 0
+    c._current_weather = lambda: (0.0, 0.0)  # a still night: in wind the fit waits, and what these cycles check is the interval
     c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
 
     async def go():
