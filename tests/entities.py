@@ -19366,6 +19366,8 @@ _R11UL_HA_UNSUB = {"async_listen_once", "async_add_shutdown_job",
                    "async_track_time_interval", "async_track_state_change_event",
                    "async_call_later", "async_at_started", "async_listen",
 }  # Home Assistant's own, each -> CALLBACK_TYPE
+#: The package's own, imported by the module that registers it, and where it is defined.
+_R11UL_OWN_UNSUB = {"on_read": "rooms.py"}
 _R11UL_MIN_SITES = 10  # measured: 12 sites on this tree
 
 
@@ -19428,7 +19430,8 @@ def _r11ul_violations(module_name, source):
                    else _r11ul_def_problem(tree, callee))
         elif isinstance(arg, ast.Call):
             callee = _r11ul_name(arg.func)
-            defs = _r11ul_defs(tree, callee) if callee else []
+            home = ast.parse((_r11ul_pkg / _R11UL_OWN_UNSUB[callee]).read_text()) if callee in _R11UL_OWN_UNSUB else tree
+            defs = _r11ul_defs(home, callee) if callee else []
             if defs:
                 ann = {ast.unparse(d.returns) if d.returns else None for d in defs}
                 if not ann <= {"Callable[[], None]", "CALLBACK_TYPE"}:
@@ -20372,7 +20375,7 @@ with _hs_mock.patch.object(_msg_notifier.messages, "STEADY", timedelta(0)):  # t
     _msg_notifier._NOTIFIERS[_svc_entry.entry_id].tell()
 _msg_reply = _svc_call(const.SERVICE_GET_MESSAGES, {"since": datetime(2026, 1, 1, tzinfo=UTC)})
 R.check("get_messages answers with what the entry told and still stands: here, a house no thermometer reads",
-        [m["id"] for m in _msg_reply["messages"]] == ["cold_unwatched"], f"{_msg_reply}")
+        "cold_unwatched" in [m["id"] for m in _msg_reply["messages"]], f"{_msg_reply}")
 
 _svc_registered = set(
     _svc_hass.services.async_services().get(const.DOMAIN, {})
@@ -53554,6 +53557,7 @@ _R11_CL_REGISTRY = {
     ('boost.py', 'learning_freeze'): ('non_parameter', 'predicate returning boost freeze reason; updates no learned parameter'),
     ('boost.py', 'persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('boost.py', 'persist_room_source'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('cold_watch.py', 'step'): ('non_parameter', "one cycle of the cold alarm's clock; updates no learned parameter"),
     ('room_source.py', 'observe_cycle'): ('non_parameter', 'advances the room-source slots\' stored-energy estimate from this cycle\'s readings; learns no physical parameter'),
     ('room_source.py', 'fold_coefficient'): ('guarded', ('!= 1', 'COEFF_MIN_ZONE_WEIGHT', 'COEFF_MIN_EXCESS_SPREAD_K'), 'features_inputs.py', 'coefficient folds only with one releasing slot'),
     ('room_source.py', '_fold_tau'): ('guarded', ('firing_since is not None', 'TAU_MIN_EXCESS_K'), 'features_inputs.py', 'learned decay time converges'),

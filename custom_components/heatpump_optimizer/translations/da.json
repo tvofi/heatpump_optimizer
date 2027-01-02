@@ -2826,7 +2826,7 @@
     },
     "price_token_refused": {
       "title": "Tibber accepterer ikke det gemte token",
-      "description": "Indtil du logger ind igen, laves der ingen ny plan, og du får ingen besked, hvis huset bliver koldt. Åbn \"Enheder og tjenester\" i indstillingerne, og følg anmodningen om at logge ind. Meddelelsen forsvinder, så snart priserne kommer."
+      "description": "Før du har logget ind igen, laves der ingen ny plan, og du får ingen besked, hvis huset bliver koldt. Åbn \"Enheder og tjenester\" i indstillingerne, og følg anmodningen om at logge ind. Meddelelsen forsvinder, så snart priserne kommer."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",
