@@ -1,7 +1,10 @@
 {
   "job_id": "r13-trial-g6",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T11:47:04Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-wood-advice-agy"
+  ],
+  "updated_at": "2027-01-02T14:38:56Z",
+  "note": "commit 46f9706a5ed536d6761973a1623bd210cacc412a atop 463533c559bf (13 files, 3 commits); wood_advisor.py rc=0 'ALL 43 wood-advisor checks PASSED'; features_block.py 3L-G8 rc=0 'ALL 42 FEATURES BLOCK PASSED'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; D8-s1 wood_advisor 4-shard rc=0 'RESULT leave_one_out cells=0 min=0 max=0 drop_most_favourable=0'; mutation_table --scope changed --max 0 rc=0 'MUTATION TABLE PASSED (empty pool)'; mutant_run coordinator.py:5705 rc=0 'PROOF ... killed by tests/features.py'; mutant_run wood_fuel.py:130 rc=0 'PROOF ... killed by tests/wood_advisor.py'; cmp_coord_goldens diff_rc=0 '0 goldens_coord_diff.txt'; golden.py --only coord_ strict rc=1 'commit message; --record is meant to be a decision, not a reflex.'; tmp_paths --check rc=0 'tmp_paths: 0 refused'; ref_privacy --check rc=0 '0 refused'; ref_privacy guard/body-lines rc=0 ''; NOT RUN: whole features.py/entities.py/doc_claims.py/env_drift.py/archscore (600s timeout), typing_ruler.py, unsharded D8-s1, probe/agy-g6 push, prepr.sh"
 }
