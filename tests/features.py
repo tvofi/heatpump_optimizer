@@ -2431,12 +2431,13 @@ R.check(
     _r10do_still == _r10do_heating,
     "slab all-space/heating=%.4f/%.4f" % (_r10do_still, _r10do_heating),
 )
+_r10do_p = ThermalParameters(min_electrical_power=0.5)
 R.check(
     "#2499: a resistive element sharing the meter gives no space draw; a pump "
     "not serving rooms gives 0 kW",
-    _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), shared=True, space_served=True) is None
-    and _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), shared=False, space_served=False) == 0.0
-    and _r10do_draw.space_draw_kw(None, 3.0, (2.0, 1.0), shared=False, space_served=True) == 2.0,
+    _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), _r10do_p, shared=True, space_served=True) is None
+    and _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), _r10do_p, shared=False, space_served=False) == 0.0
+    and _r10do_draw.space_draw_kw(None, 3.0, (2.0, 1.0), _r10do_p, shared=False, space_served=True) == 2.0,
 )
 
 # The replay window's two bounds. A gap of exactly the learners' sample window
@@ -2467,15 +2468,15 @@ R.check(
 _r10do_idle = _r10do_draw.DrawRange()
 _r10do_idle.idle.extend([0.4] * _r10do_draw.MIN_IDLE)
 R.check(
-    "#2499: a draw at the running floor is standby, not heat",
-    _r10do_draw.running_kw(None, _r10do_draw.RUNNING_FLOOR_KW) == 0.0
-    and _r10do_draw.running_kw(None, 0.3) == 0.3,
+    "#2499: a draw under the running threshold is standby, not heat",
+    _r10do_draw.running_kw(None, 0.24, _r10do_p) == 0.0
+    and _r10do_draw.running_kw(None, 0.3, _r10do_p) == 0.3,
 )
 R.check(
     "#2499: a learned idle draw above the fixed floor raises it to "
     "IDLE_MARGIN times the idle draw",
-    _r10do_draw.running_kw(_r10do_idle, 0.4) == 0.0
-    and _r10do_draw.running_kw(_r10do_idle, 0.6) == 0.6,
+    _r10do_draw.running_kw(_r10do_idle, 0.4, _r10do_p) == 0.0
+    and _r10do_draw.running_kw(_r10do_idle, 0.6, _r10do_p) == 0.6,
     "idle_kw=%s" % _r10do_idle.idle_kw(),
 )
 
@@ -10480,7 +10481,7 @@ runtime_only = {
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
     "solar_aperture_scale",     # #36 learned, set per solve when gated on
-    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitter_evidence", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_evidence; sysid's fit
+    "flow_curve_bias", "charge_offset_space_k", "charge_offset_dhw_k", "emitters_rated", "emitter_output", "emitter_open_part", "zone_water_moves", "zone_open_parts", "valve_curve_shift_k", "upper_slab_fit",  # learned by flow_lift and emitter_learning; sysid's fit
     "internal_gains_profile",   # #53 learned per-hour, set per solve
     "cop_scale",                # learned from measured power
     "cop_reference_temp",       # a property of the COP curve, not the house
@@ -10499,7 +10500,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters"}  # cop_map, zone_groups, emitters: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups", "upper_floor_emitter", "lower_floor_emitter", "zone_emitters", "floor_return_loop"}  # cop_map, zone_groups, emitters, the loop: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -11419,11 +11420,11 @@ R.section("Mixing valve and the buffer tank as a store (items 27/29)")
 from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 
 
+# The valve's checks below ask of its law, by hand arithmetic on the nameplate's emitters: `emitters_rated` names those.
 def _tank_run(mode, power, *, target=23.0, hours=6.0, volume=750.0, start=45.0,
               dt=0.25):
     p = ThermalParameters(
-        two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, mixing_valve_target=target,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, mixing_valve_target=target,
         cop_flow_carnot=True,
     )
     m = ThermalModel(p)
@@ -11809,8 +11810,7 @@ R.check(
 # saturates wide open and delivery follows the raw tank temperature, exactly
 # as the pre-valve calibration assumed.
 _p_dp = ThermalParameters(
-    two_zone_enabled=True, buffer_tank_volume=750.0,
-    mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True,
 )
 _m_dp = ThermalModel(_p_dp)
@@ -11885,11 +11885,8 @@ from heatpump_optimizer.valve_store import _valve_draw_circuits as _valve_draw_c
 
 def _storage_plan(price_profile, two_zone=True):
     p = ThermalParameters(
-        two_zone_enabled=two_zone, buffer_tank_volume=750.0,
-        mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
-        cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
+        emitters_rated=True, two_zone_enabled=two_zone, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, buffer_max_temp=70.0,
+        cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
@@ -11909,9 +11906,8 @@ def _storage_plan(price_profile, two_zone=True):
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     r = opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -11984,8 +11980,7 @@ R.check(
 )
 
 _p_sz = ThermalParameters(
-    buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL,
-    mixing_valve_target=23.0,
+    emitters_rated=True, buffer_tank_volume=750.0, mixing_valve_mode=_mv.MODE_MANUAL, mixing_valve_target=23.0,
 )
 _m_sz = ThermalModel(_p_sz)
 _st_sz = ThermalState(
@@ -12037,9 +12032,7 @@ R.check(
 )
 # The stability count must carry the tank's own row: the shipped 35 L
 # valved tank, one 15-minute step against 400 sub-steps of the same law.
-_m_sz35 = ThermalModel(
-    ThermalParameters(buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL)
-)
+_m_sz35 = ThermalModel(ThermalParameters(emitters_rated=True, buffer_tank_volume=35.0, mixing_valve_mode=_mv.MODE_MANUAL))
 _st_sz35 = ThermalState(room_temperature=21.0, slab_temperature=22.0,
                         buffer_tank_temperature=60.0, outdoor_temperature=-5.0)
 _one_sz35 = _m_sz35.simulate_step(_st_sz35, 0.0, -5.0, dt_hours=0.25)
@@ -13141,11 +13134,9 @@ R.section("The valve hold schedule (item 29)")
 
 def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
-        two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
-        upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
-        upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
-        radiator_power_fraction=0.4,
+        emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=volume, mixing_valve_mode=mode, valve_write_configured=wired,
+        buffer_max_temp=70.0, cop_flow_carnot=True, upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5, upper_floor_heat_loss=0.10,
+        lower_floor_heat_loss=0.09, radiator_power_fraction=0.4,
     )
     m = ThermalModel(p)
     opt = _StoreOpt(m, _StoreCfg(
@@ -13164,9 +13155,8 @@ def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=Tru
     outdoor = np.full(n, -10.0)
     zeros = np.zeros(n)
     st = ThermalState(
-        room_temperature=20.0, upper_floor_temperature=20.0,
-        lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=25.0, outdoor_temperature=-10.0,
+        room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=25.0,
+        outdoor_temperature=-10.0,
     )
     return opt.optimize(inputs=solve_inputs(
         initial_state=st,
@@ -15155,7 +15145,7 @@ _FR_FACTS = {
     "thermal_learning": {
         "house_heat_loss_scale", "house_heat_loss_samples", "lower_floor_loss_ratio",
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
-        "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
+        "lower_floor_loss_anchor", "heat_loss_zone_entities", "house_heat_loss_emitters", "cop_nominal_anchor",
         "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
@@ -16749,8 +16739,7 @@ def _w2t_over_step(walk, reads, dt):
 # draw cannot pass as a conserved one.
 
 _w2t_p_c = ThermalParameters(
-    two_zone_enabled=True, buffer_tank_volume=500.0,
-    mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
+    emitters_rated=True, two_zone_enabled=True, buffer_tank_volume=500.0, mixing_valve_mode=_w2t_mv.MODE_MANUAL, mixing_valve_target=23.0,
     cop_flow_carnot=True, wood_tank_configured=True, wood_tank_volume=500.0,
 )
 _w2t_m_c = ThermalModel(_w2t_p_c)
@@ -22655,14 +22644,17 @@ def _drift_run(unhealthy_day=None):
     c = _t2_coord()
     c._snapshots_loaded = True  # the store gate; loading is its own check
     learners_of(c)._apply_house_scale(1.0)
-    c._accuracy.temperature_bias = lambda: 0.05
+    c._accuracy.temperature_bias = lambda: 0.05  # the snapshot's tag
+    c._accuracy.drift.closed_day_error = lambda today: 0.05
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now
     try:
-        _dt_mod.now = lambda: base
-        _asyncio.run(c._async_watch_learning_drift())  # day 0: weekly take
+        # A first take before any judged day, a week on one the watch has judged in band, then day 0.
+        for clean in (base - timedelta(days=8), base - timedelta(days=1), base):
+            _dt_mod.now = lambda clean=clean: clean
+            _asyncio.run(c._async_watch_learning_drift())
         learners_of(c)._apply_house_scale(1.4)
-        c._accuracy.temperature_bias = lambda: 0.9
+        c._accuracy.drift.closed_day_error = lambda today: 0.9
         for d in range(1, 6):
             if d == unhealthy_day:
                 c._inputs_unhealthy = lambda: "stale:indoor_temp_entity"
@@ -22691,7 +22683,7 @@ R.check(
 )
 R.check(
     "the rollback leaves the accuracy tracker alone — it is evidence",
-    _cd._accuracy.temperature_bias() == 0.9,
+    _cd._accuracy.drift.closed_day_error(NOW.date()) == 0.9,
     "restoring the tracker made the rollback erase its own justification "
     "and repeat until a drifted snapshot laundered itself in",
 )
@@ -22788,7 +22780,7 @@ R.check(
 _cg3 = _t2_coord()
 _cg3._snapshots_loaded = True
 _cg3._snapshot_ring.take(NOW, {}, {"temperature_bias": 0.1}, True)
-_cg3._accuracy.temperature_bias = lambda: 0.9
+_cg3._accuracy.drift.closed_day_error = lambda today: 0.9
 _ring_saves = []
 
 
@@ -23251,8 +23243,9 @@ _rs_moved = sorted(
     if _rs_payload_after.get(k) != _rs_payload_before.get(k)
 )
 R.check(
-    "#1936: and moves nothing else the thermal store carries",
-    _rs_moved == ["house_heat_loss_scale", "updated_at"],
+    "#1936: and moves nothing else the thermal store carries; its count is then one, not none",
+    _rs_moved == ["house_heat_loss_samples", "house_heat_loss_scale", "updated_at"]
+    and _rs_payload_after["house_heat_loss_samples"] == 1,
     f"moved {_rs_moved}",
 )
 _rs_after_adv = _rs_advice(_rs_c)
@@ -23740,8 +23733,8 @@ _random.seed(11)
 for _ in range(SOLAR_APERTURE_MIN_SAMPLES * 6):
     _irr = _random.uniform(200.0, 800.0)
     _st36.solar_radiation = _irr
-    _x = _c36._thermal_model.compute_solar_gain(_irr)
-    _scale_now = learners_of(_c36).solar_aperture["scale"]
+    _c36._thermal_params.solar_aperture_scale = _scale_now = learners_of(_c36).solar_aperture["scale"]
+    _x = _c36._thermal_model.compute_solar_gain(_irr) / _scale_now
     _res = ((1.5 - _scale_now) * _x + _random.gauss(0.0, 0.05)) * 0.5 / _cap36
     learners_of(_c36)._fold_aperture(_st36, _res, 0.5)
 R.check(
@@ -34615,16 +34608,16 @@ R.section("R4 D7-03 (#944) — the defrost flag freezes the shared learner gate"
 # thermal learner consults has to read ``PumpSignals.defrosting`` itself. The
 # frost-band exclusion inside ``_learn_measured_cop`` cannot stand in for it —
 # defrosts happen below 0 °C too, where that band does not reach — and the
-# other three learners never had any guard at all. A defrost reverses the
-# cycle: the interval's delivered heat is negative while the learners replay
-# the commanded power as if it had flowed, so the residual is one-directional
-# and persists to disk.
+# other three learners never had any guard at all. What reads the pump at the
+# instant is refused; what replays the interval is not (#5347).
+from heatpump_optimizer import learning_freeze as _df_lf  # noqa: E402
+
 _df_gate = _t2_coord()
 _df_gate._pump_signals = PumpSignals(defrosting=True)
 R.check(
-    "a defrosting pump freezes the shared learner gate",
-    _df_gate._learning_frozen() == "defrosting",
-    f"got {_df_gate._learning_frozen()!r}: the interval's heat went backwards",
+    "a defrosting pump freezes what reads it at the instant",
+    _df_gate._learning_frozen(sample=_df_lf.Sample.STORE) == "defrosting",
+    f"got {_df_gate._learning_frozen(sample=_df_lf.Sample.STORE)!r}: the interval's heat went backwards",
 )
 R.check(
     "a false or absent defrost flag freezes nothing",
@@ -34656,13 +34649,12 @@ _df_house = _vent_coord()
 _df_house._pump_signals = PumpSignals(defrosting=True)
 _feed_residual(_df_house, -0.5, 2, _T4)
 R.check(
-    "a defrost interval teaches the heat-loss learner nothing",
-    learners_of(_df_house).house_heat_loss_scale == 1.0
-    and learners_of(_df_house).house_heat_loss_samples == 0
-    and _df_house._learner_freezes.last == "defrosting",
+    "a defrost interval teaches the heat-loss learner as a clean one does",
+    learners_of(_df_house).house_heat_loss_scale == learners_of(_df_clean).house_heat_loss_scale
+    and learners_of(_df_house).house_heat_loss_samples == learners_of(_df_clean).house_heat_loss_samples,
     f"scale {learners_of(_df_house).house_heat_loss_scale:.4f}, "
-    f"{learners_of(_df_house).house_heat_loss_samples} samples: a defrost pulls heat back "
-    "out of the circuit, so folding it walks the persisted scale one way",
+    f"{learners_of(_df_house).house_heat_loss_samples} samples: the replayed model's own "
+    "derate carries what a defrost takes",
 )
 
 # Below the frost band the bespoke COP exclusion does not reach — which is why
@@ -34724,10 +34716,9 @@ R.check(
     "estimator lives on exactly these intervals",
 )
 R.check(
-    "while the accuracy record refuses the same interval, like any contaminant",
-    not _df_derate._accuracy.samples,
-    f"{len(_df_derate._accuracy.samples)} samples: a defrost interval's "
-    "temperature miss is the derate's to explain, not model error",
+    "and the accuracy record takes the same interval, as it takes one whose defrost ended",
+    len(_df_derate._accuracy.samples) == 1,
+    f"{len(_df_derate._accuracy.samples)} samples",
 )
 
 
@@ -48398,7 +48389,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 7.0, "count": 1} and _SB_NOW == 7 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 8.0, "count": 1} and _SB_NOW == 8 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48423,9 +48414,9 @@ R.check(
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
 # before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened two floors level.
-# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0, this release's, keeps its saving.
+# 6.0 stepped the air and the slabs explicitly (R12-ONE-ENGINE solves them exactly); 7.0 ran emitters at the rating; 8.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48455,20 +48446,18 @@ R.check(
     and _sb_v4_row["actual_sek"] is not None and _sb_v4_meta == {"sum": 4.0, "count": 1},
     repr(_sb_by_stamp[4.0]),
 )
+for _sb_old_stamp, _sb_why in ((5.0, "the two-floor reference opened settled"), (6.0, "the reference's step was exact"),
+                               (7.0, "emitters nobody has measured started at the weaker figure")):
+    R.check(
+        f"a month stamped {_sb_old_stamp:.0f}, booked before {_sb_why}, states no saving after the change",
+        _sb_by_stamp[_sb_old_stamp][0]["old_basis"] is True and _sb_by_stamp[_sb_old_stamp][0]["savings_sek"] is None is _sb_by_stamp[_sb_old_stamp][0]["savings_pct"]
+        and _sb_by_stamp[_sb_old_stamp][1] == {"sum": _sb_old_stamp, "count": 1}, repr(_sb_by_stamp[_sb_old_stamp]))
+_sb_v8_row, _sb_v8_meta = _sb_by_stamp[8.0]
 R.check(
-    "a month stamped 5, booked before the two-floor reference opened settled, states no saving after the change",
-    _sb_by_stamp[5.0][0]["old_basis"] is True and _sb_by_stamp[5.0][0]["savings_sek"] is None is _sb_by_stamp[5.0][0]["savings_pct"]
-    and _sb_by_stamp[5.0][1] == {"sum": 5.0, "count": 1}, repr(_sb_by_stamp[5.0]))
-R.check(
-    "a month stamped 6, booked before the reference's step was exact, states no saving after the change",
-    _sb_by_stamp[6.0][0]["old_basis"] is True and _sb_by_stamp[6.0][0]["savings_sek"] is None is _sb_by_stamp[6.0][0]["savings_pct"]
-    and _sb_by_stamp[6.0][1] == {"sum": 6.0, "count": 1}, repr(_sb_by_stamp[6.0]))
-_sb_v7_row, _sb_v7_meta = _sb_by_stamp[7.0]
-R.check(
-    "a month stamped 7, the reference in force, keeps stating its saving as it books on",
-    _sb_v7_row["old_basis"] is False and _sb_v7_row["savings_sek"] is not None
-    and _sb_v7_row["savings_pct"] is not None and _sb_v7_meta == {"sum": 7.0, "count": 1},
-    repr(_sb_by_stamp[7.0]),
+    "a month stamped 8, the reference in force, keeps stating its saving as it books on",
+    _sb_v8_row["old_basis"] is False and _sb_v8_row["savings_sek"] is not None
+    and _sb_v8_row["savings_pct"] is not None and _sb_v8_meta == {"sum": 8.0, "count": 1},
+    repr(_sb_by_stamp[8.0]),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
@@ -48592,10 +48581,10 @@ R.check(
     "the booked reference reproduces its recorded digest on every pinned install "
     "(a change re-records it and bumps REFERENCE_BASIS)",
     _vr_digests == {
-        "install +5": "0b3c7e4d34af5355",
-        "install -15": "ae2508bff5f73496",
-        "one-tank +5": "b73ee8c5a75aa3db",
-        "one-tank -15": "4e22a52922810c95",
+        "install +5": "3e838d5833e9f88d",
+        "install -15": "7d2a0756e6bd7cdd",
+        "one-tank +5": "b014163f354e2403",
+        "one-tank -15": "3fe179df73405add",
         "no valve +5": "f061a25e40006c95",
         "no valve -15": "a90b8a79d9e22118",
     },
@@ -48612,7 +48601,7 @@ R.check(
 # are interchangeable. So (a), (b) and (d) also run it at 0.3/0.7 and 0.7/0.3,
 # where gains or losses weighted to the wrong floor miss 21 C.
 def _tz_install(**over):
-    return ThermalParameters.from_config(_tz_replay(**over))
+    return dataclasses.replace(ThermalParameters.from_config(_tz_replay(**over)), emitters_rated=True)  # the straight law
 
 
 _TZ_SPLITS = (("install", {}),
@@ -52274,6 +52263,7 @@ def _f14_learn(c):
         c._energy_totals[key] = 1234.5
     c._operation_score = 77.0
     learners_of(c)._apply_house_scale(1.3)
+    learners_of(c).house_heat_loss_samples = 9
     c._price_learner.days_seen = {"2026-01-10", "2026-01-11"}
     c._comfort_learner.learned_weight = 7.5
 
@@ -56418,7 +56408,12 @@ R.check(
 )
 
 
-# -- `_on_defrost_event`: a transition is a report by definition ------------
+# -- `pump_signals.watch_plant`, the defrost slot: a transition is a report by definition ------------
+from heatpump_optimizer import learning_freeze as _t4_lf, pump_signals as _t4_ps  # noqa: E402
+
+_t4_key = FakeEntry(data={})
+
+
 class _T4DefrostState:
     """The one attribute the defrost listener reads off a state."""
 
@@ -56430,7 +56425,7 @@ class _T4DefrostEvent:
     """The one key the defrost listener reads off an event."""
 
     def __init__(self, new_state):
-        self.data = {"new_state": new_state}
+        self.data = {"entity_id": "binary_sensor.d", "new_state": new_state}
 
 
 def _t4_defrost(new_state):
@@ -56438,7 +56433,8 @@ def _t4_defrost(new_state):
     c = _t4_coord()
     dt_util.freeze(_T4_NOW)
     try:
-        c._t4_escaped = _t4_call(c._on_defrost_event, _T4DefrostEvent(new_state))
+        _t4_ps.watch_plant(_t4_key, _t4_lf.stood_of(c), None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now, c._defrost_window.observe, None, None)
+        c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(_t4_key), _T4DefrostEvent(new_state))
     finally:
         dt_util.freeze(None)
     return c
@@ -70788,10 +70784,10 @@ R.check(
 # with the experiment's freeze consult removed finds #1523's seam.
 # The consult is hold_reason's frozen argument (sysid.hold_reason, this PR's
 # move of the stand-down decision): the mutant passes None in its place.
-# R11-SEAM-learners: the consult asks the space-heat kind with the cycle's evidence.
+# R11-SEAM-learners: the consult asks the experiment's kind with the cycle's evidence.
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
-    "sample=learning_freeze.Sample.SPACE_HEAT,\n"
+    "sample=learning_freeze.Sample.EXPERIMENT,\n"
     "                                  evidence=self._learned.space_evidence(self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
@@ -72792,7 +72788,7 @@ _F23_STORES = ("upper_floor_temperature", "lower_floor_temperature",
 
 def _f23_model(cfg):
     p = ThermalParameters.from_config(cfg)
-    p.internal_gains = 0.0
+    p.internal_gains, p.emitters_rated = 0.0, True  # the count is the rating's, whose emitters are the stiffest
     p.internal_gains_profile = None
     return ThermalModel(p)
 
@@ -78807,7 +78803,7 @@ if hasattr(learners_of(_cf_live), 'measured_cop'):
 _cf_store = _FakeLearnStore()
 learners_of(_cf_live).store = _cf_store
 _aio.run(learners_of(_cf_live).async_save())
-_cf_back = _cf_coord()
+_cf_back = _cf_metered()
 learners_of(_cf_back).store = _cf_store
 _aio.run(learners_of(_cf_back).async_load())
 R.check(
@@ -81372,7 +81368,7 @@ _asyncio.run(learners_of(_cu_old).async_load())
 _cu_new = _cu_coord(**_CU_METERED)
 _cu_fold(_cu_new, 6.0, False)
 _cu_new_payload = learners_of(_cu_new).payload()
-_cu_back = _cu_coord()
+_cu_back = _cu_coord(**_CU_METERED)
 
 
 async def _cu_new_load(_p=_cu_new_payload):
@@ -82114,10 +82110,10 @@ R.check(
     == (_DR_MIN, _dr_live_seen[1]),
 )
 R.check(
-    "S4 a declared on/off install whose plan writes the frequency still reads None",
+    "S4 a declared on/off install writes no frequency, so its range is the metered one (#5098)",
     _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off(
         {_MPF_SWITCH: "switch.hp", _MPF_FREQ: "number.hz", _MPF_FREQ_MODE: _MPF_FREQ_CONTROL}
-    ))) is None,
+    ))) == _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off({_MPF_SWITCH: "switch.hp"}))),
 )
 _dr_below_min = _dr_learner("live", cfg=(2.0, _DR_MAX))
 _dr_below_seen = _dr_below_min.observed()
@@ -88313,7 +88309,7 @@ _he_owned = _he_dwell((_he_t[0], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(h
                       (_he_t[1], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(hours=1), owned=True)))
 R.check(
     "a single-duty step the arbiter wrote (owned) counts as observed",
-    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True),
+    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True, _he.SEEN),
     f"{_he_owned.attribution((2.0, 0.0))}",
 )
 _he_excursion = _he_dwell((_he_t[0], _he_sig(_HE_HEAT, changed=_he_t[0] - timedelta(hours=3))),
@@ -89615,8 +89611,8 @@ _he_span_heat = _he_span_split(_HE_HEAT, -180)
 R.check(
     "a span that switched to hot water 20 min in splits 20/40 at its close, not "
     "by the plan (null control: no change reads all space)",
-    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True)
-    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True),
+    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True, _he.SEEN)
+    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True, _he.SEEN),
     f"switched {_he_span_dhw and _he_span_dhw.attribution}; held {_he_span_heat and _he_span_heat.attribution}",
 )
 
@@ -89761,7 +89757,7 @@ def _he_heartbeat(reasons):
     c = _t2_coord()
     c._snapshots_loaded = True
     feed = iter(reasons)
-    c._learning_frozen = lambda *keys, **_kw: next(feed)
+    c._inputs_unhealthy = lambda: next(feed)
     saves = []
 
     async def _save():
@@ -93956,7 +93952,9 @@ _cpd_ahead = _cpd_band([3.0] * 12, now_s=_CP_NOW - 3600.0)
 _cpd_agree = _cpd_band([4.5] * 12)
 _cpd_above = _cpd_band([6.0] * 12)
 _cpd_echo = _cpd_band([3.0] * 12, cap=_CPD_ECHO)
-_cpd_lowmin = _cpd_band([3.0] * 12, lo=3.5)
+_cpd_low = _cp_store([3.0] * 12, _CP_NOW)
+_cpd_low.top_borne = True  # runs asked for more have shown it (D2-s4-04)
+_cpd_lowmin = _cp_dr.solve_band(_cpd_low, _cp_params(3.5, 5.0), _CPD_CAP, _CP_NOW)
 _cpd_edge = _cpd_band([4.25] * 12)
 _cpd_rows = lambda b: (b.source, b.reason, b.max_kw, b.min_kw)  # noqa: E731
 R.check(
@@ -100998,6 +100996,7 @@ _mf_set = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 _mf_low_top = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 for _k in range(12):
     _mf_low_top.observe_ceiling(1.0, -_k * 1800.0)
+_mf_low_top.top_borne = True  # runs asked for more have shown it (D2-s4-04)
 _mf_row = lambda b: (b.min_source, b.min_reason, b.min_kw, b.learned_min_kw)  # noqa: E731
 R.check(
     "metered floor, application: a learned 1.1 under clamped levels books 1.1 (metered, "
@@ -104255,12 +104254,12 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _LF_DHW  # noqa: E4
 _LF_K = _lf.Sample
 _LF_ALL = tuple(_LF_K)
 # The nine shared reasons in today's order, each alone, and the kinds each refuses:
-# every kind but the delivered ratio, ventilation only the room-air ones.
-_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.CEILING}
+# every kind but the delivered ratio, ventilation only the room-air ones, a defrost what reads the pump at the instant.
+_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.CEILING}
 _LF_SHARED = [
     (_lf.Facts(external_heat=True), "external_heat_source", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(signals="heat_pump_fault"), "heat_pump_fault", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
-    (_lf.Facts(defrosting=True), "defrosting", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
+    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.EXPERIMENT, _LF_K.PUMP_READING, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
     (_lf.Facts(unusable={"k": "stale"}), "stale:k", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(ventilation=True), "ventilation", _LF_ROOM),
     (_lf.Facts(boost="boost_space"), "boost_space", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
@@ -104297,7 +104296,7 @@ _LF_ADD = [
     (_lf.Facts(away=True), _lf.NO_EVIDENCE, "away", {_LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.TANK_DRAW}),
     (_lf.Facts(away_recovery=True), _lf.NO_EVIDENCE, "away_recovery", {_LF_K.COMFORT}),
     (_lf.Facts(), _lf.Evidence(unplanned_charge=True), "unplanned_charge",
-     {_LF_K.SPACE_HEAT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
+     {_LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
     (_lf.Facts(), _lf.Evidence(at_running_floor=True), "at_running_floor", {_LF_K.CEILING}),
     (_lf.Facts(), _lf.Evidence(charge_open=True), "charge_open", {_LF_K.TANK_DRAW}),
     (_lf.Facts(), _lf.Evidence(ask_ignored=True), "ask_ignored", {_LF_K.DELIVERED_RATIO}),

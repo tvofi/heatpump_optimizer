@@ -440,11 +440,12 @@ def measured_ceiling_kw(
     r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg)
     if not _runs_silent(r):
         return None
+    running_from_kw = on_threshold_kw(ThermalParameters.from_config(config))  # either source's standby (D2-s2-77)
     power_id = config.get(CONF_POWER_ENTITY)
     if isinstance(power_id, str) and power_id:
         kw = _within_nameplate(_power_entity_kw(power_id, get_state, reader=r), float(p_max))
         if kw is not None:
-            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None
+            return kw if kw >= running_from_kw else None
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),
@@ -454,7 +455,8 @@ def measured_ceiling_kw(
         reader=r,
     )
     if hz is not None and hz > 0.0 and hz_max > 0.0:
-        return _within_nameplate(hz / hz_max * float(p_max), float(p_max))
+        kw = _within_nameplate(hz / hz_max * float(p_max), float(p_max))
+        return kw if kw is not None and kw >= running_from_kw else None
     return None
 
 

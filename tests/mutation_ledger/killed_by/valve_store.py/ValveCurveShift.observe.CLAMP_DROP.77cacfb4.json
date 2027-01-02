@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CLAMP_DROP 77cacfb4",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        raw = min(lb if regulating else max(active, lb), max_flow_c - curve)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`raw = (lb if regulating else max(active, lb))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

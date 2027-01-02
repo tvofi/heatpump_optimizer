@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:<module> CONST 9f7e34cb",
+  "killed_by": "tests/features_model.py",
+  "old": "SOLAR_APERTURE_SPREAD = 0.3",
+  "reason": "CONST (`SOLAR_APERTURE_SPREAD = 0.6`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

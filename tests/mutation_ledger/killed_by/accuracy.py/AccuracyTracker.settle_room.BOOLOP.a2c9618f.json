@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.settle_room BOOLOP a2c9618f",
+  "killed_by": "tests/features_model.py",
+  "old": "        shows = dark and (room_c is None or room_c - state.outdoor_temperature >= HOUSE_LOSS_MIN_DELTA)",
+  "reason": "BOOLOP (`shows = dark or (room_c is None or room_c - state.outdoor_temperature >= HOUSE_LOSS_MIN_DELTA)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

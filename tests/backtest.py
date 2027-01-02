@@ -299,7 +299,7 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
 #   which is the fix: difference the gain against the flat-price null
 #   control, and what survives is the part only a price spread can produce
 #   -- storage.
-_STORE_START = 25.0  # C: too cold to coast for free, so charging is a choice
+_STORE_START = 40.0  # C: what the emitters ask for, so that charging is a choice; the large tank's warm-up from under it is none, at any price
 
 
 def _storage_arm(volume: float, price_profile: str):

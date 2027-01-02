@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_start_scale CMP_BOUND d58a1180",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return min(max(begun / first, START_MIN), START_MAX) if first > 0.0 else 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return min(max(begun / first, START_MIN), START_MAX) if first >= 0.0 else 1.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

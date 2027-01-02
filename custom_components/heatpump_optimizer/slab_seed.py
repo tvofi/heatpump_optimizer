@@ -16,10 +16,9 @@ import math
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final
 
-from . import presets
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
-from .emitters import Slab, loop_stopped as loop_stopped, slabs
+from .emitters import Slab, slabs
 from .freq_control import defrost_interval
 
 if TYPE_CHECKING:
@@ -31,7 +30,9 @@ if TYPE_CHECKING:
 #: 29 C in an occupied zone and 33 C in a bathroom over 20 and 24 C design
 #: rooms, both put the floor 9 K above its room. The 3 K over that is margin
 #: for a sensor on the manifold and a peripheral zone. A buffer or heat-pump
-#: return, which runs at the heating curve's flow temperature, clears it.
+#: return, which runs at the heating curve's flow temperature, clears it. A
+#: reading is stored only where its loop heats a slab (``emitters.read_fields``),
+#: so no loop needs another limit.
 SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
 
 #: The oldest kept estimate restored (#4239), in slab time constants. While
@@ -47,32 +48,9 @@ REFUSED_DEFROST: Final = "defrost"
 REFUSED_NO_FLOW: Final = "no_flow"
 
 
-def above_room_limit(config: Any, params: Any) -> float:
-    """How far above the room this install's loop return may read, K.
-
-    A reading is priced as heat stored in the slab mass the model holds, so a
-    radiator loop's hot water is only true of a store no heavier than that loop
-    (``presets.radiator_loop_mass``). There no limit applies: the water runs at
-    the heating curve's flow temperature. Any other store is a floor's, whatever
-    the emitter answer says, and :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` holds. So it
-    does where the model sends the pump's heat past that store, with zone groups
-    or radiators alone on two floors: a reading there would add heat to nothing.
-    """
-    house = presets.preset_from_config(config, config)
-    fed = not params.zone_groups and not (params.two_zone_enabled and (params.radiator_power_fraction >= 1.0 or house.upper_emitter in (presets.EMITTER_RADIATORS,)))
-    radiators = (fed and house.lower_emitter == presets.EMITTER_RADIATORS
-                 and params.slab_thermal_mass <= presets.radiator_loop_mass(house))
-    return math.inf if radiators else SLAB_SEED_MAX_ABOVE_ROOM_K
-
-
-def loop_of(reader: Any, config: Any, params: Any) -> tuple[bool, float]:
-    """This cycle's ``(stopped, limit_k)`` for :func:`seed` and :func:`judge`."""
-    return loop_stopped(reader), above_room_limit(config, params)
-
-
-def above_room(return_c: float, room_c: float, limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
-    """Whether ``return_c`` is too far above ``room_c`` for a loop with ``limit_k``."""
-    return return_c - room_c > limit_k
+def above_room(return_c: float, room_c: float) -> bool:
+    """Whether ``return_c`` is too far above ``room_c`` for a floor loop."""
+    return return_c - room_c > SLAB_SEED_MAX_ABOVE_ROOM_K
 
 
 def hot_water_run(signals: Any) -> bool:
@@ -95,36 +73,33 @@ def set_aside(signals: Any, stopped: bool = False) -> str | None:
     return None
 
 
-def refusal(return_c: float, room_c: float, signals: Any, stopped: bool = False,
-            limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> str | None:
+def refusal(return_c: float, room_c: float, signals: Any, stopped: bool = False) -> str | None:
     """Why ``return_c`` may not seed the slab now, or ``None`` when it may.
 
-    ``stopped`` is :func:`loop_stopped`'s answer for this cycle.
+    ``stopped`` is ``emitters.loop_stopped``'s answer for this cycle.
     """
-    if above_room(return_c, room_c, limit_k):
+    if above_room(return_c, room_c):
         return REFUSED_ABOVE_ROOM
     return set_aside(signals, stopped)
 
 
-def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: bool = False,
-         limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> None:
+def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: bool = False) -> None:
     """Advance ``state``'s slab from ``return_c`` unless the reading is refused.
 
     Called before this cycle's pump signals are read, so ``signals`` are last
     cycle's; :func:`judge` re-decides on this cycle's before the state publishes.
     """
-    if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped, limit_k) is None:
+    if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped) is None:
         model.update_slab_from_return_temp(state, return_c)
 
 
-def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False,
-          limit_k: float = SLAB_SEED_MAX_ABOVE_ROOM_K) -> bool:
+def judge(reading: Any, room_c: float, signals: Any, stopped: bool = False) -> bool:
     """Whether this cycle's floor-return ``reading`` seeds the slab.
 
     A refused reading leaves the slab to the model, as no sensor does.
     """
     value = reading.value if reading.ok else None
-    return value is not None and refusal(value, room_c, signals, stopped, limit_k) is None
+    return value is not None and refusal(value, room_c, signals, stopped) is None
 
 
 def recorded(params: ThermalParameters) -> tuple[tuple[str, Slab], ...]:

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:_stored_pending GUARD_OFF 90e49ee8",
+  "killed_by": "tests/features_model.py",
+  "old": "        if when is not None and when.tzinfo is not None and np.isfinite(lead) and np.isfinite(predicted):",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

@@ -29,7 +29,6 @@ from homeassistant.core import HomeAssistant
 from .store import QuarantiningStore, load_mapping, save_held
 from homeassistant.util import dt as dt_util
 
-from .accuracy import utc_elapsed_seconds
 from .const import (
     CONF_DHW_COOLING_RATE,
     CONF_DHW_TEMP_ENTITY,
@@ -40,7 +39,8 @@ from .const import (
     DOMAIN,
     finite_float,
 )
-from .fabric_learning import sensor_changed
+from .drift import opens_day, utc_elapsed_seconds
+from .fabric_learning import StandbyDecay, sensor_changed, taught
 from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
@@ -57,14 +57,6 @@ DHW_PROFILE_EWMA_ALPHA = 0.12
 DHW_PROFILE_MIN_INTENSITY = 0.2
 DHW_PROFILE_MAX_INTENSITY = 3.5
 
-# Learning rates for the tank cooling model. Every observation is an upper
-# bound on the true standby loss — an unnoticed draw can only make the tank
-# look leakier than it is, never tighter. So the estimate follows the lower
-# envelope of what is observed: it drops quickly towards a quieter reading and
-# only creeps upward, which keeps a single shower from convincing the model
-# that the tank is badly insulated.
-DHW_COOLING_ALPHA_DOWN = 0.25
-DHW_COOLING_ALPHA_UP = 0.02
 # Sample intervals outside this range are useless: too short and sensor
 # quantisation dominates, too long and the tank was almost certainly used.
 DHW_COOLING_MIN_SAMPLE_HOURS = 0.25
@@ -125,12 +117,14 @@ class ChargeSettle:
         return False, elapsed_h <= 2.0 * DHW_CHARGE_SETTLE_HOURS
 
     def advance(
-        self, heated_interval: bool, settling: bool, obs: list[Any]
+        self, heated_interval: bool, settling: bool, obs: list[Any], usage: bool = True,
     ) -> tuple[float, list[list[Any]]]:
         """Step over one interval's usage observation ``obs`` (see ``pending``).
 
         Returns the dip its rise recovered, in K, and the deferred
-        observations it releases to the usage learner.
+        observations it releases to the usage learner: they are forgotten
+        here, so the caller teaches them whatever it makes of this interval.
+        ``usage``: False for an away interval, whose fall is never deferred.
         """
         if (heated_interval or settling) and not self.open:
             self.open, self.credit_k = True, DHW_CHARGE_DIP_MAX_K
@@ -145,7 +139,8 @@ class ChargeSettle:
                 left -= cut
             return taken, []
         if settling:
-            self.pending.append(obs)
+            if usage:
+                self.pending.append(obs)
             return 0.0, []
         due, self.pending, self.open = self.pending, [], False
         return 0.0, due
@@ -271,15 +266,21 @@ class StandbyCooling:
         self.tank_volume: float | None = finite_float(getattr(params(), "dhw_tank_volume", None))
         self.rate: float = self.configured
         self.samples: int = 0
+        self.decay = StandbyDecay(DHW_COOLING_MIN_SAMPLE_HOURS, DHW_COOLING_MIN_DELTA)
 
     def load(self, stored: dict[str, Any]) -> None:
-        """Restore the rate and its sample count from the profile store."""
+        """Restore the rate and its sample count from the profile store or a snapshot; one no sample taught
+        starts from the setting, whatever rate is in force."""
         rate = stored.get("cooling_rate")
         if rate is None or self.superseded(stored):
             return
+        if not taught(stored.get("cooling_samples")):
+            self.apply(self.configured)
+            self.samples = 0
+            return
         try:
             self.apply(float(rate))
-            self.samples = max(0, int(stored.get("cooling_samples", 0)))
+            self.samples = max(0, int(stored.get("cooling_samples", 1)))
         except (TypeError, ValueError, OverflowError) as err:
             _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
             return
@@ -305,13 +306,8 @@ class StandbyCooling:
         was written (#4926). A record from before either anchor was stored says
         nothing of that: it gives way only when nothing had been learned."""
         began = stored.get("cooling_configured")
-        if began is None:
-            if stored.get("cooling_samples") == 0:
-                return True
-        else:
-            val = finite_float(began)
-            if val is not None and val != self.configured:
-                return True
+        if began is not None and (val := finite_float(began)) is not None and val != self.configured:
+            return True
         stored_vol = stored.get("cooling_tank_volume")
         if stored_vol is not None and self.tank_volume is not None:
             vol = finite_float(stored_vol)
@@ -346,47 +342,16 @@ class StandbyCooling:
     async def async_learn(self, previous_temp: float, dhw_temp: float, dt_h: float) -> None:
         """Refine the tank cooling model from an interval with no heating.
 
-        Standby decay follows ``C·dT/dt = -UA·(T - T_ambient)``, so a pair of
-        temperatures bracketing an idle interval pins down the time constant:
-
-            UA/C = -ln((T_end - T_amb) / (T_start - T_amb)) / Δt
-
-        Scaled to the reference condition that gives a cooling rate in °C/h
-        directly comparable to the configured default. ``T_amb`` is ``tank_room_temp``;
-        a conductance at the reference *difference*, the rate survives a room change.
-
-        Any hot water drawn during the interval inflates the estimate, which is
-        why the result is folded in as a lower envelope rather than a plain
-        average — see the alpha constants.
+        ``StandbyDecay`` reads the decay toward ``tank_room_temp``. Scaled to
+        the reference *difference*, the rate is directly comparable to the
+        configured default and survives a room change.
         """
-        if dt_h < DHW_COOLING_MIN_SAMPLE_HOURS:
+        fold = self.decay.fold(self.rate, previous_temp, dhw_temp, dt_h,
+                               (DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX), self._params().tank_room_temp)
+        if fold is None:
             return
-        # A rise means the tank was heated or refilled from a hotter source;
-        # either way it says nothing about standby loss.
-        if dhw_temp > previous_temp:
-            return
-
-        room = self._params().tank_room_temp
-        start_delta = previous_temp - room
-        end_delta = dhw_temp - room
-        if start_delta < DHW_COOLING_MIN_DELTA or end_delta < DHW_COOLING_MIN_DELTA:
-            return
-
-        time_constant = -np.log(end_delta / start_delta) / dt_h  # 1/h
-        observed = float(time_constant * DHW_COOLING_REFERENCE_DELTA)
-        if not np.isfinite(observed):
-            return
-        if observed < DHW_COOLING_RATE_MIN or observed > DHW_COOLING_RATE_MAX:
-            return
-
-        alpha = (
-            DHW_COOLING_ALPHA_DOWN
-            if observed < self.rate
-            else DHW_COOLING_ALPHA_UP
-        )
-        self.apply(
-            (1.0 - alpha) * self.rate + alpha * observed
-        )
+        observed, rate = fold
+        self.apply(rate)
         self.samples += 1
 
         _LOGGER.debug(
@@ -576,12 +541,7 @@ class DhwProfileLearner:
         # rollback would blend a rolled-back pool with un-rolled-back
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
-        rate = profile.get("cooling_rate")
-        if rate is not None and not self.standby.superseded(profile):
-            try:
-                self.standby.apply(float(rate))
-            except (TypeError, ValueError):
-                pass
+        self.standby.load(profile)
 
     def _restore_daytypes(self, source: dict[str, Any], *, reset_missing: bool) -> None:
         """Restore the #18 day-type profiles and their day counts.
@@ -683,6 +643,7 @@ class DhwProfileLearner:
 
         frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT, since=previous_time)
         if frozen:
+            self.standby.decay.interrupt()
             await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
@@ -694,22 +655,26 @@ class DhwProfileLearner:
 
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         if dt_h <= 0.02 or dt_h > DHW_COOLING_MAX_SAMPLE_HOURS:
+            self.standby.decay.interrupt()
             await self._learn_released(self.unflagged.end())
             return occupied
 
         temp_drop = previous_temp - dhw_temp
         weekend = now.weekday() >= 5
-        recovered_k, due = self.charge_settle.advance(heated_interval, settling, [previous_temp, temp_drop, dt_h, now.hour, weekend])
-        if not heated_interval:
+        recovered_k, due = self.charge_settle.advance(heated_interval, settling, [previous_temp, temp_drop, dt_h, now.hour, weekend], not occupied)
+        if heated_interval:
+            self.standby.decay.interrupt()
+        else:
             await self.standby.async_learn(previous_temp, dhw_temp, dt_h)
         obs = Held(now, previous_temp, temp_drop, dt_h, self.standby.at(previous_temp) * dt_h)
         readable = not occupied and self.charge_settle.quiet(heated_interval, settling)
         falls, took = self.unflagged.step(obs, heat if readable else None, self._params().dhw_store.capacity_kwh_per_c)
+        # Released observations are the occupied house's, whoever is home now (D2-s4-75).
+        for prev, drop, dt_p, hour, wkend in due:
+            await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
         if occupied:
             await self._learn_released(falls)
             return occupied
-        for prev, drop, dt_p, hour, wkend in due:
-            await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
         for fall in falls:
             await self._learn_fall(fall, since=previous_time)
         if not took:
@@ -829,7 +794,7 @@ class DhwProfileLearner:
         # cadence a tick counter would reach half-trust inside one
         # Saturday morning.
         day = dt_util.now().date().isoformat()
-        if self.daytype_last_day[idx] != day:
+        if opens_day(day, self.daytype_last_day[idx]):
             self.daytype_last_day[idx] = day
             self.daytype_samples[idx] += 1
 

@@ -28,12 +28,12 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from .const import (
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN, finite_float,
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners,
+    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, loss_residual_rejected, loss_trust, reanchor_zones, sensor_changed, swapped_learners, taught,
 )
 from .rooms import RoomReading
 from .thermal_model import (
@@ -43,6 +43,11 @@ from .zone_groups import ZoneGroupSpec, house_temperatures, zone_arrays, zone_te
 
 #: The lower floor's key among the splits. No group id has a space, so no group can take it, as one could take ``lower``.
 LOWER = "lower floor"
+
+
+#: How much of its way a ratio has travelled when one sample's pull is bounded. Later than the house's level, beside
+#: which it learns from one zone's small share: bounded from 0.9 on, a group 40 % off was still 0.055 off after four days.
+RATIO_SETTLED_CONFIDENCE = 0.99
 
 
 class Split(NamedTuple):
@@ -114,7 +119,7 @@ def fold_splits(
         step = learner_newton_step(
             was.ratio, zone.base_u * scale, zone.capacity, residual,
             zone.air_c(opening) - opening.outdoor_temperature, dt_h,
-            trust_region=LEARNER_TRUST_REGION, alpha=HOUSE_LOSS_ALPHA)
+            trust_region=loss_trust(was.samples, dt_h, RATIO_SETTLED_CONFIDENCE), alpha=HOUSE_LOSS_ALPHA)
         if step is not None:
             yield zone.zone_id, Split(clipped(step[1]), was.samples + 1), residual, step[0]
 
@@ -211,19 +216,19 @@ def _apply_replay_open(params: ThermalParameters, shares: list[float], known: li
             zone_water_moves=tuple((g.group_id, False) for g in params.zone_groups),
             zone_open_parts=tuple((g.group_id, 0.0) for g in params.zone_groups),
         )
-    open_part = sum(shares) / sum(g.emitter_share for g in params.zone_groups)
-    moves = tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)) if throttled else ()
-    open_parts = tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)) if throttled else ()
+    if not throttled:
+        return replace(params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)))
     return replace(
-        params, zone_groups=tuple(replace(g, emitter_share=kw) for g, kw in zip(params.zone_groups, shares)),
-        emitter_open_part=open_part if throttled else 1.0, zone_water_moves=moves, zone_open_parts=open_parts)
+        params, emitter_open_part=sum(shares) / sum(g.emitter_share for g in params.zone_groups),
+        zone_water_moves=tuple((g.group_id, c > 0.0) for g, c in zip(params.zone_groups, known)),
+        zone_open_parts=tuple((g.group_id, float(c)) for g, c in zip(params.zone_groups, known)))
 
 
 def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> ThermalParameters:
     """``params`` with each group's heat weighed by its calling, for a replay; as they are where one is unknown.
 
-    Behind a valve a closed circuit draws nothing through ``zone_water_moves``, and
-    ``emitter_open_part`` scales the open circuits in the owner's list. With no group
+    Without a valve the heat goes to the calling groups by share. Behind one a closed circuit draws nothing
+    (``zone_water_moves``) and a half-open one half its own (``zone_open_parts``). With no group
     calling and learned emitters present, every group is closed so it draws 0; without
     learned emitters, the heat splits as configured.
     """
@@ -232,7 +237,7 @@ def replay_params(params: ThermalParameters, calls: Sequence[float | None]) -> T
         return params
     shares = [g.emitter_share * c for g, c in zip(params.zone_groups, known)]
     return _apply_replay_open(params, shares, known, mixing_valve.is_throttling(params.mixing_valve_mode),
-                              bool(params.emitter_output) or params.emitter_evidence > 0.0)
+                              bool(params.emitter_output))
 
 
 def replay_model(owner: Any, live: ThermalModel, interval: Any) -> ThermalModel:
@@ -352,8 +357,8 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
         return held if isinstance(held, Mapping) else {}
 
     def split(name: str) -> Split:
-        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 1))
+        if ratio is None or count is None or not taught(count) or not 1.0 <= count <= 2**31:
             return Split()
         return Split(clipped(ratio), int(count))
 
@@ -381,16 +386,18 @@ def published(params: ThermalParameters, splits: Mapping[str, Split]) -> dict[st
 
 
 def swapped(stored: Mapping[str, Any], live: Mapping[str, Any]) -> tuple[list[str], list[str]]:
-    """The heat-loss learners, and the zone groups, fitted on another thermometer than the one in force.
+    """The heat-loss learners, and the zone groups, fitted on another sensor than the one in force.
 
-    ``stored`` is the thermal store, ``live`` the anchors of the configuration; the outdoor sensor is every group's too.
+    ``stored`` is the thermal store, ``live`` the anchors of the configuration; what the lower floor is fitted on beside its
+    own thermometer is every group's too.
     """
     now, house, was = live["heat_loss_zone_entities"], stored.get("heat_loss_zone_entities"), stored.get("zone_loss_entities")
-    outdoor = isinstance(house, Mapping) and sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])
+    shared = isinstance(house, Mapping) and HEAT_LOSS_LEARNERS[1] in swapped_learners(
+        {**house, CONF_LOWER_FLOOR_TEMP_ENTITY: now[CONF_LOWER_FLOOR_TEMP_ENTITY]}, now)
     fitted = swapped_learners(house, now)
     return [name for name in HEAT_LOSS_LEARNERS if name in fitted], [
         group for group, entity in live.get("zone_loss_entities", {}).items()
-        if outdoor or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
+        if shared or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
 
 
 def reanchored(

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:<module> BOOLOP b9a540f2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    _F(\"entities\", CONF_FLOOR_RETURN_LOOP, _STORED, _select(list(emitters.LOOPS), \"floor_return_loop\"), when=lambda c: bool(c.get(CONF_FLOOR_RETURN_TEMP_ENTITY)) and not _single_zone(c), group=\"plant\"),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_F(\"entities\", CONF_FLOOR_RETURN_LOOP, _STORED, _select(list(emitters.LOOPS), \"floor_return_loop\"), when=lambda c: bool(c.get(CONF_FLOOR_RETURN_TEMP_ENTITY)) or not _single_zone(c), group=\"plant\"),`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

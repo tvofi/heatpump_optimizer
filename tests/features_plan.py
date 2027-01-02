@@ -7450,7 +7450,7 @@ def _bp_hold():
     """#4183 two-peak -10 C house with a hot-water tank of its own: the fixed and held valve's ``(objective, DHW miss)``, and whether the hold shipped."""
     opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="smart_write", valve_write_configured=True, buffer_max_temp=70.0,
-        cop_flow_carnot=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0)),
+        cop_flow_carnot=True, emitters_rated=True, max_electrical_power=6.0, dhw_enabled=True, dhw_tank_volume=200.0)),
         _dsp_om.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
     hours, sides, real = np.arange(96) / 4, [], _dsp_om._better_objective
 
@@ -9336,6 +9336,7 @@ def _r12_holds(entity):
     spec = copy.deepcopy(_r12_golden.SCENARIOS["valve_storage_smart_write"])
     spec["config_overrides"]["mixing_valve_write_entity"] = entity
     day = _r12_golden.make(**spec)
+    day["optimizer"].model.params.emitters_rated = True  # strong emitters make good what a hold keeps back
     res = day["optimizer"].optimize(inputs=solve_inputs(
         initial_state=day["state"], prices=day["prices"], outdoor_temps=day["outdoor"], wind_speeds=day["wind"],
         precipitation=day["rain"], solar_radiation=day["solar"], start_time=_r12_golden.START))
@@ -11832,6 +11833,7 @@ for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED), ("direct sla
     _nz_stock = _DspTP.from_config(_nz_plant(dhw=False, two_zone=True, **_nz_plant_kw))
     _nz_ends = []
     for _nz_o in (_DspOpt(_DspTM(_nz_stock), _DspCfg()), _nz_opt(_nz_floors_of(_nz_stock), config=_DspCfg(), two_zone=True, **_nz_plant_kw)):
+        _nz_o.model.params.emitters_rated = True  # straight lines in both: a house's own law bends and a group's does not
         _nz_h = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target)
         _nz_kw, _nz_e = _nz_o._compute_baseline_power(_nz_calm(96, -5.0), _NZ_START, 0.25)
         _nz_ends.append([_nz_h.upper_floor_temperature, _nz_h.lower_floor_temperature, _nz_h.slab_temperature,

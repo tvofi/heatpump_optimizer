@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_written_flow_cap BOOLOP 7f4a988d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    has_floor = (any(g.emitter_kind == \"slab\" and not g.bypasses_valve for g in p.zone_groups) if p.nzone_active",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`has_floor = (any(g.emitter_kind == \"slab\" or not g.bypasses_valve for g in p.zone_groups) if p.nzone_active`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

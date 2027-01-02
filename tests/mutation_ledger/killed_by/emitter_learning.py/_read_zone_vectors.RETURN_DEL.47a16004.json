@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_read_zone_vectors RETURN_DEL 47a16004",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return rooms, calls, tuple(False for _ in moves) if loop_stopped(reader) else moves",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

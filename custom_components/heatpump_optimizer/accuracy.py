@@ -40,9 +40,12 @@ from .const import (
     HISTORY_LENGTH,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
+    HOUSE_LOSS_MIN_DELTA,
     finite_float,
 )
-from .thermal_model import is_sunlit_interval
+from .entry_config import EntryConfig
+from .learning_freeze import off_plan
+from .thermal_model import is_sunlit_interval, probe_install
 from .draw_range import (
     COP_HEAT_METERED as COP_HEAT_METERED,  # re-export from draw_range
     COP_NO_ELECTRIC as COP_NO_ELECTRIC,
@@ -60,8 +63,7 @@ from .draw_range import (
     follows_ask,
     power_floor_kw,
 )
-from .drift import stored_instant, utc_shift
-from .drift import utc_elapsed_seconds as utc_elapsed_seconds  # re-export: moved to drift so drift itself can use it
+from .drift import DriftDays, stored_instant, utc_elapsed_seconds, utc_shift
 from .payload import Accuracy
 
 _LOGGER = logging.getLogger(__name__)
@@ -199,6 +201,8 @@ class AccuracyTracker:
     #: R9-UX-6: the plan's day-ahead promise per local date
     #: (``plan_promise``'s shape), bounded at PROMISE_DAYS.
     promises: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: The drift watch's evidence: each day's errors of the room promises.
+    drift: DriftDays = field(default_factory=DriftDays)
     #: The metered running draw beside the level the plan asked for: the
     #: same predicted-versus-realised power pair, kept over running intervals
     #: only, and the range it clamps the plan to (``draw_range``).
@@ -294,6 +298,7 @@ class AccuracyTracker:
                 continue
             if age_h <= window:
                 err = abs(float(actual_temp) - predicted)
+                self.drift.settle(target_time, lead, dt_util.as_local(now).date(), predicted - float(actual_temp))
                 prev = self.lead_sigma.get(lead)
                 self.lead_sigma[lead] = (
                     err
@@ -305,6 +310,25 @@ class AccuracyTracker:
             # Matured entries never survive, scored or stale: a promise
             # that missed its measurement window is unverifiable.
         self.lead_pending = keep
+
+    def settle_room(
+        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, state: Any, dark: bool, away: bool, passed: bool = False,
+    ) -> None:
+        """Close the interval ending at ``now``: what the drift watch must know of it
+        (``DriftDays.follow``), then the room promises it matured.
+
+        ``frozen``: why the room learners refuse it, or ``None``; such an interval, or one
+        without a room, scores nothing. The watch blames the learned loss, so it takes the house
+        learner's own gates: no sun (``dark``, ``fabric_learning.is_dark``), and a room
+        ``HOUSE_LOSS_MIN_DELTA`` over outdoors (``state``). The plan decides the pump's heat
+        where it writes to the pump and the draw has not shown that it ignores what is asked.
+        ``passed``: ``frozen`` came and went between two reads (``learning_freeze.Stood``), so the pump
+        ran on the plan again at once and the promises made before it still stand."""
+        writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"
+        shows = dark and (room_c is None or room_c - state.outdoor_temperature >= HOUSE_LOSS_MIN_DELTA)
+        self.drift.follow(now, shows and not boosted and (passed or not off_plan(frozen)), writes and ask_evidence(self.draw) != ASK_IGNORED, away)
+        if room_c is not None and frozen is None:
+            self.score_lead_predictions(now, float(room_c), window_hours=window_hours)
 
     def void_pending(self) -> None:
         """Drop every unmatured prediction: the plan that made them stopped
@@ -477,6 +501,7 @@ class AccuracyTracker:
                 for t, lead, pred in self.lead_pending[-512:]
             ],
             "promises": dict(self.promises),
+            **({"drift_days": self.drift.as_dict()} if self.drift.days else {}),
         }
 
     @classmethod
@@ -501,48 +526,11 @@ class AccuracyTracker:
                 "the other learned fields are unaffected",
                 type(raw_samples).__name__,
             )
-        raw_sigma = data.get("lead_sigma")
-        if isinstance(raw_sigma, dict):
-            for key, value in raw_sigma.items():
-                try:
-                    parsed = float(value)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-                # max(0, NaN) is NaN — a poisoned sigma would reach the
-                # comfort bounds as a NaN margin.
-                if not np.isfinite(parsed):
-                    continue
-                try:
-                    tracker.lead_sigma[float(key)] = max(0.0, parsed)
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_counts = data.get("lead_counts")
-        if isinstance(raw_counts, dict):
-            for key, value in raw_counts.items():
-                try:
-                    if (count := int(value)) >= 1:  # a scored lead has one sample or more
-                        tracker.lead_counts[float(key)] = count
-                except (TypeError, ValueError, OverflowError):
-                    continue
-        raw_pending = data.get("lead_pending")
-        if isinstance(raw_pending, list):
-            for entry in raw_pending[-512:]:
-                try:
-                    when = stored_instant(str(entry[0]), naive_zone=None)
-                    lead = float(entry[1])
-                    predicted = float(entry[2])
-                except (TypeError, ValueError, OverflowError, IndexError, KeyError):
-                    continue
-                # A tz-naive timestamp raises on the first aware
-                # comparison and, because it raises BEFORE pruning, would
-                # brick every subsequent update until the store is hand-
-                # edited. This classmethod is the corruption barrier.
-                if when is None or when.tzinfo is None:
-                    continue
-                if not np.isfinite(lead) or not np.isfinite(predicted):
-                    continue
-                tracker.lead_pending.append((when, lead, predicted))
+        tracker.lead_sigma = _stored_leads(data.get("lead_sigma"), lambda v: max(0.0, float(v)))
+        tracker.lead_counts = {k: int(n) for k, n in _stored_leads(data.get("lead_counts"), int).items() if n >= 1}
+        tracker.lead_pending = _stored_pending(data.get("lead_pending"))
         tracker.promises = _stored_promises(data.get("promises"))
+        tracker.drift = DriftDays.from_dict(data.get("drift_days"))
         tracker.draw = DrawRange.from_dict(data.get("draw"), now_min)
         since = data.get("evidence_since")
         if since:
@@ -640,6 +628,40 @@ def _measured_cost(
     grid = np.arange(len(promise["cost"])) * promise["step_minutes"] / 60.0
     over = np.interp(end, grid, promise["cost"]) - np.interp(end - length, grid, promise["cost"])
     return spent, round(float(length.sum()), 3), round(float(over.sum()), 3)
+
+
+def _stored_leads(raw: Any, parse: Callable[[Any], float]) -> dict[float, float]:
+    """A stored per-lead table; an entry with an unreadable lead or a figure
+    that is no finite number is dropped: a NaN sigma would reach the comfort
+    bounds as a NaN margin."""
+    out: dict[float, float] = {}
+    for key, value in raw.items() if isinstance(raw, dict) else ():
+        try:
+            lead, parsed = float(key), parse(value)
+            if np.isfinite(float(value)):
+                out[lead] = parsed
+        except (TypeError, ValueError, OverflowError):
+            continue
+    return out
+
+
+def _stored_pending(raw: Any) -> list[tuple[datetime, float, float]]:
+    """The stored unmatured promises; an unreadable one is dropped.
+
+    A tz-naive timestamp raises on the first aware comparison and, because it
+    raises BEFORE pruning, would brick every subsequent update until the store
+    is hand-edited.
+    """
+    out: list[tuple[datetime, float, float]] = []
+    for entry in raw[-512:] if isinstance(raw, list) else ():
+        try:
+            when = stored_instant(str(entry[0]), naive_zone=None)
+            lead, predicted = float(entry[1]), float(entry[2])
+        except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+            continue
+        if when is not None and when.tzinfo is not None and np.isfinite(lead) and np.isfinite(predicted):
+            out.append((when, lead, predicted))
+    return out
 
 
 def _stored_promises(raw: Any) -> dict[str, dict[str, Any]]:

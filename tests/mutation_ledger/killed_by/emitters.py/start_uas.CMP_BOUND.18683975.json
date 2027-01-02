@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:start_uas CMP_BOUND 18683975",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        weaker = firsts if told or 0.0 < sum(firsts[k] for k in mine) <= sum(rated[k] for k in mine) else rated",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`weaker = firsts if told or 0.0 <= sum(firsts[k] for k in mine) <= sum(rated[k] for k in mine) else rated`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

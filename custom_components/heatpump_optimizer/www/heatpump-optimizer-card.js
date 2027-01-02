@@ -15450,9 +15450,9 @@ function healthInputLabel(key, topo) {
 
 /** The inputs whose probe the setup description names by what it measures
  * on this install. The floor-loop return probe sits on the lower zone's
- * emitter loop, so the published lower answer (`zone_emitters`) names it, as
- * the setup diagram's slot does; with no answer it keeps the options flow's
- * own label, which names both loops. A buffer the model does not run as a
+ * emitter loop, or on `return_zone`'s. That zone's published answer
+ * (`zone_emitters`) names it, as the setup diagram's slot does; with no
+ * answer it keeps the options flow's own label, which names both loops. A buffer the model does not run as a
  * store is the system's water, as its box and slot are titled. */
 const HEALTH_INPUT_BY_ROLE = {
   buffer_tank_temp_entity: (topo) => (topo && topo.buffer && topo.buffer.is_store === false
@@ -15461,7 +15461,7 @@ const HEALTH_INPUT_BY_ROLE = {
     floor: "health.input_floor_return_temp_entity_floor",
     radiators: "health.input_floor_return_temp_entity_radiators",
     fan_convectors: "health.input_floor_return_temp_entity_fan_convectors",
-  })[((topo && topo.zone_emitters) || {}).lower_zone],
+  })[((topo && topo.zone_emitters) || {})[(topo && topo.return_zone) || "lower_zone"]],
 };
 
 /** Whether a setup slot has an entity: from the topology the card reads, or

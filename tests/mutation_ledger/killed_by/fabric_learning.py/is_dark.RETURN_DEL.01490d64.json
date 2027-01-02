@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:is_dark RETURN_DEL 01490d64",
+  "killed_by": "tests/features_model.py",
+  "old": "    return home is not None and sun_sine(home, now) < SUNRISE_SINE",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

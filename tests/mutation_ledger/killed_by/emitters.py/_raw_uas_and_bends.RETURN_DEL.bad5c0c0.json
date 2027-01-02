@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:_raw_uas_and_bends RETURN_DEL bad5c0c0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return [share * power / design_dt * p.emitter_open_part for _, _, share, _ in entries], [0.0] * len(entries)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=16."
+}

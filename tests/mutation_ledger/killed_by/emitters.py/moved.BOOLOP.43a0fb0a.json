@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:moved BOOLOP 43a0fb0a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (not p.nzone_active and _runs_on_law(p))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (not p.nzone_active or _runs_on_law(p))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:store_return GUARD_OFF 7427b656",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if \"slab_temperature\" in fields:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

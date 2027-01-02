@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:DrawRange.as_dict CMP_BOUND 18ccaff6",
+  "killed_by": "tests/features_model.py",
+  "old": "            **({\"top_borne\": self.top_borne} if len(self.ceiling) >= CEILING_MIN_SAMPLES else {}),",
+  "reason": "CMP_BOUND (`**({\"top_borne\": self.top_borne} if len(self.ceiling) > CEILING_MIN_SAMPLES else {}),`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

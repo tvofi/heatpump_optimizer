@@ -71,7 +71,8 @@ def measure(job):
     if evidence is not None:
         from heatpump_optimizer.emitters import evidence_stay
 
-        params = dc.replace(params, emitter_evidence=evidence)
+        known = {f.name for f in dc.fields(params)}  # the position until R13-EMITTER-KNOWN; the nameplate or the plan's own start since
+        params = dc.replace(params, **({"emitter_evidence": evidence} if "emitter_evidence" in known else {"emitters_rated": not evidence}))
         info["stay"] = evidence_stay(params)
     model = ThermalModel(params)
     out = {}

@@ -70,17 +70,23 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-EMITTER-KNOWN suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-EMITTER-KNOWN suspends wood_two_tank's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-EMITTER-KNOWN suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-EMITTER-KNOWN suspends wood_coil's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-EMITTER-KNOWN suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
 # may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
 # may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
-# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
+# (R13-EMITTER-KNOWN suspends valve_storage's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 #
 # v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
@@ -937,3 +943,18 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+
+# R13-EMITTER-KNOWN (ADR-R13-008): behind a throttling valve the plan starts at the weaker of an emitter's first figure and the pump's
+# nameplate figure, zone by zone, where it started at the nameplate. All nine scenarios with such a valve move and the other 41 plans are
+# identical. Direction: more planned heat (50.5 to 75.5 kWh on valve_storage), a higher predicted cost, a tank that is warmer at its
+# hottest wherever it was not charged past the curve by price or wood, and a higher baseline cost, but for valve_storage_low_target's
+# (128.1 to 127.1). Six of them are may-drift fixtures; their entries are suspended above and owed back at the stamp.
+valve_storage                # weaker radiators and floor: more heat, dearer, baseline 128.7 to 148.9
+valve_storage_flat_prices    # the same, baseline 107.8 to 123.6
+valve_storage_low_target     # the same plan side, baseline 128.1 to 127.1
+valve_storage_small_tank     # the same, baseline 128.2 to 147.9
+valve_storage_smart_write    # the same, baseline 128.7 to 148.9
+valve_upper_direct_slab      # the same, baseline 127.8 to 172.5
+wood_coil                    # the same, baseline 143.6 to 163.7
+wood_two_tank                # the same, baseline 128.7 to 148.9
+wood_two_tank_smart_write    # the same, baseline 128.7 to 148.9

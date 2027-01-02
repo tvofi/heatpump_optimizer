@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CMP_BOUND 844a56f9",
-  "old": "        if max_flow_c is not None and curve + raw > max_flow_c:",
-  "reason": "Verified by code inspection: if curve + raw > max_flow_c sets raw = max_flow_c - curve; at equality curve + raw == max_flow_c, max_flow_c - curve equals raw identically.",
-  "verdict": "equivalent"
-}

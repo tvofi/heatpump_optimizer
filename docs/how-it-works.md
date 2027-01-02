@@ -395,10 +395,11 @@ T_slab = 0.7 × (T_return + 1 °C) + 0.3 × T_slab_model
 
 A floor circuit's return temperature is a good proxy for average slab
 temperature; the 70/30 merge keeps sensor noise out of a state variable the
-whole plan rests on. With floor heating on both floors the sensor reads the
-lower floor's slab, and the model alone moves the upper one. Where the lower
-floor has no floor heating, the reading is shown but not used: the sensor sits
-in the lower floor's loop, so it says nothing about a slab upstairs.
+whole plan rests on. In a house with two zones, *Return sensor: in the loop of*
+says whose loop the sensor sits in. It then speaks for that floor's slab, and the
+model alone moves the other one. Without an answer it counts as the lower
+floor's. Where the floor it sits on has no floor heating, the reading is shown
+but not used.
 
 ### Knowing the lower floor rather than guessing it
 
@@ -473,6 +474,36 @@ the tank take the surplus, which is stored hot and does cost efficiency.
 Building first, tank second, is the cheap order. The cost of that choice is that
 the valve does not prevent the house overheating — the optimizer's comfort
 limits do.
+
+### How strong the emitters are, before anything is measured
+
+Behind a mixing valve the plan has to know how much heat the radiators or floor
+loops give at each water temperature. Until the house has shown it, there are two
+figures to go by:
+
+- what the emitters must give for the house to hold 21 °C when it is −15 °C
+  outside, with radiators at 55 °C water, fan convectors at 45 °C and floor
+  heating at 35 °C, or the size you entered;
+- what the heat pump's full output implies.
+
+The plan takes the **weaker** of the two for each zone. If it believed in emitters
+stronger than they are, it would send water too cool and leave the rooms cold; the
+opposite mistake costs some efficiency. So a house with radiators and a large heat
+pump is planned with a warmer tank than its pump's size alone would suggest, and
+a floor whose loops fit the pump is planned by the pump's figure. A size you
+enter for every emitter in a zone is used as it stands.
+
+With a tank sensor, a sensor after the valve and the heat pump's heat or power,
+the plan measures the real strength within days and moves from this start towards
+it. Where the optimizer writes the valve's water temperature, it never asks for
+more than 45 °C with a floor loop behind the valve, or 55 °C without one.
+
+A heat loss learned beside the heat pump's figure may have grown to make up for it.
+Such a value stays, and its count starts over once, so the next dark hours can
+correct it quickly.
+
+Until the emitters are measured, the heat-loss learning does not rely on either
+figure: with a sensor in the tank, what the tank loses tells it what the house got.
 
 **Storing hot is not free.** A heat pump loses efficiency the hotter it must
 push water, and that penalty is the whole economics of a thermal store: it
@@ -667,6 +698,10 @@ run, the standby time constant follows from the decay itself:
 ```
 UA/C = -ln((T_end - T_ambient) / (T_start - T_ambient)) / Δt
 ```
+
+A sensor that reports in steps stands still and then falls a whole step at
+once. Its decay is therefore timed from one fall to the next, and three such
+falls make one observation. The buffer tank is read the same way.
 
 Hot water drawn during the interval can only make the tank *look* leakier than
 it is, never tighter, so observations are folded in as a **lower envelope**: the
@@ -1181,12 +1216,10 @@ mode, defrosting, online status, fault alarm, backup heater, hot-water booster,
 capacity limited, duty under way, supply and return temperatures), plus space
 and DHW start hysteresis and fault code text. Four of them — operating mode,
 defrosting, online status and
-fault alarm — are the core health/mode signals here; all four
-freeze the learners, and they freeze on a *value* rather than on a missing
-reading, which is a different shape from everything above:
+fault alarm — are the core health/mode signals here; the last
+two and a cooling mode freeze the learners, and they freeze on a *value* rather
+than on a missing reading, which is a different shape from everything above:
 
-* **Defrosting** — reversing to melt frost off the outdoor coil draws electricity
-  without heating the house.
 * **Offline** — the pump reports it is not reachable. This closes a gap
   nothing else can see. Some cloud integrations, when the vendor API answers
   successfully but the device's data is stale, mark the device offline and
@@ -1200,6 +1233,17 @@ reading, which is a different shape from everything above:
 * **Cooling** — the whole model assumes heating. An interval that drew power
   while the house got *colder* is not a noisy heating sample, it is a
   sign-inverted one.
+
+Each of these, and a wood stove's flag, also counts when it came and went between
+two updates: the interval around it is left out. A signal that drops out in
+every interval for three hours is a poor connection, not news of the pump, and
+then only what each update reads counts.
+
+A **defrost** reverses the pump to melt frost off the outdoor coil, which draws
+electricity without heating the house. It is ordinary running: what it costs is in the learned defrost loss,
+so the learners that replay an interval keep it. Those that read the water, the
+draw or the room at one instant leave out a defrost that ended less than half an
+hour before.
 
 The reverse never holds: an unconfigured slot, an unavailable entity, an
 unrecognised mode and a reading past its age limit all mean *no evidence*, and
@@ -1248,7 +1292,10 @@ lower envelope is right. The house is not like that: unmodelled gains (an oven,
 a full room of people) bias the estimate down while an open window or a draughty
 day biases it up, so a lower envelope would be systematically wrong. It uses a
 slow symmetric average instead, with a per-interval rate limit and a residual
-cutoff so a single anomaly cannot move the model far.
+cutoff so a single anomaly cannot move the model far. Once about 110 intervals
+have taught it, one interval may pull the estimate by at most three
+tenths of its value per hour: an evening with a window ajar then moves it about
+5 %. A real change of 30 % in the house's heat loss takes up to five days to follow.
 
 **What it replays.** The heat an interval put into the house comes from the
 best evidence the install has. With a heat meter — a heat energy meter or a
@@ -1269,12 +1316,25 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Changing or removing a temperature sensor
-(indoor, lower floor, outdoor, supply, buffer, hot water or wood tank) resets
-every learner fitted on it, because evidence fitted against one sensor says
-nothing about another. For the supply sensor that includes the learned offset
+and learning starts again from there. Another sensor in a slot resets every
+learner fitted on the old one, because evidence fitted against one sensor says
+nothing about another:
+
+* a temperature sensor, also when it is added or removed (indoor, lower floor, outdoor, supply, return, buffer,
+  hot water, wood tank, house loop, or the air around the buffer);
+* the meter the heat is read from, which the house's heat loss, the radiator strength
+  and the pump's efficiency rest on together: a heat energy, thermal power or flow
+  meter, and without one the power meter and the COP sensor; beside a heat energy
+  meter also the COP sensor or, without one, the electricity meter;
+* the COP sensor or, without one, the electricity the efficiency divides by, for
+  the pump's efficiency;
+* the solar radiation sensor, for the learned solar gain.
+
+For the supply sensor that includes the learned offset
 between the heat pump's outlet and the tank it charges. A sensor that is only
-unavailable for a while, or a restart, resets nothing.
+unavailable for a while, or a restart, resets nothing. A sensor that is moved
+or recalibrated keeps its name, so the change cannot be seen: press **Learning
+Reset Heat Loss** after moving the indoor or lower floor sensor.
 One exception: a room heat source keeps its learned surface coefficient and decay
 time when the indoor sensor changes.
 
@@ -1415,7 +1475,10 @@ half hours there after its settling hour, or it waits for another night. Twelve 
 maximum, their median. Where that median is more than 15 % below the configured
 **Heat pump max power**, the plan is solved with the learned figure, because
 the pump cannot draw what the setting says; it never raises the configured
-maximum. A learned maximum lapses 45 days after its newest sample, and two
+maximum. A median that may be the pump's lowest running power instead (near the learned
+minimum, or up to twice the configured one while none is learned) waits for 48
+ordinary running intervals at full power that asked for clearly more and drew no
+more. A learned maximum lapses 45 days after its newest sample, and two
 ordinary intervals at the top set-point that draw more than 15 % above it
 clear it, so it is measured again. A probe runs
 at most every 7 days until a maximum is learned and every 30 days after. The
@@ -1567,12 +1630,26 @@ against that:
 
 - **A ring of weekly snapshots**, the last 8 kept, each being every learner's
   serialised state tagged with the accuracy summary and whether inputs were
-  healthy at the time.
-- **A drift alarm**: the signed prediction bias out of band for **five
-  consecutive days** raises a repair issue, because a model reliably wrong in
-  one direction is not noise.
+  healthy at the time: the sensors read, and the pump online and without a
+  fault. Defrosts, boosts, cooling and a wood stove do not count against it.
+- **A drift alarm**: each day is judged on its own, by the mean signed error of
+  the room temperatures promised 12 hours ahead. More than 0.5 °C off for
+  **five consecutive days** raises a repair issue, because a model reliably
+  wrong in one direction is not noise; one day back inside clears it. A day on
+  which too few promises could be checked neither counts nor clears.
+  Only promises over dark hours with the room at least 6 °C above outdoors
+  count, and none that a stove, an open window, a boost, a fault, or leaving or
+  coming home fell within. An hour is dark by the measured sun, or, without a
+  sun sensor or Open-Meteo, when the sun is below the horizon at home. On a day
+  with too few of them, the promises one hour ahead can still show the model to
+  be wrong, but not that it is right.
+  They are the only ones used where the integration does not run the pump or the
+  pump's draw does not follow what is asked. Two weeks on end without a judged
+  day clear the alarm.
 - **Restore** to the newest snapshot taken with healthy inputs and in-band
-  accuracy. Automatic rollback happens only when the inputs were healthy
+  accuracy. Automatic rollback takes only a snapshot from before the drift that
+  the alarm itself had judged to be in band, so in the first weeks there is a
+  notice alone. It happens only when the inputs were healthy
   throughout the drift window — if the sensors were the problem, the learners
   are innocent and rolling them back would discard good state. The
   `heatpump_optimizer.restore_learned_snapshot` service is the manual override

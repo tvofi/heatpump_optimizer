@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:nzone_start_uas CLAMP_DROP 7eb23bce",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return [min(nameplate, nzone_first_ua(p, group) or nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return [(nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

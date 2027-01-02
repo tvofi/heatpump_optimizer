@@ -26,12 +26,12 @@ from .const import (
     HISTORY_LENGTH,
     LEAD_BUCKETS,
 )
-from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
+from .drift import DRIFT_LEADS_H, REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
 from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
-from .fabric_learning import SENSOR_LEARNERS
+from .fabric_learning import LEARNER_SENSORS
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES
 from .price_model import (
@@ -223,6 +223,10 @@ _ACCURACY: dict[str, Domain | str] = {
     # R9-UX-6: the plan's day-ahead promise per local date (plan_promise).
     "promises/~": _DAY, "promises/*/start": _AT, "promises/*/step_minutes": Domain("real", _POS),
     "promises/*/room/#": _R, "promises/*/cost/#": _R,
+    # The drift watch's (lead hours, summed error, settled promises) rows per local date.
+    "drift_days/~": _DAY, "drift_days/*/#/0": Domain("choice", choices=DRIFT_LEADS_H, whole="a row without its three cells is dropped"),
+    "drift_days/*/#/1": _R._replace(whole="a row without its three cells is dropped"),
+    "drift_days/*/#/2": Domain("int", 1, whole="a row without its three cells is dropped"),
     # The metered running draw beside the space level asked (draw_range).
     "draw/samples/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
     "draw/samples/#/1": _Z._replace(whole=_DRAW_ROW),
@@ -243,7 +247,7 @@ _ACCURACY: dict[str, Domain | str] = {
     "draw/overdraws": _COUNT,
     # An unreadable latch reads disengaged (``from_dict``: ``is True``) and
     # costs only itself; the samples stay.
-    "draw/engaged": _FLAG,
+    "draw/engaged": _FLAG, "draw/top_borne": _FLAG,
     # R10-DRAW-MAP-EVIDENCE: the steady-run map rows, one comma-separated
     # string per column, empty where one row's only cell is unread; a record
     # without them reads empty (draw_range._stored_map).
@@ -300,9 +304,6 @@ _ARMED = "an entity without its baseline value, or a value without its entity, i
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
 _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
-#: The sensors learned evidence is fitted on.
-_LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
-
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
 
@@ -311,16 +312,18 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
-        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
-        "lower_floor_loss_ratio": _LOSS_RATIO,
+        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX, whole=_RATIO),
+        "lower_floor_loss_ratio": _LOSS_RATIO._replace(whole=_RATIO),
         "lower_floor_loss_anchor": Domain("real", _POS, null=True, unread=(
             "re-derived from the configured lower loss on save, null for one zone; "
             "the load reads it to re-anchor the ratio")),
         "house_heat_loss_basis": Domain("choice", choices=c.HEAT_LOSS_BASES, unread=(
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
+        "house_heat_loss_emitters": Domain("choice", choices=("weaker",), unread=(
+            "one value, written on save; the load reads whether it is there, to reopen losses learned on the pump's figure")),
         # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
-        "heat_loss_zone_entities/~": Domain("choice", choices=_LEARNER_SENSORS),
+        "heat_loss_zone_entities/~": Domain("choice", choices=LEARNER_SENSORS),
         "heat_loss_zone_entities/*": _SENSOR_ID,
         # The zone groups' own learned splits, each map keyed by group id: the
         # lower floor's fields above, once per group.
@@ -364,7 +367,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The capping samples: 0 for a bucket only a measured floor has
         # raised (#1955 fold e), which never counts towards capping.
         "capacity_envelope/*/1": _COUNT._replace(whole=_BUCKET),
-        "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
+        "solar_aperture/n": _Z, "solar_aperture/k": _Z, "solar_aperture/vy": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
         "solar_aperture_anchor": _Z._replace(whole=_RATIO, unread=(
@@ -397,7 +400,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # Per-zone emitter learner (EmitterLearner.load): additive payload.
         "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
         "emitter_output/prior_scales/#": Domain("real", START_MIN, START_MAX, whole=_EMITTERS, unread=(
-            "the start is derived from the configured nameplate; the load reads the stored one to part the samples from it, and keeps a seed's")),
+            "the start is derived from the configuration; the load reads the stored one to part the samples from it, and keeps a seed's")),
         "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
@@ -429,7 +432,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "accuracy": {
         **{f"accuracy/{k}": d for k, d in _ACCURACY.items()},
         "dhw_accuracy": "accuracy/accuracy",
-        "learner_entities/~": Domain("choice", choices=_LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
+        "learner_entities/~": Domain("choice", choices=LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
         "defrost/version": Domain("int", DEFROST_STORE_VERSION, DEFROST_STORE_VERSION),
         "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX, whole=_BUCKET_CELLS),
         "defrost/duty/#/#": Domain("real", 0.0, 1.0, whole=_BUCKET_CELLS),
@@ -530,10 +533,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "dhw_profile": {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
-        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
-        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
+        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO),
+        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO,
                                      unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
-        "cooling_tank_volume": Domain("real", _POS,
+        "cooling_tank_volume": Domain("real", _POS, whole=_RATIO,
                                       unread="compared with the tank volume in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
@@ -689,7 +692,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"snapshots/#/before_reset/stores/{name}": name for name in (
             "thermal_learning", "dhw_profile", "dhw_draws", "price_model", "accuracy", "duty_switch", "room_source")},
         "snapshots/#/taken_at": _AT, "snapshots/#/healthy": _FLAG, "snapshots/#/accuracy": _ABSENT,
-        "snapshots/#/alarmed_at_capture": _FLAG,
+        "snapshots/#/alarmed_at_capture": _FLAG, "snapshots/#/judged_c": _R, "judged_c": _R,
         "snapshots/#/unhealthy_input": Domain("text", null=True),
         "snapshots/#/accuracy/samples": Domain("int", 0, HISTORY_LENGTH),
         "snapshots/#/accuracy/temperature_mae": _Z0,
@@ -704,7 +707,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "thermal_learning", "dhw_profile", "dhw_draws", "duty_switch", "room_source")},
         "snapshots/#/learners/price_model": "price_model/model",
         **{f"snapshots/#/learners/{k}": f"accuracy/{k}" for k in ("accuracy", "comfort", "defrost")},
-        "bias_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
+        "bias_days": _COUNT, "silent_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
         "drift_inputs_healthy": _FLAG, "alarmed": _FLAG,
     },
     # The debug collector's ring (#1939). A snapshot is the payload as JSON

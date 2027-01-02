@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:_aperture_slope CLAMP_DROP 59f50667",
+  "killed_by": "tests/features_model.py",
+  "old": "    level = max((m[\"my\"] - fit * m[\"mx\"]) ** 2 - noise * (1.0 + m[\"mx\"] ** 2 / m[\"var\"]), 0.0)",
+  "reason": "CLAMP_DROP (`level = ((m[\"my\"] - fit * m[\"mx\"]) ** 2 - noise * (1.0 + m[\"mx\"] ** 2 / m[\"var\"]))`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

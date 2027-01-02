@@ -947,6 +947,13 @@ def _k3_store(draws, t0_s=1.7e9):
     return d
 
 
+def _k3_borne(d, kw, low=1.5):
+    """``d`` after 48 ordinary runs asked for 6 kW that drew ``kw``: a top near the running floor needs them (D2-s4-04)."""
+    for _ in range(_k3_dr.MIN_SAMPLES):
+        d.observe(kw, 6.0, low, 6.0)
+    return d
+
+
 _k3_keyed = _k3_dr.DrawRange()
 _k3_keyed.observe(3.0, 3.0, 1.0, 6.0)
 _k3_floor = {
@@ -971,9 +978,9 @@ _k3_rows = {
         "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
         "censored_near": _k3_store([3.0] * 8 + [4.0] * 4),
         "uncensored": _k3_store([5.0] * 12),
-        "one_spike": _k3_store([3.0] * 11 + [5.0]),
+        "one_spike": _k3_borne(_k3_store([3.0] * 11 + [5.0]), 3.0),
         "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
-        "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _k3_dr.AGREE_TOLERANCE) * 2.0] * 2),
+        "tolerance_edge": _k3_borne(_k3_store([2.0] * 10 + [(1.0 + _k3_dr.AGREE_TOLERANCE) * 2.0] * 2), 2.0),
         "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_k3_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
         "awaiting": _k3_store([1.5] * 6 + [5.0] * 5),
     }.items()
@@ -1010,7 +1017,7 @@ R.check(
     all(tops == [low] * 2 + [None] * 5 + [5.0] * 6 for low, tops in _k3_domain.items()),
     f"{_k3_domain}",
 )
-_k3_res = _k3_store([1.5] * 12)
+_k3_res = _k3_borne(_k3_store([1.5] * 12), 1.5, 1.0)
 _k3_released = [_k3_res.learned_max_kw(_K3_NOW)]
 for _k3_kw in (1.5, 5.0, 5.0):
     _k3_res.observe(_k3_kw, 3.0, 1.0, 6.0, (55.0, 55.0))
@@ -3408,6 +3415,9 @@ _r12d_ref_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
     "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
     "zone_groups": [_r12d_grp("a", 0.5), _r12d_grp("b", 0.5)],
 }))
+# On the rating's emitters. Believed weak, the radiators ask for a hotter store, and the slab around the valve takes that water raw.
+# That plan holds the large rooms at 19.5 and lets the small one reach 25.7. The rating's plan on such a house leaves 18.1 and 24.4.
+_r12d_p.emitters_rated = _r12d_ref_p.emitters_rated = True
 _r12d_px = np.array([0.6 if h < 6 else 2.0 if h < 10 else 0.8 if h < 15 else 1.8 if h < 21 else 1.2 for h in np.arange(48) * 0.5])
 _r12d_st = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
                         slab_temperature=22.0, dhw_temperature=48.0, buffer_tank_temperature=35.0, outdoor_temperature=-10.0)

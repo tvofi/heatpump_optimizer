@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/valve_store.py:observe_valve_shift GUARD_OFF 54a5fd1d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if not shift.loop_ready(loop_still or loop_stopped(reader), now_h):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
-}

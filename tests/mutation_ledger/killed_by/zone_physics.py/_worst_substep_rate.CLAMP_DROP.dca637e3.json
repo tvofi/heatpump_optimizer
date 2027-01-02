@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_worst_substep_rate CLAMP_DROP dca637e3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    ua, c_buf = max(valve_ua(p), nameplate_ua(p)), buffer_capacity(p)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`ua, c_buf = (valve_ua(p)), buffer_capacity(p)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

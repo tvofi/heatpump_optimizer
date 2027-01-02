@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe GUARD_OFF 62580823",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if regulating:  # either cause ends a shift upwards; water as cool as its tank shows neither",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # either cause ends a shift upwards; water as cool as its tank shows neither`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

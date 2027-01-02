@@ -1769,6 +1769,10 @@ def _pi_day(idle_kw, *, plan_idle, running_kw=None, n_idle=24, command=None):
     return d
 
 
+def _ms_params(min_kw):
+    return SimpleNamespace(min_electrical_power=min_kw, max_electrical_power=6.0)
+
+
 _pi_on, _pi_off = _pi_day(0.35, plan_idle=True), _pi_day(0.35, plan_idle=False)
 R.check(
     "a pump idling at 0.35 kW, above RUNNING_FLOOR_KW, on a surface no flow set-point "
@@ -1776,8 +1780,8 @@ R.check(
     "for an idle reading is 0.0 and none of the 24 idle readings the plan asked space "
     "of is run evidence; null: the gate rule alone (Span.plan_idle False, no command) learns "
     "nothing and books the 0.35 kW as running, as before",
-    _pi_on.idle_kw() == 0.35 and _mr_dr.running_kw(_pi_on, 0.35) == 0.0 and _pi_on._evidence() == []
-    and _pi_off.idle_kw() is None and _mr_dr.running_kw(_pi_off, 0.35) == 0.35
+    _pi_on.idle_kw() == 0.35 and _mr_dr.running_kw(_pi_on, 0.35, _ms_params(0.5)) == 0.0 and _pi_on._evidence() == []
+    and _pi_off.idle_kw() is None and _mr_dr.running_kw(_pi_off, 0.35, _ms_params(0.5)) == 0.35
     and len(_pi_off._evidence()) == 24,
     f"{_pi_on.idle_kw()} {len(_pi_on._evidence())} {_pi_off.idle_kw()} {len(_pi_off._evidence())}",
 )
@@ -1901,10 +1905,6 @@ def _ms_draw(idle_kw):
     return d
 
 
-def _ms_params(min_kw):
-    return SimpleNamespace(min_electrical_power=min_kw, max_electrical_power=6.0)
-
-
 #: (configured minimum, learned idle) -> (threshold kW, running class of
 #: 0.15, 0.40, 0.45 kW and of a draw at the minimum or 0.5 kW where unset).
 _MS_MATRIX = {
@@ -1919,10 +1919,10 @@ _MS_MATRIX = {
     (1.5, None): (0.75, [False, False, False, True]),
     (1.5, 0.1): (0.75, [False, False, False, True]),
     (1.5, 0.4): (0.75, [False, False, False, True]),
-    (0.0, None): (0.1, [True, True, True, True]),
-    (0.0, 0.1): (0.1, [True, True, True, True]),
-    (0.0, 0.4): (0.1, [True, True, True, True]),
-    (0.0, 2.0): (0.1, [True, True, True, True]),
+    (0.0, None): (0.25, [False, True, True, True]),
+    (0.0, 0.1): (0.25, [False, True, True, True]),
+    (0.0, 0.4): (0.5, [False, False, False, True]),
+    (0.0, 2.0): (0.5, [False, False, False, True]),
 }
 _ms_seen = {}
 for (_ms_min, _ms_idle) in _MS_MATRIX:
@@ -1934,11 +1934,12 @@ R.check(
     "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
     "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
     "over the minimum is capped there, so a draw at the minimum still runs (the claim's scope: a set "
-    "minimum); with no minimum nothing caps the raise, so none is taken (verdict/4226 9dfb3559); null: with no idle learned, one under the threshold's margin, or no "
-    "minimum, the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
+    "minimum); with no minimum the threshold is RUNNING_FLOOR_KW and the raise stops at 0.5 kW, so the "
+    "heat booked reads it too (D7-s3-04); null: with no idle learned, or one under the threshold's "
+    "margin, at a set minimum the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
     _ms_seen == _MS_MATRIX
     and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
-            for (m, i) in _MS_MATRIX if i is None or m in (0.0, 1.5) or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
+            for (m, i) in _MS_MATRIX if m > 0.0 and (i is None or m == 1.5 or (m, i) in ((0.5, 0.1), (0.8, 0.1))))
     and _mr_dr.meter_on_kw(None, _ms_params(0.8)) == _ms_on_kw(_ms_params(0.8)),
     f"{_ms_seen}",
 )
@@ -1960,10 +1961,10 @@ def _ms_folded(min_kw, kw, plan_idle):
 #: (minimum: none 0.0 / 0.8 / the default 1.0, metered kW: a pump running on its own
 #: 2.0 / a standby 0.4, plan_idle surface) -> what ``_ms_folded`` returns.
 _MS_FOLD = {
-    (0.0, 2.0, False): (2.0, 0.1, True),
-    (0.0, 0.4, False): (0.4, 0.1, True),
-    (0.0, 2.0, True): (None, 0.1, True),
-    (0.0, 0.4, True): (None, 0.1, True),
+    (0.0, 2.0, False): (2.0, 0.5, True),
+    (0.0, 0.4, False): (0.4, 0.5, False),
+    (0.0, 2.0, True): (None, 0.25, True),
+    (0.0, 0.4, True): (None, 0.25, True),
     (0.8, 2.0, False): (2.0, 0.8, True),
     (0.8, 0.4, False): (0.4, 0.5, False),
     (0.8, 2.0, True): (None, 0.4, True),
@@ -1979,9 +1980,8 @@ R.check(
     "surface {flow set-point held at the gate, plan_idle} x meter {pump running on its own at "
     "2.0 kW, 0.4 kW standby}: a pump running on its own is counted on every row, at no minimum too, "
     "where the gate learner takes its draw as idle (verdict/4226 9dfb3559); a 0.4 kW standby is no "
-    "run wherever a minimum bounds the raise; null: at no minimum the threshold is on_threshold_kw",
-    _ms_fold_seen == _MS_FOLD
-    and all(t == _ms_on_kw(_ms_params(m)) for (m, _k, _s), (_i, t, _r) in _ms_fold_seen.items() if m == 0.0),
+    "run wherever it was learned as idle",
+    _ms_fold_seen == _MS_FOLD,
     f"{_ms_fold_seen}",
 )
 
@@ -2025,10 +2025,11 @@ R.check(
     f"{_ms_set}",
 )
 R.check(
-    "null control, minimum unset (out of the claim's scope, carried): on every enumerated cell and "
-    "gate state the threshold is on_threshold_kw (0.1 kW), so a pump running on its own at 2.0 kW "
-    "while the gate is held counts though its draw is learned as idle, and a 0.4 kW standby also counts",
-    all(t == _ms_on_kw(_ms_params(0.0)) and r for (_g, _i, t, r) in _ms_unset.values())
+    "minimum unset: on every enumerated cell and gate state a pump running on its own at 2.0 kW "
+    "while the gate is held counts though its draw is learned as idle, and a 0.4 kW standby counts "
+    "only where no surface learned it",
+    all(r == (k[3] == 2.0 or i is None) and t == (0.25 if i is None else 0.5)
+        for k, (_g, i, t, r) in _ms_unset.items())
     and all(i == 2.0 for (c, _m, a, kw), (g, i, _t, _r) in _ms_unset.items() if g and not a and kw == 2.0)
     and any(g for (g, *_r) in _ms_unset.values()),
     f"{_ms_unset}",
@@ -4338,6 +4339,7 @@ def _mf_state(hours, **over):
 def _mf_plan(house, bands):
     """The house's parameters and its day's plan: 0 °C out, the first 2 h priced 10x."""
     params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    params.emitters_rated = True  # the store's emitters as strong as its pump: on weaker ones six hours reach 18.9 on either plan
     price = np.ones(96)
     price[:8] = 10.0
     start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,

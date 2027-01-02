@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone, tzinfo
+from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Any, Final
 
 import numpy as np
@@ -99,6 +99,106 @@ def utc_elapsed_seconds(newer: datetime, older: datetime) -> float:
     difference, which is what the identity-zone test clock means by it.
     """
     return (utc_instant(newer) - utc_instant(older)).total_seconds()
+
+
+def opens_day(day: str, last_day: str) -> bool:
+    """Whether ISO date ``day`` is a day a daily count has not seen, ``last_day`` being the last it did.
+
+    A clock set back over midnight returns to a day already counted (D14-s1-75). A last day more
+    than one ahead was stamped by a wrong clock, not stepped back from: counting resumes at once.
+    """
+    if day > last_day:
+        return True
+    try:
+        return (date.fromisoformat(last_day) - date.fromisoformat(day)).days > 1
+    except ValueError:
+        return True  # an unreadable stamp has counted nothing
+
+
+#: The drift watch reads the room promises made these many hours ahead, two of
+#: ``LEAD_BUCKETS``. A house moves slowly, so a badly wrong heat loss is a small
+#: error an hour on (D15-s2-05); a day on, the forecast's error joins it
+#: (``dev/audit/harnesses/r13_learner_laws.py --drift``). The long one is read
+#: where the plan decides the heat. There the short one can prove the model wrong,
+#: and never right: it is small whatever the loss.
+DRIFT_LEADS_H = (12.0, 1.0)
+#: A day's mean error beyond this is out of band, °C.
+BIAS_BAND_C = 0.5
+#: ... and judges a day on at least this many of them settling in it: half of
+#: what the longest planning interval, two hours, files.
+DRIFT_MIN_PROMISES = 6
+
+
+@dataclass
+class DriftDays:
+    """Per local date and lead: the summed signed error, °C, of the promises settled, and how many.
+
+    Today's and the day before's are kept. Each day stands alone, so neither
+    its entry into nor its exit from the drift band waits on older samples
+    (D15-s2-04).
+    """
+
+    days: dict[str, dict[float, tuple[float, int]]] = field(default_factory=dict)
+    #: The leads judged (:meth:`follow`).
+    leads_h: tuple[float, ...] = DRIFT_LEADS_H
+    #: Every interval since this instant let the house's loss show, as far as the watch has
+    #: seen; ``None``: unwatched. In memory: what ran over a restart is unknown.
+    clean_since: datetime | None = None
+    #: Whether the home was away at the last interval's close.
+    away: bool = False
+
+    def follow(self, now: datetime, clean: bool, decided: bool, away: bool) -> None:
+        """Close one interval: ``clean``, the room moved in it by the plan's heat and the house's
+        loss alone; ``decided``, the plan decides the pump's heat in this house: where it does
+        not, the pump's own choices would be most of a long promise's error. Leaving and coming home
+        (``away`` turns) put a new plan in force, which the promises before it do not know."""
+        since = not_ahead(self.clean_since, now)
+        self.clean_since = since if clean and away == self.away and since is not None else now
+        self.away = away
+        self.leads_h = DRIFT_LEADS_H if decided else DRIFT_LEADS_H[1:]
+
+    def settle(self, target: datetime, lead_h: float, today: date, error_c: float) -> None:
+        """Note a matured promise for ``target`` if its lead is judged and every interval
+        since it was made was clean."""
+        if lead_h in self.leads_h and self.clean_since is not None and utc_elapsed_seconds(target, self.clean_since) >= lead_h * 3600.0:
+            self.note(today, lead_h, error_c)
+
+    def note(self, today: date, lead_h: float, error_c: float) -> None:
+        """Add one settled promise's error, predicted less measured."""
+        by_lead = self.days.setdefault(today.isoformat(), {})
+        total, count = by_lead.get(lead_h, (0.0, 0))
+        by_lead[lead_h] = (total + error_c, count + 1)
+        for old in sorted(self.days)[:-2]:
+            del self.days[old]
+
+    def closed_day_error(self, today: date) -> float | None:
+        """The mean error of the day before ``today``, °C, by the longest lead of which
+        ``DRIFT_MIN_PROMISES`` settled; ``None`` where that day says nothing: no such lead, or
+        a small error of the short one where the long one is the judge."""
+        by_lead = self.days.get((today - timedelta(days=1)).isoformat(), {})
+        judged = next(((lead, total / count) for lead in DRIFT_LEADS_H for total, count in [by_lead.get(lead, (0.0, 0))]
+                       if count >= DRIFT_MIN_PROMISES), None)
+        if judged is None or (judged[0] != self.leads_h[0] and abs(judged[1]) <= BIAS_BAND_C):
+            return None
+        return judged[1]
+
+    def as_dict(self) -> dict[str, list[list[float]]]:
+        return {day: [[lead, round(total, 3), count] for lead, (total, count) in by_lead.items()] for day, by_lead in self.days.items()}
+
+    @classmethod
+    def from_dict(cls, raw: Any) -> "DriftDays":
+        """The readable rows of a stored record; a bad one is dropped."""
+        out = cls()
+        for day, rows in raw.items() if isinstance(raw, dict) else ():
+            for row in rows if isinstance(rows, list) else ():
+                try:
+                    date.fromisoformat(day)
+                    lead, total, count = float(row[0]), float(row[1]), int(row[2])
+                except (TypeError, ValueError, OverflowError, IndexError, KeyError):
+                    continue
+                if lead in DRIFT_LEADS_H and np.isfinite(total) and count >= 1:
+                    out.days.setdefault(day, {})[lead] = (total, count)
+        return out
 
 
 def departed(marks: Iterable[tuple[str, datetime | None]], since: datetime | None) -> str | None:

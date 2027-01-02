@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:_runs_on_law BOOLOP 98a1faa5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return not p.emitters_rated and mixing_valve.is_throttling(p.mixing_valve_mode)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return not p.emitters_rated or mixing_valve.is_throttling(p.mixing_valve_mode)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=17."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:ask_evidence CMP_BOUND cceb2b61",
+  "killed_by": "tests/features_model.py",
+  "old": "    state = _asks_state(draw._run_asked(), full=len(draw.samples) >= WINDOW)",
+  "reason": "CMP_BOUND (`state = _asks_state(draw._run_asked(), full=len(draw.samples) > WINDOW)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}
