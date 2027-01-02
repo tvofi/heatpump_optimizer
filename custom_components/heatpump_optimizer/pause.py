@@ -9,7 +9,7 @@ ends nothing and neither does the cold outdoors: the pump's own control serves b
 """
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
@@ -52,21 +52,31 @@ def _too_cold(coord: Any, now: datetime) -> bool:
     return boost.room_at_lowest(coord.comfort_floors_c(now)[0], coord.arbiter_inputs())
 
 
-def put(coord: Any, wish: wishes.Wish | None, now: datetime) -> None:
-    """``wish`` in place of the pause and of an earlier one's notice; refused where it would end at once."""
+def comes_back(chosen: str, wish: wishes.Wish | None) -> str:
+    """The mode after ``wish``: the one chosen, Auto where a pause is pressed in Off."""
+    return MODE_AUTO if wish is not None and chosen == MODE_OFF else chosen
+
+
+def put(coord: Any, wish: wishes.Wish | None, now: datetime) -> Awaitable[None]:
+    """``wish`` in place of the pause and of an earlier one's notice, and the save still to be awaited. Refused where it would end at once."""
     book = wishes.book_of(coord)
     if wish is not None:
         if wish.ended(now):
             raise _refusal("pause_end_not_ahead", "The end of the pause must lie ahead")
         if _too_cold(coord, now):
             raise _refusal("pause_room_too_cold", "A thermometer reads the room at the lowest temperature of the house")
-    for kind in (wishes.PAUSE, wishes.PAUSE_CUT):
-        book.take(kind, wishes.HOUSE)
+    had = [kind for kind in (wishes.PAUSE, wishes.PAUSE_CUT) if book.take(kind, wishes.HOUSE) is not None]
     if wish is not None:
         book.put(wish)
+    return _saved(coord, bool(had) or wish is not None)
 
 
-async def async_settle(coord: Any, moved: Callable[[str], Awaitable[None]]) -> None:
+async def _saved(coord: Any, changed: bool) -> None:
+    if changed:
+        await boost.persist(coord)
+
+
+async def async_settle(coord: Any) -> None:
     """A cycle's start, once the sensors are read: the pause ends if its time has come or the room is at the line."""
     await boost.session_restored(coord)
     now, book, was = dt_util.now(), wishes.book_of(coord), coord.mode
@@ -76,7 +86,7 @@ async def async_settle(coord: Any, moved: Callable[[str], Awaitable[None]]) -> N
         book.take(wishes.PAUSE, wishes.HOUSE)
         book.put(replace(wish, kind=wishes.PAUSE_CUT))
     if over:
-        await moved(was)
+        await coord.mode_moved(was)
         await boost.persist(coord)
     boost.arm_end(coord, now)
     cut = book.get(wishes.PAUSE_CUT, wishes.HOUSE)
@@ -86,7 +96,4 @@ async def async_settle(coord: Any, moved: Callable[[str], Awaitable[None]]) -> N
 
 async def async_turn_on(coord: Any) -> None:
     """The optimizer turned on, from the switch or the thermostat: back from a pause in the mode chosen, else Auto."""
-    if wish_of(coord) is None:
-        await coord.async_set_mode(MODE_AUTO, refresh=False)
-    else:
-        await coord.async_pause(None)
+    await coord.async_set_mode(MODE_AUTO if wish_of(coord) is None else None, refresh=False)

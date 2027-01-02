@@ -37,6 +37,9 @@ async def _least(_hass, optimizer, inputs_, *_a, **_k):
     return optimize_in_process(optimizer, replace(inputs_, limits=replace(inputs_.limits, work_budget=work.LEAST_UNITS / 4)))
 
 cm._await_optimize = _least
+TWO = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "upper_floor_heat_loss": 0.08,
+       "lower_floor_heat_loss": 0.07}
+LOWER = {**TWO, "lower_floor_temp_entity": "sensor.lower"}
 MODES5 = ("auto", "economy", "comfort", "boost", "off")
 HOUSES = {
     "all entities": ({}, ()),
@@ -44,7 +47,7 @@ HOUSES = {
     "only a power switch": ({}, ("heat_pump_mode_entity", "dhw_setpoint_entity", "space_setpoint_entity", "space_setpoint_unit")),
     "no hot water": ({"dhw_enabled": False}, ("dhw_temp_entity", "dhw_setpoint_entity", "dhw_tank_volume")),
     "no room sensor": ({}, ("indoor_temp_entity",)),
-    "two zones, smart valve": ({"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower", "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve"}, ()),
+    "two zones, smart valve": ({**LOWER, "mixing_valve_mode": "smart_write", "buffer_tank_volume": 500.0, "mixing_valve_target": 21.0, "mixing_valve_write_entity": "number.valve"}, ()),
     "reads only": ({"pump_duty_mode": "observe"}, ("heat_pump_switch_entity",)),
 }
 COMMANDED = ("switch.hp", "select.mode", "number.dhw", "number.flow", "number.valve")
@@ -124,9 +127,15 @@ async def _off(mode, house):
     return values(r), on_optimizer(r)
 
 
+def owed(r):
+    """What the ledger holds as each entity's own value."""
+    rec = off_restore._RECORDS.get(r.entry)
+    return {} if rec is None else {h.entity_id: h.before for h in rec.armed.values()}
+
+
 async def _press(mode, house):
     r = await booted(mode, house)
-    held, sw = on_optimizer(r), r.ents["switch.pause"]
+    held, sw, own = on_optimizer(r), r.ents["switch.pause"], owed(r)
     await sw.async_turn_on()
     vals, left, at_press = values(r), on_optimizer(r), writes(r)  # before any cycle has run
     await r.drain(); await r.settle()
@@ -137,7 +146,7 @@ async def _press(mode, house):
     await minute(r, 1)
     after = (r.c.mode, r.c.data["mode"], sw.is_on, round((r.now - t0).total_seconds() / 60))
     await r.cycle(30); await r.cycle(30)
-    return dict(held=len(held), left=left, vals=vals, at_press=len(at_press), during=len(during), shown=shown, after=after, errors=r.errors[:2])
+    return dict(held=len(held), left=left, vals=vals, own=own, at_press=len(at_press), during=len(during), shown=shown, after=after, errors=r.errors[:2])
 
 
 def press():
@@ -150,7 +159,7 @@ def press():
             same = x["vals"] == off_vals and x["left"] == off_left
             back = x["after"] == (want, want, False, 120) and x["shown"] == ("off", "off", want, True, False)
             tot["runs"] += 1; tot["held"] += x["held"]; tot["left"] += len(x["left"]); tot["unlike_off"] += not same; tot["during"] += x["during"]; tot["back"] += back
-            print(f"{house:22} {mode:8} held {x['held']}, left {x['left']}, values as Off leaves them {same}; writes at the press {x['at_press']}, in the two hours {x['during']}; Off shown, {want} back after 120 min {back} {x['errors'] or ''}", flush=True)
+            print(f"{house:22} {mode:8} held {x['held']}, left {x['left']}, values as Off leaves them {same}; writes at the press {x['at_press']}, in the two hours {x['during']}; Off shown, {want} back after 120 min {back}; own {x['own']} {x['errors'] or ''}", flush=True)
     print("press totals:", tot)
 
 
@@ -225,10 +234,13 @@ def window():
                 print(f"pause of {length} min, {act:6} {'every look ends the pause' if whole else 'only a cycle ends it     '}: mode {out[0]}, written {out[1]} {err or ''}", flush=True)
 
 
-async def _gap(length, mode="auto"):
-    """The first solve after the end takes a minute: the step tick and an arbiter pass run inside it."""
-    r = await booted(mode)
-    await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=length))
+async def _gap(length, who, by_hand):
+    """The first solve after the end takes a minute: the step tick, or an arbiter pass, runs inside it."""
+    r = await booted("auto")
+    if by_hand:
+        await r.call("set_mode", {"mode": "off"})
+    else:
+        await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=length))
     await r.drain(); await r.settle()
     await minute(r, length - 1, regular=half_hours(r.now))
     writes(r)
@@ -239,20 +251,99 @@ async def _gap(length, mode="auto"):
         if not got:
             held = pump_arbiter.state_for(r.c)
             got.append((r.c.mode, (r.c._current_action or {}).get("mode"), writes(r)))
-            if held.wiring is not None:
+            if who == "tick" and held.wiring is not None:
                 await pump_arbiter.supply_tick(held, held.wiring)
-            await pump_arbiter.apply(r.c)
+            if who == "pass":
+                await pump_arbiter.apply(r.c)
             got.append(writes(r))
         return await real(*a, **k)
     r.c.async_run_optimization = solve
-    await minute(r, 1)
+    if by_hand:
+        r.now += timedelta(minutes=1); r.touch()
+        await r.ents["switch.optimizer_switch"].async_turn_on()
+        await r.drain(); await r.settle()
+    else:
+        await minute(r, 1)
     return got
 
 
 def gap():
-    """Between the end and the first plan: what the tick and the arbiter write while the plan is being made."""
-    for length in (20, 45, 80, 120):
-        print(f"pause of {length} min: {asyncio.run(_gap(length))}", flush=True)
+    """Between the end and the first plan: what the tick and a pass write while the plan is being made; beside it, Off left by hand."""
+    for length in (45, 120):
+        for who in ("tick", "pass"):
+            for by_hand in (False, True):
+                print(f"{'Off left by hand' if by_hand else 'pause ended     '} after {length} min, a {who} in the first solve: {asyncio.run(_gap(length, who, by_hand))}", flush=True)
+
+
+async def _inflight(mode):
+    """The pause's end falls inside the solve of a regular cycle that began before it."""
+    r = await booted(mode)
+    await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(minutes=30))
+    await r.drain(); await r.settle()
+    await minute(r, 29)
+    writes(r)
+    seen, real = [], r.c.async_run_optimization
+
+    async def solve(*a, **k):
+        if not seen:
+            r.now += timedelta(seconds=90); r.touch()
+            for row in [x for x in DUE if x[0] <= r.now]:
+                DUE.remove(row)
+                row[1](r.now)
+            await asyncio.sleep(0)
+            seen.append(r.c.mode)
+        return await real(*a, **k)
+    r.c.async_run_optimization = solve
+    await r.c.async_refresh()
+    during = writes(r)
+    for _ in range(3):  # the clock stands: whatever follows, follows at once
+        await r.drain(); await r.settle()
+        for row in [x for x in DUE if x[0] <= r.now]:
+            DUE.remove(row)
+            row[1](r.now)
+    return f"in the solve {seen}, written by that cycle {during}, after it mode {r.c.mode}, shown {r.c.data['mode']}, {r.errors[:1]}"
+
+
+def inflight():
+    """The end falls inside a running cycle: is it lost until the next regular one?"""
+    for mode in ("auto", "economy"):
+        print(f"{mode:8}: {asyncio.run(_inflight(mode))}", flush=True)
+
+
+async def _early(waits):
+    """Home Assistant starts in a pause; a person chooses Comfort before the stored pause has been read."""
+    r = await booted("economy")
+    await r.ents["switch.pause"].async_turn_on(); await r.drain(); await r.settle()
+    real, gate = boost.restore, asyncio.Event()
+
+    async def late(coord):
+        await gate.wait()
+        await real(coord)
+    boost.restore = late
+    wait = boost.session_restored
+    try:
+        r.now += timedelta(minutes=5); r.touch()
+        task = asyncio.ensure_future(r.restart(minutes=5))
+        for _ in range(200):
+            await asyncio.sleep(0)
+            if r.entry.runtime_data is not None and getattr(r.entry.runtime_data, "_accuracy_store", None) is not None and boost._RESTORES.get(r.c) is not None:
+                break
+        chosen = asyncio.ensure_future(r.c.async_set_mode("comfort", refresh=False))
+        for _ in range(200):
+            await asyncio.sleep(0)
+        early = chosen.done()
+        gate.set()
+        await chosen
+        await asyncio.wait_for(task, 60)
+        await r.cycle(30)
+        return f"the choice went ahead before the read: {early}; half an hour later mode {r.c.mode}, chosen {r.c._mode}"
+    finally:
+        boost.restore, boost.session_restored = real, wait
+
+
+def early():
+    """A mode chosen at the start, before the stored pause is in the book."""
+    print(asyncio.run(_early(True)), flush=True)
 
 
 async def _crash(shape, at):
@@ -272,7 +363,7 @@ async def _crash(shape, at):
         off_restore.async_mode_change = dead
     try:
         if shape == "chosen":
-            await c.async_pause(pause.until(end))
+            await c.async_set_mode(None, refresh=False, after=pause.until(end))
         else:  # the refused shape: Off stored as the mode, the mode before kept beside the wish in the other store
             await c.async_set_mode("off", refresh=False)
     except Stop:
@@ -334,7 +425,6 @@ async def _cold(name, room, cfg, drop, t_out, lower=None, press_at="21.6"):
 
 def cold():
     """What ends a pause early: half an hour into it, by house and by what the thermometers read."""
-    two = {"two_zone_enabled": True, "lower_floor_temp_entity": "sensor.lower"}
     rows = [
         ("room over the line, -3 out", "17.9", {}, (), -3.0),
         ("room at the line", "17.8", {}, (), -3.0),
@@ -342,9 +432,9 @@ def cold():
         ("room over the line, -25 out, frost hold on", "17.9", {"frost_hold": True}, (), -25.0),
         ("no room sensor, -25 out", "10.0", {}, ("indoor_temp_entity",), -25.0),
         ("room sensor falls silent, -25 out", None, {}, (), -25.0),
-        ("lower floor at the line, its own sensor", "21.0", two, (), -3.0, "17.8"),
-        ("lower floor over the line", "21.0", two, (), -3.0, "17.9"),
-        ("lower floor without a sensor, -25 out", "21.0", {"two_zone_enabled": True}, (), -25.0),
+        ("lower floor at the line, its own sensor", "21.0", LOWER, (), -3.0, "17.8"),
+        ("lower floor over the line", "21.0", LOWER, (), -3.0, "17.9"),
+        ("lower floor without a sensor, -25 out", "21.0", TWO, (), -25.0),
         ("pressed with the room at the line", "17.8", {}, (), -3.0, None, "17.8"),
     ]
     for row in rows:

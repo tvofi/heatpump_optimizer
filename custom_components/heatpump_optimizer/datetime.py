@@ -69,5 +69,5 @@ class PauseUntilDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
         return None if wish is None else wish.until
 
     async def async_set_value(self, value: datetime) -> None:
-        await self.coordinator.async_pause(pause.until(value))
+        await self.coordinator.async_set_mode(None, refresh=False, after=pause.until(value))
         publish_then_refresh(self)

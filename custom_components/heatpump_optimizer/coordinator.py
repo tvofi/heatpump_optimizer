@@ -3905,7 +3905,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_read_inputs(self) -> None:
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
-        await pause.async_settle(self, self._mode_moved)  # before the prices, whose outage raises
+        await pause.async_settle(self)  # before the prices, whose outage raises
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
         recovered = await self._fetch_tibber_prices()
         issues.log_price_recovered(recovered, self.last_update_success)
@@ -4158,10 +4158,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
 
-    async def _mode_moved(self, was: str) -> None:
+    async def mode_moved(self, was: str) -> None:
         """``mode`` is no longer ``was``, by a choice or by a pause: what the change owes, in one place."""
-        now_in = self.mode
-        boost.note_mode_change(self, was, now_in)  # #1935: the mode's settling tail
+        boost.note_mode_change(self, was, now_in := self.mode)  # #1935: the mode's settling tail
         await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, now_in)
         if now_in not in SOLVING_MODES:
             # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
@@ -4169,28 +4168,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._accuracy.void_pending()
             self._dhw_accuracy.void_pending()
 
-    async def async_pause(self, wish: wishes.Wish | None) -> None:
-        """Off until ``wish`` ends, or back now: the chosen mode stays as it is, an Off chosen becomes Auto (``pause``)."""
+    async def async_set_mode(self, mode: str | None, *, refresh: bool = True, after: wishes.Wish | None = None) -> None:
+        """Choose the operation mode (None: as chosen), once the startup loads have landed (R6); Off until a pause ``after`` which it runs ends."""
         await boost.session_restored(self)
         await self._accuracy_store.async_wait_for_read()
-        was = self.mode
-        pause.put(self, wish, dt_util.now())
-        await boost.persist(self)  # the record first: a stop during the hand-back goes on with it
-        await self._mode_moved(was)
-        if wish is not None and self._mode == MODE_OFF:
-            self._mode = MODE_AUTO
-            await self._async_save_accuracy()
-
-    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
-        """Set the operation mode, once a startup load has landed (R6)."""
-        await self._accuracy_store.async_wait_for_read()
-        was, paused, self._mode = self.mode, pause.wish_of(self), mode  # before the await: a choice made while Off restores is the newer one (#4751)
-        pause.put(self, None, dt_util.now())  # any mode chosen ends a pause
-        await self._mode_moved(was)
-        _LOGGER.info("Operation mode set to: %s", mode)
+        was, saved = self.mode, pause.put(self, after, dt_util.now())
+        self._mode = mode or pause.comes_back(self._mode, after)  # before the await: a choice made while Off restores is the newer one (#4751)
+        await saved  # the record first: a stop during the hand-back goes on with it
+        await self.mode_moved(was)
+        _LOGGER.info("Operation mode set to: %s", self._mode)
         await self._async_save_accuracy()
-        if paused is not None:
-            await boost.persist(self)
         if refresh:
             await self.async_request_refresh()
 

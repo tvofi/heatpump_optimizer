@@ -173,12 +173,12 @@ class PauseSwitch(_KeyedSwitch):
         if self.is_on:
             self.async_write_ha_state()
             return
-        await self.coordinator.async_pause(pause.for_length(dt_util.now()))
+        await self.coordinator.async_set_mode(None, refresh=False, after=pause.for_length(dt_util.now()))
         publish_then_refresh(self)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         if self.is_on:
-            await self.coordinator.async_pause(None)
+            await self.coordinator.async_set_mode(None, refresh=False)
         publish_then_refresh(self)
 
 
