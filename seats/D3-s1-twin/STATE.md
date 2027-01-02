@@ -148,25 +148,44 @@ under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
   work/unproven is lifted only after its 30-site check agrees.
 - proofjob.sh's "end rc" is the status of its last cleanup command, not of the job; the verdict rests on b3show.py.
 
-## Numbers at Sat 04:15 UTC
+## Proof concluded on hpo-burst3: ALL AGREE, 04:21:58Z on 2 January
+
+- 15 of 15 pairs equal (13 killed with the same check text, 2 survived, one of them "unreached" forked); the two forked
+  null runs survived. Wall seconds summed: plain 46,652, forked 16,174.
+- 04:22Z: hpo-burst3 workers 12, forking. 04:22:53Z: hpo-burst2 work/unproven lifted by bin2/enable.py, 1,482 forked sites
+  first of 1,723 listed; workers 14.
+- hpo-burst: 30-site check running; scratchpad burstwatch.sh (copy here) runs bin2/chk30.py every 5 minutes and, on AGREE
+  with 4 green null runs, starts bin2/enable.py there. By hand: ssh hpo-burst 'python3 '.
+
+## Proof concluded on hpo-burst3: ALL AGREE, 04:21:58Z on 2 January
+
+- 15 of 15 pairs equal (13 killed, 2 survived, one of those "unreached" when forked); the two forked null runs survived.
+  Wall seconds summed: plain 46,652, forked 16,174.
+- 04:22Z: hpo-burst3 workers 12, forking. 04:22:53Z: hpo-burst2 work/unproven lifted by bin2/enable.py, 1,482 forked sites
+  first of 1,723 listed; workers 14.
+- hpo-burst: 30-site check running; burstwatch.sh (here) runs bin2/chk30.py every 5 minutes and, on AGREE with 4 green null
+  runs, starts bin2/enable.py there. By hand: ssh hpo-burst 'python3 '.
+
+## Numbers at Sat 04:32 UTC
 ```
 --- first machine
-tier 0 {'sites': 481, 'done': 160, 'let live': 2, 'left': 321}
+tier 0 {'sites': 481, 'done': 172, 'let live': 2, 'left': 309}
 tier 1 {'sites': 534, 'done': 253, 'let live': 9, 'left': 281}
 tier 2 {'sites': 734, 'left': 298, 'let live': 24, 'done': 436}
 tier 3 {'sites': 507, 'done': 319, 'let live': 2, 'left': 188}
 tier 4 {'sites': 221, 'done': 156, 'let live': 1, 'left': 65}
 tier 5 {'sites': 34, 'done': 3, 'let live': 0, 'left': 31}
-this machine's part: 1327 of 2511 done | let live 38 | killed by another script 10 | candidates 0
-night run: sites 1155 CPU s 76163 per site 66 | cores in use, last 2 h: 7.7 | sites an hour at that: 421
-night rows {'survived': 503, 'killed': 1129, 'error': 1, 'timeout': 1}
-workers 7 tracebacks 0 rows 5483 nulls 87 red 0
- 04:15:01 up  5:01,  2 users,  load average: 26.14, 28.53, 29.17
-Mem:           23464       14037        3168           0        6649        9426
-02 03:23:04 worker 5 started 1837182
-02 03:23:04 worker 6 ended rc -15
-02 03:23:04 worker 6 started 1837207
-{"t": 1798863226, "cpu": 76163, "rows": 5483, "load": 28.21240234375, "workers": 7}
+this machine's part: 1339 of 2511 done | let live 38 | killed by another script 10 | candidates 0
+night run: sites 1167 CPU s 86955 per site 75 | cores in use, last 2 h: 8.5 | sites an hour at that: 410
+night rows {'survived': 514, 'killed': 1141, 'error': 1, 'timeout': 1}
+workers 12 tracebacks 0 rows 5506 nulls 87 red 0
+ 04:32:26 up  5:19,  2 users,  load average: 61.05, 50.46, 39.39
+Mem:           23464       19513         965           0        3428        3951
+02 04:22:09 worker 9 started 2054689
+02 04:22:09 worker 10 started 2054714
+02 04:22:10 worker 11 started 2054743
+{"t": 1798864131, "cpu": 86955, "rows": 5504, "load": 49.25830078125, "workers": 12}
+ALL AGREE: forked runs since 04:21:58
 --- second machine
 tier 0 {'sites': 196, 'left': 195, 'let live': 0, 'owed plain': 1}
 tier 1 {'sites': 187, 'left': 187, 'let live': 0}
@@ -176,41 +195,41 @@ tier 4 {'sites': 111, 'left': 111, 'let live': 0}
 this machine's part: 0 of 887 done | let live 0 | killed by another script 0 | candidates 0
 night rows {}
 workers 0 tracebacks 0 rows 3826 nulls 49 red 0
- 04:15:03 up 4 days,  1:20,  8 users,  load average: 25.88, 21.73, 20.25
-Mem:           36864        8907       27102        5878        6731       27956
+ 04:32:28 up 4 days,  1:37,  8 users,  load average: 15.63, 17.58, 18.83
+Mem:           36864        9182       26825        5878        6734       27681
 tmpfs            32G  3.7G   28G  12%shm
 --- burst2 machine
-tier 0 {'sites': 399, 'left': 398, 'let live': 0, 'owed plain': 1}
-tier 1 {'sites': 350, 'left': 350, 'let live': 0}
-tier 2 {'sites': 367, 'left': 366, 'let live': 0, 'owed plain': 1}
-tier 3 {'sites': 319, 'left': 233, 'let live': 0, 'done': 86}
-tier 4 {'sites': 250, 'done': 152, 'let live': 1, 'left': 98}
+tier 0 {'sites': 398, 'left': 392, 'let live': 0, 'done': 6}
+tier 1 {'sites': 350, 'left': 348, 'let live': 0, 'done': 2}
+tier 2 {'sites': 366, 'left': 366, 'let live': 0}
+tier 3 {'sites': 233, 'left': 233, 'let live': 0}
+tier 4 {'sites': 97, 'left': 97, 'let live': 0}
 tier 5 {'sites': 38, 'left': 38, 'let live': 0}
-this machine's part: 238 of 1723 done | let live 1 | killed by another script 0 | candidates 0
-night run: sites 238 CPU s 128282 per site 539 | cores in use, last 2 h: 15.9 | sites an hour at that: 106
-night rows {'survived': 240, 'killed': 1156, 'error': 1, 'timeout': 1}
-workers 6 tracebacks 0 rows 5247 nulls 24 red 0
- 04:15:04 up  5:04,  2 users,  load average: 59.67, 51.99, 45.99
-Mem:           31339       22051        1006         656        9753        9288
-02 03:22:58 worker 4 started 1427463
-02 03:22:58 worker 5 ended rc -15
-02 03:23:00 worker 5 started 1427512
-{"t": 1798863302, "cpu": 128282, "rows": 5247, "load": 59.67431640625, "workers": 6}
+this machine's part: 8 of 1482 done | let live 0 | killed by another script 0 | candidates 0
+night run: sites 246 CPU s 142662 per site 580 | cores in use, last 2 h: 15.9 | sites an hour at that: 99
+night rows {'survived': 240, 'killed': 1164, 'error': 1, 'timeout': 1}
+workers 14 tracebacks 0 rows 5255 nulls 24 red 0
+ 04:32:29 up  5:21,  2 users,  load average: 65.85, 62.15, 55.43
+Mem:           31339       26904         525        4097        8460        4434
+02 04:23:06 worker 11 started 2020058
+02 04:23:07 worker 12 started 2020272
+02 04:23:08 worker 13 started 2020962
+{"t": 1798864209, "cpu": 142662, "rows": 5250, "load": 63.3564453125, "workers": 14}
 --- burst machine
 tier 0 {'sites': 558, 'left': 558, 'let live': 0}
 tier 1 {'sites': 490, 'left': 489, 'let live': 0, 'owed plain': 1}
 tier 2 {'sites': 513, 'left': 512, 'let live': 0, 'owed plain': 1}
-tier 3 {'sites': 445, 'left': 430, 'let live': 0, 'done': 15}
+tier 3 {'sites': 445, 'left': 427, 'let live': 0, 'done': 18}
 tier 4 {'sites': 349, 'left': 348, 'let live': 0, 'owed plain': 1}
 tier 5 {'sites': 53, 'left': 53, 'let live': 0}
-this machine's part: 15 of 2408 done | let live 0 | killed by another script 0 | candidates 0
-night run: sites 14 CPU s 104095 per site 7435 | cores in use, last 2 h: 14.0 | sites an hour at that: 7
-night rows {'survived': 229, 'killed': 933, 'void': 18, 'error': 1, 'timeout': 1}
-workers 8 tracebacks 0 rows 5057 nulls 6 red 0
- 04:15:06 up 16:00,  2 users,  load average: 68.71, 69.03, 69.09
-Mem:           62792       29127        4171        6645       36840       33664
+this machine's part: 18 of 2408 done | let live 0 | killed by another script 0 | candidates 0
+night run: sites 18 CPU s 120734 per site 6707 | cores in use, last 2 h: 14.0 | sites an hour at that: 8
+night rows {'survived': 229, 'killed': 937, 'void': 17, 'error': 1, 'timeout': 1}
+workers 8 tracebacks 0 rows 5062 nulls 6 red 0
+ 04:32:30 up 16:17,  2 users,  load average: 81.12, 74.32, 70.32
+Mem:           62792       37032         736        3513       29238       25759
 02 03:23:49 worker 6 started 1607648
 02 03:23:49 worker 7 ended rc -15
 02 03:23:51 worker 7 started 1608198
-{"t": 1798863099, "cpu": 104095, "rows": 5057, "load": 71.6083984375, "workers": 8}
+{"t": 1798864300, "cpu": 120734, "rows": 5062, "load": 80.90478515625, "workers": 8}
 ```
