@@ -21,12 +21,14 @@ Blocking
 12. "The house sensor does not answer" in a house without one.
 13. A dead room or zone thermometer is told nowhere, and the other rooms are renumbered.
 14. A tank at 30 °C: "about 16.7 min of shower".
-15. Sentences with holes, among them the first row of a house that only plans.
-Notes: 16 to 20 in FOUND.tsv.
+15. Sentences with holes: the first row of a house that only plans, and every "Not in 3 of 5 steps" without a start hysteresis.
+Notes: 16 to 21 in FOUND.tsv.
 
 What held
 - Keys and placeholders are the same in six languages; the menu entry is there in all six.
 - A member's page holds no entity id, room name or fault text; an administrator's names the sensor.
-- A house where all is well, plain or with every sensor: no row says Look here.
+- A house where all is well, seen with a switch and a tank only and with every sensor set up: no row says Look here.
 - The known-weakness text says what the release notes of version 12 say, and only for two zones on one store.
-- Off mode; two zones with a dead lower sensor; pump offline; a dead pump switch; peak tariff without a counted peak; fuse; frost at -12 °C; before the first plan; entry not running.
+- Off mode; two zones with a dead lower sensor; pump offline; a dead pump switch; peak tariff without a counted peak; fuse; frost at -12 °C; entry not running.
+
+Left: steps 2 to 4 (15 rows, the report, the card tab) do not exist yet and are unread; whole suites, mutation table, plan-identity null control and closures were not run here; none of the 21 points is settled, the head has not moved.

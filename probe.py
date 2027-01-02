@@ -199,6 +199,23 @@ def obeyed():
     show("no power sensor: 2 steps seen by the tank, 94 not seen (ledger written by this probe)", c, ("obeyed",))
 
 
+def missed_start():
+    """Hot water and pump control, no start hysteresis set up; the pump takes each mode and the tank does not warm."""
+    conf = {**CTRL, **SEPARATE, C.CONF_DHW_SETPOINT_ENTITY: "number.dhw", C.CONF_POWER_ENTITY: "sensor.pw", C.CONF_HEAT_PUMP_MODE_ENTITY: "select.pump_mode"}
+    c = make(conf, {**CTRL_STATES, **TANK_STATE, "number.dhw": (50.0, T), "sensor.pw": (1.5, "kW"), "select.pump_mode": ("Heating + DHW", None)},
+             cycles=6, ticks=True, holds=True, start=golden.START.replace(tzinfo=golden.SCENARIO_ZONE))
+    print("   ledger:", help_page.pump_arbiter.diagnostics_view(c)["ledger"]["counts"])
+    show("hot water, no start hysteresis set up", c, ("obeyed",), symptom="d", langs=("en", "sv"))
+
+
+def restart():
+    """After a restart: the first light refresh has run, no plan has been made and no command sent."""
+    async def light(coord): coord._skip_solve_once = True
+    c = make({**SW, **SEPARATE}, {**SWS, **TANK_STATE}, cycles=1, before=light)
+    print("   plan:", c.data.get("optimization_status"), "commands sent:", len(c.hass.services.calls))
+    show("just restarted", c, ("run_pump", "plan"))
+
+
 def sensors():
     c = make({**SW, **SEPARATE}, {**SWS, **TANK_STATE, "sensor.indoor": ("unavailable", None)})
     show("the indoor sensor has not answered since the start", c, ("sensors",), langs=("en", "sv"))
@@ -339,7 +356,7 @@ def more_names():
 
 
 CASES = (away, economy, holiday, comfort, rooms, asked, quiet, obeyed, sensors, plans_only, options, morning, names,
-         weekend, unknown_cause, dead_setting, own_start, lukewarm, second_source, zone_sensor, clock_change, more_names)
+         missed_start, restart, weekend, unknown_cause, dead_setting, own_start, lukewarm, second_source, zone_sensor, clock_change, more_names)
 if __name__ in ("__main__",):
     for case in CASES:
         if CASES_ASKED and case.__name__ not in CASES_ASKED: continue
