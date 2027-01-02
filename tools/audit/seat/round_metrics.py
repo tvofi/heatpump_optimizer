@@ -2,7 +2,7 @@
 """round_metrics.py -- decision 0018's flow reads per round and per week, and the scorecard's input producer.
 
     python3 -I round_metrics.py report --dir D --repo R (--round N | --since ISO [--until ISO]) [--weeks]
-    python3 -I round_metrics.py produce --dir D --repo R --gh-repo OWNER/NAME [--roster-ref REF]
+    python3 -I round_metrics.py produce --dir D --repo R --gh-repo OWNER/NAME [--round N] [--roster-ref REF]
     python3 -I round_metrics.py --self-test [--no-mutants] [--tests DIR]
 
 WHY (owner ruling 2026-11-13, cards P3 and P8; the round-10 process convergence
@@ -678,7 +678,17 @@ def write(path: Path, text: str) -> None:
     tmp.replace(path)
 
 
-def produce(d: Path, repo: Path, gh_repo: str, roster_ref: str | None, paginate=None) -> list[str]:
+def round_closed_at_tip(repo: Path, closed_n: int) -> bool:
+    """True when origin/main sits at tag v<closed_n>.0.0 (just stamped, no commit past it)."""
+    tip = subprocess.run(["git", "rev-parse", "-q", "--verify", "origin/main^{commit}"],
+                         cwd=repo, capture_output=True, text=True).stdout.strip()
+    tag = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/v{closed_n}.0.0^{{commit}}"],
+                         cwd=repo, capture_output=True, text=True).stdout.strip()
+    return bool(tip and tag and tip == tag)
+
+
+def produce(d: Path, repo: Path, gh_repo: str, roster_ref: str | None, paginate=None,
+            round_n: int | None = None) -> list[str]:
     """Refresh every input under D; returns the notes it prints (jobs left for the next pass)."""
     sys.path.insert(0, str(HERE))
     sys.path.insert(0, str(HERE.parent.parent / "ci"))
@@ -687,10 +697,22 @@ def produce(d: Path, repo: Path, gh_repo: str, roster_ref: str | None, paginate=
     if paginate is None:
         import ghapi
         paginate = ghapi.paginate
-    n = open_round(repo)
-    since = tag_time(repo, n - 1) if n else None
-    if since is None:
-        raise SystemExit("round_metrics: no v*.0.0 tag, so no open round to read from")
+    if round_n is not None:
+        w = round_window(repo, round_n, time.time())
+        if w is None:
+            raise SystemExit(f"round_metrics: round {round_n} unread (no tag v{round_n - 1}.0.0)")
+        since, end, state = w
+        n = round_n
+        until = end if state == "closed" else None
+    else:
+        n = open_round(repo)
+        since = tag_time(repo, n - 1) if n else None
+        if since is None:
+            raise SystemExit("round_metrics: no v*.0.0 tag, so no open round to read from")
+        if round_closed_at_tip(repo, n - 1):
+            raise SystemExit(f"round_metrics: origin/main is at stamp tag v{n - 1}.0.0; "
+                             f"pass --round {n - 1} to fetch the closed round")
+        until = None
     ref = roster_lib.reader_ref(str(repo), roster_ref)
     pairs = round_groups(repo, ref)
     groups = [g for _, g in pairs]
@@ -707,8 +729,8 @@ def produce(d: Path, repo: Path, gh_repo: str, roster_ref: str | None, paginate=
     write(d / "roster.json", json.dumps(roster_lib.show_roster(str(repo), ref)))
     bus, _ = review_strength.load(repo, "origin")
     write(d / "verdicts.json", json.dumps({"verdicts": [dict(pr=v["pr"], head=v["head"], kind=v["kind"], cls=v["cls"],
-                                                              t=v["t"].isoformat()) for v in bus]}))
-    return fetch_runs(d, gh_repo, since, paginate)
+                                                             t=v["t"].isoformat()) for v in bus]}))
+    return fetch_runs(d, gh_repo, since, paginate, until=until)
 
 
 def _ghapi():
@@ -723,15 +745,16 @@ def _iso_s(t: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
 
 
-def _list_runs(gh_repo: str, since: float, paginate) -> tuple[list[dict], list[str]]:
-    """Every completed CI run created at or after `since`, splitting `created` ranges if a query hits RUN_LIST_CAP."""
+def _list_runs(gh_repo: str, since: float, paginate, until: float | None = None) -> tuple[list[dict], list[str]]:
+    """Every completed CI run created in [since, until] (or >= since when open), splitting ranges if capped."""
     path = f"repos/{gh_repo}/actions/workflows/ci.yml/runs"
-    first = paginate(path, {"created": f">={_iso_s(since)}", "status": "completed"})
+    created = f"{_iso_s(since)}..{_iso_s(until)}" if until is not None else f">={_iso_s(since)}"
+    first = paginate(path, {"created": created, "status": "completed"})
     if len(first) < RUN_LIST_CAP:
         return first, []
     by_id = {r["id"]: r for r in first}
     lo = math.floor(since)
-    hi = max(math.ceil(epoch(r["created_at"])) for r in first)
+    hi = math.ceil(until) if until is not None else max(math.ceil(epoch(r["created_at"])) for r in first)
     if lo >= hi:
         return first, [f"round_metrics: run listing hit {RUN_LIST_CAP} runs in {_iso_s(lo)}; listing may be capped"]
     mid0 = (lo + hi) // 2
@@ -791,9 +814,9 @@ def _fetch_jobs(d: Path, gh_repo: str, ci: list[dict], main: list[dict], paginat
     return notes
 
 
-def fetch_runs(d: Path, gh_repo: str, since: float, paginate) -> list[str]:
+def fetch_runs(d: Path, gh_repo: str, since: float, paginate, until: float | None = None) -> list[str]:
     """runs.json, ci_runs.json and every job listing not yet cached at a run's latest attempt."""
-    listed, notes = _list_runs(gh_repo, since, paginate)
+    listed, notes = _list_runs(gh_repo, since, paginate, until=until)
     narrow = [{"id": r["id"], "t": r["created_at"], "c": r["conclusion"], "attempt": r["run_attempt"]} for r in listed]
     # ci_runs.json alone is widened (loop_ledger.py --runs reads the five fields); runs.json keeps scorecard.py's row
     ci = [{**x, "head_sha": r.get("head_sha"), "event": r.get("event"), "head_branch": r.get("head_branch"),
@@ -823,7 +846,7 @@ def main(argv: list[str]) -> int:
     if a.cmd == "produce":
         if not a.gh_repo:
             ap.error("produce needs --gh-repo")
-        notes = produce(a.dir, a.repo, a.gh_repo, a.roster_ref)
+        notes = produce(a.dir, a.repo, a.gh_repo, a.roster_ref, round_n=a.round)
         if notes:
             print("\n".join(notes), file=sys.stderr)
             return 1

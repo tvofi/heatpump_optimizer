@@ -38,12 +38,19 @@
     `scorecard.py report`; `GH_TOKEN` passed):
 
         python3 -I tools/audit/seat/round_metrics.py produce --dir <state>/scorecard \
-          --repo <checkout> --gh-repo <owner/name>
+          --repo <checkout> --gh-repo <owner/name> [--round <N>]
 
-    Each `ci_runs.json` row keeps, beside `id`, `t`, `c` and `attempt`, the
-    run's `head_sha`, `event`, `head_branch` and `pr` (the first pull request
-    the run lists, else null): `loop_ledger.py --runs` derives a cause per red
-    run from them. `runs.json` keeps the four keys `scorecard.py` reads.
+    `--round N` fetches from `v(N-1).0.0` to `vN.0.0` (so a closed round stays
+    re-runnable after the stamp). With no `--round` when `origin/main` sits at
+    the newest `v*.0.0` stamp tag, `produce` refuses rather than write empty
+    run files. Cached `jobs/jobs_<id>.json` listings at each run's latest
+    attempt are kept across passes, so re-running after a rate limit or
+    transient failure resumes until every run in the window has a listing and
+    `runner_s` prints. Each `ci_runs.json` row keeps, beside `id`, `t`, `c` and
+    `attempt`, the run's `head_sha`, `event`, `head_branch` and `pr` (the first
+    pull request the run lists, else null): `loop_ledger.py --runs` derives a
+    cause per red run from them. `runs.json` keeps the four keys `scorecard.py`
+    reads.
 
   `--self-test`: an empty input prints every read unread; a planted case per
   read in a throwaway repository and planted state dirs; one mutant per

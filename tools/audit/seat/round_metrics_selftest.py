@@ -255,7 +255,10 @@ def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
     for p in (tests.parent / "tools/audit/seat", tests.parent / "tools/ci"):
         sys.path.insert(0, str(p))
     d = td / "produced"
-    notes = m.produce(d, repo, "o/r", "main", lambda path, params: [])
+    try:
+        notes = m.produce(d, repo, "o/r", "main", lambda path, params: [])
+    except (Exception, SystemExit):
+        notes = None
     r["producer: groups.json carries each roster group's kind, resume.stage and round"] = chk(
         lambda: notes == [] and json.loads((d / "groups.json").read_text()) == {
             "G-A": {"kind": None, "stage": None, "round": 1}, "G-B": {"kind": None, "stage": None, "round": 1},
@@ -291,6 +294,85 @@ def producer_cases(m, tests: Path, repo: Path, td: Path, r: dict) -> None:
         lambda: [ln.split()[:2] for ln in report(None, "--weeks", read=("coverage ", "== "))][:3] ==
         [["==", "window"], ["coverage", "unread"], ["==", "week"]]
         and len(report(None, "--weeks", read="coverage ")) == 1)
+    # Closed-round produce --round 1 (v0.0.0..v1.0.0): bounded query, resume past RateLimited, and post-stamp refusal.
+    import ghapi
+    queries, job_calls = [], []
+    closed_runs = [
+        {"id": 101, "created_at": at(m, 0.2), "conclusion": "success", "run_attempt": 1,
+         "event": "push", "head_branch": "main", "head_sha": "a" * 40, "pull_requests": [], "display_title": "CI"},
+        {"id": 102, "created_at": at(m, 0.5), "conclusion": "success", "run_attempt": 1,
+         "event": "pull_request", "head_branch": "b", "head_sha": "b" * 40, "pull_requests": [{"number": 1}], "display_title": "CI"},
+    ]
+    hit_rl = {"done": False}
+
+    def fake_closed(path, params):
+        if path.endswith("/runs"):
+            queries.append(params["created"])
+            return closed_runs
+        rid = int(path.split("/runs/")[1].split("/")[0])
+        job_calls.append(rid)
+        if rid == 102 and not hit_rl["done"]:
+            hit_rl["done"] = True
+            raise ghapi.RateLimited(path, 1800000555)
+        return [{"name": "gate", "conclusion": "success", "run_attempt": 1,
+                 "started_at": at(m, 0.2), "completed_at": at(m, 0.3)}]
+
+    d_cl = td / "closed1"
+    try:
+        notes_p1 = m.produce(d_cl, repo, "o/r", "main", fake_closed, round_n=1)
+        rs1 = m.runner_line(d_cl, [{"ct": T0 + H, "class": "production"}], T0, T0 + 2 * H)
+        job_calls_p1 = list(job_calls)
+        job_calls.clear()
+        notes_p2 = m.produce(d_cl, repo, "o/r", "main", fake_closed, round_n=1)
+        rs2 = m.runner_line(d_cl, [{"ct": T0 + H, "class": "production"}], T0, T0 + 2 * H)
+        closed_ok = (queries == [f"{m._iso_s(T0)}..{m._iso_s(T0 + 2 * H)}"] * 2
+                     and len(notes_p1) == 1 and "1 job listing(s) left" in notes_p1[0]
+                     and rs1.startswith("runner_s unread")
+                     and notes_p2 == [] and job_calls_p1 == [101, 102] and job_calls == [102]
+                     and rs2.startswith("runner_s 720 per merge"))
+    except (Exception, SystemExit):
+        closed_ok = False
+    r["producer --round: closed round queries tag N-1..tag N and resumes past RateLimited to read runner_s"] = closed_ok
+    open_queries = []
+    try:
+        m.produce(td / "open_null", repo, "o/r", "main",
+                  lambda path, params: open_queries.append(params["created"]) or [])
+        open_ok = open_queries == [f">={m._iso_s(T0 + 2 * H)}"]
+    except (Exception, SystemExit):
+        open_ok = False
+    r["producer null: before a stamp, no --round queries >= newest tag"] = open_ok
+    orig_om = m.git(repo, "rev-parse", "origin/main").strip()
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "refs/tags/v1.0.0^{commit}"],
+                   cwd=repo, check=True)
+    refused_msg = ""
+    d_ref = td / "refused_stamp"
+    try:
+        m.produce(d_ref, repo, "o/r", "main", lambda path, params: [])
+    except SystemExit as exc:
+        refused_msg = str(exc)
+    except Exception:
+        refused_msg = ""
+    finally:
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", orig_om], cwd=repo, check=True)
+    r["producer: no --round at stamp tag refuses rather than writing empty run files"] = (
+        "pass --round 1" in refused_msg and not (d_ref / "ci_runs.json").exists()
+        and not (d_ref / "runs.json").exists())
+    miss_msg = ""
+    try:
+        m.produce(td / "miss", repo, "o/r", "main", lambda path, params: [], round_n=5)
+    except SystemExit as exc:
+        miss_msg = str(exc)
+    except Exception:
+        miss_msg = ""
+    r["producer --round: missing opening tag refuses"] = "round 5 unread" in miss_msg
+    old_prod = m.produce
+    seen_rn = []
+    try:
+        m.produce = lambda d_, repo_, gh_, ros_, round_n=None: seen_rn.append(round_n) or []
+        rc_rn = m.main(["produce", "--dir", str(d_cl), "--repo", str(repo), "--gh-repo", "o/r", "--round", "1"])
+        r["producer cli: passes --round to produce"] = chk(lambda: rc_rn == 0 and seen_rn == [1])
+    finally:
+        m.produce = old_prod
 
 
 def coverage_cases(m, tests: Path, r: dict) -> None:
@@ -793,10 +875,10 @@ def resume_cases(m, tests: Path, r: dict) -> None:
         old_prod = m.produce
         try:
             err_buf = io.StringIO()
-            m.produce = lambda *a: ["round_metrics: 1 job listing(s) failed (9); ledger stays partial"]
+            m.produce = lambda *a, **kw: ["round_metrics: 1 job listing(s) failed (9); ledger stays partial"]
             with contextlib.redirect_stderr(err_buf):
                 rc_bad = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
-            m.produce = lambda *a: []
+            m.produce = lambda *a, **kw: []
             out_buf = io.StringIO()
             with contextlib.redirect_stdout(out_buf):
                 rc_ok = m.main(["produce", "--dir", str(td_p), "--repo", str(td_p), "--gh-repo", "o/r"])
@@ -833,7 +915,7 @@ MUTANTS = {
     "group by pr": ("found = set(by_pr_multi.get(pr) or ()) if pr is not None else set()", "found = set()", "merges: shared resume.pr"),
     "group trailer": ("for g in GROUP_TRAILER.findall(msg):", "for g in []:", "merges: batch merge links every Group:"),
     "group trailer known": ("        if g in names:\n            found.add(g)", "        found.add(g)", "merges: batch merge links every Group:"),
-    "batch count": ("            if len(gs) > 1:\n", "            if len(gs) > 0:\n", "lead_time: a merge naming no group"),
+    "batch count": ("            if len(gs) > 1:\n                batches += 1", "            if len(gs) > 0:\n                batches += 1", "lead_time: a merge naming no group"),
     "batch groups sum": ("batch_groups += len(gs)", "batch_groups += 1", "lead_time: multi-group batch credits each group"),
     "merge cached class": ("cached.get(sha) or ", "", "merges: a cached class"),
     "producer main filter": ('r["event"] == "push" and r["head_branch"] == "main"', "True", "producer: main push runs"),
@@ -941,6 +1023,18 @@ MUTANTS = {
                              "            except ZeroDivisionError:\n                return [f\"coverage", "coverage carry: a baseline or sweep"),
     "report coverage once": ("(coverage_lines(rnd) if k == 0 else [])", "coverage_lines(rnd)", "report: coverage prints once"),
     "plan cache on a gone ref": ("    if not tip:\n        return out\n", "", "plan history: a round with no state ref"),
+    "produce stamp refusal": ("        if round_closed_at_tip(repo, n - 1):", "        if False:",
+                              "producer: no --round at stamp tag refuses"),
+    "produce stamp tip match": ("return bool(tip and tag and tip == tag)", "return bool(tip and tag and tip != tag)",
+                                "producer: no --round at stamp tag refuses"),
+    "produce round closed until": ('until = end if state == "closed" else None', "until = None",
+                                   "producer --round: closed round queries tag N-1..tag N"),
+    "produce round missing tag": ("        if w is None:\n            raise SystemExit(f\"round_metrics: round {round_n}",
+                                  "        if False:\n            raise SystemExit(f\"round_metrics: round {round_n}",
+                                  "producer --round: missing opening tag refuses"),
+    "produce cli round": ("notes = produce(a.dir, a.repo, a.gh_repo, a.roster_ref, round_n=a.round)",
+                          "notes = produce(a.dir, a.repo, a.gh_repo, a.roster_ref)",
+                          "producer cli: passes --round to produce"),
 }
 
 
