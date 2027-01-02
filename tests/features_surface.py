@@ -16763,6 +16763,10 @@ R.check("readings 3 h apart are one spell, more are not; a room that has gained 
         and _mp_run([(i, 15.0 + 0.05 * i, 20.0) for i in range(12)])[0] == []
         and [_mp_cw.step(_mp_cw.Cold(((_MP_T0, 15.0),)), _MP_T0 + _MP_H, room, 20.0).floors[0][1] for room in (19.5, 19.4)] == [20.0, 15.0],
         f"{_mp_run([(i, 15.0 + 0.05 * i, 20.0) for i in range(12)])[0]}")
+_mp_still = _mp_run(_mp_flat(3, 21.0))[1]
+R.check("a house at its floor writes nothing; the first floor, a cold spell's every cycle and its end are kept",
+        [_mp_cw.worth_keeping(was, _mp_cw.step(was, _MP_T0 + 4 * _MP_H, room, 20.0)) for was, room in (
+            (_mp_still, 21.0), (_mp_cw.Cold(), 21.0), (_mp_still, 15.0), (_mp_run(_mp_flat(3, 15.0))[1], 21.0))] == [False, True, True, True])
 R.check("a stored state that is no state is a fresh start",
         all(_mp_cw.load(raw, _MP_T0) == _mp_cw.Cold() for raw in (None, {}, [], {"floors": [["x", 1]]}, {
             **_mp_cw.dump(_mp_run(_mp_flat(5, 15.0))[1]), "since": "yesterday"}, {
@@ -17119,6 +17123,11 @@ async def _mp_edges():
         counts = [kept["house_cold"].times]
         await h.cycle(1.0, room=15.0)
         out["count"] = [*counts, kept["house_cold"].times]
+        h = await home("mp_soon").start()
+        for _ in range(10):
+            await h.cycle(room=15.0)
+        await h.start()
+        out["soon"] = [await h.cycle(0.5, room=15.0), await h.cycle(0.5, room=15.0), await h.cycle(0.5, room=15.0)]
         h = await home("mp_half").start()
         for _ in range(7):
             await h.cycle(room=15.0)
@@ -17161,7 +17170,7 @@ _mp_edge = _mp_aio.run(_mp_edges())
 R.check("a notice and an event that end inside the run are told again when they come back",
         _mp_edge["back"] == [["input_stale:x", "price_feed_stale"][::-1], [], ["input_stale:x"], ["price_feed_stale"]], f"{_mp_edge['back']}")
 R.check("the store counts the tellings, which set the next wait; a cold spell's clock goes on over a restart",
-        _mp_edge["count"] == [1, 2] and _mp_edge["half"] == [[], [], ["house_cold"]], f"{_mp_edge['count']} {_mp_edge['half']}")
+        _mp_edge["count"] == [1, 2] and _mp_edge["soon"] == [[], ["house_cold"], []] and _mp_edge["half"] == [[], [], ["house_cold"]], f"{_mp_edge['count']} {_mp_edge['half']}")
 R.check("the set-up loads the two kinds of text in the owner's language and arms no timer where Home Assistant runs",
         _mp_edge["loads"][0] == [("sv", "issues", {"heatpump_optimizer"}), ("sv", "exceptions", {"heatpump_optimizer"})]
         and _mp_edge["loads"][1] == [], f"{_mp_edge['loads']}")
@@ -17176,6 +17185,11 @@ _mp_is.clear_issue(_mp_logged, "solve_worker_fallback", "e")
 R.check("a log row is a line with its cause while it lasts, never a repair, and its end is the end of the line",
         _mp_lines[0] == ["solve_worker_fallback:e"] and "(OSError: no fork)" in _mp_lines[1][0] and not _mp_lines[2] and log_rows(_mp_logged, "solve_") == [],
         f"{_mp_lines}")
+_mp_logged.issues = [("heatpump_optimizer", i, {"translation_key": i, "severity": "warning"}) for i in ("solve_worker_fallback", "cop_degradation")]
+_mp_logged.config_entries.entries[:] = [FakeEntry(entry_id="mp_adopt")]
+_mp_is.adopt(_mp_logged)
+R.check("what an earlier version left in Repairs for a log row goes at the set-up; a notice that still is one stays, with its entry",
+        [i[1] for i in _mp_logged.issues] == ["cop_degradation_mp_adopt"], f"{_mp_logged.issues}")
 _mp_sums = {saving: _mp_no._receipt_told({"month": "m", "total_sek": 1.0, "currency": "SEK", "saving_sek": saving, "saving_pct": None,
                                           "saving_includes_wood": False, "saving_below_meter_floor": False})[0][0] for saving in (0.0, 0.4, -0.4)}
 R.check("a month that came out even, or a little better, was no dearer",
