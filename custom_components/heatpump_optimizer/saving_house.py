@@ -95,6 +95,25 @@ def _told(pace: Pace, change: np.ndarray, surprise: np.ndarray, hours: float) ->
     return kept
 
 
+def _unshared(
+    rooms: tuple[str, ...], moved: dict[str, Any], walked: tuple[ThermalState, ...], pace: Pace | None, hours: float,
+) -> tuple[dict[str, Any], Pace | None]:
+    """``moved`` with the rooms' two parts that stay in the real house, and the pace after this interval.
+
+    ``walked``: the real house as foreseen, as it opened and as it closed, then the thermostat's as it opened and closed."""
+    if any(vars(s)[name] is None for s in walked for name in rooms):
+        return moved, pace  # a group's rooms are unread at first
+    modelled, was, shut, other_was, other = (np.hstack([np.asarray(vars(s)[name], dtype=float) for name in rooms]) for s in walked)
+    change, surprise, apart = modelled - was, shut - modelled, other - modelled
+    if pace is None or len(pace[0]) != change.size:
+        pace = [[0.0] * change.size] * 5
+    kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
+    kept -= _quicker(pace) * (other - other_was - change)
+    left = iter((apart - kept).tolist())
+    parted = {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in rooms}
+    return {**moved, **parted}, _told(pace, change, surprise, hours)
+
+
 def step(
     opt: HeatPumpOptimizer, gap: Gap, opening: ThermalState, closing: ThermalState, plan: Mapping[str, Any],
     hours: float, target: Any, *, fire: bool, fuel_kw: float, source: SourceStep | None = None, pace: Pace | None = None,
@@ -116,16 +135,8 @@ def step(
             valve_target=plan.get("valve_target"), source=source)
     real = closing if fire else foreseen
     moved = {name: k for name in STORES if (k := _plus(vars(end)[name], vars(real)[name], -1.0)) is not None}
-    rooms, walked = _rooms(opt), (foreseen, opening, closing, start, end)
-    if not fire and all(vars(s)[name] is not None for s in walked for name in rooms):  # a group's rooms are unread at first
-        modelled, was, shut, other_was, other = (np.hstack([np.asarray(vars(s)[name], dtype=float) for name in rooms]) for s in walked)
-        change, surprise, apart = modelled - was, shut - modelled, other - modelled
-        if pace is None or len(pace[0]) != change.size:
-            pace = [[0.0] * change.size] * 5
-        kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
-        kept -= _quicker(pace) * (other - other_was - change)
-        pace, left = _told(pace, change, surprise, hours), iter((apart - kept).tolist())
-        moved |= {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in rooms}
+    if not fire:
+        moved, pace = _unshared(_rooms(opt), moved, (foreseen, opening, closing, start, end), pace, hours)
     heat = opt._stored_thermal_energy
     gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
     return Step(moved, float(np.mean(kw)), gained, pace)
