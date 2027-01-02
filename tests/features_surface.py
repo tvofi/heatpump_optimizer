@@ -16417,11 +16417,14 @@ def _dyr_told(actions, minutes=15):
 
 _dyr_many = _dyr_told([(15 * m, {"mode": f"m{m}", "space_reason": None, "dhw_reason": ""}) for m in range(120)], 1800)
 _dyr_tie = _dyr_told([(0, {"mode": "a"}), (7.5, {"mode": "b"})])
+_dyr_bare = _dyr_told([(0, {"mode": "a", "space_reason": "x"}), (5, {"mode": "b"})])
 R.check(
     "an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a "
-    "quarter equally leave the first, and an interval's rounding opens no quarter past its end",
+    "quarter equally leave the first, a longer one without a reason takes the shorter one's away, and an interval's "
+    "rounding opens no quarter past its end",
     _dyr_many.ring.codes == [f"m{m}" for m in range(100)] and _dyr_cells(_dyr_tie, "mode", _DYR_T0, 2) == ["a", None]
     and _dyr_cells(_dyr_tie, "why_space", _DYR_T0, 1) == [None] and not _dyr_tie.ring.has(int(_DYR_T0.timestamp()) // 900 + 1)
+    and [_dyr_cells(_dyr_bare, n, _DYR_T0, 1) for n in ("mode", "why_space")] == [["b"], [None]]
     and _dyr.loaded(_dyr.stored(_dyr_many.ring)).codes == _dyr_many.ring.codes,
     f"{len(_dyr_many.ring.codes)} {_dyr_tie.ring.codes} {_dyr_cells(_dyr_tie, 'mode', _DYR_T0, 2)}")
 R.check("the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait",
@@ -16436,6 +16439,13 @@ _dyr_ahead._take_waiting(int(_DYR_T0.timestamp()) // 900 + 2)
 R.check("a fact of the quarter after a settlement's last waits for the next one, and one further ahead came from a clock that ran ahead",
         _dyr_first == [["a", None, None], 1] and _dyr_cells(_dyr_ahead, "mode", _DYR_T0, 3) == ["a", "b", None] and not _dyr_ahead.waiting,
         f"{_dyr_first} {_dyr_cells(_dyr_ahead, 'mode', _DYR_T0, 3)}")
+
+_dyr_edge = _dyr.Ring()
+_dyr_edge.begin(5)
+_dyr_edges = []
+for _dyr_edge.last in (5 + _dyr.QUARTERS - 1, 5 + _dyr.QUARTERS):
+    _dyr_edges.append(_dyr.stored(_dyr_edge)["columns"]["lap"].strip(","))
+R.check("the oldest row a file holds is 1,343 quarters before the newest", _dyr_edges == ["0", ""], f"{_dyr_edges}")
 
 _dyr_over = _dyr.Ring()
 _dyr_over.begin(0)
@@ -16653,13 +16663,14 @@ def _dyr_gap_days(days):
         full = _ss_json.loads(_ss_json.dumps(doc))
         for name, cells in _dyr.record_of(d).ring.cells.items():  # every row in memory, as a file written before this rule
             full["columns"][name] = ",".join("" if v == _dyr.NONE else str(v) for v in cells)
-        return doc, _dyr.stored(_dyr.loaded(doc)), _dyr.stored(_dyr.loaded(full))
+        columns = {name: [int(v) if v else _dyr.NONE for v in text.split(",")] for name, text in doc["columns"].items()}
+        return [(columns, doc["last"]), *((ring.cells, ring.last) for ring in map(_dyr.loaded, (doc, full)))]
 
-    def ages(doc):
-        laps = [(int(v) * _dyr.QUARTERS + place) for place, v in enumerate(doc["columns"]["lap"].split(",")) if v]
-        filled = sum(bool(v) for v in doc["columns"]["space"].split(","))
-        return sum(q <= doc["last"] - _dyr.QUARTERS for q in laps), len(laps), filled
-    return [ages(doc) for doc in _dyr_run(body)]
+    def ages(held):
+        cells, last = held
+        rows = [v * _dyr.QUARTERS + place for place, v in enumerate(cells["lap"]) if v != _dyr.NONE]
+        return sum(q <= last - _dyr.QUARTERS for q in rows), len(rows), sum(v != _dyr.NONE for v in cells["space"])
+    return [ages(held) for held in _dyr_run(body)]
 
 
 _dyr_gaps = {days: _dyr_gap_days(days) for days in (60, 3)}
