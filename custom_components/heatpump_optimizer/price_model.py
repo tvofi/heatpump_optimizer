@@ -786,6 +786,7 @@ NO_TOKEN, HTTP_STATUS, AUTH, NO_PRICES, NO_HOMES = (
 NETWORK, ENTITY_EMPTY, ENTITY_NO_SERIES, RAW = (
     "network", "entity_empty", "entity_no_series", "raw"
 )
+SEVERAL_HOMES = "several_homes"
 
 
 class PriceFailure(str):
@@ -794,11 +795,13 @@ class PriceFailure(str):
 
     kind: str
     status: str
+    homes: str
 
-    def __new__(cls, detail: str, kind: str = RAW, status: int | None = None) -> PriceFailure:
+    def __new__(cls, detail: str, kind: str = RAW, status: int | None = None, homes: str = "") -> PriceFailure:
         self = super().__new__(cls, detail)
         self.kind = kind
         self.status = "" if status is None else str(int(status))
+        self.homes = homes
         return self
 
     @property
@@ -810,7 +813,7 @@ class PriceFailure(str):
         """Digits for a known class, the marked English text for ``RAW``."""
         if self.kind == RAW:
             return {"error": str(self)}
-        return {"status": self.status} if self.status else {}
+        return {k: v for k, v in (("status", self.status), ("homes", self.homes)) if v}
 
 
 def fetch_error(err: BaseException, detail: str) -> PriceFailure:
@@ -889,6 +892,28 @@ def covers_now(
     return bool(known_prices_for(entries, [plan_step_start(now)], local_fn))
 
 
+def _tibber_subscription(data: dict[str, Any]) -> Any:
+    """The first home's subscription, else the only one any home holds (#5188).
+
+    Prices differ by area, so several others are named by position, never guessed.
+    """
+    homes = ((data.get("data") or {}).get("viewer") or {}).get("homes")
+    if not homes:
+        return PriceFailure("No homes found in Tibber data", NO_HOMES)
+    held = {
+        n: s for n, home in enumerate(homes, 1)
+        if isinstance(home, dict) and (s := home.get("currentSubscription"))
+    }
+    if 1 not in held and len(held) > 1:
+        seen = ", ".join(map(str, held))
+        return PriceFailure(
+            f"Tibber homes {seen} of the account have a subscription and "
+            "the first has none; no home was chosen",
+            SEVERAL_HOMES, homes=seen,
+        )
+    return next(iter(held.values()), None)
+
+
 def prices_from_tibber_payload(
     data: dict[str, Any] | None,
     currency: Any = None,
@@ -901,10 +926,9 @@ def prices_from_tibber_payload(
         return PriceFailure("Tibber API returned no data", NO_PRICES)
     if "errors" in data:
         return PriceFailure(f"Tibber API errors: {data['errors']}")
-    homes = data.get("data", {}).get("viewer", {}).get("homes", [])
-    if not homes:
-        return PriceFailure("No homes found in Tibber data", NO_HOMES)
-    subscription = homes[0].get("currentSubscription")
+    subscription = _tibber_subscription(data)
+    if isinstance(subscription, PriceFailure):
+        return subscription
     if not subscription:
         # The API answered and the account holds no contract: a successful
         # fetch of nothing, not an API error (pinned in tests/features.py).
