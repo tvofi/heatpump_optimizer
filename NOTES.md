@@ -5,3 +5,6 @@ Owner: dispatchers resumed on Claude. Check your run is live. If yes, push HEART
 
 ## 2 (2027-01-01T11:39Z)
 STOP AND PUSH: Claude takes over D3. Push every verdict and log on disk to your return ref now, then stop all processes and end.
+
+## 3 (2027-01-02T17:15Z)
+STOP NOW (G54): Push any remaining rows/progress on disk to your return ref and stop all processes immediately to free your cloud slot while other jobs wait.
