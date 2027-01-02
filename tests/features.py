@@ -28568,7 +28568,7 @@ R.check(
 _HPO_SERVICE_MAP = {
     "run_optimization": "handle_run_optimization",
     "set_mode": "handle_set_mode",
-    "set_away": "handle_set_away", "set_boost": "handle_set_boost",
+    "set_away": "handle_set_away", "set_boost": "handle_set_boost", "set_room_temperature": "handle_set_room_temperature",
     "set_thermal_parameters": "handle_set_thermal_params",
     "simulate_plan": "handle_simulate_plan",
     "assign_entity": "handle_assign_entity",
@@ -42540,7 +42540,7 @@ import voluptuous as _ger_vol  # noqa: E402
 
 #: The fields an action's schema requires; any other's smallest payload is {}.
 _GER_REQUIRED = {
-    "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"},
+    "set_mode": {"mode": "auto"}, "set_away": {"active": True}, "set_boost": {"channel": "space"}, "set_room_temperature": {"active": False},
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
     "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"},
@@ -51932,7 +51932,6 @@ _RC2_SETTERS = {
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
     "async_set_hybrid_source": "#4001: the hybrid source checks in tests/features_model.py",
-    "async_set_target_temperature": "row: the thermostat target, via entry options",
     "async_apply_manual_plan": "saves the plan before it asks for the refresh",
     "async_clear_manual_plan": "saves the clear before it asks for the refresh",
     "async_reset_comfort_weight": "row: the reset button",
@@ -52204,7 +52203,7 @@ R.check(
 # latency. D1-s2-53: set_thermal_parameters changed 24 of its 26
 # state-changing fields in memory only, so the next restart forgot them;
 # the call's fields now persist into the entry's options, the same place
-# async_set_target_temperature already persists, and the restart below is
+# apply_schedule already persists, and the restart below is
 # a second coordinator on the same entry, exactly as #1641's rows restart.
 from heatpump_optimizer import services as _f14_services  # noqa: E402
 from heatpump_optimizer import store as _f14_store_mod  # noqa: E402
@@ -52491,9 +52490,8 @@ R.check(
 
 # -- the setpoint override, which is the comfort learner's only evidence ---
 _t1_ov_off = _t1_coord(comfort_learning_enabled=False)
-_t1_ov_off._current_action = {"setpoint": 21.0}
 _t1_ov_off_before = _t1_ov_off._comfort_learner.evidence
-_t1_ov_off.record_setpoint_override(23.0)
+_asyncio.run(_t1_ov_off.record_setpoint_override(24.0, 23.0))
 R.check(
     "with comfort learning disabled an override records nothing at all",
     _t1_ov_off._comfort_learner.evidence == _t1_ov_off_before,
@@ -52501,10 +52499,9 @@ R.check(
 )
 
 # A CHEAP-HOUR override is worth half: the spot is 1.0 against a 2.0 mean, so
-# the relative price is 0.5 and the 2 C complaint contributes 1.0 -- under the
+# the relative price is 0.5 and a room 2 C under what was shown contributes 1.0 -- under the
 # threshold, so the evidence accumulates and the weight does not move yet.
 _t1_ov_on = _t1_coord(comfort_learning_enabled=True)
-_t1_ov_on._current_action = {"setpoint": 21.0}
 # R10 #2229: the rows carry their hours and the clock sits in the first --
 # a row that covers no hour is no current price (the relative goes neutral).
 from homeassistant.util import dt as _t1_ov_dt
@@ -52514,7 +52511,7 @@ _t1_ov_on._prices = [{"total": 1.0, "starts_at": "2026-01-15T10:00:00+00:00"},
                      {"total": 3.0, "starts_at": "2026-01-15T11:00:00+00:00"}]
 _t1_ov_on_weight = _t1_ov_on._comfort_learner.learned_weight
 _t1_ov_dt.freeze(_t1_ov_t)
-_t1_ov_on.record_setpoint_override(23.0)
+_asyncio.run(_t1_ov_on.record_setpoint_override(24.0, 23.0))
 _t1_ov_dt.freeze(None)
 R.check(
     "a cheap-hour override is recorded at half weight and banked, not spent",
@@ -52532,10 +52529,9 @@ R.check(
 # zero. Asserting "evidence != 0" here would have been asserting the wrong
 # observable: the learner consumed it by design.
 _t1_ov_flat = _t1_coord(comfort_learning_enabled=True)
-_t1_ov_flat._current_action = {"setpoint": 21.0}
 _t1_ov_flat._prices = [{"total": 0.0}, {"total": 0.0}]
 _t1_ov_flat_weight = _t1_ov_flat._comfort_learner.learned_weight
-_t1_ov_flat.record_setpoint_override(23.0)
+_asyncio.run(_t1_ov_flat.record_setpoint_override(24.0, 23.0))
 R.check(
     "a zero-mean price curve records the override neutral, and that is worth more",
     _t1_ov_flat._comfort_learner.overrides == 1
@@ -52548,12 +52544,11 @@ R.check(
     "complaint, so the guard records 1.0 rather than a ratio",
 )
 
-# A DELTA UNDER THE FLOOR is not evidence at all: 0.2 C is noise, and
+# A ROOM 0.2 C SHORT of what was shown is not evidence at all: that is noise, and
 # record_override returns before it touches the counter.
 _t1_ov_tiny = _t1_coord(comfort_learning_enabled=True)
-_t1_ov_tiny._current_action = {"setpoint": 21.0}
 _t1_ov_tiny._prices = [{"total": 1.0}, {"total": 3.0}]
-_t1_ov_tiny.record_setpoint_override(21.2)
+_asyncio.run(_t1_ov_tiny.record_setpoint_override(22.0, 21.2))
 R.check(
     "a sub-threshold nudge is not recorded as a complaint",
     _t1_ov_tiny._comfort_learner.overrides == 0
@@ -59241,6 +59236,8 @@ _g8_cyc_floor = _g8_cyc._ctx._opt_config.min_temp
 _g8_cyc_real = _coord_mod._await_optimize
 
 
+from heatpump_optimizer import thermostat as _g8_thermostat  # noqa: E402
+
 _g8_cyc_calls = []
 
 
@@ -59252,7 +59249,7 @@ async def _g8_cyc_mid_solve(*_args, **_kwargs):
         await _g8_cyc.async_update_thermal_params(
             {"dhw_min_temperature": 38.0, "dhw_idle_min_temperature": 31.0}
         )
-        await _g8_cyc.async_set_target_temperature(19.5)
+        await _g8_thermostat.turn(_g8_cyc, 22.5)
     raise RuntimeError("the solve is not the point here")
 
 
@@ -59266,10 +59263,10 @@ _g8_cyc_p, _g8_cyc_c = _g8_cyc._ctx._thermal_params, _g8_cyc._ctx._opt_config
 R.check(
     "a service write during the production solve outlives the cycle (#1517)",
     (_g8_cyc_p.dhw_min_temp, _g8_cyc_p.dhw_idle_min_temp,
-     _g8_cyc_c.target_temp) == (38.0, 31.0, 19.5)
+     {k: w.value for k, w in _g8_cyc_c.asked.items()}) == (38.0, 31.0, {"house": 22.5})
     and _g8_cyc_c.min_temp == _g8_cyc_floor,
     f"after two economy cycles: DHW {_g8_cyc_p.dhw_min_temp!r}/"
-    f"{_g8_cyc_p.dhw_idle_min_temp!r}, target {_g8_cyc_c.target_temp!r}, "
+    f"{_g8_cyc_p.dhw_idle_min_temp!r}, asked {_g8_cyc_c.asked!r}, "
     f"floor {_g8_cyc_c.min_temp!r} against {_g8_cyc_floor!r} before",
 )
 
@@ -85489,7 +85486,7 @@ _fd_ov_seen = []
 _fd_ov._comfort_learner = _FdNS(record_override=_fd_ov_seen.append,
                                 weight_in_force=lambda _learning: 1.0)
 _fd_dt.freeze(_FD_T0)
-_fd_ov.record_setpoint_override(22.0)
+_asyncio.run(_fd_ov.record_setpoint_override(24.0, 23.0))
 _fd_dt.freeze(None)
 R.check(
     "#2229: an override with no current price is recorded at a neutral relative price",
@@ -104891,7 +104888,7 @@ _R3_ROOM = np.array([19.5, 19.6, 19.95, 20.0, 21.0])
 
 
 def _r3_raise(lifts):
-    return _r3_cf.FloorRaise(np.full(4, 19.5), np.full(4, "room_lift"), lifts)
+    return _r3_cf.FloorRaise(np.full(4, 19.5), np.full(4, "room_lift"), lifts, np.full(4, 19.5))
 
 
 def _r3_classify(lifts):
