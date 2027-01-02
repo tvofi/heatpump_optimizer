@@ -21,6 +21,7 @@ Readings, how the plan knows the house:
   stands   as all, but the shift stands until the next reading of a regulating valve: the product's lapses after an hour
   kept     as stands, and for every room temperature: the product's is left out while a room is over the valve's target
   ideal    as all, with the curve known exactly
+  scaled   as all, with the outlet's sensor put on the tank's scale whenever the valve stands open (`Scale`); until then no shift
 Arms: P today's code, F the first plan (one physics, every thermostat as found), R the room law, each with the reading it
 plans on. N: P main again with the tank 0.05 K warmer at the start, the null pair; M: the same for R. D: R with
 commands that may fall at every plan (the room law lets them rise at once and fall once a block, C4).
@@ -55,6 +56,7 @@ H = sp.H
 WEATHER0 = (sp.OUT.copy(), sp.PRICE.copy(), sp.SUN.copy())
 MODELS = dict(sp.MODELS, **{"one emitter -40%": dict(emerr=np.array([.6, 1., 1., 1.])), "one emitter +50%": dict(emerr=np.array([1.5, 1., 1., 1.]))})
 METER, WRITTEN, LITRES = os.environ.get("METER", "1") == "1", os.environ.get("VALVE") == "written", float(os.environ.get("LITRES", "500"))
+MINIMUM_K = 1.5                                   # the room law's lowest allowed room, under the wanted temperature (its `spike.py`)
 PROBE, SEEN = float(os.environ.get("PROBE", "0")), float(os.environ.get("SEEN", "1"))
 sp.C_TANK, sp.SUB = sp.C_TANK * LITRES / 500, 2 if LITRES > 200 else 8
 ROWS = [f"{n}|{f}|{m}" for n in HOUSES for f in sp.FOUND for m, _ in sp.MODELS]
@@ -122,7 +124,8 @@ def case_eval(s, x, c, **k):
 
 sp.Case.eval = case_eval
 CFG = {"main": ("calls", "main", 0), "opening": ("opening", "main", 0), "valve": ("opening", "valve", 0),
-       "shift": ("opening", "shift", 0), "all": ("opening", "shift", 1), "stands": ("opening", "stands", 1), "kept": ("opening", "kept", 1), "ideal": ("opening", "valve", 1)}
+       "shift": ("opening", "shift", 0), "all": ("opening", "shift", 1), "stands": ("opening", "stands", 1), "kept": ("opening", "kept", 1), "ideal": ("opening", "valve", 1),
+       "scaled": ("opening", "scaled", 1)}
 SUN_KW = np.zeros(K)                                # the sun in each room now, kW, for the reading `all`
 _ACC = el._DayWindow.accumulate
 
@@ -189,13 +192,31 @@ def from_standing(s, last, now):
     return (r, x, c) if r[0][0] < best[0][0][0] - sp.TOL * abs(s.open[0][0]) else best
 
 
-def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days=2, every=.5, tank0=38.0, fixed=None, vs=None):
+class Scale:
+    """The outlet's sensor on the tank's scale. An open valve's outlet moves as the tank does, a regulating one's as the curve does:
+    once the two have parted by the regulating margin, the nearer one tells which it was. Both moments are drawn with the same curve,
+    for the learned slope moves without the valve. Water never leaves warmer than the tank, so the smallest gap between the sensors
+    at a moment the valve was open is their offset."""
+    def __init__(s):
+        s.ref, s.off = None, None
+
+    def read(s, outlet, tank, t, out, cl):
+        now = np.array([outlet, tank, t, out]); s.ref = now if s.ref is None else s.ref
+        u, v, dt, do = now - s.ref; c = dt + cl * (dt - do)
+        if abs(v - c) >= valve_store.VALVE_REGULATING_MARGIN_K:
+            if abs(u - v) < abs(u - c):
+                gap = min(tank - outlet, s.ref[1] - s.ref[0]); s.off = gap if s.off is None else min(s.off, gap)
+            s.ref = now
+        return outlet if s.off is None else outlet + s.off
+
+
+def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days=2, every=.5, tank0=38.0, fixed=None, vs=None, sc=None):
     """`spike.house_loop` with the learner in it. -> dict(J, under, low, z, lr, calls, hour)."""
     global BELIEF
-    reading, curve, sunny = CFG[cfg]; vs = copy.deepcopy(vs) or valve_store.ValveCurveShift()
+    reading, curve, sunny = CFG[cfg]; vs = copy.deepcopy(vs) or valve_store.ValveCurveShift(); sc = copy.deepcopy(sc) or Scale()
     T = h["want"][None].astype(float).copy(); st = (T, T + np.where(h["slab"] > 0, h["ua"] * (h["want"] - sp.OUT[0]) / sp.KSLAB, 0), np.array([tank0]))
     z, calls = np.ones(K) if z is None else z.copy(), list(calls or [])
-    J, under, low, stand, last, part = 0.0, 0.0, 0.0, None, None, int(round(every / DT))
+    J, under, low, below, stand, last, part = 0.0, 0.0, 0.0, 0.0, None, None, int(round(every / DT))
     acc, drive, p0, t = np.zeros(K), np.zeros(K), params(h), float(h["want"].max() + 2)
     cl_valve = h["ua"].sum() / h["em"].sum()
     p = replace(p0, house_heat_loss_scale=float(z @ h["ua"] / h["ua"].sum())); sep = separable(calls)
@@ -204,7 +225,7 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
         i0 = b * part % N
         if b * part % (N // 4) == 0:
             stand = None
-        BELIEF = dict(fixed) if fixed is not None else held(h, p, lr, z, curve, {"shift": vs.current(hour), "kept": vs.shift_k, "stands": vs.shift_k}.get(curve, 0.0))
+        BELIEF = dict(fixed) if fixed is not None else held(h, p, lr, z, curve, {"shift": vs.current(hour), "scaled": vs.current(hour), "kept": vs.shift_k, "stands": vs.shift_k}.get(curve, 0.0))
         if WRITTEN:
             cl_valve = held(h, p, lr, z, "main").get("cl", cl_valve)
         s = Case(h, "valve", st=st, i0=i0, cop=cop, stand=stand, loss=z, found=FREE if arm == "product" else f)
@@ -225,15 +246,19 @@ def loop(h, arm, f, cop, plant, cfg, z=None, lr=None, calls=None, hour=0.0, days
             o = np.clip(c[s.blk[j]] - rooms + .5, 0, 1); call = (o > .05).astype(float); hour += DT
             said = o if reading == "opening" else call; calls.append(call); outlet = min(tank, t + cl_valve * (t - sp.OUT[w]))
             SUN_KW[:] = h["sun"] * sp.SUN[w] * sunny * SEEN; outlet += PROBE
-            if curve in ("shift", "kept", "stands"):
-                vs.observe(outlet, tank, tuple(map(float, rooms)), t, t + held(h, p, lr, z, "main")["cl"] * (t - sp.OUT[w]), mode="manual", max_flow_c=p.buffer_max_temp, now_h=hour)
+            if curve in ("shift", "kept", "stands", "scaled"):
+                slope = held(h, p, lr, z, "main")["cl"]; line = t + slope * (t - sp.OUT[w])
+                outlet = sc.read(outlet, tank, t, float(sp.OUT[w]), slope) if curve == "scaled" else outlet
+                if curve != "scaled" or sc.off is not None:
+                    vs.observe(outlet, tank, tuple(map(float, rooms)), t, line, mode="manual", max_flow_c=p.buffer_max_temp, now_h=hour)
             lr.observe(p, el.make_sample(
                 p, hour, tank_c=tank, outlet_c=outlet, rooms_c=tuple(map(float, rooms)), outdoor_c=float(sp.OUT[w]),
                 pump_heat_kw=heat, pump_on=heat > .05, has_heat_meter=METER, has_outlet=True, unmetered_heat=bool(h["fire"] and sp.FIRE[w]), water_moves=tuple(bool(v > 0) for v in said),
                 thermostat_open=tuple(map(float, said)), separable=sep)._replace(tank_loss_kw=0.002 * (tank - 20)))
         J, under, st = J + float(r[1][0] + r[2][0]), under + float(r[4][0]), r[8]
         low = min(low, float((r[5][0, :part] - h["want"]).min()))
-    return dict(J=J, under=under, low=low, z=z, lr=lr, calls=calls, hour=hour + 24.0, vs=vs)
+        below += DT * float(np.maximum(h["want"] - MINIMUM_K - r[5][0, :part], 0).sum()) / K
+    return dict(J=J, under=under, low=low, below=below, z=z, lr=lr, calls=calls, hour=hour + 24.0, vs=vs, sc=sc)
 
 
 def strengths(h, plant, got):
@@ -258,10 +283,10 @@ def proof(cell, seed, arms=None):
     for a, cfg in arms or ARMS[:None if seed < 3 else 5]:
         if cfg not in warm:
             warm[cfg] = loop(h, "product", f, cop, plant, cfg, lr=el.EmitterLearner(), days=WARM, every=2.0)
-            print(f"{cell} w{seed} learned {cfg:8s}{strengths(h, plant, warm[cfg])} loss {np.round(warm[cfg]['z'], 2)}", flush=True)
+            print(f"{cell} w{seed} learned {cfg:8s}{strengths(h, plant, warm[cfg])} loss {np.round(warm[cfg]['z'], 2)} shift {warm[cfg]['vs'].shift_k:+.1f} offset {warm[cfg]['sc'].off}", flush=True)
         w = warm[cfg]
-        r = loop(h, ARM.get(a, "product"), f, cop, plant, cfg, w["z"], copy.deepcopy(w["lr"]), w["calls"], w["hour"], tank0=38.05 if a in "NM" else 38.0, vs=w["vs"])
-        print(f"{cell} w{seed} {a} {cfg:8s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} cpu {time.process_time() - t0:.0f}", flush=True)
+        r = loop(h, ARM.get(a, "product"), f, cop, plant, cfg, w["z"], copy.deepcopy(w["lr"]), w["calls"], w["hour"], tank0=38.05 if a in "NM" else 38.0, vs=w["vs"], sc=w["sc"])
+        print(f"{cell} w{seed} {a} {cfg:8s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} below {r["below"]:.3f} cpu {time.process_time() - t0:.0f}", flush=True)
 
 
 BUDGET = {"exact": {}, "one_m20": dict(emerr=(.8, 1, 1, 1)), "one_p25": dict(emerr=(1.25, 1, 1, 1)), "rest_m10": dict(emerr=(1, .9, .9, .9)),
@@ -277,7 +302,7 @@ def budget(cell, seed):
             continue
         for a, arm in (("R", "rule"),) + ((("P", "product"), ("F", "first"), ("D", "falls")) if name == "exact" else ()):
             r = loop(h, arm, f, cop, plant, "ideal", z, fixed=dict(emerr=em * np.array(e.get("emerr", 1.0)), cl=cl, sh=e.get("sh", 0.0), over=1e3))
-            print(f"{cell} w{seed} {a} {name:9s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} cpu {time.process_time() - t0:.0f}", flush=True)
+            print(f"{cell} w{seed} {a} {name:9s} J {r['J']:9.3f} under {r['under']:7.3f} coldest {r["low"]:+.3f} below {r["below"]:.3f} cpu {time.process_time() - t0:.0f}", flush=True)
 
 
 def check():

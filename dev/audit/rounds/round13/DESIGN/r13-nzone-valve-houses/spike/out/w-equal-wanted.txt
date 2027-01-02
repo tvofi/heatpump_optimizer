@@ -21,3 +21,28 @@ small-wanted w4 W all      J   946.148 under  45.952 coldest -4.41 cpu 13
 equal w5 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
 equal w5 W all      J   270.573 under  30.949 coldest -1.39 cpu 3
 small-wanted w5 learned all     1.00 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+small-wanted w5 W all      J  1110.659 under  57.482 coldest -4.74 cpu 8
+equal w7 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w7 W all      J   280.504 under  28.939 coldest -1.37 cpu 3
+small-wanted w7 learned all     1.00 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+small-wanted w7 W all      J  1124.445 under  57.274 coldest -4.73 cpu 8
+equal w6 learned main    0.98 0.85 0.85 0.85 sd 0.25 0.68 0.68 0.68 windows 239 days 0-9 loss [1.54 1.35 1.35 1.35]
+equal w6 P main     J   176.261 under  22.086 coldest -0.751 cpu 3
+equal w6 N main     J   176.674 under  22.177 coldest -0.766 cpu 4
+equal w6 learned all     1.00 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w6 W all      J   148.389 under   8.307 coldest -0.768 cpu 13
+small-wanted w6 learned main    1.12 0.78 0.78 0.78 sd 0.27 0.73 0.73 0.73 windows 239 days 0-9 loss [1.84 1.34 1.34 1.34]
+small-wanted w6 P main     J   924.266 under  52.919 coldest -4.381 cpu 2
+small-wanted w6 N main     J   923.582 under  52.889 coldest -4.380 cpu 2
+small-wanted w6 learned all     0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w6 W all      J   863.432 under  43.397 coldest -4.259 cpu 19
+equal w8 learned main    0.96 0.87 0.87 0.87 sd 0.25 0.67 0.67 0.67 windows 239 days 0-9 loss [1.42 1.29 1.29 1.29]
+equal w8 P main     J   207.909 under  26.368 coldest -1.041 cpu 3
+equal w8 N main     J   208.688 under  26.470 coldest -1.053 cpu 4
+equal w8 learned all     1.01 1.00 1.00 1.00 sd 0.24 0.58 0.58 0.58 windows 239 days 0-9 loss [1.16 1.16 1.16 1.16]
+equal w8 W all      J   172.787 under  13.801 coldest -0.914 cpu 11
+small-wanted w8 learned main    1.09 0.79 0.79 0.79 sd 0.27 0.73 0.73 0.73 windows 239 days 0-9 loss [1.76 1.31 1.31 1.31]
+small-wanted w8 P main     J   987.545 under  54.910 coldest -4.501 cpu 2
+small-wanted w8 N main     J   986.745 under  54.877 coldest -4.500 cpu 3
+small-wanted w8 learned all     0.99 1.00 1.00 1.00 sd 0.27 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+small-wanted w8 W all      J   943.952 under  46.608 coldest -4.470 cpu 17

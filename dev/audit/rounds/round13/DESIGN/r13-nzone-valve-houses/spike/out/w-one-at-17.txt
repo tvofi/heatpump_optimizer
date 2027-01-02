@@ -19,3 +19,6 @@ one-at-17 w6 learned all     0.99 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 
 one-at-17 w6 W all      J   129.884 under   5.115 coldest -0.73 cpu 17
 one-at-17 w8 learned main    0.63 0.87 0.87 0.87 sd 0.27 0.66 0.66 0.66 windows 239 days 0-9 loss [1.01 1.48 1.48 1.48]
 one-at-17 w8 P main     J   160.636 under  16.486 coldest -0.75 cpu 3
+one-at-17 w8 N main     J   160.488 under  16.452 coldest -0.74 cpu 5
+one-at-17 w8 learned all     1.00 1.00 1.00 1.00 sd 0.26 0.58 0.58 0.58 windows 239 days 0-9 loss [1.15 1.15 1.15 1.15]
+one-at-17 w8 W all      J   144.986 under   6.646 coldest -0.90 cpu 18

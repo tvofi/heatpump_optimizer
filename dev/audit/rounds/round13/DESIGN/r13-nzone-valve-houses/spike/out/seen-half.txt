@@ -1,0 +1,6 @@
+sun w0 learned scaled  1.09 0.98 0.98 0.98 sd 0.21 0.69 0.69 0.69 windows 239 days 0-9 loss [1.09 1.   1.   1.  ] shift -3.0 offset 0.0
+sun w0 W scaled   J   134.221 under   3.758 coldest -0.404 below 0.000 cpu 15
+sun w1 learned scaled  1.11 0.98 0.98 0.98 sd 0.21 0.69 0.69 0.69 windows 239 days 0-9 loss [1.09 1.01 1.01 1.01] shift -2.4 offset 0.0
+sun w1 W scaled   J   108.976 under   1.432 coldest -0.305 below 0.000 cpu 14
+sun w2 learned scaled  1.10 0.98 0.98 0.98 sd 0.20 0.69 0.69 0.69 windows 239 days 0-9 loss [1.08 0.99 0.99 0.99] shift -3.1 offset 0.0
+sun w2 W scaled   J   174.256 under   6.462 coldest -0.676 below 0.000 cpu 12
