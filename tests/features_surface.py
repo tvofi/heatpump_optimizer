@@ -13147,6 +13147,50 @@ R.check("an upgrade carries the user's answer over: an ignored notice stays igno
         _sf_answered() == {"grid_fee_sign_a": True, "cop_degradation_a": False}, f"{_sf_answered()}")
 
 
+def _sf_hidden(ignored, raised):
+    """``(shown, hidden)`` after an update and one whole cycle: a restart left the old row inactive, its answer alone."""
+    hass = _SfHass({})
+    hass.config_entries.entries[:] = [FakeEntry(entry_id="a")]
+    hass.issues = [("heatpump_optimizer", "emitter_kind_unknown", {"active": False, "severity": None, "translation_key": None})]
+    hass.issues_ignored = {("heatpump_optimizer", "emitter_kind_unknown")} if ignored else set()
+    _sf_issues.adopt(hass)
+    if raised:
+        _sf_issues.set_issue(hass, "emitter_kind_unknown", True, placeholders={"kinds": "x"}, entry_id="a")
+    _sf_issues.clear_unraised(hass, "a")
+    rows = [(key, row.dismissed_version is not None) for (_d, key), row in _sf_issues.ir.async_get(hass).issues.items() if row.active]
+    return [k for k, hid in rows if not hid], [k for k, hid in rows if hid]
+
+
+_sf_hides = {case: _sf_hidden(*case) for case in ((True, True), (True, False), (False, True))}
+R.check(
+    "an update keeps the user's answer to a notice a restart drops: raised again it stays ignored, and not raised it is "
+    "gone; null control: one never ignored is shown",
+    _sf_hides == {(True, True): ([], ["emitter_kind_unknown_a"]), (True, False): ([], []),
+                  (False, True): (["emitter_kind_unknown_a"], [])}, f"{_sf_hides}",
+)
+
+
+def _sf_first_refresh(last):
+    """``(no-plan notice kept, timers armed)`` by a reload's first refresh that republishes a payload whose last plan is ``last``."""
+    hass, timers, real = _SfHass({}), [], _sf_coordinator.async_call_later
+    _sf_issues.set_issue(hass, "no_plan_after_start", True, entry_id="r")
+    _sf_issues.release(hass, "r")
+    coord = _SfCoord(hass, FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}, entry_id="r"),
+                     skip_first_solve=True, reload_handover={"last_optimization": last})
+    _sf_coordinator.async_call_later = lambda _hass, seconds, _late: (timers.append(seconds), lambda: None)[1]
+    try:
+        _fl_aio.run(coord._async_first_refresh_light())
+    finally:
+        _sf_coordinator.async_call_later = real
+    _sf_issues.clear_unraised(hass, "r")
+    return "no_plan_after_start" in _sf_up(hass), timers
+
+
+_sf_firsts = [_sf_first_refresh(last) for last in (None, _sf_dt.now(_sf_tz.utc))]
+R.check("a reload that hands over a payload without a plan keeps the no-plan notice and asks again two intervals on; null "
+        "control: with a plan, neither", _sf_firsts == [(True, [3600.0]), (False, [])], f"{_sf_firsts}")
+
+
 def _sf_borne_out(stands):
     """The adopted notices left once an entry has read stores in which each latch stands, or none does."""
     coord = _sf_coord(entry_id="l", dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=True,
@@ -13266,12 +13310,12 @@ def _sf_kept_by():
         gate = _SfNS(entry_id="k", unplanned=None)
         return lambda good: (gate.unplanned or (lambda: None))() if good else _sf_issues.keep_unplanned(hass, gate)
 
-    def reverted(hass):
+    def refused(hass, runs=True):
         raised = [False]
 
         def step(good):
-            switch = _SfNS(controlling=True, unhonoured=False, memo=good, entity_id="switch.d")
-            raised[0] = _sf_notices.reverted(hass, "k", switch, raised[0])
+            switch = _SfNS(controlling=True, unhonoured=False, memo=good if runs else None, entity_id="switch.d")
+            raised[0] = _sf_notices.reverted(hass, "k", switch, raised[0], runs or not good)
         return step
 
     def cooling(hass):
@@ -13297,8 +13341,8 @@ def _sf_kept_by():
         pump = _SfPump(hass)
         return lambda good: _sf_hold(pump, {"space_setpoint": 21.0, **({"dhw_setpoint": 50.0} if good else {})})
 
-    return {"pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
-            "no_plan_after_start": unplanned, "dhw_disinfection_reverted": reverted, "pump_mode_cooling": cooling,
+    return {"dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
+            "no_plan_after_start": unplanned, "dhw_disinfection_reverted": refused, "pump_mode_cooling": cooling,
             "pump_mode_cooling_kept": returned, "pump_write_ignored": ignored}
 
 
@@ -13316,11 +13360,11 @@ def _sf_slow(issue_id, writer, up):
     return tuple(seen)
 
 
-_sf_slows = {key: (_sf_slow(key, writer, True), _sf_slow(key, writer, False)) for key, writer in _sf_kept_by().items()}
+_sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True, False)) for key, writer in _sf_kept_by().items()}
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 8 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 9 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))

@@ -195,14 +195,15 @@ def mark_unreachable(
     )
 
 
-def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
+def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, runs: bool) -> bool:
     """Say so once the pump reverted the ON or refused the bound's last write.
 
-    Cleared when an ON holds or control stops; ``raised`` is the state last
-    said, the one now said is returned.
+    Cleared when an ON holds, or control or the cycle (``runs``) stops;
+    ``raised`` is the state last said, the one now said is returned.
     """
-    refused = switch.controlling and switch.unhonoured
-    if not (refused or switch.memo is True or not switch.controlling):
+    sends = switch.controlling and runs
+    refused = sends and switch.unhonoured
+    if sends and not refused and switch.memo is not True:
         return raised or keep(hass, "dhw_disinfection_reverted", entry_id)  # no ON has held or failed yet
     if refused == raised:
         return raised

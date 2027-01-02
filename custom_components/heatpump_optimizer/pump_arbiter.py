@@ -1434,7 +1434,7 @@ def hold(coord: Any, now: datetime) -> None:
 def _judge_kept(inp: ArbiterInputs, held: ArbiterState, taken: set[Any]) -> None:
     """Take down an ignored write's notice from before a reload once its entity takes a write, or no slot names it."""
     if issues.keep(inp.hass, ISSUE_IGNORED, inp.entry_id):
-        held.ignored = issues.placeholder(inp.hass, ISSUE_IGNORED, inp.entry_id, "entity")
+        held.ignored = issues.placeholder(inp.hass, ISSUE_IGNORED, inp.entry_id, "entity") or ""
     if held.ignored is not None and not held.retry and (
             held.ignored in taken or held.ignored not in [_slot_entity(inp.config, slot) for slot in (*_SLOTS, *_NIGHT_KEYS)]):
         held.ignored = None

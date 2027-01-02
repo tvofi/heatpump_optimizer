@@ -667,7 +667,7 @@ class LegionellaGuard:
             await self.async_save()
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice)
+                self.hass, self.entry_id, switch, self.reverted_notice, self._params().legionella_cycle_active)
         self.write_failed_notice = legionella_notices.write_failed(
             self.hass, self.entry_id, switch, self.write_failed_notice)
         return changed

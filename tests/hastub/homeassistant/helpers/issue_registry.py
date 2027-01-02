@@ -31,7 +31,8 @@ class IssueRegistry:
 
 def _entry(domain, issue_id, kwargs, ignored) -> SimpleNamespace:
     """Upstream's ``IssueEntry`` of one create: ``is_persistent`` False and ``data`` None where not given."""
-    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None,
+    return SimpleNamespace(**{"domain": domain, "issue_id": issue_id, "is_persistent": False, "data": None, "active": True,
+                              "severity": None,
                               "translation_placeholders": None, "dismissed_version": "stub" if ignored else None, **kwargs})
 
 
