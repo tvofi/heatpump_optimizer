@@ -1,3 +1,23 @@
-INCOMPLETE
+Design review: revise 31558c940bf278e54fcb8641c410d522bb61e286
+Classes: architecture-unsound (1, 2), harness (3). R13-HYBRID-SOURCE may not be built yet; #5170 need not wait for it.
+#5170 alone: yes. `spike/wood_advisor.patch` applies to main 463533c559 by itself; the finder's harness, all 48 cells: 16 cold tanks without advice before, 0 after, both controls 0, two-tank rows the same. It still needs the sensor's wait for an unread tank (designed, not in the patch), its two tests, and the old parameter out of `tests/wood_advisor.py` (38 checks pass once its one call is renamed) and the stand-in at `tests/features.py:50706`. `tests/structure.py` ends 0. `features.py` was not run.
 
-Review of design/r13-hybrid-source at 31558c940bf278e54fcb8641c410d522bb61e286 in progress.
+## Blocking
+1. `design.md` section 2 item 2 and section 7 commit 2: a charge counts as unasked when the published step does not ask for it. At the change to Yes the new plan asks for nothing while yesterday's charge, or the set-point not yet lowered, still runs, so a healthy source loses the tank at once.
+   Measured: real coordinator, prototype plus the flag as commit 2 words it, set-point 55 C, tank 48, 54, 51 C. Duty sensor reads hot water in the first cycle: Yes, `pump_heats`, `handed_back`, 4.4 and 4.8 kWh planned again. Start hysteresis 5 K mapped and no duty sensor: the same, 4.4 and 5.1 kWh. Null, neither mapped: Yes throughout, 0 kWh.
+   By reading, the same after a boost or a disinfection cycle whose charge outlasts its last step. Fix: only a charge that begins after a pass has written the gate under a Yes is unasked; one already under way belongs to the order before. Carry: R13-HYBRID-SOURCE
+2. Section 2 items 2 and 4, section 6 row "no supply switch": once handed back, the idle step writes the full set-point again, so the pump's own thermostat starts before the source and the source can never show its rise. The note admits this only for a source that starts at the minimum itself; it holds for every source that starts below the pump's start temperature, also one at 48 C, which keeps the option text's "at least 3 K above".
+   Measured: the prototype's rule in a small driven tank, 30 days, pump 50 to 55 C, source up to 56 C, minimum 45 C. No supply switch, source from 48 C: a charge under way on day 0 leaves it trusted 0 % of the time, 9.2 kWh of pump heat a day; none under way 100 %, 0 kWh. A boiler out for one day: 11 %, 8.2 kWh; source from 51 C 97 %, 0.3 kWh. With a supply switch 93 to 99 %. So #5164 stays in such a house after one event.
+   Fix: while handed back and above the minimum the idle step stays at the gate, or another way for the source to start first; else name the house and the limit in section 6 and the option's text. Carry: R13-HYBRID-SOURCE
+3. Section 4 and `spike/track.py`: no measurement shows 1 or 2. The driven tank has no pump thermostat, and the coordinator track never raises the unasked flag (section 8 says it is not prototyped). Fix: both arms in the evidence, and in commit 2 a test that a charge under way at the change to Yes does not hand back, red on today's wording. Carry: R13-HYBRID-SOURCE
+
+## The hard case (two floors, valve, 3 kW): the design keeps it, neither avoids nor hides it
+The script behind source#2 is not published, so 62.26 for 52.45 was not reproduced. The same kind of house (35, 60, 750 l; store at 32 and 45 C; 24 h; source at 1.2): score of fefa0e21ea less its base 7ed87f5640 is +0.17 to +1.90 without hot water (worse in 6 of 6), -0.89 to +1.24 with today's hot water, -0.81 to +1.38 with the held tank (worse in 4 of 6 each), on scores of 106 to 137. A held tank only takes the hot water out; the space search is untouched. A worse plan stays visible: at 750 l and 32 C the score rises 0.76 and the shown saving falls 0.78.
+Compare scores, not pump cost: at 60 l one pair reads 70.82 for 33.10 pump cost and 107.99 for 107.60 in score, as the source's fuel is not in it. Carry: dismissed: cured by the solver chain's own groups
+
+## Notes for the fixer
+- The roster holds five carries for this group; the note says none. Unanswered: the time not booked in a cycle cut in mid-solve. Carry: R13-HYBRID-SOURCE
+- 21 of 24 kinds of house are accounted for; name the other three. Carry: R13-HYBRID-SOURCE
+- Home Assistant's stop leaves the tank's set-point at the gate, which now stands for months. Carry: R13-SAFE-STOP
+- decision: orchestrator. Free solar power does not reach a held tank: decide it or say so in the option's text. Carry: R13-HYBRID-SOURCE
+Right as designed: one owner, one application, the learners' wider question apart, both arbiter reads. Not run: any suite on the prototype, the architecture score.
