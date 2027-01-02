@@ -8779,9 +8779,9 @@ R.check("a pass with duty Off or Observe forgets a run latched under Control",
         _al_applied("off") == _al_applied("observe") == (None, None), f"{_al_applied('off')} {_al_applied('observe')}")
 
 
-def _al_freq(tank, signals=None, action=None):
+def _al_freq(tank, signals=None, action=None, **plant):
     """The kW the frequency write, its published view and its watchdog read at a both step on a tank at ``tank``."""
-    coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz")
+    coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz", **plant)
     coord.hass.states.set("number.al_hz", FakeState("50", attributes={"min": 20, "max": 120}))
     asked, struck = [], []
     coord._current_action = action or {"power": 1.5, "dhw_power": 2.0}
@@ -8816,10 +8816,11 @@ R.check(
 
 
 def _al_turn(key, owned, space, dhw):
-    """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``."""
+    """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``, in a
+    plan step of those draws. Under Control each of these modes is the optimizer's own, so one that is not is read on Observe."""
     signals = {"mode": _ca_pa.pump_mode.MODES[key], "mode_observed": True, "mode_owned": owned}
     action = {"power": space, "dhw_power": dhw}
-    asked, struck = _al_freq(40.0, signals, action)
+    asked, struck = _al_freq(40.0, signals, action, space=(0.0, space), dhw=(0.0, dhw), pump_duty_mode="control" if owned else "observe")
     read = _ca_pa.pump_signals.PumpSignals(**signals)
     return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=read))
 
@@ -10672,7 +10673,7 @@ def _af_chk_mut_killers():
     c_sk = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
     _al_ds.record_for(c_sk).loaded = True
     _ca_dt.freeze(_AF_T0)
-    sk_val = _ca_pa.served_kw(c_sk, (2.0, 0.0))
+    sk_val = _ca_pa.served_kw(c_sk, (2.0, 1.2))  # the step's level, 3.5, and not the sum
     c_eq = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
     r_eq = _al_ds.record_for(c_eq)
     r_eq.loaded = True
