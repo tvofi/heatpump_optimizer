@@ -1,6 +1,6 @@
 INCOMPLETE
 # Live review of R13-SETTINGS-TABLE: stopped at the deadline without a verdict, because no head is frozen
-Heads read: 2ef1978f, 6f6cb3bd, ce2fe5ee, 62509fb9 and 4fe52c8cbc5a0b7d486a264ffa3ea381abe0d8da (newest, 01:24Z), against 1b11535e, the merge base with the assistant's removal. Only the group's own commits are judged.
+Heads read: 2ef1978f, 6f6cb3bd, ce2fe5ee, 62509fb9 and 4fe52c8cbc5a0b7d486a264ffa3ea381abe0d8da (01:24Z), against 1b11535e, the merge base with the assistant's removal. Only the group's own commits are judged. The newest head 9f84a605 (01:37Z) adds the pin of the last site and one renamed name in tests/features.py; read, not run.
 No blocking finding is open at 4fe52c8c. Eight findings went early (2 blocking, 6 notes) and all eight are settled; FOUND.tsv names the head and the check for each.
 
 ## Every setting, base against head
@@ -25,7 +25,7 @@ No blocking finding is open at 4fe52c8c. Eight findings went early (2 blocking, 
 - Actions (6f6cb3bd): 97 fields, 85 equal, 12 explained (#5325, #5147, wood price).
 - Finders' harnesses, base to 6f6cb3bd: settings without effect 6 to 0, dead places 6 to 0, VAT rates taken 6 to 0, untranslated selects 8 of 9 to 0 of 11, rules in two places 6 to 0, English texts in exceptions 36 to 0; at ce2fe5ee repeated literal copies 97 to 30.
 - New valve rule at 4fe52c8c, 61 houses, seven ways: refused for the mode alone and for an emptied entity, the field is on the page; a house stored that way can still save the page; the notice stands for it alone.
-- Ledger at 4fe52c8c: no row without a site, no killer out of reach, 1 site without a pin (setting_rules.py:74, BOOLOP; base 0).
+- Ledger at 4fe52c8c: no row without a site, no killer out of reach, 1 site without a pin (setting_rules.py:74, BOOLOP; base 0), which 9f84a605 pins.
 
 ## Open notes, not sent
 - NOTE, 62509fb9, test gap: 13 changes made as one set leave tests/features_surface.py and guard_pins.py green and setup_check.py and features_inputs.py no worse, each run whole. A rule is no longer asked when a save changes only the fuse's amperes, the panels' peak power, free weekends, the frequency number, the fee's sensor or the tank's sensor; the peak rule is asked with the tariff off; a refusal lands on a field the page does not show; the pre-fill is judged over all that is stored; the reset reads options only, or drops the scenario template; the day temperature names a lower limit it does not have; the notice is raised under a text key no catalogue has (issues.py:223; the static check at entities.py:11905 takes any key that begins with setting_). tests/features.py was not run with them. Of a second set of 15 changes three checks of tests/features_surface.py fail, among them the new one of the start notice; which of the other 14 are seen is not separated.
@@ -35,4 +35,4 @@ No blocking finding is open at 4fe52c8c. Eight findings went early (2 blocking, 
 
 Docs: the pull request's body should name what an existing house meets: the comfort weight's new range, the four notices, and the settings now refused when they change nothing alone.
 Procedure: between 23:27Z and 00:35Z short probes and readers ran above the load limit then in force.
-What is left: the fixer's freeze and its last pin; then the delta after 4fe52c8c, the scoped gate, the mutation table, the closures, tests/entities.py with my changes, and the merge with the assistant branch's newer head 073a5412 (two ledger rows conflict).
+What is left: the fixer's freeze; then the delta after 9f84a605, the scoped gate, the mutation table, the closures, tests/entities.py with my changes, and the merge with the assistant branch's newer head 073a5412 (two ledger rows conflict).
