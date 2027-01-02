@@ -34,7 +34,9 @@ def stands(row):
     path, _, qual = row["anchor"].split(" ")[0].partition(":")
     if not Path(path).exists():
         return None
-    body = CACHE.setdefault(path, funcs(path)).get(qual)
+    if path not in CACHE:
+        CACHE[path] = funcs(path)
+    body = CACHE[path].get(qual)
     if body is None:
         return None
     return any(row["old"].strip() in line for line in body) or row["old"].strip() in "\n".join(body)

@@ -3,7 +3,7 @@
 cwd: a tree. 4 days of half hours in which the plan asks space heat alone. In every fourth one the slot leaves "heating" from minute 5 to 25 and,
 where the arm charges, the pump gives the tank 6 kW for those 20 minutes: nobody planned it. The event is delivered to whoever listens.
 METRIC: the spans that fold the house loss, the space heat they read against what the house got, the learned scale.
-NULL CONTROL: no excursion. usage: heard.py [tank] [both] [nopower]   (nopower: no electricity meter; tank: the house has a hot-water thermometer; both: the pump heats the house through the charge)
+NULL CONTROL: no excursion. usage: heard.py [tank] [both] [nopower] [every=<half hours>] [days=<n>] [only=<words of the arm>]   (nopower: no electricity meter; tank: the house has a hot-water thermometer; both: the pump heats the house through the charge)
 """
 import asyncio
 import os
@@ -21,6 +21,8 @@ from homeassistant.util import dt as dt_mod  # noqa: E402
 from heatpump_optimizer import boost, heat_energy  # noqa: E402
 
 TANK, BOTH = "tank" in sys.argv, "both" in sys.argv
+ARGS = dict(a.split("=") for a in sys.argv[1:] if "=" in a)
+EVERY, DAYS, ONLY = int(ARGS.get("every", 4)), int(ARGS.get("days", 4)), ARGS.get("only")
 OPTS = ["Heating", "DHW (Hot Water)", "Cooling", "Heating + DHW", "Auto"]
 fh.SIGNALS["cooling"] = ("select.mode", "Cooling", "Heating")
 KWH = {"state_class": "total_increasing", "device_class": "energy"}
@@ -104,14 +106,14 @@ def run(slot, text, charge):
 
     heat_energy.close_span = spy
     try:
-        for i in range(4 * 48):
+        for i in range(DAYS * 48):
             truth[h.t] = h.space
             h.cycle()
             while seen:
                 end, hours, read, folds = seen.pop()
                 if folds:
                     rows.append((read, truth[end] - truth[end - timedelta(minutes=round(hours * 60))]))
-            h.half_hour(slot, text if i % 4 in (1,) else None, charge)
+            h.half_hour(slot, text if i % EVERY in (1,) else None, charge)
     finally:
         heat_energy.close_span = old
     L = h.co._learned
@@ -119,11 +121,13 @@ def run(slot, text, charge):
             f"house samples {L.house_heat_loss_samples:3d} scale {L.house_heat_loss_scale:.4f}")
 
 
-asyncio.set_event_loop_policy(None)
-for name, *arm in (("no excursion", "select", None, False), ("select: Heating + DHW, charging", "select", "Heating + DHW", True),
-                   ("select: DHW, charging", "select", "DHW (Hot Water)", True), ("select: Auto, charging", "select", "Auto", True),
-                   ("select: unavailable, nothing else", "select", "unavailable", False),
-                   ("duty: hot_water, charging", "duty", "hot_water", True), ("duty: tap water, charging", "duty", "tap water", True),
-                   ("duty: legionella, charging", "duty", "legionella", True), ("duty: idle, resting", "duty", "idle", False),
-                   ("duty: unavailable, nothing else", "duty", "unavailable", False)):
-    print(f"{name:34}: {run(*arm)}", flush=True)
+if __name__ == "__main__":
+    asyncio.set_event_loop_policy(None)
+    for name, *arm in (("no excursion", "select", None, False), ("select: Heating + DHW, charging", "select", "Heating + DHW", True),
+                       ("select: DHW, charging", "select", "DHW (Hot Water)", True), ("select: Auto, charging", "select", "Auto", True),
+                       ("select: unavailable, nothing else", "select", "unavailable", False),
+                       ("duty: hot_water, charging", "duty", "hot_water", True), ("duty: tap water, charging", "duty", "tap water", True),
+                       ("duty: legionella, charging", "duty", "legionella", True), ("duty: idle, resting", "duty", "idle", False),
+                       ("duty: unavailable, nothing else", "duty", "unavailable", False)):
+        if ONLY is None or name in ("no excursion",) or any(w in name for w in ONLY.split(",")):
+            print(f"{name:34}: {run(*arm)}", flush=True)
