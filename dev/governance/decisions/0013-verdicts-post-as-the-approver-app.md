@@ -10,7 +10,7 @@ required check refuses a budget raise the owner has not approved.
 
 0011 made verdicts, merges and closes `tvofi`'s: the reviewer seat hands its
 verdict text to the orchestrator, who posts it as `tvofi`, and
-`tools/audit/app_approve.sh` approves only on a `Fix review: merge <sha>` from
+`tools/pr/app_approve.sh` approves only on a `Fix review: merge <sha>` from
 that login. So the owner's account carried two voices — its own approving
 review on a code-owned path, and every seat's verdict on every other one —
 and a reader could not tell from the login which it was.
@@ -22,7 +22,7 @@ The owner's ruling of 2026-09-24, in two parts:
 1. **Review verdicts and approvals come from the approver identity, the
    `hpo-approver` App, not from `tvofi`.** The orchestrator still holds the
    credential — seats stay LOCAL-ONLY (0011) — and posts the reviewer seat's
-   verdict with `tools/audit/app_comment.sh`, which reads it back
+   verdict with `tools/pr/app_comment.sh`, which reads it back
    byte-identical through `.claude/workflows/gh_comment.py verify` and
    refuses a post that lands as anyone but `hpo-approver[bot]`.
    `app_approve.sh`'s allowlist becomes that App alone.
@@ -107,7 +107,7 @@ second pull request's CODEOWNERS, 6 of those 17 would touch no owned path.
   instrument's new `--self-test` cases likewise first run in CI after the
   merge, because the grading jobs restore the base's copy (#1637).
 - The reviewer seat hands verdict text to the orchestrator, who posts it
-  with `tools/audit/app_comment.sh` (`fix-review.md`); `orchestrator.md`
+  with `tools/pr/app_comment.sh` (`fix-review.md`); `orchestrator.md`
   section 5's identity line names the App for verdicts.
 - `app_approve.sh` refuses a `tvofi` verdict. A pull request whose only
   verdict is `tvofi`'s is re-verdicted by re-posting the same text through
@@ -141,7 +141,7 @@ routine.
 
 - **`.github/CODEOWNERS` owns no `*_budgets.json`.**
 - **The required context `budget-raise-gate`** (`.github/workflows/budget-raise-gate.yml`,
-  program `.claude/workflows/budget_raise_gate.py`) compares every tracked
+  program `tools/policy/budget_raise_gate.py`) compares every tracked
   budget file at the head with the merge base, each cap in its file's own
   direction. A key it cannot classify, and a budget file it has no schema for,
   count as a raise. With no raise it passes. With one, it passes only when

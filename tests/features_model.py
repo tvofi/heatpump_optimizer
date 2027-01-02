@@ -13892,10 +13892,15 @@ R.check("the floor return reads the lower slab of two; the upper is seeded and m
         _sh_read.slabs[0][0] == 0.7 * 28.0 + 0.3 * 22.0 and abs(_sh_read.slabs[0][1] - _sh_want[1]) < 1e-6
         and _sh_read.slabs[1][0] == 0.7 * 28.0 + 0.3 * _sh_read.slabs[0][0] and _sh_read.slabs[1][1] not in (_sh_read.slabs[0][1], _sh_read.slabs[1][0]),
         f"{_sh_read.slabs}")
-_sh_above = _sh_life((_FL_FLOOR, _FL_RAD), returned=27.0)
-R.check("where only the upper floor has a slab, the floor return is that slab's reading, and it is the house's slab",
-        _sh_above.slabs[0] == (0.7 * 28.0 + 0.3 * 22.0,) * 2 and list(_sh_above.kept) == ["slab_c"]
-        and _sh_above.view == {"slab_temperature": _sh_above.slabs[0][0], "upper_slab_temperature": "absent"}, f"{_sh_above.slabs} {_sh_above.kept} {_sh_above.view}")
+# #5176: the help text puts the sensor in the lower floor's loop, so above radiators it says nothing of the one slab upstairs.
+_sh_above, _sh_bare = (_sh_life((_FL_FLOOR, _FL_RAD), returned=reading, cycles=3) for reading in (38.0, None))
+_sh_above_back, _sh_bare_back = (_sh_life((_FL_FLOOR, _FL_RAD), saved=_sh_record, returned=reading) for reading in (38.0, None))
+R.check("where only the upper floor has a slab, the floor return is not that slab's reading: state, record and view are as without the sensor",
+        _sh_bare.slabs[0] == (22.0, 22.0) and len(set(_sh_bare.slabs)) == 3 and list(_sh_above.kept) == ["slab_c"]
+        and (_sh_above.slabs, _sh_above.kept, _sh_above.view, _sh_above.battery) == (_sh_bare.slabs, _sh_bare.kept, _sh_bare.view, _sh_bare.battery),
+        f"{_sh_above.slabs} {_sh_bare.slabs} {_sh_above.kept} {_sh_above.view}")
+R.check("a restart of such a house takes the kept slab back, with the sensor as without it",
+        _sh_above_back.slabs == _sh_bare_back.slabs and 22.0 < _sh_bare_back.slabs[0][0] == _sh_bare_back.slabs[0][1], f"{_sh_above_back.slabs} {_sh_bare_back.slabs}")
 _sh_none = _sh_life((_FL_RAD, _FL_RAD), returned=27.0)
 R.check("a house of radiators has no slab to read, keep or show",
         _sh_none.slabs[0] == (22.0, None) and _sh_none.kept == {} and _sh_none.battery == {} and not _sh_none.read["slab_temperature"], f"{vars(_sh_none)}")
@@ -13903,7 +13908,7 @@ R.check("a second slab is published beside the first, only where there are two; 
         _sh_read.view == dict(zip(("slab_temperature", "upper_slab_temperature"), _sh_read.slabs[1]))
         and _sh_life((_FL_RAD, _FL_FLOOR)).view["upper_slab_temperature"] == "absent"
         and [_sh_read.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature")] == [True, False]
-        and _sh_above.read["upper_slab_temperature"] is True
+        and not any(_sh_above.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature"))
         and {n: c["temperature"] for n, c in _sh_read.battery.items()} == {"slab": round(_sh_read.slabs[1][0], 2), "upper_slab": round(_sh_read.slabs[1][1], 2)},
         f"{_sh_read.view} {_sh_read.read} {_sh_read.battery}")
 
@@ -16971,5 +16976,55 @@ HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_min
     precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=datetime(2026, 1, 15)))
 R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
+
+R.section("#5184: a comfort weight from before the currency's own scale is restated once")
+from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402
+from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402
+
+_CM_EUR, _CM_JPY = 0.088, 15.3
+
+
+def _cm_restated(level, configured, learned=None, **record):
+    """(configured, learned) after one and after two calls, from a stored record of before the scale."""
+    learner = _CmLearner.from_dict({"configured_weight": configured, "learned_weight": learned or configured, **record}, configured)
+    out = []
+    for _ in range(2):
+        learner = _cm_cl.restated(learner, level)
+        out.append((learner.configured_weight, learner.learned_weight))
+    return out
+
+
+_cm_rows = {  # level, configured, learned -> both after it: the weight that costs the same, never past the default 5
+    (_CM_EUR, 0.2, 1.0): (2.3, 5.0), (_CM_EUR, 0.5, 1.0): (5.0, 5.0), (_CM_EUR, 3.0, 3.0): (5.0, 5.0),
+    (_CM_EUR, 5.0, 5.0): (5.0, 5.0), (_CM_EUR, 10.0, 12.0): (10.0, 12.0), (_CM_EUR, 5.0, 1.0): (5.0, 5.0),
+    (_CM_JPY, 20.0, 20.0): (5.0, 5.0), (_CM_JPY, 2.0, 2.0): (2.0, 2.0), (1.5, 9.0, 6.0): (6.0, 5.0),
+    (1.0, 0.5, 1.0): (0.5, 1.0), (1.0, 12.0, 30.0): (12.0, 30.0), (1.0, 0.27, 3.27): (0.27, 3.27)}
+_cm_got = {row: _cm_restated(*row) for row in _cm_rows} if hasattr(_cm_cl, "restated") else {}
+R.check("#5184: each weight becomes the one that costs the same, no further than the default, and a second call moves nothing; "
+        "a level of 1 moves none", _cm_got == {row: [want, want] for row, want in _cm_rows.items()},
+        repr({r: (v, _cm_rows[r]) for r, v in _cm_got.items() if v != [_cm_rows[r]] * 2}) if _cm_got else "no restated")
+
+
+def _cm_mark(data, weight, **kw):
+    try:
+        return _CmLearner.from_dict(data, weight, **kw).per_currency
+    except (TypeError, AttributeError) as err:
+        return repr(err)
+
+
+_cm_rec = {"configured_weight": 0.5, "learned_weight": 1.0}
+_cm_marks = {  # a record of the weight in force says which scale it is on; without one the entry does
+    "old record": _cm_mark(_cm_rec, 0.5), "old record, entry says old": _cm_mark(_cm_rec, 0.5, old_scale=True),
+    "marked record, entry says old": _cm_mark({**_cm_rec, "per_currency": True}, 0.5, old_scale=True),
+    "no record": _cm_mark(None, 0.5), "no record, entry says old": _cm_mark(None, 0.5, old_scale=True),
+    "weight set since": _cm_mark(_cm_rec, 2.0), "weight set since, entry says old": _cm_mark(_cm_rec, 2.0, old_scale=True)}
+R.check("#5184: the scale is read from a record of the weight in force, else from the entry; what is saved carries it",
+        list(_cm_marks.values()) == [False, False, True, True, False, True, False]
+        and _CmLearner().as_dict().get("per_currency") is True, repr(_cm_marks))
+_cm_kept = [_cm_cl.restated(_CmLearner.from_dict(_cm_rec, 0.5), level).per_currency for level in (1.0, _CM_EUR)] if _cm_got else []
+R.check("#5184: a configuration that names no level prices in kronor, as every caller before it",
+        getattr(OptimizationConfig(), "money_level", None) == 1.0)
+R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
+        _cm_kept == [True, True], repr(_cm_kept))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

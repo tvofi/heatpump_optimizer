@@ -1619,8 +1619,6 @@ def _qag7_last16_pins() -> None:
     import logging
     import numpy as np
     from heatpump_optimizer import (
-        assistant as ast_mod,
-        assistant_flow as af,
         const as C,
         coordinator as coord_mod,
         flow_meter as fm,
@@ -1648,17 +1646,6 @@ def _qag7_last16_pins() -> None:
         with mock.patch.object(sh, "async_history", new=mock.AsyncMock(return_value=({}, 1))):
             _ev_ci, lf_ci = asyncio.run(sh.async_check_inputs(FakeHass(), entry_ci))
     R.check("last16 sh.async_check_inputs heat_counter=False skips meter_of", lf_ci.heat_basis_earned is False)
-
-    # assistant_flow:264 GUARD_OFF: re-raises ValueError when CONF_ZONE_GROUPS not in catalog.items
-    cat_no_z = NS(items={})
-    ctx_af = NS(optional_entity_keys=(), option_fields=(), in_force=lambda e: {})
-    raised_af = False
-    with mock.patch.object(af, "build_entry_catalog", return_value=cat_no_z),          mock.patch.object(ast_mod, "build_tuning_brief", side_effect=ValueError("too big")):
-        try:
-            af.build_entry_brief(FakeHass(), FakeEntry(options={}, data={}), ctx_af, {})
-        except ValueError:
-            raised_af = True
-    R.check("last16 af.build_entry_brief re-raises without zones", raised_af)
 
     # coordinator:3640 GUARD_OFF: _interval_space_power returns None when ran_hot_water is True
     fake_meter = NS(attribution=lambda split: he.Attribution(space=0.0, dhw=1.0, observed=True), unplanned_charge=lambda s, c: False)

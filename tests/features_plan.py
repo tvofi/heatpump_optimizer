@@ -1189,12 +1189,20 @@ def _ml_entered(minimum, late, wanted="dhw"):
     return late + served.index(wanted) if wanted in served else None, served.count(wanted)
 
 
-_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+_ml_late_runs = {(m, late): _ml_entered(m, late) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13)}
 R.check(
-    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
-    "and its minimum carries it into the next step",
-    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    "#5079: a hot-water run the plan gives a whole step starts at once however late the plan came, and its minimum "
+    "carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late), got in _ml_late_runs.items()),
     str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
+)
+# Hot water runs, and ``late`` minutes into a step the plan makes it heating, with hot water again after it.
+_ml_late_heat = {(m, late): _ml_entered(m, late, "space") for m in (0, 10, 15) for late in (0, 1, 2, 5, 6, 7, 13)}
+R.check(
+    "#5079: heating before more hot water is entered only with its shortest run left, give or take a pass a minute late: "
+    "5 min of it would cut one charge in two; null control, with the minimum at 0 it is entered with 2 min left",
+    all(got == ((late, max(15 - late, m)) if 15 - max(late - 1, 0) >= m else (None, 0)) for (m, late), got in _ml_late_heat.items()),
+    str(_ml_late_heat),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
@@ -5204,6 +5212,7 @@ _CL_TIB = {_cl_const.CONF_TIBBER_TOKEN: "t"}
 _CL_ENT = {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY, _cl_const.CONF_PRICE_ENTITY: "sensor.p"}
 _cl_err = {"errors": [{"message": "x"}]}
 _cl_nohome = {"data": {"viewer": {"homes": []}}}
+_cl_two = {"data": {"viewer": {"homes": [{"currentSubscription": s} for s in (None, {"priceInfo": {}}, {"priceInfo": {}})]}}}
 _CL_CASES = (
     # (label, config, session replies, entity state, verdict, class, placeholders, the English text byte for byte)
     ("no token", {}, (), None, "fail", "no_token", {}, "No Tibber token configured"),
@@ -5217,6 +5226,8 @@ _CL_CASES = (
     ("no data", _CL_TIB, ((200, None), (200, None)), None, "fail", "no_prices", {}, "Tibber API returned no data"),
     ("no homes", _CL_TIB, ((200, _cl_nohome), (200, _cl_nohome)), None, "fail", "no_homes", {},
      "No homes found in Tibber data"),
+    ("several homes", _CL_TIB, ((200, _cl_two), (200, _cl_two)), None, "fail", "several_homes", {"homes": "2, 3"},
+     "Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen"),
     ("no usable rows", _CL_TIB, ((200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
         "today": [{"total": "x"}]}}}]}}}),) * 2, None, "fail", "no_prices", {}, "Tibber returned no usable price rows"),
     ("API errors", _CL_TIB, ((200, _cl_err), (200, _cl_err)), None, "fail", "raw",
@@ -5250,7 +5261,7 @@ for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _
 R.check(
     "every price failure class keys its own sentence in every language, digits only, its English kept "
     f"byte for byte for the log ({len(_CL_CASES)} producers, Tibber and entity) (#3798)",
-    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 8,  # network: driven below
+    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 9,  # network: driven below
     "; ".join(_cl_price_bad),
 )
 _cl_net = [(type(e).__name__, _cl_pm.fetch_error(e, "d").kind) for e in (
@@ -13980,5 +13991,51 @@ for _fr_warm, _fr_cool in (("upper", "lower"), ("lower", "upper")):
     _fr_rows[_fr_warm] = (_fr_f.get("zone"), *_fr_said(_fr_f))
 R.check("#5066: with zone groups the limit is the named group's own, raised from that group's own setting",
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
+
+R.section("#5184: what a krona is worth in each currency, and the what-if on the plan's own level")
+from heatpump_optimizer import currency as _cl_cur, whatif as _cl_whatif  # noqa: E402
+_cl_levels = {code: _cl_cur.price_level(code) for code in ("SEK", "eur", "NOK", "JPY", "TWD", "XXX", "", None)}
+R.check("#5184: the krona's level is exactly 1, so is an unknown code's; a rate gives the others and a code without one its round number",
+        _cl_levels["SEK"] == _cl_levels["XXX"] == _cl_levels[""] == _cl_levels[None] == 1.0
+        and [round(_cl_levels[c], 3) for c in ("eur", "NOK", "JPY", "TWD")] == [0.088, 0.956, 15.328, 5.0], repr(_cl_levels))
+_cl_both = {code: round(units / _cl_cur.price_level(code), 2) for code, units in _cl_cur._UNITS_PER_SEK.items()}
+R.check("#5184: the two tables of what a currency is worth agree: a round bound is 0.9 to 2.5 times the level, in every code with both",
+        len(_cl_both) == 20 and all(0.9 <= ratio <= 2.5 for ratio in _cl_both.values()), repr(_cl_both))
+try:
+    _cl_asked = _cl_whatif.scratch_copies(_FrCfg(money_level=15.3), _FrTP(), {"comfort_weight": 2.0})[0]
+    _cl_asked = _cl_asked.comfort_weight, _cl_asked.money_level
+except TypeError as _cl_err:
+    _cl_asked = repr(_cl_err)
+R.check("#5184: a what-if with a typed comfort weight is priced on the plan's level", _cl_asked == (2.0, 15.3), repr(_cl_asked))
+
+R.section("#5184: comfort and an unpriced start cost the same in every currency")
+# The same house and winter day with every money input times k, a power of two so that only the solver's own
+# tolerance is left: with the level k the plan costs what the krona's does. Without it, k = 1/16 pays for warmth.
+from heatpump_optimizer.currency import price_level as _cm_level  # noqa: E402
+from heatpump_optimizer.optimizer import CLAMPED_DEFAULT_START_PRICE as _CM_START  # noqa: E402
+
+
+def _cm_plan(k, level=1.0, **cfg):
+    opt = _FrOpt(_FrTM(_FrTP(max_electrical_power=3.0)), _FrCfg(
+        horizon_hours=24, time_step_minutes=30, cycling_cost=0.5 * k, peak_price_per_kw=2.0 * k, pv_export_price=0.1 * k,
+        **({"money_level": level} if level != 1.0 else {}), **cfg))
+    return opt.optimize(inputs=solve_inputs(
+        initial_state=_FrState(room_temperature=20.5, slab_temperature=23.0, outdoor_temperature=-3.0),
+        prices=np.where(np.arange(48) % 24 < 12, 0.6, 2.4) * k, outdoor_temps=np.full(48, -3.0), start_time=_FR_T0))
+
+
+_cm_sek = _cm_plan(1.0)
+_cm_cost = {(k, level): _cm_plan(k, level).predicted_cost / k / _cm_sek.predicted_cost
+            for k in (1 / 16, 16.0) for level in (1.0, k)}
+try:
+    _cm_starts = [_FrCfg(clamp_planned_levels=on, cycling_cost=cost, money_level=_cm_level("EUR")).start_price
+                  for on, cost in ((True, 0.0), (True, 0.3), (False, 0.0), (False, 0.3))]
+except TypeError as _cm_err:
+    _cm_starts = repr(_cm_err)
+R.check("#5184: money inputs times 1/16 or 16 with that level give the krona's plan at the krona's cost; "
+        "without the level the cheap unit buys warmth (the control)",
+        all(abs(_cm_cost[k, k] - 1.0) < 0.02 for k in (1 / 16, 16.0)) and _cm_cost[1 / 16, 1.0] > 1.05, repr(_cm_cost))
+R.check("#5184: only the default price of a start takes the level; a typed one is in the home's own money already",
+        _cm_starts == [_CM_START * _cm_level("EUR"), 0.3, 0.0, 0.3], repr(_cm_starts))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
