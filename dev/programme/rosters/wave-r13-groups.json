@@ -5080,7 +5080,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 74f122bce75c; delta review running",
+    "next_step": "two checks missing; repair at Antigravity",
     "note": "seeded at the round 13 switch; prepared at design/r13-one-date-v3",
     "pr": null
    }
@@ -6454,7 +6454,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 632f6d509741; delta review running",
+    "next_step": "approved at 632f6d509741; one small cure and main, then joined with SEAM-READINGS and SEAM-LIFECYCLE",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
@@ -7345,7 +7345,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design done at 6f20c0ac05e1; design review running",
+    "next_step": "design sent back on commit 2 alone; design-r13-seam-objective-2",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-HOT-WATER-STEP, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7531,7 +7531,7 @@
     "branch": "handoff-wip/r13-write-door",
     "commit": null,
     "last_step": "",
-    "next_step": "request-changes at 8f403f067946; repair on handoff-wip/r13-write-door-2",
+    "next_step": "repaired, frozen at 96c6c4320ebd; delta review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7630,7 +7630,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes a7838d05138e; repair running as fix-r13-hold-ledger-d",
+    "next_step": "repaired 9e4fa3f13fad; delta review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7814,7 +7814,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design review running at 31558c940bf2",
+    "next_step": "design sent back, round 2 running; #5170 built alone at Antigravity on handoff-wip/r13-wood-advice-agy",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-HOT-WATER-STEP, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7960,7 +7960,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "build running at Antigravity on handoff-wip/r13-safe-stop-agy, stacked on the hold ledger",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-SEAM-POWER-LOOP): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8510,7 +8510,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes 8efefaa3be32; repair running as fix-r13-learn-evidence-d",
+    "next_step": "repaired 03f78fe6c094; delta review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8797,7 +8797,8 @@
    "carry": [
     "RCA-R13-1 (rca-r13-hotfixes, measured at 4989674191b5): two learned figures keep a stored value with 0 samples, the shape of #5070: the hot-water standby rate once its anchors are stored, and the house heat-loss scale. This group lists the first, not the second. Control: with samples stored both are weighed. Probe: probes/reach.py on refs/heads/probe/pre-t-rca-r13-hotfixes. Settle the house scale here or with R13-SEAM-LEARN-EVIDENCE.",
     "Night findings of 2 January for this group (R13-EMITTER-KNOWN). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A changed loop answer, a slab fed around the valve and a cool tank shift are unsettled suspicions about the new emitter start. Source: probe/pre-t-par-c-emitter-known@9826bb6e372 RESULT.md.\n- The valve's false shift is sent to R13-EMITTER-KNOWN, whose design does not list it as received. Source: probe/pre-t-review-design-r13-learn-evidence@bebee6829c RESULT.md.",
-    "From the final review of R13-ONE-ENGINE-END: the quarter rule's factor for the learned house loss in zone_learning.py can be deleted and every test stays green; 1 of 400 random houses then learns a zone it should not. Add a check that is red without the factor."
+    "From the final review of R13-ONE-ENGINE-END: the quarter rule's factor for the learned house loss in zone_learning.py can be deleted and every test stays green; 1 of 400 random houses then learns a zone it should not. Add a check that is red without the factor.",
+    "With a mixing valve and floor heating without a floor reading, the learnt emitter strength falls to 0.45 kW/K where the house has 1.17. The slab is then held up to 2.9 K too cold and the heat loss takes the blame: 0.635 of the true value after 72 h. Controls: with the slab's reading 1.08 after 36 h; no valve 1.02 after 72 h; the emitter strength is as low with the slab's reading (0.51), cause not looked into. Scene: `loop.py learn=12 hours=72 off=0` on refs/heads/probe/pre-t-fix-r13-outlet-offset. Found by the final review of R13-OUTLET-OFFSET; the same readings give the same shift on main, so it is not that change's. Re-measure at your own merge base."
    ],
    "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop; the form asks which loop the sensor is in. Until then, by R13-FIX-LOOP-READING, it is not used where the lower floor has radiators and the upper a floor loop. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; duplication_copies and params_over_10 do not rise.",
@@ -9057,7 +9058,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built 3a8484509544; first review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-TEXT-comments-tests, R13-ONE-ZONE-EXPERIMENT-SIZE, R13-SEAM-STEP-KERNEL, R13-FIX-LOOP-READING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10087,7 +10088,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "build running at Antigravity on handoff-wip/r13-backup-heater-agy, stacked on honest saving",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-HONEST-SAVING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10443,7 +10444,7 @@
     "branch": "handoff-wip/r13-nzone-publish",
     "commit": null,
     "last_step": "",
-    "next_step": "code final 71d1e76df450, gate passed; 17 pins and a join with main are left; waits for a release step of the lead",
+    "next_step": "pins and join with main at Antigravity",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10680,7 +10681,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 122b46b23370; delta review running, then joins the chain",
+    "next_step": "one point left, a start lost to an error; repair fix-r13-quick-solve-e",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-STRESS-GUARD, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-SOLVE-INPUTS, R13-SEAM-LIFECYCLE, R13-CAPS-AND-FLOORS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11943,7 +11944,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 3 at 0a9239dd91cd; design review running; the owner asked on the outdoor limit",
+    "next_step": "third review: one blocking point; re-cut running as design-r13-nzone-bare-valves-4 with limits +5 C and +2 C",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-NZONE-PUBLISH, R13-PAUSE, R13-NZONE-ACTUATION, R13-NZONE-FORM): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -12532,7 +12533,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design review running at c2e1d280a7da",
+    "next_step": "design review said revise; round 2 running as design-r13-saving-house-2",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-PINS, R13-SEAM-OBJECTIVE, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-QUICK-SOLVE, R13-NZONE-ACTUATION, R13-ONE-FACT-ONE-OWNER): a released fault with its own design; no open group may take it without widening its box",
     "pr": null
    },
@@ -12584,9 +12585,9 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 729488a8b6c9; final review running as review-r13-outlet-offset-final",
+    "next_step": "approved at 729488a8b6c9; pull request being opened",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-FIX-TWO-FLOOR-VALVE, R13-EMITTER-KNOWN): a released fault with a builder already at work and no group",
-    "pr": null
+    "pr": 5823
    }
   },
   {
