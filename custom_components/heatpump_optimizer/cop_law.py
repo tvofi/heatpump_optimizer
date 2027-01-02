@@ -111,13 +111,14 @@ def _row_values(line: str) -> list[float]:
     return values
 
 
-def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
+def parse_map(text: str, includes_defrost: bool = True, stored: bool = False) -> CopMap | None:
     """The map a text describes, ``None`` for an empty text.
 
     The first non-blank line is the outdoor axis in °C; each following line is
     a supply °C then one COP per outdoor point. ``;``, tab or spaces separate,
     a decimal comma reads as a point, and a line starting ``#`` is a comment.
-    Raises :class:`CopMapError` naming the first refusal.
+    Raises :class:`CopMapError` naming the first refusal. ``stored``: a map
+    saved before the upside-down check stays in force until it is saved again.
     """
     lines = [ln for ln in str(text or "").splitlines() if ln.strip() and not ln.strip().startswith("#")]
     if not lines:
@@ -127,7 +128,8 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     if any(len(r) != len(outdoor) + 1 for r in rows):
         raise CopMapError(ERROR_RAGGED)
     supply = [r[0] for r in rows]
-    if (key := _grid_refusal(outdoor, supply, [r[1:] for r in rows])) is not None:
+    key = _grid_refusal(outdoor, supply, [r[1:] for r in rows])
+    if key is not None and not (stored and key == ERROR_INVERTED):
         raise CopMapError(key)
     return CopMap(tuple(outdoor), tuple(supply), tuple(tuple(r[1:]) for r in rows), bool(includes_defrost))
 
@@ -197,7 +199,7 @@ def map_errors(text: Any, field: str) -> dict[str, str]:
 def map_from_config(text: Any, includes_defrost: Any) -> CopMap | None:
     """The configured map, or ``None`` when unset or unparseable (never a guess)."""
     try:
-        return parse_map(text if isinstance(text, str) else "", bool(includes_defrost))
+        return parse_map(text if isinstance(text, str) else "", bool(includes_defrost), stored=True)
     except CopMapError:
         return None
 

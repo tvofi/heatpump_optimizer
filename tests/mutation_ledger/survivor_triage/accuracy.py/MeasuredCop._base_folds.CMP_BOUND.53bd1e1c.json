@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/accuracy.py:MeasuredCop._base_folds CMP_BOUND 53bd1e1c",
-  "old": "        return abs(row.ratio - 1.0) <= COP_ASK_TOLERANCE or bool(",
-  "reason": "Equivalent (CMP_BOUND, `<=` -> `<`): the arms differ only where `abs(ratio - 1.0)` is exactly the double 0.15, and no double ratio reaches it (the triage of the same comparison in MeasuredCop._judge_ratio, anchor 9d967a75, moved here by R13-COP-LEARNER). Re-measured here on the 11 doubles around 1.15 and the 11 around 0.85: none equals 0.15.",
-  "verdict": "equivalent"
-}

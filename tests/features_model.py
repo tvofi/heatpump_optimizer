@@ -16942,245 +16942,113 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
 
 R.section("R13-COP-LEARNER: the efficiency is learned on the heat ask and asked at the store the heat enters")
-from heatpump_optimizer import accuracy as _cl_acc, draw_range as _cl_dr, scale_probe as _cl_sp  # noqa: E402
-from heatpump_optimizer import external_heat as _cl_eh, pump_signals as _cl_ps  # noqa: E402
-from heatpump_optimizer.thermal_model import delivered_heat_kw as _cl_heat, pump_heat_now_kw as _cl_now  # noqa: E402
+from heatpump_optimizer import accuracy as _cl_acc, draw_range as _cl_dr, plan_echo as _cl_pe  # noqa: E402
+from heatpump_optimizer import external_heat as _cl_eh  # noqa: E402
+from heatpump_optimizer import pump_signals as _cl_ps  # noqa: E402
+from heatpump_optimizer.thermal_model import delivered_heat_kw as _cl_heat, probe_install as _cl_probe, pump_heat_now_kw as _cl_now  # noqa: E402
 
 _CL_T0 = datetime(2026, 1, 5, tzinfo=UTC)
 
 
-def _cl_run(heat_led, gain, cycles, start=None):
+def _cl_run(heat_led, gain, cycles, coord=None, scatter=0.0, **config):
     """A plan that re-prices its ask on the learned COP each half hour, and a pump that delivers the heat
-    (``heat_led``) or draws the power it is asked for, its meter off by ``gain``. The coordinator after it."""
-    coord = _t2_coord(dhw_enabled=False, heat_pump_power_entity="sensor.kw")
-    learner, rng = learners_of(coord), np.random.default_rng(5)
-    if start is not None:
-        learner._apply_cop_scale(start)
+    (``heat_led``) or draws the power it is asked for, its meter off by ``gain``. Returns the coordinator and the scales."""
+    if coord is None:
+        coord = _t2_coord(**{"dhw_enabled": False, "heat_pump_power_entity": "sensor.kw", **config})
+    learner, rng, path = learners_of(coord), np.random.default_rng(5), []
     for i in range(cycles):
-        cop = coord._thermal_model.compute_cop(8.0)
-        ask = rng.uniform(5.0, 14.0) / cop
-        drawn = gain * (ask * learner.cop_scale if heat_led else ask)
+        ask = rng.uniform(5.0, 14.0) / coord._thermal_model.compute_cop(8.0)
+        drawn = gain * (ask * learner.cop_scale if heat_led else ask) * math.exp(scatter * rng.standard_normal())
         coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=8.0)
         coord._current_action, coord._measured_power = {"power": ask, "dhw_power": 0.0}, drawn
         with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(minutes=30 * i)):
             _cl_dr.fold(coord._accuracy.draw, drawn, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
             learner._learn_cop(coord._accuracy.draw)
-    return coord
+        path.append(learner.cop_scale)
+    return coord, path
 
 
-def _cl_end(coord, hot=False):
+def _cl_end(coord):
     learner = learners_of(coord)
-    return round(learner.cop_scale, 3), learner.measured_cop.asks.of(hot).response, learner.cop_samples
+    return round(learner.cop_scale, 3), learner.cop_samples, learner.measured_cop.refusal
 
 
-_cl_power = {gain: _cl_run(False, gain, 200) for gain in (0.9, 0.98, 1.1)}
-R.check("a pump that draws the power it is asked for teaches no COP, whatever its meter's gain: the configured scale stands (#5133)",
-        {_cl_end(c) for c in _cl_power.values()} == {(1.0, _cl_dr.ASK_IGNORED, 0)}
-        and {_cl_dr.ask_evidence(c._accuracy.draw) for c in _cl_power.values()} == {_cl_dr.ASK_FOLLOWS},
-        f"{ {g: _cl_end(c) for g, c in _cl_power.items()} }")
-_cl_led = {gain: _cl_end(_cl_run(True, gain, 400)) for gain in (0.9, 1.1)}
-R.check("... and a pump that delivers the heat learns its true scale and loses no interval (control)",
-        _cl_led == {0.9: (1.111, _cl_dr.ASK_FOLLOWS, 400), 1.1: (0.909, _cl_dr.ASK_FOLLOWS, 400)}, f"{_cl_led}")
-_cl_walked = {start: _cl_end(_cl_run(False, 0.95, 200, start))[:2] for start in (1.6, 1.3, 0.5)}
-R.check("a scale an earlier release walked away, to a clamp or on the way there, comes back to the configured one",
-        set(_cl_walked.values()) == {(1.0, _cl_dr.ASK_IGNORED)}, f"{_cl_walked}")
-_cl_fill = _cl_run(False, 0.95, 40)
-R.check("while the window fills an interval near its ask is held too, so its draw moves nothing it is judged against",
-        _cl_end(_cl_fill) == (1.0, _cl_dr.ASK_PENDING, 0) and len(learners_of(_cl_fill).measured_cop.held) == 40,
-        f"{_cl_end(_cl_fill)} {len(learners_of(_cl_fill).measured_cop.held)}")
+_cl_power = {gain: _cl_run(False, gain, 700) for gain in (0.9, 0.98, 1.1)}
+R.check("a pump that draws the power it is asked for walks the COP scale no further than 55 % and ends at the configured one, "
+        "its intervals refused from then on, whatever its meter's gain (#5133)",
+        all(_cl_end(c)[::2] == (1.0, "draw_off_ask") and max(abs(math.log(v)) for v in path) < math.log(1.55) for c, path in _cl_power.values()),
+        f"{ {g: (_cl_end(c), round(max(p), 3), round(min(p), 3)) for g, (c, p) in _cl_power.items()} }")
+_cl_hz = _cl_run(False, 0.95, 60, compressor_freq_entity="number.hz", freq_control_mode="control")
+R.check("where the plan writes the compressor's frequency it is an echo from the first interval: nothing folds",
+        _cl_end(_cl_hz[0]) == (1.0, 0, "draw_off_ask") and set(_cl_hz[1]) == {1.0}, f"{_cl_end(_cl_hz[0])}")
+_cl_led = {g: _cl_run(True, g, 400) for g in (0.6, 0.9, 1.1, 1.6)}
+R.check("a pump that delivers the heat learns its true scale, near or far, on the intervals it always did (control)",
+        {g: _cl_end(c) for g, (c, _) in _cl_led.items()} == {0.6: (1.6, 171, None), 0.9: (1.111, 400, None), 1.1: (0.909, 400, None), 1.6: (0.625, 287, None)},
+        f"{ {g: _cl_end(c) for g, (c, _) in _cl_led.items()} }")
 
 
-def _cl_row(asked, drawn, scale=1.0, hours=0.0):
-    return _cl_acc.CopInterval(asked, drawn, (3.0, False, None), scale, _CL_T0 + timedelta(hours=hours))
+def _cl_from(scale, cycles=300, heat_led=False, gain=0.95):
+    coord = _t2_coord(dhw_enabled=False, heat_pump_power_entity="sensor.kw")
+    learners_of(coord)._apply_cop_scale(scale)
+    return _cl_end(_cl_run(heat_led, gain, cycles, coord)[0])[0]
 
 
-_cl_p, _cl_near = _cl_fill._thermal_params, _cl_row(0.5, 0.55)
-_cl_rec = _cl_acc.MeasuredCop()
-_cl_rec.held.extend((_cl_near, _cl_row(0.5, 0.65)))
-R.check("an install that measures its heat does not hold an interval near its ask; held there past the horizon, one near its ask "
-        "folds at any size and a small departure does not; with no heat measured both wait on, however long",
-        _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange(), True) is None
-        and _cl_acc.MeasuredCop().judge_ratio(1.0, _cl_near, _cl_p, _cl_dr.DrawRange()) == _cl_acc.COP_REFUSED_NO_EVIDENCE
-        and (_cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=99)), len(_cl_rec.held)) == ([], 2)
-        and _cl_rec.release(_cl_dr.DrawRange(), _cl_p, _CL_T0 + timedelta(days=8), True) == [_cl_near])
+R.check("a scale an earlier release walked to a clamp, or near one, comes back to the configured one; a true scale at the clamp is found again",
+        [_cl_from(s) for s in (1.6, 1.3)] + [_cl_from(0.5, gain=1.05)] == [1.0] * 3 and _cl_from(1.6, 400, True, 0.55) == 1.6,
+        f"{[_cl_from(s) for s in (1.6, 1.3)]} {_cl_from(0.5, gain=1.05)} {_cl_from(1.6, 400, True, 0.55)}")
+_cl_swap = {name: _cl_end(_cl_run(b, 1.25 if b else 0.95, 400, _cl_run(not b, 0.95 if b else 1.25, 400)[0])[0])[0] for name, b in (("to heat", True), ("to power", False))}
+R.check("a pump or a control replaced is found out both ways: one that delivers the heat learns its 0.8, one that echoes brings the configured scale back",
+        _cl_swap == {"to heat": 0.8, "to power": 1.0}, f"{_cl_swap}")
+_cl_noisy = [_cl_end(_cl_run(True, 1.54, 500, scatter=s)[0])[0] for s in (0.1, 0.2)]
+R.check("a draw that scatters by 10 or 20 % from interval to interval does not hide that it answers", all(abs(v - 0.65) < 0.06 for v in _cl_noisy), f"{_cl_noisy}")
+
+_cl_plain, _cl_writes = _cl_probe({}), _cl_probe({"compressor_freq_entity": "number.hz", "freq_control_mode": "control"})
 
 
-def _cl_pair(follows):
-    """One pair of rows a step apart in scale whose asks were re-priced to the same heat, drawn as asked."""
-    dither = _cl_sp.ScaleDither(pair=(0, 1), reading=(0, 1, False))
-    dither.take(_cl_row(2.0, 2.0, 1.15), follows)
-    dither.reading = (0, 1, True)
-    dither.take(_cl_row(2.3, 2.3, 1.0), follows)
-    return dither.contrasts
+def _cl_fed(watch, rows, install=_cl_plain):
+    return [watch.echoes(scale, 2.0, 2.0 * ratio, install) for scale, ratio in rows]
 
 
-R.check("a pair whose asks were re-priced to the same heat is void, but where the draw follows the electrical ask it reads 0: "
-        "drawn over asked did not move with the scale", (_cl_pair(False), _cl_pair(True)) == ([], [0.0]), f"{_cl_pair(False)} {_cl_pair(True)}")
-def _cl_cold(heat_led, top=3.0):
-    """A cold spell on a small pump: four of five intervals asked at its maximum, which it then draws at any COP."""
-    coord, rng = _t2_coord(dhw_enabled=False, heat_pump_power_entity="sensor.kw", heat_pump_max_power=top, heat_pump_min_power=0.6), np.random.default_rng(5)
-    learner = learners_of(coord)
-    for i in range(400):
-        ask = top if i % 5 else rng.uniform(1.0, 2.0) / learner.cop_scale
-        drawn = top if i % 5 else min(ask * learner.cop_scale / 0.8 if heat_led else 0.95 * ask, top)
-        coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=8.0)
-        coord._current_action, coord._measured_power = {"power": ask, "dhw_power": 0.0}, drawn
-        with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(minutes=30 * i)):
-            _cl_dr.fold(coord._accuracy.draw, drawn, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
-            learner._learn_cop(coord._accuracy.draw)
-    return coord
+def _cl_walk(ratio, steps=200, begin=1.0, reach=1.5, answer=0.0):
+    """Scales rising evenly from ``begin`` to ``reach`` times it, the ratio answering a share of the walk."""
+    return [(begin * reach ** (i / steps), ratio * reach ** (answer * i / steps)) for i in range(steps + 1)]
 
 
-_cl_spell = {led: learners_of(_cl_cold(led)) for led in (True, False)}
-R.check("an interval at the pump's maximum neither votes nor folds: in a cold spell with four in five there, the pump delivering "
-        "the heat still learns its true 0.8 from the fifth, and the one drawing what it is asked keeps the configured scale",
-        _cl_spell[True].measured_cop.scale_response == _cl_dr.ASK_FOLLOWS and abs(_cl_spell[True].cop_scale - 0.8) < 0.02 and _cl_spell[True].cop_samples == 80
-        and (_cl_spell[False].measured_cop.scale_response, _cl_spell[False].cop_scale, _cl_spell[False].cop_samples) == (_cl_dr.ASK_IGNORED, 1.0, 0),
-        f"{[(v.measured_cop.scale_response, v.cop_scale, v.cop_samples) for v in _cl_spell.values()]}")
-_cl_tops, _cl_known = SimpleNamespace(max_electrical_power=4.6), _cl_dr.DrawRange()
-for _cl_i in range(12):
-    _cl_known.observe_ceiling(2.3, _CL_T0.timestamp())
-R.check("the maximum is the configured one, or the learned one where that is lower, and one dither step under it counts",
-        [_cl_dr.near_top(w, kw, _cl_tops, _CL_T0.timestamp()) for w, kw in ((_cl_dr.DrawRange(), 4.0), (_cl_dr.DrawRange(), 3.99), (_cl_known, 2.01), (_cl_known, 1.99))]
-        == [True, False, True, False])
-_cl_votes = [_cl_sp.ScaleDither(contrasts=list(c)).verdict(f) for c, f in (
-    ([1.0] * 8, True), ([1.0] * 7, True), ([0.0] * 8, True), ([1.0] * 23, False), ([1.0] * 24, False), ([0.35, 1.35] * 4, True), ([0.35, 1.35] * 20, True))]
-R.check("where the draw follows the electrical ask eight pairs that agree decide, elsewhere twenty-four; few that scatter do not, "
-        "since three deviations widen to 4.4 on eight",
-        _cl_votes == ["follows", "pending", "does_not_follow", "pending", "follows", "pending", "follows"]
-        and 4.40 < _cl_sp.student_bound(3.0, 7) < 4.53 and abs(_cl_sp.student_bound(3.0, 10 ** 6) - 3.0) < 1e-4, f"{_cl_votes} {_cl_sp.student_bound(3.0, 7)}")
-_cl_done = _cl_sp.ScaleProbe(base=1.1, dither=_cl_sp.ScaleDither(contrasts=[1.0] * 24))
-_cl_moved = _cl_sp.ScaleDither(pair=(0, 1), reading=(0, 1, True), first=_cl_row(2.0, 2.0, 1.15))
-_cl_moved.take(_cl_row(2.0, 2.0 / 1.15, 1.0))
-R.check("a probe that reads follows owes its base back, and a pair whose heat ask moved reads the draw's answer to it",
-        (_cl_done.admit(_cl_row(2.0, 2.0), True), _cl_done.owed, _cl_done.base) == (_cl_dr.ASK_FOLLOWS, 1.1, None)
-        and [round(c, 9) for c in _cl_moved.contrasts] == [1.0], f"{_cl_done} {_cl_moved.contrasts}")
-_cl_rest = _cl_sp.ScaleProbe(base=1.0, dither=_cl_sp.ScaleDither(contrasts=[0.4, 0.9], rows=_cl_dr.WINDOW - 1, pair=(2, 1)))
-_cl_rest.admit(_cl_row(2.0, 2.0), True)
-R.check("a probe that stops undecided keeps the pairs it has and counts its rows anew: a scattered draw needs more than one window of them",
-        (_cl_rest.parked_at, _cl_rest.dither.contrasts, _cl_rest.dither.rows, _cl_rest.dither.pair) == (_CL_T0, [0.4, 0.9], 0, None))
-_cl_small, _cl_third = _cl_row(1.0, 1.25), _cl_p.nameplate_power_floor_kw
-_cl_latched = _cl_acc.MeasuredCop(asks=_cl_sp.HeatAsk(_cl_sp.ScaleProbe(response=_cl_dr.ASK_FOLLOWS)))
-_cl_flat = _cl_dr.DrawRange()
-for _ in range(48):
-    _cl_flat.observe(1.25, 1.0, 1.0, 14.0)
-R.check("a small departure folds once the draw follows the heat ask, on asks that span or not; the nameplate third is inclusive",
-        all(_cl_latched.judge_ratio(1.2, _cl_small, _cl_p, w) is None for w in (_cl_power[0.98]._accuracy.draw, _cl_flat))
-        and _cl_acc.MeasuredCop().judge_ratio(1.2, _cl_small, _cl_p, _cl_power[0.98]._accuracy.draw, True) is None
-        and [_cl_acc.MeasuredCop._base_folds(_cl_row(k, 2.0 * k), _cl_p) for k in (_cl_third, _cl_third - 1e-9)] == [True, False])
-_cl_own = _cl_acc.MeasuredCop()
-_cl_own.asks.space.response = _cl_dr.ASK_IGNORED
-R.check("drawn over asked stays a delivery ratio on a pump that follows the electrical ask, and is none where it follows neither",
-        [_cl_own.sets_own_power(w) for w in (_cl_power[0.98]._accuracy.draw, _cl_dr.DrawRange(), _cl_flat)] == [False, False, True]
-        and not _cl_acc.MeasuredCop().sets_own_power(_cl_flat))
-
-
-def _cl_season(heat_led, gain, days=40, start=None):
-    """A summer of hot water alone, six charge intervals a day: the running-draw window gets no sample."""
-    coord, rng = _t2_coord(dhw_enabled=True, heat_pump_power_entity="sensor.kw"), np.random.default_rng(5)
-    learner = learners_of(coord)
-    if start is not None:
-        learner.measured_cop = start
-    for i in range(6 * days):
-        ask = rng.uniform(6.0, 9.0) / coord._thermal_model.compute_cop(16.0)
-        coord._current_state = ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=16.0, dhw_temperature=48.0)
-        coord._current_action, coord._measured_power = {"power": 0.0, "dhw_power": ask}, gain * (ask * learner.cop_scale if heat_led else ask)
-        with mock.patch.object(_tr_dt, "now", lambda i=i: _CL_T0 + timedelta(days=i // 6, minutes=30 * (i % 6))):
-            _cl_dr.fold(coord._accuracy.draw, coord._measured_power, (0.0, ask), coord._thermal_params, frozen=False, distorted=False, defrost=False)
-            learner._learn_cop(coord._accuracy.draw)
-    return coord
-
-
-_cl_summer = {(led, gain): _cl_end(_cl_season(led, gain), True) for led in (False, True) for gain in (0.9, 1.1)}
-R.check("a season of hot water alone settles it on its own intervals: the pump drawing what it is asked keeps the configured scale, "
-        "and the one delivering the heat learns its true one and loses no interval",
-        _cl_summer == {(False, 0.9): (1.0, _cl_dr.ASK_IGNORED, 0), (False, 1.1): (1.0, _cl_dr.ASK_IGNORED, 0),
-                       (True, 0.9): (1.111, _cl_dr.ASK_FOLLOWS, 240), (True, 1.1): (0.909, _cl_dr.ASK_FOLLOWS, 240)}, f"{_cl_summer}")
-_cl_kept = {v: _cl_end(_cl_season(False, 0.9, 2, _cl_acc.MeasuredCop.from_dict({"cop": None, "hot_water": {"scale_response": v}})), True)[1:]
-            for v in (_cl_dr.ASK_IGNORED, _cl_dr.ASK_FOLLOWS, _cl_dr.ASK_PENDING)}
-_cl_going = learners_of(_cl_season(True, 0.9, 2, _cl_acc.MeasuredCop.from_dict({"cop": None, "hot_water": {"scale_base": 1.2}}))).measured_cop.asks.hot_water
-R.check("a restart in that season keeps a verdict it had, and a probe it was running goes on",
-        _cl_kept == {_cl_dr.ASK_IGNORED: (_cl_dr.ASK_IGNORED, 0), _cl_dr.ASK_FOLLOWS: (_cl_dr.ASK_FOLLOWS, 12), _cl_dr.ASK_PENDING: (_cl_dr.ASK_PENDING, 0)}
-        and (_cl_going.base, _cl_going.dither.rows) == (1.2, 12), f"{_cl_kept} {_cl_going.base} {_cl_going.dither.rows}")
-
-
-def _cl_days(plan, scale=1.0, restart=0, saved=None):
-    """The learner's own classes, one row an interval, over ``plan``'s rows of (hot water, drawn as a function of ask and scale).
-    ``restart``: store and load every so many rows. Returns the scale, the record and the folds."""
-    params = SimpleNamespace(min_electrical_power=0.6, max_electrical_power=3.0, nameplate_power_floor_kw=1.0, flow_lift_power_floor_kw=0.6)
-    cop, window, rng, folds = _cl_acc.MeasuredCop.from_dict(saved), _cl_dr.DrawRange(), np.random.default_rng(1), 0
-    for i, (hot, drawn) in enumerate(plan):
-        if restart and i % restart == restart - 1:
-            cop, window = _cl_acc.MeasuredCop.from_dict(json.loads(json.dumps(cop.as_dict()))), _cl_dr.DrawRange.from_dict(window.as_dict())
-        now, ask = _CL_T0 + timedelta(minutes=30 * i), float(rng.uniform(1.0, 2.0))
-        drew = drawn(ask, scale) * (1.0 + 0.01 * rng.standard_normal())
-        _cl_dr.fold(window, drew, (0.0, ask) if hot else (ask, 0.0), params, frozen=False, distorted=False, defrost=False)
-        priced, rows = scale, cop.release(window, params, now)
-        for row in rows:
-            scale += 0.03 * (row.cop_scale * row.asked_kw / row.drawn_kw - scale)
-        if (owed := cop.owed_scale(lambda: 1.0, now)) is not None:
-            scale = owed
-        row = _cl_acc.CopInterval(ask, drew, (3.0, hot, None), priced, now)
-        cop.refusal = cop.judge_ratio(cop.walk_ratio(row.ratio), row, params, window)
-        folds += len(rows) + (cop.refusal is None)
-        if cop.refusal is None:
-            scale += 0.03 * (scale * ask / drew - scale)
-    return round(scale, 2), cop, folds
-
-
-_cl_gives, _cl_takes, _cl_runs = (lambda a, s: a * s / 0.8), (lambda a, s: 0.95 * a), (lambda a, s: 1.5)
-_cl_year = [(False, _cl_gives)] * 200 + [(True, _cl_runs)] * 300
-_cl_two = {name: _cl_days(plan)[:2] for name, plan in {
-    "winter first": _cl_year, "summer first": _cl_year[200:] + _cl_year[:200], "hot water paid": [(False, _cl_gives), (True, _cl_takes)] * 200,
-    "both heat": [(False, _cl_gives), (True, _cl_gives)] * 200}.items()}
-R.check("space heating and hot water are asked apart: heating that delivers the heat learns its true 0.8 whatever the hot water's own "
-        "programme draws, before it, after it or between",
-        {scale for scale, _ in _cl_two.values()} == {0.8} and all(c.asks.space.response == "follows" for _, c in _cl_two.values())
-        and [c.asks.hot_water.response for _, c in _cl_two.values()] == ["pending", "pending", "does_not_follow", "follows"],
-        f"{ {k: (s, c.asks.space.response, c.asks.hot_water.response) for k, (s, c) in _cl_two.items()} }")
-_cl_back = {name: _cl_days([(False, _cl_gives)] * 300, restart=every) for name, every in {"never": 0, "each 20": 20, "each 7": 7}.items()}
-R.check("a restart costs the pair in flight: restarted every 20 or every 7 intervals the learner still reaches the true 0.8",
-        all(scale == 0.8 and cop.scale_response == "follows" for scale, cop, _ in _cl_back.values()),
-        f"{ {k: (v[0], v[1].scale_response, v[2]) for k, v in _cl_back.items()} }")
-_cl_new = {name: _cl_days([(False, a)] * 200 + [(False, b)] * 500)[:2] for name, a, b in (("paid, then heat", _cl_takes, _cl_gives), ("heat, then paid", _cl_gives, _cl_takes))}
-R.check("a verdict is asked again when the draws that gave it are gone: a pump replaced by one that delivers the heat learns 0.8, "
-        "the other way round the configured scale comes back",
-        [(s, c.scale_response) for s, c in _cl_new.values()] == [(0.8, "follows"), (1.0, "does_not_follow")],
-        f"{ {k: (s, c.scale_response) for k, (s, c) in _cl_new.items()} }")
-_cl_stands = _cl_sp.ScaleProbe(response="follows", since=_cl_dr.WINDOW - 1)
-_cl_stands.admit(_cl_row(2.0, 2.0, 0.8), True)
-_cl_stands_asked = _cl_stands.running, _cl_stands.base, _cl_stands.response
-_cl_stands.dither.rows = _cl_dr.WINDOW - 1
-_cl_stands.admit(_cl_row(2.0, 2.0, 0.8), True)
-R.check("the verdict stands while it is asked again and where the new question ends undecided, which owes the scale back",
-        _cl_stands_asked == (True, 0.8, "follows") and (_cl_stands.running, _cl_stands.owed, _cl_stands.response, _cl_stands.parked_at) == (False, 0.8, "follows", None))
-_cl_store = _cl_sp.HeatAsk.from_dict({"scale_response": "follows", "scale_base": 0.9, "scale_since": 12, "scale_pairs": [1.0],
-                                      "hot_water": {"scale_response": "does_not_follow", "drawn": [1.0, 2.0], "asked": [1.5, 2.5]}})
-_cl_bad = [_cl_sp.HeatAsk.from_dict(raw) for raw in (None, 3, {"hot_water": 4}, {"scale_pairs": [1.0, "x"], "scale_base": 9.0, "scale_since": "x"})]
-R.check("the stored question: a scale still owed under a verdict comes back, hot water's refusal restores nothing the heating's rows taught, "
-        "its draws load, and what does not read starts over",
-        (_cl_store.space.owed, _cl_store.space.base, _cl_store.space.since, _cl_store.hot_water.restore_due, list(_cl_store.judged))
-        == (0.9, None, 12, False, [(1.0, 1.5), (2.0, 2.5)])
-        and all(a.as_dict() == _cl_sp.HeatAsk().as_dict() == {"scale_response": "pending", "scale_base": None} for a in _cl_bad))
-_cl_asks = [(1.0, 1.0), (1.3, 1.3)] * 24
-_cl_edges = {name: _cl_dr.asks_state([(d, a) for a, d in pairs], full=False) for name, pairs in {
-    "span 1.15": [(1.0, 1.3)] * 8 + [(1.15, 1.15 * 1.3)] * 40, "slope 0.5, level 1.25": [(1.0, 1.0)] * 24 + [(1.5625, 1.25)] * 24,
-    "slope 2": [(1.0, 1.0)] * 24 + [(1.5625, 1.5625 ** 2)] * 24, "flat draw over 1.2": [(1.0, 2.2), (1.2, 2.2)] * 24}.items()}
-_cl_full = [_cl_dr.DrawRange(), _cl_dr.DrawRange()]
-for _cl_w, _cl_n in zip(_cl_full, (336, 335)):
-    for _ in range(_cl_n):
-        _cl_w.observe(0.6, 2.9, 3.0, 14.0)
-_cl_over = _cl_acc.MeasuredCop()
-_cl_over.held.extend(_cl_row(5.0, 6.0 + i / 1000) for i in range(337))
-R.check("the evidence's bounds are inclusive, and it is unobtainable on a window of 336 samples and no fewer; the hold keeps its "
-        "youngest 336, a row zero seconds old among them",
-        list(_cl_edges.values()) == ["follows", "follows", "does_not_follow", "does_not_follow"]
-        and [_cl_dr.ask_evidence(w) for w in _cl_full] == ["unobtainable", "pending"]
-        and len(_cl_over.release(_cl_dr.DrawRange(), _cl_p, _CL_T0, True)) == 1 and len(_cl_over.held) == 336, f"{_cl_edges} {len(_cl_over.held)}")
-R.check("the intervals' own evidence follows the window's rule: 48 of them asked at the minimum or more, or 336 of any",
-        [_cl_sp.HeatAsk(judged=_cl_sp.deque(pairs, maxlen=336)).evidence(_cl_dr.DrawRange(), SimpleNamespace(min_electrical_power=low), True)
-         for pairs, low in ((_cl_asks, 1.0), (_cl_asks[1:], 1.0), (_cl_asks, 1.1), (_cl_asks * 7, 9.0), ((_cl_asks * 7)[1:], 9.0))]
-        == [_cl_dr.ASK_FOLLOWS, _cl_dr.ASK_PENDING, _cl_dr.ASK_PENDING, _cl_dr.ASK_UNOBTAINABLE, _cl_dr.ASK_PENDING])
+_cl_shares = {a: any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, answer=a))) for a in (0.0, 0.2, 0.3, 1.0)}
+R.check("the draw answered where its ratio moved by more than a quarter of the walk; a ratio within 1 % of the ask walks nowhere and is no echo",
+        _cl_shares == {0.0: True, 0.2: True, 0.3: False, 1.0: False}
+        and not any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.995))) and any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.985))), f"{_cl_shares}")
+_cl_first = _cl_pe.PlanEcho()
+_cl_still = _cl_fed(_cl_first, [(1.0, 0.95)] * 24)
+_cl_short = [any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, 200, 1.0, r) + [(r, 0.95)] * 200)) for r in (1.33, 1.43)]
+_cl_top = [any(_cl_fed(_cl_pe.PlanEcho(reseeded=True), [(s, 0.95)] * 24 + [(1.6, 0.95)] * 200)) for s in (1.3, 1.4)]
+R.check("the walk begins once 24 intervals stand for it and is judged at 35 %, or at a clamp at 16 %",
+        (_cl_still, _cl_first.began_scale, _cl_short, _cl_top) == ([False] * 24, 0.0, [False, True], [True, False])
+        and _cl_fed(_cl_pe.PlanEcho(), [(1.0, 0.95)] * 23) == [False] * 23, f"{_cl_first} {_cl_short} {_cl_top}")
+_cl_found = _cl_pe.PlanEcho()
+_cl_fed(_cl_found, _cl_walk(0.95))
+_cl_found_at, _cl_found.restore_due = _cl_found.echo, False
+_cl_stays = _cl_fed(_cl_found, [(1.0, 0.95)] * 50), _cl_found.restore_due
+_cl_leaves = _cl_fed(_cl_found, [(1.0, 0.8)] * 24)
+R.check("the finding stands while the ratio does, owes the configured scale once, and is void once the ratio has left it by 7 %",
+        _cl_stays == ([True] * 50, False) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
+_cl_clamped = _cl_pe.PlanEcho()
+_cl_reseed = _cl_fed(_cl_clamped, [(1.6, 0.95)] * 48)
+R.check("a scale first read at a clamp owes the configured one, once", (_cl_reseed, _cl_clamped.reseeded) == ([False] * 23 + [True] + [False] * 24, True))
+_cl_declared = _cl_pe.PlanEcho()
+R.check("where the plan writes the power each interval is an echo and the configured scale is owed once; where heat or a COP is read, none is",
+        _cl_fed(_cl_declared, [(1.2, 0.95)], _cl_writes) == [True] and _cl_declared.restore_due
+        and not any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95), _cl_probe({"heat_pump_thermal_power_entity": "sensor.h"}))))
+_cl_declared.restore_due = False
+_cl_kept = [_cl_pe.PlanEcho.from_dict(json.loads(json.dumps(w.as_dict()))) for w in (_cl_found, _cl_clamped, _cl_declared, _cl_first)]
+R.check("... once; and the watch is stored whole, nothing before its first interval, and starts over where a mean does not read",
+        _cl_fed(_cl_declared, [(1.0, 0.95)], _cl_writes) == [True] and not _cl_declared.restore_due
+        and [w.as_dict() for w in _cl_kept] == [w.as_dict() for w in (_cl_found, _cl_clamped, _cl_pe.PlanEcho(**{**vars(_cl_kept[2])}), _cl_first)]
+        and _cl_kept[2].echo is not None and _cl_pe.PlanEcho().as_dict() == {}
+        and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5}})] == [_cl_pe.PlanEcho()] * 3)
+_cl_owed = _cl_acc.MeasuredCop(echo=_cl_pe.PlanEcho(restore_due=True), probe=_cl_acc.ScaleProbe(base=1.2))
+R.check("the scale owed is the configured one within the clamps, ahead of the heat-ask probe's, which starts over",
+        (_cl_owed.owed_scale(lambda: 2.0, _CL_T0), _cl_owed.echo.restore_due, _cl_owed.probe.base, _cl_owed.owed_scale(lambda: 2.0, _CL_T0)) == (1.6, False, None, None))
 
 _cl_carnot = _cm_model("-20 20\n20 7.32 9.99\n80 3.53 5.88\n", cop_flow_carnot=True)
 _cl_at = {(o, s): _cl_carnot.compute_cop(o, flow_temp=s) / _cm_law.carnot_cop(s, o) for o in (-25.0, -20.0, 0.0) for s in (40.0, 45.5, 79.0)}
@@ -17201,6 +17069,11 @@ _cl_tables = {t: _cm_law.map_errors(t, "f").get("f") for t in (
 R.check("a map whose hottest row beats its coolest in every column is refused as upside down; one column, a colder "
         "column above a warmer and a bump on the way are not",
         list(_cl_tables.values()) == ["cop_map_inverted", None, None, None], f"{_cl_tables}")
+
+
+_cl_upside = "-10 10\n35 2.0 3.0\n55 3.0 4.0"
+R.check("... where it is typed: a map stored before the check prices as it did until it is saved again",
+        _cm_law.map_from_config(_cl_upside, True).cop == ((2.0, 3.0), (3.0, 4.0)) and _cm_law.map_from_config("-10 10\n35 9.0 3.0\n55 3.0 9.9", True) is None)
 
 
 def _cl_house(**config):
@@ -17228,6 +17101,15 @@ for _cl_i, (_cl_b, _cl_d) in enumerate(((30.0, 41.0), (55.0, 65.0), (None, None)
 R.check("... the water the rise began from: the last reading taken, each tank its own, kept over a reading that failed",
         _cl_first == (_cl_rise(_cl_valve, "buffer", 30.0), _cl_rise(_cl_valve, "dhw", 41.0))
         and (_cl_valve._max_pump_rise("buffer"), _cl_valve._max_pump_rise("dhw")) == (_cl_rise(_cl_valve, "buffer", 55.0), _cl_rise(_cl_valve, "dhw", 65.0)))
+
+
+_cl_pump_alone = _cl_direct._max_pump_rise("dhw")
+_cl_beside = []
+for _cl_kw in (None, 5.0, 6.0, 9.0):
+    _cl_direct._measured_power = _cl_kw
+    _cl_beside.append((_cl_direct._max_pump_rise("dhw") - _cl_pump_alone) * _cl_direct._thermal_params.dhw_store.capacity_kwh_per_c)
+R.check("... and with it what the meter reads over the pump's maximum: an element beside the pump is the house's own heat",
+        [round(v, 9) for v in _cl_beside] == [0.0, 0.0, 0.0, 3.0], f"{_cl_beside}")
 
 
 def _cl_element(element_kw, ask=3.0, **config):
@@ -17265,15 +17147,6 @@ with mock.patch.object(LEARNERS_CODE, "pump_heat_now_kw", lambda *at: _cl_heats.
     learners_of(_cl_told).flow_bias.last_supply_c = 38.0
     learners_of(_cl_told).fold_flow_lift((3.0, 0.0))
 R.check("the stove detector and the coupling learner ask the pump's heat at the buffer's own water", _cl_heats == [(47.5,), (55.0,)], f"{_cl_heats}")
-_cl_ratios = []
-for _cl_response, _cl_window in ((_cl_dr.ASK_IGNORED, _cl_power[0.98]._accuracy.draw), (_cl_dr.ASK_IGNORED, _cl_flat)):
-    _cl_frost = _t2_coord(heat_pump_power_entity="sensor.kw", dhw_enabled=False)
-    learners_of(_cl_frost).measured_cop.asks.space.response, _cl_frost._accuracy.draw = _cl_response, _cl_window
-    _cl_frost._learning_frozen = lambda *_k, evidence, **_kw: "ask_ignored" if evidence.ask_ignored else None
-    _cl_frost._defrost.observe = lambda *at: _cl_ratios.append(at[2])
-    _cl_frost._settle_defrost(_cl_acc.AccuracySample(when=_CL_T0, predicted_power_kw=3.0, actual_power_kw=2.4, outdoor_temp=1.0), SimpleNamespace(observed=False))
-R.check("frost's loss is still inferred on a pump that follows the electrical ask alone, and not on one that follows neither",
-        _cl_ratios == [1.25], f"{_cl_ratios}")
 _cl_off = ThermalModel(replace(_cl_valve._thermal_params, charge_offset_space_k=6.0))
 R.check("the pump's heat now, into a buffer, is the step's own: at the outlet that charges it, not at the tank alone",
         _cl_now(_cl_off, None, 7.0, 3.0, 50.0) == _cl_heat(_cl_off.params, _cl_off.compute_cop(7.0, flow_temp=56.0), 3.0)

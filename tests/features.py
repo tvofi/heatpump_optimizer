@@ -71641,6 +71641,8 @@ _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
     ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
+    ("coordinator.py", "_max_pump_rise", "compute_cop",
+     "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
     ("flow_meter.py", "space_reference_cop", "compute_cop", "outdoor_c"):
         "the reference the just-measured interval is judged against",
     ("flow_meter.py", "space_reference_cop", "compute_cop_dhw", "outdoor_c"):
@@ -78423,7 +78425,6 @@ def _cf_learn(coord, kw, cycles=1, evidence=True):
     coord._current_action = {"power": kw, "dhw_power": 0.0}
     coord._measured_power = kw
     coord._current_state.outdoor_temperature = 8.0  # outside the frost band
-    learners_of(coord).measured_cop.asks.space.response = "follows"  # and the heat ask
     for _ in range(cycles):
         learners_of(coord)._learn_cop(coord._accuracy.draw)
     return learners_of(coord).cop_samples
@@ -78702,12 +78703,12 @@ _cf_sh = _cf_feed(_cf_pairs((1.9, 2.2, 2.55), (0, 0, 0), 288), true=0.7)
 R.check(
     "a draw that ignores a varying ask is refused as off-ask, and under a "
     "flat ask it folds nothing while the heat-ask probe is pending (the scale "
-    "at 1.000 or one of its two dither levels, 0.9325 and 1.0724); a draw that "
-    "matches its ask moves nothing and a heat-led 0.7 shift still teaches",
+    "at 1.000 or one of its two dither levels, 0.9325 and 1.0724); a matched "
+    "draw and a 0.7 shift on a draw that follows its ask still teach",
     abs(learners_of(_cf_sm).cop_scale - 1.0) < 0.1 and round(learners_of(_cf_flat).cop_scale, 4) in (0.9325, 1.0, 1.0724)
     and (learners_of(_cf_flat).cop_samples, _cf_last(_cf_flat, "refusal")) == (0, "awaiting_draw_evidence")
     and _cf_last(_cf_sm, "refusal") in ("draw_off_ask", "tracking_gate")
-    and learners_of(_cf_mt).cop_samples == 0 and round(learners_of(_cf_mt).cop_scale, 4) in (0.9325, 1.0, 1.0724)
+    and learners_of(_cf_mt).cop_samples == 96 and abs(learners_of(_cf_mt).cop_scale - 1.0) < 1e-9
     and abs(learners_of(_cf_sh).cop_scale - 0.7) < 0.02,
     f"independent scale {learners_of(_cf_sm).cop_scale:.3f} ({learners_of(_cf_sm).cop_samples}/96, "
     f"{_cf_last(_cf_sm, 'refusal')}); flat {learners_of(_cf_flat).cop_scale:.3f} "
@@ -78915,7 +78916,6 @@ R.section("R10-COP-LEARNER-DRAW-FLOOR: the floor capped by the run-asked draw, a
 # above the configured minimum), never under on_threshold_kw. Every expected
 # figure below is the design note's, a literal, not the rule re-run.
 from heatpump_optimizer import accuracy as _df_acc  # noqa: E402
-from heatpump_optimizer import scale_probe as _df_sp  # noqa: E402
 
 _df_p3 = ThermalParameters(max_electrical_power=14.0, min_electrical_power=3.0)
 _df_bar3 = _df_p3.flow_lift_power_floor_kw  # the configured floor: 0.8 x 3.0, the double 2.4000000000000004
@@ -79005,7 +79005,6 @@ def _df_coord3(warm):
     coord = _cf_coord(p_min=3.0)
     if warm:
         coord._accuracy.draw = _df_led(0.6)
-        learners_of(coord).measured_cop.asks.space.response = _df_acc.ASK_FOLLOWS
     coord._current_action = {"power": 2.0, "dhw_power": 0.0}
     coord._measured_power = 2.0
     coord._current_state.outdoor_temperature = 8.0
@@ -79146,14 +79145,8 @@ R.check(
 # MeasuredCop.judge_ratio holds a departure only while the evidence is
 # pending. 5.0 kW asked: 6.0 drawn is a 20 % departure, 5.5 is inside the
 # 15 % tolerance; both clear 14 kW's nameplate third (4.2 kW).
-def _df_heat_led(cop):
-    """``cop`` once its probe has read that the draw follows the heat ask."""
-    cop.asks.space.response = _df_acc.ASK_FOLLOWS
-    return cop
-
-
-def _df_judge(window, drawn=6.0, ewma=1.2, asked=5.0, led=_df_heat_led):
-    cop = led(_cf_MC())
+def _df_judge(window, drawn=6.0, ewma=1.2, asked=5.0):
+    cop = _cf_MC()
     return cop.judge_ratio(ewma, _cf_row(asked, drawn), _cf_both, window), len(cop.held)
 
 
@@ -79164,13 +79157,13 @@ R.check(
     "and takes base's rule with nothing held where there is no window; where "
     "the window's evidence is unobtainable the heat-ask probe takes it, and "
     "while that is pending the interval is held, as any other awaiting evidence",
-    _df_judge(_df_pend1, led=lambda cop: cop) == (_cf_NOEV, 1)
+    _df_judge(_df_pend1) == (_cf_NOEV, 1)
     and _df_judge(_cf_window(_cf_lit48)) == (None, 0)
     and _df_judge(_cf_window([(a, 2.2) for a, _ in _cf_lit48])) == ("draw_off_ask", 0)
-    and _df_judge(None) == (None, 0) and _df_judge(_cf_window([(2.0, 2.6)] * 48), led=lambda cop: cop) == (_cf_NOEV, 1)
+    and _df_judge(None) == (None, 0) and _df_judge(_cf_window([(2.0, 2.6)] * 48)) == (_cf_NOEV, 1)
     and _df_judge(None, drawn=4.0, ewma=0.8) == (_cf_NOEV, 0),
     f"{_df_judge(_df_pend1)} / {_df_judge(_cf_window(_cf_lit48))} / {_df_judge(None)} / "
-    f"{_df_judge(_cf_window([(2.0, 2.6)] * 48), led=lambda cop: cop)} / "
+    f"{_df_judge(_cf_window([(2.0, 2.6)] * 48))} / "
     f"{_df_judge(None, drawn=4.0, ewma=0.8)}",
 )
 # Evidence that the draw follows the ask folds a departure on any nameplate:
@@ -79183,7 +79176,7 @@ def _df_small(window):
     coord._current_action = {"power": 2.0, "dhw_power": 0.0}
     coord._measured_power = 2.6
     coord._current_state.outdoor_temperature = 8.0
-    _df_heat_led(learners_of(coord).measured_cop).ratio_ewma = 1.3  # a persistent ratio, past the tracking gate
+    learners_of(coord).measured_cop.ratio_ewma = 1.3  # a persistent ratio, past the tracking gate
     learners_of(coord)._learn_cop(window)
     return learners_of(coord).cop_samples, _cf_last(coord, "refusal")
 
@@ -79201,9 +79194,9 @@ R.check(
     f"{_df_small(_cf_window(_cf_lit48))} / {_df_small(None)}",
 )
 R.check(
-    "an interval inside the ask tolerance waits for the evidence too; one the "
-    "tracking gate refuses is never held",
-    _df_judge(_df_pend1, drawn=5.5, led=lambda cop: cop) == (_cf_NOEV, 1) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
+    "an interval inside the ask tolerance, or one the tracking gate refuses, "
+    "is never held",
+    _df_judge(_df_pend1, drawn=5.5) == (None, 0) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
     f"{_df_judge(_df_pend1, drawn=5.5)} / {_df_judge(_df_pend1, ewma=0.5)}",
 )
 R.check(
@@ -79230,11 +79223,9 @@ def _df_held(*pairs_at):
     return cop
 
 
-def _df_release(window, now, *pairs_at, heat=False):
+def _df_release(window, now, *pairs_at):
     cop = _df_held(*pairs_at)
-    if _cf_drm.follows_ask(window):
-        _df_heat_led(cop)
-    out = cop.release(window, _cf_both, now, heat)
+    out = cop.release(window, _cf_both, now)
     return [(r.asked_kw, r.drawn_kw) for r in out], len(cop.held)
 
 
@@ -79259,30 +79250,29 @@ R.check(
 )
 _df_week = _CF_T0 + _cf_td(days=7)
 R.check(
-    "release: with the heat measured a row waits a week for the evidence and no longer "
+    "release: while the evidence is pending a row waits a week and no longer "
     "-- at 7 days exactly both wait, a second later both leave by base's rule",
-    _df_release(_cf_drm.DrawRange(), _df_week, *_df_two, heat=True) == ([], 2)
-    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two, heat=True) == ([_DF_BIG], 0),
-    f"{_df_release(_cf_drm.DrawRange(), _df_week, *_df_two, heat=True)} / "
-    f"{_df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two, heat=True)}",
+    _df_release(_cf_drm.DrawRange(), _df_week, *_df_two) == ([], 2)
+    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two) == ([_DF_BIG], 0),
+    f"{_df_release(_cf_drm.DrawRange(), _df_week, *_df_two)} / "
+    f"{_df_release(_cf_drm.DrawRange(), _df_week + _cf_td(seconds=1), *_df_two)}",
 )
 _df_unob48 = _cf_window([(2.0, 2.6)] * 48)
 R.check(
     "release: no fold lands on a pending heat-ask probe however long it "
-    "lasts -- under unobtainable evidence and under pending evidence alike both "
-    "rows wait on past 7 days, and on a stamp ahead of the clock",
+    "lasts -- under unobtainable evidence both rows wait at 7 days exactly, "
+    "and a second later both are dropped, the one base's rule folds included",
     _df_release(_df_unob48, _df_week, *_df_two) == ([], 2)
-    and _df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two) == ([], 2)
-    and _df_release(_cf_drm.DrawRange(), _df_week + _cf_td(days=90), *_df_two) == ([], 2)
-    and _df_release(_df_unob48, _CF_T0 - _cf_td(seconds=1), *_df_two) == ([], 2),
+    and _df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two) == ([], 0)
+    and _df_release(_df_unob48, _CF_T0 - _cf_td(seconds=1), *_df_two) == ([], 0),
     f"{_df_release(_df_unob48, _df_week, *_df_two)} / {_df_release(_df_unob48, _df_week + _cf_td(seconds=1), *_df_two)}",
 )
 R.check(
     "release: a row stamped ahead of the clock has no knowable age and does "
     "not wait on it -- it leaves by base's rule; one a second old waits",
-    _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(seconds=1), (_DF_BIG, _CF_T0), (_DF_SMALL, _CF_T0), heat=True)
+    _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(seconds=1), (_DF_BIG, _CF_T0), (_DF_SMALL, _CF_T0))
     == ([_DF_BIG], 0)
-    and _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(seconds=1), (_DF_BIG, _CF_T0), heat=True) == ([], 1),
+    and _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(seconds=1), (_DF_BIG, _CF_T0)) == ([], 1),
 )
 # The wait is inclusive at age zero: a row released on the instant it was
 # stamped (a replayed cycle, a clock that did not advance) has a known age,
@@ -79290,10 +79280,10 @@ R.check(
 R.check(
     "release: a row stamped at the clock itself is zero seconds old and "
     "waits; a microsecond ahead of the clock it leaves by base's rule",
-    _df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0), heat=True) == ([], 1)
-    and _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0), heat=True) == ([_DF_BIG], 0),
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0), heat=True)} / "
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0), heat=True)}",
+    _df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0)) == ([], 1)
+    and _df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0)) == ([_DF_BIG], 0),
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0, (_DF_BIG, _CF_T0))} / "
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 - _cf_td(microseconds=1), (_DF_BIG, _CF_T0))}",
 )
 # A hot-water season adds no running sample, so the window never grows: only
 # the mixed ages decide, row by row, and the younger keeps waiting.
@@ -79301,8 +79291,8 @@ _df_ages = ((_DF_BIG, _CF_T0), (_DF_BIG, _CF_T0 + _cf_td(days=3)))
 R.check(
     "release: with a window that does not grow, each row leaves on its own "
     "week -- at day 8 the older folds and the 3-day-younger waits",
-    _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages, heat=True) == ([_DF_BIG], 1),
-    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages, heat=True)}",
+    _df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages) == ([_DF_BIG], 1),
+    f"{_df_release(_cf_drm.DrawRange(), _CF_T0 + _cf_td(days=8), *_df_ages)}",
 )
 # Base's rule is inclusive at the nameplate third: an ask exactly on it,
 # drawing twice that, folds; a nanowatt under it is refused. (The ratio is the
@@ -79316,14 +79306,14 @@ R.check(
     f"third {_df_third!r}",
 )
 # 337 pending rows: the hold keeps 336 (draw_range.WINDOW), and the oldest
-# leaves by base's rule where the heat is measured, and is dropped elsewhere.
-_df_over_big = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_BIG, _CF_T0), *[(_DF_SMALL, _CF_T0)] * 336, heat=True)
-_df_over_small = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_SMALL, _CF_T0), *[(_DF_BIG, _CF_T0)] * 336, heat=True)
+# leaves by base's rule -- folded if base folded it, dropped if not.
+_df_over_big = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_BIG, _CF_T0), *[(_DF_SMALL, _CF_T0)] * 336)
+_df_over_small = _df_release(_cf_drm.DrawRange(), _df_hour, (_DF_SMALL, _CF_T0), *[(_DF_BIG, _CF_T0)] * 336)
 R.check(
     "release: the hold is bounded at 336 rows; the row pushed out is judged "
     "by base's rule, not lost and not folded unjudged (336 rows push none out)",
     _df_over_big == ([_DF_BIG], 336) and _df_over_small == ([], 336)
-    and [_df_release(_cf_drm.DrawRange(), _df_hour, *[(_DF_BIG, _CF_T0)] * n) for n in (336, 337)] == [([], 336)] * 2,
+    and _df_release(_cf_drm.DrawRange(), _df_hour, *[(_DF_BIG, _CF_T0)] * 336) == ([], 336),
     f"{_df_over_big[0]}, {_df_over_big[1]} / {_df_over_small}",
 )
 
@@ -79333,8 +79323,6 @@ R.check(
 # read against the live scale it would say 0.576 and pull the scale down, and
 # read against 1.0 it would say 0.8 and push it up.
 def _df_cycle(coord, asked, drawn, window):
-    if _cf_drm.follows_ask(window):
-        _df_heat_led(learners_of(coord).measured_cop)
     coord._current_action = {"power": asked, "dhw_power": 0.0}
     coord._measured_power = drawn
     coord._current_state.outdoor_temperature = 8.0
@@ -79370,8 +79358,6 @@ R.check(
 # refused curve is the one difference a reference can make to a replay.)
 def _df_split_cycle(coord, space_kw, dhw_kw, drawn, window):
     coord._pump_signals = dataclasses.replace(coord._pump_signals, mode_observed=True)
-    if _cf_drm.follows_ask(window):
-        _df_heat_led(learners_of(coord).measured_cop)
     coord._current_action = {"power": space_kw, "dhw_power": dhw_kw}
     coord._measured_power = drawn
     coord._current_state.outdoor_temperature = 8.0
@@ -79514,9 +79500,9 @@ _df_h_part = _df_feed(_df_never[:40], p_max=4.0, p_min=3.0, warm=_df_never[:1] *
 # round-3 design note): every admitted interval is held, and folds once the
 # verdict reads follows. The probe takes 50 rows (2 before its first pair, 24
 # pairs), so the window filling at the 48th leaves the 96th two rows short.
-_df_h_led_full = _df_feed(_df_never, p_max=6.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 336)
-_df_h_led_fill = _df_feed(_df_never, p_max=6.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 288)
-_df_h_led_long = _df_feed(_df_never * 2, p_max=6.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 288)
+_df_h_led_full = _df_feed(_df_never, p_max=4.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 336)
+_df_h_led_fill = _df_feed(_df_never, p_max=4.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 288)
+_df_h_led_long = _df_feed(_df_never * 2, p_max=4.0, p_min=3.0, true=0.8, warm=_df_never[:1] * 288)
 _df_h_fill_long = _df_feed(_df_never * 2, p_max=4.0, p_min=3.0, warm=_df_never[:1] * 288)
 
 
@@ -79550,7 +79536,7 @@ R.check(
 def _df_saves(before, held):
     coord = _cf_coord()
     learners_of(coord).cop_samples = before
-    _df_heat_led(learners_of(coord).measured_cop).held.extend(_cf_row(2.0, 2.0) for _ in range(held))
+    learners_of(coord).measured_cop.held.extend(_cf_row(2.0, 2.0) for _ in range(held))
     coord._accuracy.draw = _cf_window(_cf_lit48)
     coord._current_action = {"power": 0.3, "dhw_power": 0.0}  # the interval itself is under the floor
     coord._measured_power = 0.3
@@ -79729,7 +79715,7 @@ def _ss_twin(window, rows, ewma=1.0):
         rec = _cf_MC()
         got = [rec.judge_ratio(ewma, r, _cf_both, window, measured_heat=heat) for r in rows]
         got.append([x.drawn_kw for x in rec.release(window, _cf_both, _df_hour, measured_heat=heat)])
-        out.append((got, rec.asks.space.dither.rows, rec.asks.space.base, rec.scale_response))
+        out.append((got, rec.probe.dither.rows, rec.probe.base, rec.scale_response))
     return out
 
 
@@ -79739,12 +79725,10 @@ _ss_states = {
 }
 _ss_k = {k: _ss_twin(w, _ss_rows) for k, w in _ss_states.items()}
 R.check(
-    "(k) under pending and ignored evidence the probe admits nothing; under "
-    "ignored every judgement and release matches the measured-heat twin's, and "
-    "under follows only the install with no measured heat is probed",
+    "(k) under pending, follows and ignored evidence the probe admits nothing "
+    "and every judgement and release matches the measured-heat twin's",
     [_cf_drm.ask_evidence(w) for w in _ss_states.values()] == ["pending", "follows", "does_not_follow"]
-    and _ss_k["ignored"][0] == _ss_k["ignored"][1] and _ss_k["follows"][0][1:] == (4, 1.0, "pending")
-    and all(r[1:] == (0, None, "pending") for r in (*_ss_k["pending"], *_ss_k["ignored"], _ss_k["follows"][1])),
+    and all(a == b and a[1:] == (0, None, "pending") for a, b in _ss_k.values()),
     f"{_ss_k}",
 )
 # (l) No window, or measured heat, keeps base's rule and probes nothing,
@@ -79756,7 +79740,7 @@ _ss_flat_rows = [_cf_row(a, d) for a, d in _ss_flat(60, 2.2)]
 def _ss_base_rule(window, heat):
     rec = _cf_MC()
     got = [rec.judge_ratio(1.47, r, _cf_both, window, measured_heat=heat) for r in _ss_flat_rows]
-    return got, rec.asks.space.dither.rows, rec.asks.space.base, rec.scale_response
+    return got, rec.probe.dither.rows, rec.probe.base, rec.scale_response
 
 
 R.check(
@@ -79772,26 +79756,26 @@ _ss_heat = _ss_feed(_ss_coord(heat_pump_thermal_power_entity="sensor.heat"), _ss
 R.check(
     "(l) an install with a thermal power entity reading no heat probes "
     "nothing: 672 flat cycles read no_heat_reading and the verdict stays pending",
-    (learners_of(_ss_heat).measured_cop.asks.space.dither.rows, learners_of(_ss_heat).measured_cop.asks.space.base, learners_of(_ss_heat).measured_cop.scale_response, _cf_last(_ss_heat, "refusal"))
+    (learners_of(_ss_heat).measured_cop.probe.dither.rows, learners_of(_ss_heat).measured_cop.probe.base, learners_of(_ss_heat).measured_cop.scale_response, _cf_last(_ss_heat, "refusal"))
     == (0, None, "pending", "no_heat_reading") and learners_of(_ss_heat).cop_scale == 1.0,
-    f"{(learners_of(_ss_heat).measured_cop.asks.space.dither.rows, learners_of(_ss_heat).measured_cop.asks.space.base, learners_of(_ss_heat).measured_cop.scale_response, _cf_last(_ss_heat, 'refusal'))}",
+    f"{(learners_of(_ss_heat).measured_cop.probe.dither.rows, learners_of(_ss_heat).measured_cop.probe.base, learners_of(_ss_heat).measured_cop.scale_response, _cf_last(_ss_heat, 'refusal'))}",
 )
 # (o) The restore moves the scale only on an unfrozen cycle: stopped on the
 # cycle judge_ratio latched ignored, the scale is still a dither level and the
 # restore is due; a frozen cycle leaves both; the next live one restores.
 _ss_o = _ss_feed(_ss_coord(), _ss_flat(672, 2.2), until=_df_acc.ASK_IGNORED)
-_ss_o_latched = (round(learners_of(_ss_o).cop_scale, 4) in (0.9325, 1.0724), learners_of(_ss_o).measured_cop.asks.space.restore_due)
+_ss_o_latched = (round(learners_of(_ss_o).cop_scale, 4) in (0.9325, 1.0724), learners_of(_ss_o).measured_cop.probe.restore_due)
 _ss_o_live = _ss_o._learning_frozen
 _ss_o._learning_frozen = lambda *entities, **_kw: "stale_inputs"
 _ss_step(_ss_o, 1.5, 2.2)
-_ss_o_frozen = (round(learners_of(_ss_o).cop_scale, 4) in (0.9325, 1.0724), learners_of(_ss_o).measured_cop.asks.space.restore_due, _cf_last(_ss_o, "refusal"))
+_ss_o_frozen = (round(learners_of(_ss_o).cop_scale, 4) in (0.9325, 1.0724), learners_of(_ss_o).measured_cop.probe.restore_due, _cf_last(_ss_o, "refusal"))
 _ss_o._learning_frozen = _ss_o_live
 _ss_step(_ss_o, 1.5, 2.2)
 R.check(
     "(o) a latched ignored restores the configured scale on the next unfrozen "
     "cycle only: a frozen cycle keeps the dither level and the restore due",
     _ss_o_latched == (True, True) and _ss_o_frozen == (True, True, "learners_frozen")
-    and (learners_of(_ss_o).cop_scale, learners_of(_ss_o).measured_cop.asks.space.restore_due, _cf_last(_ss_o, "refusal")) == (1.0, False, "draw_off_ask"),
+    and (learners_of(_ss_o).cop_scale, learners_of(_ss_o).measured_cop.probe.restore_due, _cf_last(_ss_o, "refusal")) == (1.0, False, "draw_off_ask"),
     f"latched {_ss_o_latched}; frozen {_ss_o_frozen}; live {_ss_end(_ss_o)}",
 )
 # (p) A verdict leaves only by a reset, and a reload keeps it; a reload
@@ -79800,7 +79784,7 @@ R.check(
 _ss_p = _ss_feed(_ss_coord(), _ss_flat(672, 2.2), until=_df_acc.ASK_IGNORED)
 _ss_p_walked = round(learners_of(_ss_p).cop_scale, 4)
 learners_of(_ss_p).measured_cop = _cf_MC.from_dict(learners_of(_ss_p).measured_cop.as_dict())
-_ss_p_loaded = (learners_of(_ss_p).measured_cop.scale_response, learners_of(_ss_p).measured_cop.asks.space.restore_due)
+_ss_p_loaded = (learners_of(_ss_p).measured_cop.scale_response, learners_of(_ss_p).measured_cop.probe.restore_due)
 _ss_step(_ss_p, 1.5, 2.2)
 R.check(
     "(p) a reload between the latch and the next cycle keeps ignored and the "
@@ -79811,19 +79795,19 @@ R.check(
 _ss_follows = _cf_MC.from_dict(learners_of(_ss_led).measured_cop.as_dict())
 _ss_feed(_ss_p, _ss_flat(200, 2.2, seed=8))
 _ss_p_kept = _ss_end(_ss_p)
-# A reset (a window whose draw ignores its asks) on a cycle whose restore is
+# A reset (the window's evidence governing again) on a cycle whose restore is
 # due still restores (verdict item 8d483cf3): the reset clears the verdict, not the debt.
 _ss_r = _ss_feed(_ss_coord(), _ss_flat(672, 2.2), until=_df_acc.ASK_IGNORED)
-_ss_step(_ss_r, 0.3, 0.3, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
+_ss_step(_ss_r, 0.3, 0.3, window=_cf_window(_cf_lit48))
 R.check(
     "(p) the verdict holds over 200 more flat cycles; a heat-led follows "
-    "reloads as follows with no restore; a reset by a window whose draw ignores its asks "
+    "reloads as follows with no restore; a reset by a window with evidence "
     "clears the verdict and the probe, and a restore already due is still paid",
     _ss_p_kept == (1.0, _df_acc.ASK_IGNORED, "draw_off_ask")
-    and (_ss_follows.scale_response, _ss_follows.asks.space.restore_due) == (_df_acc.ASK_FOLLOWS, False)
-    and (learners_of(_ss_r).cop_scale, learners_of(_ss_r).measured_cop.scale_response, learners_of(_ss_r).measured_cop.asks.space.dither.rows) == (1.0, "pending", 0),
-    f"kept {_ss_p_kept}; follows {(_ss_follows.scale_response, _ss_follows.asks.space.restore_due)}; reset "
-    f"{(learners_of(_ss_r).cop_scale, learners_of(_ss_r).measured_cop.scale_response, learners_of(_ss_r).measured_cop.asks.space.dither.rows)}",
+    and (_ss_follows.scale_response, _ss_follows.probe.restore_due) == (_df_acc.ASK_FOLLOWS, False)
+    and (learners_of(_ss_r).cop_scale, learners_of(_ss_r).measured_cop.scale_response, learners_of(_ss_r).measured_cop.probe.dither.rows) == (1.0, "pending", 0),
+    f"kept {_ss_p_kept}; follows {(_ss_follows.scale_response, _ss_follows.probe.restore_due)}; reset "
+    f"{(learners_of(_ss_r).cop_scale, learners_of(_ss_r).measured_cop.scale_response, learners_of(_ss_r).measured_cop.probe.dither.rows)}",
 )
 # (q) An unreadable stored verdict keeps the measured COP; a stored verdict
 # on a record with no COP (every admitted install: it measures no heat) loads.
@@ -79833,9 +79817,9 @@ _ss_q_none = _cf_MC.from_dict({"cop": None, "curve_dhw": False, "dhw_temp": None
 R.check(
     "(q) an unreadable or absent stored verdict loads pending beside the "
     "measured COP; a verdict beside no COP loads, its restore due",
-    [(q.cop, q.scale_response, q.asks.space.restore_due) for q in _ss_q] == [(3.1, "pending", False)] * 5
+    [(q.cop, q.scale_response, q.probe.restore_due) for q in _ss_q] == [(3.1, "pending", False)] * 5
     and _cf_MC.from_dict(_ss_q_rec).scale_response == "pending"
-    and (_ss_q_none.cop, _ss_q_none.scale_response, _ss_q_none.asks.space.restore_due) == (None, "does_not_follow", True),
+    and (_ss_q_none.cop, _ss_q_none.scale_response, _ss_q_none.probe.restore_due) == (None, "does_not_follow", True),
     f"{[(q.cop, q.scale_response) for q in _ss_q]} / {(_ss_q_none.cop, _ss_q_none.scale_response)}",
 )
 # (r) A pending row aged out by base's rule seeds nothing: the reset reads the
@@ -79845,8 +79829,8 @@ _ss_r_rec.held.extend([_cf_row(2.0, 2.6)] * 3)
 _ss_r_out = _ss_r_rec.release(_cf_drm.DrawRange(), _cf_both, _CF_T0 + _cf_td(days=8))
 R.check(
     "(r) rows aged out of a pending hold leave by base's rule and seed no probe row",
-    (len(_ss_r_out), _ss_r_rec.asks.space.dither.rows, _ss_r_rec.asks.space.base, _ss_r_rec.scale_response) == (0, 0, None, "pending"),
-    f"{(len(_ss_r_out), _ss_r_rec.asks.space.dither.rows, _ss_r_rec.asks.space.base, _ss_r_rec.scale_response)}",
+    (len(_ss_r_out), _ss_r_rec.probe.dither.rows, _ss_r_rec.probe.base, _ss_r_rec.scale_response) == (0, 0, None, "pending"),
+    f"{(len(_ss_r_out), _ss_r_rec.probe.dither.rows, _ss_r_rec.probe.base, _ss_r_rec.scale_response)}",
 )
 # (s) Remedy A (tvofi, 2026-11-16): a probe whose first row was read at a
 # clamp re-seeds from the configured scale, once per reset. A heat-led pump of
@@ -79859,8 +79843,8 @@ for _ss_s_round in range(2):
     for _ss_s_try in range(2):
         _ss_s_rec.judge_ratio(1.0, _cf_row(1.5, 1.5, scale=0.5), _cf_both, _ss_s_unob)
         _ss_s_owed = _ss_s_rec.owed_scale(lambda: 0.9, _df_hour)
-        _ss_s_seen.append((_ss_s_rec.asks.space.dither.rows, _ss_s_rec.asks.space.base, None if _ss_s_owed is None else round(_ss_s_owed, 4)))
-    _ss_s_rec.release(_cf_window([(a, 2.2) for a, _ in _cf_lit48]), _cf_both, _df_hour)  # a reset
+        _ss_s_seen.append((_ss_s_rec.probe.dither.rows, _ss_s_rec.probe.base, None if _ss_s_owed is None else round(_ss_s_owed, 4)))
+    _ss_s_rec.release(_cf_window(_cf_lit48), _cf_both, _df_hour)  # a reset
 R.check(
     "(s) a probe whose first row is read at the clamp owes the configured "
     "scale (0.9) and takes it as its base, once: the next row is read and the "
@@ -79874,7 +79858,7 @@ R.check(
 # folds under follows, none under ignored, and while it is pending each waits
 # (owner decision 2: nothing folds on a pending verdict).
 def _ss_release(response):
-    rec = _cf_MC(asks=_df_sp.HeatAsk(_df_sp.ScaleProbe(response=response)))
+    rec = _cf_MC(probe=_df_acc.ScaleProbe(response=response))
     rec.held.extend([_cf_row(5.0, 6.0), _cf_row(2.0, 2.6)])
     return [r.drawn_kw for r in rec.release(_ss_unob, _cf_both, _df_hour)], len(rec.held)
 
@@ -80370,7 +80354,7 @@ R.check(
 # Figures are the note's and the owner's three decisions, as literals:
 # FOLLOW_ASK_SPAN 1.15, so the levels of base 1.0 are 0.9325 and 1.0724;
 # 24 pairs (MIN_SAMPLES 48 rows); the cap WINDOW 336; the horizon 7 days.
-_ss_SD = _df_sp.ScaleDither
+_ss_SD = _df_acc.ScaleDither
 # 0.5361902647381804 and 1.492007693184502 are the bases whose centred level lands on a clamp to the bit.
 _ss_lv_at = (1.0, 0.54, 0.53, 0.5, 1.49, 1.5, 1.6, 0.5361902647381804, 1.492007693184502)
 R.check(
@@ -80512,7 +80496,7 @@ R.check(
 )
 # The contrast is signed by the coin: a draw answering the scale backwards
 # (drawn over the scale) reads -1 a pair, never follows.
-_ss_b_signs = [[round(c, 9) for c in _ss_bare(pump, 49)[0].asks.space.dither.contrasts] for pump in (_ss_anti, _ss_led_pump(0.8))]
+_ss_b_signs = [[round(c, 9) for c in _ss_bare(pump, 49)[0].probe.dither.contrasts] for pump in (_ss_anti, _ss_led_pump(0.8))]
 R.check(
     "a draw moving against the scale reads does_not_follow at the 50th row; "
     "its 23 contrasts by the 49th were each -1, the follower's each +1",
@@ -80523,10 +80507,10 @@ R.check(
 # flat: no pair shows a step, every pair is void, and the probe stays pending
 # (design verdict item 1b98ae3f) until the cap parks it.
 _ss_b_rep, _ss_b_rep_out = _ss_bare(_ss_repriced, 335)
-_ss_b_rep_335 = (_ss_b_rep.asks.space.dither.rows, len(_ss_b_rep.asks.space.dither.contrasts), _ss_b_rep.asks.space.parked_at, _ss_b_rep.scale_response)
+_ss_b_rep_335 = (_ss_b_rep.probe.dither.rows, len(_ss_b_rep.probe.dither.contrasts), _ss_b_rep.probe.parked_at, _ss_b_rep.scale_response)
 _ss_b_rep_lvl = _ss_bare(_ss_repriced, 1, rec=_ss_b_rep, scale=_ss_b_rep_out[-1][0], t0=335)[1][0][0]
 _ss_b_park_at = _CF_T0 + _cf_td(minutes=30 * 335)
-_ss_b_rep_336 = (_ss_b_rep.asks.space.dither.rows, _ss_b_rep.asks.space.parked_at == _ss_b_park_at, _ss_b_rep.scale_response, _ss_b_rep.asks.space.base)
+_ss_b_rep_336 = (_ss_b_rep.probe.dither.rows, _ss_b_rep.probe.parked_at == _ss_b_park_at, _ss_b_rep.scale_response, _ss_b_rep.probe.base)
 _ss_b_parked = _ss_bare(_ss_repriced, 40, rec=_ss_b_rep, scale=_ss_b_rep_lvl, t0=336)[1]
 R.check(
     "a re-priced plan (the heat ask flat under the dither) builds no contrast "
@@ -80534,7 +80518,7 @@ R.check(
     "336th parks it: the next cycle returns to the base and stays there, "
     "pending, reading nothing and folding nothing",
     _ss_b_rep_335 == (335, 0, None, "pending") and _ss_b_rep_336 == (0, True, "pending", 1.0)
-    and _ss_b_rep_lvl in (0.9325, 1.0724) and set(_ss_b_parked) == {(1.0, "pending", _cf_NOEV)} and _ss_b_rep.asks.space.dither.rows == 0,
+    and _ss_b_rep_lvl in (0.9325, 1.0724) and set(_ss_b_parked) == {(1.0, "pending", _cf_NOEV)} and _ss_b_rep.probe.dither.rows == 0,
     f"335: {_ss_b_rep_335}; 336: {_ss_b_rep_336} at {_ss_b_rep_lvl}; parked {sorted(set(_ss_b_parked))}",
 )
 
@@ -80543,11 +80527,11 @@ def _ss_rearm(after):
     """A probe parked at ``_CF_T0`` under a follower, 6 cycles from ``after``
     later: whether it is still parked, the rows read, the first cycle's scale,
     and whether the dither ran from the third."""
-    rec, scale, seen = _cf_MC(asks=_df_sp.HeatAsk(_df_sp.ScaleProbe(base=1.0, parked_at=_CF_T0, level=1.0))), 1.0, []
+    rec, scale, seen = _cf_MC(probe=_df_acc.ScaleProbe(base=1.0, parked_at=_CF_T0, level=1.0)), 1.0, []
     for tick in range(6):
         scale = _ss_cycle(rec, scale, 1.5, 1.5 * scale / 0.8, _CF_T0 + after + _cf_td(minutes=30 * tick))
         seen.append(round(scale, 4))
-    return rec.asks.space.parked_at is not None, rec.asks.space.dither.rows, seen[0], set(seen[2:]) <= {0.9325, 1.0724}
+    return rec.probe.parked_at is not None, rec.probe.dither.rows, seen[0], set(seen[2:]) <= {0.9325, 1.0724}
 
 
 _ss_rearm_at = (_cf_td(days=7) - _cf_td(hours=3), _cf_td(days=7, seconds=1) - _cf_td(hours=2.5), _cf_td(days=7, seconds=1), -_cf_td(hours=1))
@@ -80563,11 +80547,11 @@ R.check(
 )
 # The park's two bounds, at their own instants: a clock reading the park
 # itself (0 s waited) and one exactly COP_HOLD_HORIZON_S later both keep it.
-_ss_park_at = (_cf_td(0), _cf_td(seconds=_df_sp.COP_HOLD_HORIZON_S), _cf_td(seconds=_df_sp.COP_HOLD_HORIZON_S + 1))
+_ss_park_at = (_cf_td(0), _cf_td(seconds=_df_acc.COP_HOLD_HORIZON_S), _cf_td(seconds=_df_acc.COP_HOLD_HORIZON_S + 1))
 
 
 def _ss_park_edge(after):
-    probe = _df_sp.ScaleProbe(base=1.0, parked_at=_CF_T0)
+    probe = _df_acc.ScaleProbe(base=1.0, parked_at=_CF_T0)
     owed = probe.owed_scale(lambda: 1.0, _CF_T0 + after, read=False)
     return owed, probe.parked_at is not None
 
@@ -80579,12 +80563,12 @@ R.check(
     [_ss_park_edge(a) for a in _ss_park_at] == [(1.0, True), (1.0, True), (1.0, False)],
     f"{[_ss_park_edge(a) for a in _ss_park_at]}",
 )
-_ss_edge_scales = (_df_sp.COP_SCALE_MIN, _df_sp.COP_SCALE_MAX, 0.5001, 1.5999)
+_ss_edge_scales = (_df_acc.COP_SCALE_MIN, _df_acc.COP_SCALE_MAX, 0.5001, 1.5999)
 
 
 def _ss_first_at(scale):
     """A fresh probe's first row read at ``scale``: the clamp test is strict at both ends."""
-    probe = _df_sp.ScaleProbe()
+    probe = _df_acc.ScaleProbe()
     verdict = probe.admit(_cf_row(1.5, 1.5, scale=scale, at=_CF_T0))
     return verdict, probe.base, probe.restore_due, probe.reseeded
 
@@ -80600,7 +80584,7 @@ R.check(
 
 
 def _ss_restore_to(configured):
-    probe = _df_sp.ScaleProbe(restore_due=True)
+    probe = _df_acc.ScaleProbe(restore_due=True)
     return probe.owed_scale(lambda: configured, _CF_T0), probe.base
 
 
@@ -80615,7 +80599,7 @@ R.check(
 
 def _ss_no_base():
     """A probe with no base, no restore and nothing owed, a row read since the last step."""
-    probe = _df_sp.ScaleProbe(dither=_ss_SD(admitted=True))
+    probe = _df_acc.ScaleProbe(dither=_ss_SD(admitted=True))
     try:
         return probe.owed_scale(lambda: 1.0, _CF_T0), probe.dither.reading, probe.dither.ahead
     except Exception as err:  # noqa: BLE001 -- a mutant's failure is its reading
@@ -80673,7 +80657,7 @@ def _ss_floor_gap(n, every=3):
     return rec, seen
 
 
-_ss_b_gap_end = [(len(rec.asks.space.dither.contrasts), rec.scale_response, rec.asks.space.dither.rows) for rec, _o in _ss_b_gap]
+_ss_b_gap_end = [(len(rec.probe.dither.contrasts), rec.scale_response, rec.probe.dither.rows) for rec, _o in _ss_b_gap]
 R.check(
     "two admitted rows then a frozen cycle or an unread one, repeated over "
     "150 cycles: no pair completes and the verdict stays pending on 100 rows, "
@@ -80801,7 +80785,7 @@ def _ss_reload(lose):
     after = round(learners_of(coord).cop_scale, 4)
     for _ in range(5):  # the reload dropped the walking ratio: the tracking gate admits a row again within five
         _ss_step(coord, 1.5, 1.5 * learners_of(coord).cop_scale / 0.8)
-    return level, stored.get("scale_base"), after, learners_of(coord).measured_cop.asks.space.base, learners_of(coord).measured_cop.scale_response
+    return level, stored.get("scale_base"), after, learners_of(coord).measured_cop.probe.base, learners_of(coord).measured_cop.scale_response
 
 
 R.check(
@@ -80814,7 +80798,7 @@ R.check(
     f"{_ss_reload(False)} / lost {_ss_reload(True)}",
 )
 _ss_q_base = [
-    _cf_MC.from_dict({"cop": None, "scale_response": r, "scale_base": b}).asks.space.base
+    _cf_MC.from_dict({"cop": None, "scale_response": r, "scale_base": b}).probe.base
     for r, b in (("pending", 0.9), ("pending", 0.5), ("pending", 1.6), (None, 0.9), ("pending", 0.49), ("pending", 1.61),
                  ("pending", "x"), ("pending", True), ("pending", float("nan")), ("pending", None),
                  ("follows", 0.9), ("does_not_follow", 0.9))
@@ -80823,9 +80807,9 @@ R.check(
     "a stored base loads beside a pending or absent verdict where the clamps "
     "admit it (0.5 and 1.6 included); out of them, unreadable, or beside a "
     "latched verdict, none loads; a record that is no mapping loads none",
-    _ss_q_base == [0.9, 0.5, 1.6, 0.9] + [None] * 8 and _cf_MC.from_dict(None).asks.space.base is None
+    _ss_q_base == [0.9, 0.5, 1.6, 0.9] + [None] * 8 and _cf_MC.from_dict(None).probe.base is None
     and _cf_MC.from_dict({"cop": 3.1, "curve_dhw": False, "dhw_temp": None, "at": None, "scale_base": 0.9}).cop == 3.1
-    and _cf_MC(asks=_df_sp.HeatAsk(_df_sp.ScaleProbe(base=0.9))).as_dict()["scale_base"] == 0.9 and _cf_MC().as_dict()["scale_base"] is None,
+    and _cf_MC(probe=_df_acc.ScaleProbe(base=0.9)).as_dict()["scale_base"] == 0.9 and _cf_MC().as_dict()["scale_base"] is None,
     f"{_ss_q_base}",
 )
 # Mid-probe cycles that admit no row (design verdict items 76b936b7, 5bb6a355).
@@ -80836,7 +80820,7 @@ def _ss_mid():
 
 
 def _ss_seen(coord):
-    return round(learners_of(coord).cop_scale, 4), learners_of(coord).cop_samples, learners_of(coord).measured_cop.scale_response, learners_of(coord).measured_cop.asks.space.base, _cf_last(coord, "refusal")
+    return round(learners_of(coord).cop_scale, 4), learners_of(coord).cop_samples, learners_of(coord).measured_cop.scale_response, learners_of(coord).measured_cop.probe.base, _cf_last(coord, "refusal")
 
 
 # Pump off: the ask and the draw under the duty floor, three cycles running.
@@ -80874,28 +80858,23 @@ R.check(
     and _ss_seen(_ss_frz) == (1.0, 0, "pending", 1.0, _cf_NOEV),
     f"level {_ss_frz_level}; frozen {_ss_frz_during}; after {_ss_seen(_ss_frz)}",
 )
-# Asks that come to span mid-probe leave it running: a draw that follows the
-# electrical ask says nothing of the heat ask. So does a window that fills
-# anew. One whose draw ignores its asks resets it: the scale is back at the
-# base in that same cycle, and the hold is dropped on the next.
+# A reset mid-probe: the window's evidence governs again (asks that span).
+# The scale returns to the base in that same cycle, and that cycle's interval,
+# read under the dither level, is held; the next cycle folds the hold (the 70
+# before, and that one, each against the scale it was read under) and its own.
 _ss_rst = _ss_mid()
-del learners_of(_ss_rst).measured_cop.asks.space.dither.contrasts[2:]  # too few pairs to decide on
 _ss_rst_level = round(learners_of(_ss_rst).cop_scale, 4)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
-_ss_rst_span = _ss_seen(_ss_rst)
-_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_drm.DrawRange())
-_ss_rst_fill, _ss_rst_end = _ss_seen(_ss_rst), []
-for _ in range(2):
-    _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window([(a, 2.2) for a, _ in _cf_lit48]))
-    _ss_rst_end.append((_ss_seen(_ss_rst), len(learners_of(_ss_rst).measured_cop.held)))
+_ss_rst_cycle = _ss_seen(_ss_rst)
+_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
 R.check(
-    "mid-probe, a window whose asks come to span, and one that fills anew, keep "
-    "the probe, its base and its dither; a reset returns the scale to the base "
-    "in the same cycle, folds nothing and drops the hold on the next",
-    _ss_rst_level in (0.9325, 1.0724) and {_ss_rst_span[0], _ss_rst_fill[0]} <= {0.9325, 1.0724}
-    and _ss_rst_span[1:] == _ss_rst_fill[1:] == (0, "pending", 1.0, _cf_NOEV)
-    and _ss_rst_end == [((1.0, 0, "pending", None, "draw_off_ask"), held) for held in (72, 0)],
-    f"level {_ss_rst_level}; spanning {_ss_rst_span}; filling {_ss_rst_fill}; reset {_ss_rst_end}",
+    "a reset mid-probe returns the scale to the base in the same cycle and "
+    "folds nothing in it; the next cycle folds the 71 held and its own, from "
+    "1.0 to within 0.03 of 0.8",
+    _ss_rst_level in (0.9325, 1.0724) and _ss_rst_cycle == (1.0, 0, "pending", None, _cf_NOEV)
+    and len(learners_of(_ss_rst).measured_cop.held) == 0
+    and learners_of(_ss_rst).cop_samples == 72 and abs(learners_of(_ss_rst).cop_scale - 0.8) < 0.03 and learners_of(_ss_rst).measured_cop.refusal is None,
+    f"level {_ss_rst_level}; reset cycle {_ss_rst_cycle}; next {_ss_seen(_ss_rst)}",
 )
 # At a clamp: a configured scale of 0.5 is probed between 0.5 and 0.575 and
 # never under it; a heat-led pump of true 0.6 there still reaches 0.6.
@@ -80984,7 +80963,7 @@ R.check(
 # out no dither level (parked): a row read on a parked cycle does not start
 # a pair days later at the re-arm.
 def _ss_stale_admit():
-    probe = _df_sp.ScaleProbe(base=1.0, parked_at=_CF_T0, level=1.0)
+    probe = _df_acc.ScaleProbe(base=1.0, parked_at=_CF_T0, level=1.0)
     probe.dither.admitted = True
     probe.owed_scale(lambda: 1.0, _CF_T0 + _cf_td(hours=1))
     return probe.owed_scale(lambda: 1.0, _CF_T0 + _cf_td(days=8)), probe.parked_at, probe.dither.pair
@@ -81006,11 +80985,11 @@ def _ss_probes(coord, pairs, true, reprice):
     started, dithered, had = 0, 0, False
     for asked, drawn in pairs:
         _ss_step(coord, reprice / learners_of(coord).cop_scale, reprice / true)
-        probe = learners_of(coord).measured_cop.asks.space
+        probe = learners_of(coord).measured_cop.probe
         started += probe.base is not None and not had
         had = probe.base is not None
         dithered += had and abs(learners_of(coord).cop_scale - probe.base) > 1e-9
-    return started, dithered, learners_of(coord).measured_cop.scale_response, getattr(learners_of(coord).measured_cop.asks.space, "voided", "-")
+    return started, dithered, learners_of(coord).measured_cop.scale_response, getattr(learners_of(coord).measured_cop.probe, "voided", "-")
 
 
 _ss_rep_cap = _ss_probes(_ss_coord(), _ss_flat(336), 0.8, 1.2)
@@ -81019,14 +80998,14 @@ R.check(
     "PROBE_VOID_CAP (3) such probes the next parks on its first row: over "
     "336 cycles (the horizon) 4 probes start, pending, and the scale leaves "
     "the base on at most 20 cycles",
-    getattr(_df_sp, "PROBE_VOID_CAP", None) == 3 and _ss_rep_cap[0] == 4 and _ss_rep_cap[1] <= 20 and _ss_rep_cap[2:] == ("pending", 3),
+    getattr(_df_acc, "PROBE_VOID_CAP", None) == 3 and _ss_rep_cap[0] == 4 and _ss_rep_cap[1] <= 20 and _ss_rep_cap[2:] == ("pending", 3),
     f"{_ss_rep_cap}",
 )
 
 
 def _ss_void_count(voided, base, contrasts, parked):
     """``ScaleProbe.voided`` after one reset of a probe in that state."""
-    probe = _df_sp.ScaleProbe(base=base, voided=voided, parked_at=_CF_T0 if parked else None,
+    probe = _df_acc.ScaleProbe(base=base, voided=voided, parked_at=_CF_T0 if parked else None,
                                dither=_ss_SD(contrasts=list(contrasts)))
     probe.reset(False)
     return probe.voided
@@ -81043,7 +81022,7 @@ R.check(
 
 def _ss_capped(voided, after):
     """A fresh probe at ``voided``: parked by its first row, and the scale owed ``after`` later."""
-    probe = _df_sp.ScaleProbe(voided=voided)
+    probe = _df_acc.ScaleProbe(voided=voided)
     probe.admit(_cf_row(1.5, 1.5, scale=1.0, at=_CF_T0))
     parked = probe.parked_at
     probe.owed_scale(lambda: 1.0, _CF_T0 + after)
@@ -81091,15 +81070,15 @@ R.check(
 # scale its heat-measured folds left, here 0.7, through a cycle with no reading.
 _ss_gain = _ss_coord(scale0=0.7, heat_pump_thermal_power_entity="sensor.heat")
 learners_of(_ss_gain).measured_cop = _cf_MC.from_dict({"cop": None, "scale_response": "does_not_follow"})
-_ss_gain_loaded = learners_of(_ss_gain).measured_cop.asks.space.restore_due
+_ss_gain_loaded = learners_of(_ss_gain).measured_cop.probe.restore_due
 _ss_step(_ss_gain, 1.5, 2.2, window=_ss_unob)
 R.check(
     "measured heat drops a restore a stored does_not_follow made due: the "
     "scale stays 0.7, and the verdict resets",
     _ss_gain_loaded is True
-    and (round(learners_of(_ss_gain).cop_scale, 3), learners_of(_ss_gain).measured_cop.asks.space.restore_due, learners_of(_ss_gain).measured_cop.scale_response)
+    and (round(learners_of(_ss_gain).cop_scale, 3), learners_of(_ss_gain).measured_cop.probe.restore_due, learners_of(_ss_gain).measured_cop.scale_response)
     == (0.7, False, "pending"),
-    f"{(learners_of(_ss_gain).cop_scale, learners_of(_ss_gain).measured_cop.asks.space.restore_due, learners_of(_ss_gain).measured_cop.scale_response)}",
+    f"{(learners_of(_ss_gain).cop_scale, learners_of(_ss_gain).measured_cop.probe.restore_due, learners_of(_ss_gain).measured_cop.scale_response)}",
 )
 R.check(
     "the diagnostics publish the verdict beside the window's evidence",
@@ -81123,7 +81102,7 @@ from heatpump_optimizer import accuracy as _cg_acc  # noqa: E402
 def _cg_fold_near_ask(window_pairs, n=12):
     coord = _cf_coord()
     coord._accuracy.draw = _cf_window(window_pairs)
-    _df_heat_led(learners_of(coord).measured_cop).ratio_ewma = 1.0
+    learners_of(coord).measured_cop.ratio_ewma = 1.0
     for _ in range(n):
         coord._current_action = {"power": 2.1, "dhw_power": 0.0}
         coord._measured_power = 2.2  # 4.8 % over the ask: inside the tolerance
@@ -103002,7 +102981,7 @@ def _mr_dither(k, arm, n=70):
     coord, trace, admitted_before = _ss_coord(), [], None
     for i, (asked, _) in enumerate(_ss_flat(n, seed=11)):
         if i == k:
-            admitted_before = learners_of(coord).measured_cop.asks.space.dither.admitted
+            admitted_before = learners_of(coord).measured_cop.probe.dither.admitted
         drawn = asked * learners_of(coord).cop_scale / 1.1
         coord._current_action = {"power": asked, "dhw_power": 0.0,
                                  **(_MR_SYSID if i == k and arm == "experiment" else {})}
@@ -103014,7 +102993,7 @@ def _mr_dither(k, arm, n=70):
             coord._learning_frozen = lambda *a, **kw: "frozen"
         learners_of(coord)._learn_cop(coord._accuracy.draw)
         coord.__dict__.pop("_learning_frozen", None)
-        d, p = learners_of(coord).measured_cop.asks.space.dither, learners_of(coord).measured_cop.asks.space
+        d, p = learners_of(coord).measured_cop.probe.dither, learners_of(coord).measured_cop.probe
         trace.append((repr(learners_of(coord).cop_scale), p.level, p.base, d.rows, list(d.contrasts), d.reading,
                       d.ahead, d.admitted, learners_of(coord).measured_cop.scale_response))
     return trace, admitted_before
@@ -104903,7 +104882,7 @@ from heatpump_optimizer.draw_range import ASK_IGNORED as _DF_IGNORED  # noqa: E4
 def _df_settle(verdict=None, defrosting=False):
     c = _t2_coord()
     if verdict is not None:
-        learners_of(c).measured_cop.asks.space.response = verdict
+        learners_of(c).measured_cop.probe.response = verdict
     if defrosting:
         c._pump_signals = dataclasses.replace(c._pump_signals, defrosting=True)
     window = c._defrost_window.close(_lf_dt.now())

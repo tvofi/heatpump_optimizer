@@ -342,7 +342,7 @@ def derate(pairs, outdoor: float, verdict: str | None = None) -> str:
     state the ``selfset_2.2_swing*`` rows reach); ``None`` leaves it pending."""
     c = coord(p_max=4.0)
     if verdict is not None:
-        learners_of(c).measured_cop.asks.space.response = verdict
+        learners_of(c).measured_cop.probe.response = verdict
     t0 = datetime(2026, 1, 10, tzinfo=timezone.utc)
     for i, (ask, kw) in enumerate(pairs):
         window = c._defrost_window.close(t0 + timedelta(minutes=30 * i))

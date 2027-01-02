@@ -890,14 +890,9 @@ def ask_evidence(draw: DrawRange | None) -> str:
     """
     if draw is None:
         return ASK_UNOBTAINABLE
-    return asks_state(draw._run_asked(), full=len(draw.samples) >= WINDOW)
-
-
-def asks_state(run_asked: list[tuple[float, float]], *, full: bool) -> str:
-    """:func:`ask_evidence` of these ``(drawn, asked)`` pairs; ``full``: the window they came from is."""
-    pairs = np.array(run_asked, dtype=float).reshape(-1, 2)
+    pairs = np.array(draw._run_asked(), dtype=float).reshape(-1, 2)
     if len(pairs) < MIN_SAMPLES:
-        return ASK_UNOBTAINABLE if full else ASK_PENDING
+        return ASK_UNOBTAINABLE if len(draw.samples) >= WINDOW else ASK_PENDING
     low, high = np.percentile(pairs[:, 1], (LOW_PERCENTILE, HIGH_PERCENTILE))
     if high < FOLLOW_ASK_SPAN * low:
         return ASK_UNOBTAINABLE
@@ -975,13 +970,6 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
     keyed = draw.config is not None and draw.config[0] == float(cfg_min_kw)
     floor = floor_in_force_kw(draw) if keyed else float(cfg_min_kw)
     return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
-
-
-def near_top(draw: DrawRange, kw: float, params: Any, now_s: float) -> bool:
-    """Whether ``kw``, asked or drawn, is within one ``FOLLOW_ASK_SPAN`` of the pump's
-    maximum, configured or learned: it draws that whatever COP priced the ask."""
-    learned = draw.learned_max_kw(now_s)
-    return bool(kw * FOLLOW_ASK_SPAN >= min(params.max_electrical_power, np.inf if learned is None else learned))
 
 
 def ceiling_contradicted(draw: DrawRange) -> bool:

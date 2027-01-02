@@ -27,7 +27,7 @@ from .emitters import read_fields, slab_estimates, slab_fields
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
-    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED,
+    COP_REFUSED_NO_POWER, COP_REFUSED_OBSERVED, COP_REFUSED_OFF_ASK, COP_REFUSED_SPAN_OPEN, COP_REFUSED_UNALIGNED, CopInterval,
     MeasuredCop, utc_elapsed_seconds,
 )
 from .const import (
@@ -63,7 +63,6 @@ from .learner_progress import FreezeRecord, log_skip
 from .payload import CurrentAction
 from .pump_signals import PumpSignals
 from .rooms import RoomReading
-from .scale_probe import CopInterval
 from .store import QuarantiningStore, save_held
 from .thermal_model import (
     channel_heating_steps, immersion_over, is_sunlit_interval, learner_room_unread, planned_draw_runs, probe_install, pump_heat_now_kw,
@@ -624,12 +623,12 @@ class ThermalLearning:
             await self._async_learn_emitters(reader, prior_at)
 
         # Observed COP (a power entity only), saved on the house learner's
-        # every-10-samples cadence: both share the thermal learning store. So is each step of its heat-ask question.
-        before = self.cop_samples // 10, self.measured_cop.asks.progress
+        # every-10-samples cadence: both share the thermal learning store.
+        cop_samples_before = self.cop_samples
         self._learn_cop(self._ports.draw())
         clean["cop"] = self.measured_cop.refusal == COP_REFUSED_SPAN_OPEN
         await self._async_learn_span(clean)
-        if (self.cop_samples // 10, self.measured_cop.asks.progress) != before:  # a release can fold several
+        if self.cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self.async_save()
         await self._ports.interval_learned()
         slabs_c = await self._propagated_slab(prior, prior_at, interval, slab_unsensed)
@@ -1078,10 +1077,10 @@ class ThermalLearning:
         if self._meter.counter:
             return COP_REFUSED_SPAN_OPEN
 
-        # v4.0.5: without a heat reading this ratio trains the scale only where the draw answers the heat
-        # ask; outliers go by a walking ratio EWMA (a fixed gate deadlocks past it). Heat skips both.
-        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now(),
-                          heat_energy.dhw_share(self._meter.attribution(self._ports.commanded_split())) > 0.5)
+        # v4.0.5: without a heat reading this ratio trains the scale only while the pump
+        # plausibly runs the plan: outliers are judged against a walking ratio EWMA (a fixed gate
+        # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
+        row = CopInterval(commanded, cast(float, self._ports.measured_power()), self._cop_reference(), priced, dt_util.now())
         ewma = self.measured_cop.walk_ratio(row.ratio)
         if not observed and (refusal := self.measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
@@ -1109,12 +1108,13 @@ class ThermalLearning:
         # ``cop_scale`` multiplies the *nameplate* curve and ``modelled_cop``
         # already carries it, so the target is the current scale times the
         # observed correction; the correction alone makes 1.0 the only fixed
-        # point. ``cop_evidence`` owns both inferences.
-        observed_cop, target_scale = cop_evidence(
-            modelled_cop, commanded, electrical_kw, heat_kw, self.cop_scale if read_scale is None else read_scale, observed_cop
-        )
+        # point. ``cop_evidence`` owns both inferences; ``echo`` ends a walk that has none (#5133).
+        scale = self.cop_scale if read_scale is None else read_scale
+        observed_cop, target_scale = cop_evidence(modelled_cop, commanded, electrical_kw, heat_kw, scale, observed_cop)
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
+        if self.measured_cop.echo.echoes(scale, commanded, electrical_kw, install):
+            return COP_REFUSED_OFF_ASK
 
         self._apply_cop_scale(cop_scale_step(self.cop_scale, target_scale, COP_LEARNING_ALPHA, COP_LEARNING_MAX_STEP))
         self.cop_samples += 1

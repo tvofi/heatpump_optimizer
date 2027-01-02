@@ -13,9 +13,10 @@ Arms:
     charges it calls outside heat. ``charge_closest`` is the largest rise over the threshold
     (1 trips it), ``--before`` against the threshold at the outdoor temperature alone.
   * ``--null OUT`` -- every kind of house (one or two zones x no tank, a buffer, two joined tanks x the
-    four valve modes x hot water on or off): a plan on the nameplate and on a map, and three
-    days of the COP learner with a heat meter, and with no meter at all. ``--compare A B``
-    reads two trees' files: these may not differ. The ``ask`` arm, a power meter alone, is
+    four valve modes x hot water on or off): a plan on the nameplate and on a map, and five
+    days of the COP learner with a heat meter, with no meter at all, and with a power meter on a
+    pump that delivers the heat (``led``). ``--compare A B``
+    reads two trees' files: these may not differ. The ``ask`` arm, a power meter on a pump that draws the power asked, is
     the one the group changes: ``moved_ask`` shows that the comparison sees a change.
 
 With no arm named, ``--carnot`` and ``--charge``.
@@ -137,18 +138,18 @@ def charge() -> None:
 
 
 def _learned(config: dict, meter: str) -> dict:
-    """Three days of half-hour cycles through the COP learner, its pump drawing 6 % under the ask."""
+    """Five days of half-hour cycles through the COP learner, its meter 6 % under what the pump was asked for."""
     import homeassistant.util.dt as dt
     from heatpump_optimizer import draw_range
     from heatpump_optimizer.thermal_model import ThermalState
     from plants import _t2_coord, learners_of
 
     entities = {"heat": {"heat_pump_power_entity": "sensor.kw", "heat_pump_thermal_power_entity": "sensor.heat"},
-                "ask": {"heat_pump_power_entity": "sensor.kw"}, "none": {}}[meter]
+                "ask": {"heat_pump_power_entity": "sensor.kw"}, "led": {"heat_pump_power_entity": "sensor.kw"}, "none": {}}[meter]
     coord = _t2_coord(**config, **entities)
     learners, real, rng, spaces = learners_of(coord), dt.now, np.random.default_rng(3), []
     try:
-        for i in range(48 * 3):
+        for i in range(48 * 5):
             dt.now = lambda now=T0 + timedelta(minutes=30 * i): now
             outdoor = 9.0 + 2.0 * float(np.sin(i / 8))
             ask = float(rng.uniform(1.5, 3.5))
@@ -156,8 +157,8 @@ def _learned(config: dict, meter: str) -> dict:
                                                      buffer_tank_temperature=42.0, dhw_temperature=50.0)
             coord._current_action = {"power": ask, "dhw_power": 0.0}
             if meter != "none":
-                coord._measured_power = 0.94 * ask
-                draw_range.fold(coord._accuracy.draw, 0.94 * ask, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
+                coord._measured_power = drawn = 0.94 * ask * (learners.cop_scale if meter == "led" else 1.0)
+                draw_range.fold(coord._accuracy.draw, drawn, (ask, 0.0), coord._thermal_params, frozen=False, distorted=False, defrost=False)
             learners.flow_bias.heat_output_kw = 3.1 * ask if meter == "heat" else None
             learners._learn_cop(coord._accuracy.draw)
             spaces.append(coord._interval_space_power())
@@ -190,7 +191,7 @@ def _house(cell: tuple) -> tuple[str, dict]:
                 prices=1.0 + 0.6 * np.sin(hours / 12 * 2 * np.pi), outdoor_temps=-2.0 + 4.0 * np.sin((hours - 9) / 24 * 2 * np.pi),
                 wind_speeds=np.zeros(12), precipitation=np.zeros(12), solar_radiation=np.zeros(12), start_time=datetime(2026, 1, 5)))
         out[law] = {"power": [float(v) for v in plan.power_schedule], "room": [float(v) for v in plan.room_temp_trajectory]}
-    return "/".join(map(str, cell)), {**out, **{meter: _learned(config, meter) for meter in ("heat", "none", "ask")}}
+    return "/".join(map(str, cell)), {**out, **{meter: _learned(config, meter) for meter in ("heat", "none", "led", "ask")}}
 
 
 def null(path: str) -> None:
@@ -207,7 +208,7 @@ def compare(base_path: str, head_path: str) -> None:
     with open(base_path, encoding="utf-8") as one, open(head_path, encoding="utf-8") as two:
         base, head = json.load(one), json.load(two)
     assert set(base) == set(head), "the two files hold different houses"
-    for arm in ("nameplate", "map", "heat", "none", "ask"):
+    for arm in ("nameplate", "map", "heat", "none", "led", "ask"):
         print(f"RESULT moved_{arm}={sum(base[house][arm] != head[house][arm] for house in base)} of {len(base)} houses")
     print(f"RESULT heat_arm_samples={min(house['heat']['samples'] for house in head.values())}")
 

@@ -3603,7 +3603,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _max_pump_rise(self, tank: str) -> float | None:
-        """Fastest the heat pump alone could warm a tank, °C/h.
+        """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
         Used to recognise an external source even while the compressor runs:
         no heat pump can outrun its own thermal output into a known volume,
         at the COP of the water the rise began from.
@@ -3615,7 +3615,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None
         water = self._external_heat.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
         cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water, params.ambient_humidity)
-        return float(delivered_heat_kw(params, cop, params.max_electrical_power) / capacity)
+        beside_kw = max(0.0, (self._measured_power or 0.0) - params.max_electrical_power)
+        return float((delivered_heat_kw(params, cop, params.max_electrical_power) + beside_kw) / capacity)
 
     def _external_heat_override(self, reader: InputReader) -> bool | None:
         """State of a user-provided stove/flue entity, if one is configured.
@@ -6991,7 +6992,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # reads the flag, not the meter, and stays open.
         # Carries 0-1 (item 0116e1a6): a pump that sets its own power draws
         # what it decides, so drawn over asked is no delivery ratio there.
-        ignored = self._learned.measured_cop.sets_own_power(self._accuracy.draw)
+        ignored = self._learned.measured_cop.scale_response == draw_range.ASK_IGNORED
         if ratio is not None and in_frost_band(outdoor) and not _cop_fold_blocked(self) and self._learning_frozen(  # a tank charge is no ratio (#3760)
                 sample=learning_freeze.Sample.DELIVERED_RATIO, evidence=learning_freeze.Evidence(unplanned_charge=unplanned, ask_ignored=ignored)) is None:
             self._defrost.observe(outdoor, sample.humidity, ratio)

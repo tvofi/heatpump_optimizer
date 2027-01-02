@@ -2981,8 +2981,7 @@ class ThermalModel:
         return self.compute_cop(outdoor_temp, humidity=humidity)
 
     def draw_with_element_kw(self, state: ThermalState, power_kw: float, element_kw: float) -> float:
-        """The space draw whose heat is ``power_kw``'s and ``element_kw`` of
-        resistive heat together, at the buffer's own lift and part load."""
+        """The space draw whose heat is ``power_kw``'s and ``element_kw`` of resistive heat, at the buffer's lift and part load."""
         if element_kw <= 0.0:
             return power_kw
         cop = self.marginal_cop(state.outdoor_temperature, "buffer", state.buffer_tank_temperature, self.params.ambient_humidity)

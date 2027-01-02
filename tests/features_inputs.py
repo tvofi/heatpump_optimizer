@@ -1098,7 +1098,7 @@ _in_hz = _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data={
     k: v for k, v in dict(_IN_COP_CFG, **_in_n2, **{_in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}).items()
     if k != _in_const.CONF_POWER_ENTITY}))
 _in_hz._measured_power = None
-_in_hz_fold = (learners_of(_in_hz)._fold_cop(_in_unob), learners_of(_in_hz).measured_cop.asks.space.dither.rows, learners_of(_in_hz).measured_cop.asks.space.base)
+_in_hz_fold = (learners_of(_in_hz)._fold_cop(_in_unob), learners_of(_in_hz).measured_cop.probe.dither.rows, learners_of(_in_hz).measured_cop.probe.base)
 R.check(
     "the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install "
     "with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the "
