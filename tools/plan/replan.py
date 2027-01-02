@@ -4516,6 +4516,11 @@ def selftest() -> int:
            and zero["closing"]["at"] == plain["summary"]["closure"]
            and [x["hours"] for x in zero["closing"]["parts"]] == [0.0] * 4 and check_plan(zero) == [],
            str(zero["closing"]))
+    named = closing_plan(cdraw, durations, [], terms_of(week=4.0, accounts=[
+        {"id": "A", "left": 0.05, "resets_at": iso(start, 300)},
+        {"id": "B", "left": 0.5, "resets_at": iso(start, 300)}]), start)["closing"]["parts"][2]
+    expect("closing: each account's share left is named, from the figure its hours are drawn with",
+           named["value"] == "left of this week: A 5 %, B 50 %", str(named))
     week_ = 4.0
     moved = closing_plan(cdraw, durations, [], terms_of(5.0, week_, spent, 3.0), start)
     c_ = moved["closing"]
@@ -5206,6 +5211,9 @@ def selftest() -> int:
             ('closing-note-weight',
              _m('def closing_loa', 'd(groups: dict,'),
              _m('(notes["weight"] if n ', 'in notes["groups"] else 0.0)'), '0.0'),
+            ('closing-share-named',
+             _m('def closing', '_plan(draw,'),
+             _m("round(a['left'] * 100, ", "1):g"), "round(a['left'] * 100, -2):g"),
             ('closing-late-arrived',
              _m('def read_late', '(fixed: dict,'),
              _m('came = len(names - ', 'set(plan["groups"]))'), 'came = 0'),
