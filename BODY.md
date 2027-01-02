@@ -1,8 +1,8 @@
-The convergence record (#4961) proposes each bug's cause with `loop_ledger.py --propose-cause` and leaves the confirmation to the fix reviewer. The reviewer's contract did not ask for the command to be run or for the verdict to name the cause. It now does, once, where the verdict is returned. Closes the last policy sentence of R12-OWNER-BUG-CAUSE. Base: `handoff-wip/r13-policy-standin` at e6bae18a88a236ef08bd2b391d5e840cd86543ac, which touches `fix-review.md`.
+The convergence record (#4961) proposes each bug's cause with `loop_ledger.py --propose-cause` and leaves the confirmation to the fix reviewer. The reviewer's contract did not ask for the command to be run or for the verdict to name the cause. It now does, once, at the end of step 11. Closes the last policy sentence of R12-OWNER-BUG-CAUSE. Base: `handoff-wip/r13-policy-standin` at e6bae18a88a236ef08bd2b391d5e840cd86543ac, which touches `fix-review.md`.
 
-| old (step 11) | new (with the verdict grammar) |
+| old (step 11) | new (end of step 11) |
 |---|---|
-| **A bug's recorded cause (`caused_by`) is yours to confirm or correct**, in the verdict, never the fixer's. | **Every bug the fix closes:** run `loop_ledger.py --propose-cause`; your verdict names the `caused_by` you confirm, or your correction and its `note`, never the fixer's. |
+| **A bug's recorded cause (`caused_by`) is yours to confirm or correct**, in the verdict, never the fixer's. | **Every bug the fix closes:** run `loop_ledger.py --propose-cause <base> <head> --files <its files>`; your verdict names the `caused_by` you confirm, or your correction and its `note`, never the fixer's. |
 
 Cuts in `dev/governance/roles/fix-review.md`, each a date or an issue number that carries no duty:
 
@@ -19,7 +19,7 @@ No cap is raised and the file does not grow.
 
 ## Head
 
-7b828bab1118c8b156f076648f1a4ec73e5d7751
+2c7cf89e37b1da0f786e519eb965253f9bc09b3c
 
 ## Mutation proof
 
