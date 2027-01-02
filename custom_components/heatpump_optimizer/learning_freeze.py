@@ -279,7 +279,7 @@ class Stood:
         A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
         self._at, stands = now, dict.fromkeys(standing, now)
         self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
-        back = {why: [(began, min(ended, now)) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]
+        back = {why: [(began, not_ahead(ended, now) or now) for began, ended in spans if utc_elapsed_seconds(now, ended) < 86400.0]
                 for why, spans in self._passed.items()}
         self._passed = {why: spans for why, spans in back.items() if spans and why not in stands}
 

@@ -25,7 +25,7 @@ import sys
 import threading
 from bisect import bisect_right
 from dataclasses import dataclass, field, replace
-from operator import attrgetter
+from operator import attrgetter, itemgetter
 from datetime import datetime, timedelta
 from pathlib import Path
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -6908,7 +6908,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         rows = [(_comparable_ts(row.get("datetime"), now), row["humidity"])
                 for row in self._weather_forecast if row.get("humidity") is not None]
         aged = [(abs(utc_elapsed_seconds(at, now)) / 3600.0, raw) for at, raw in rows if at is not None]
-        hours, raw = min(aged, key=lambda row: row[0]) if aged else (0.0, rows[0][1] if rows else None)
+        hours, raw = min(aged, key=itemgetter(0)) if aged else (0.0, rows[0][1] if rows else None)
         value = finite_float(raw)
         return value if value is not None and hours <= HUMIDITY_ROW_MAX_H and 0.0 <= value <= 100.0 else None
 
