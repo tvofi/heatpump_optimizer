@@ -1,6 +1,30 @@
 {
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-2",
-  "updated_at": "2027-01-01T03:37:56Z",
-  "note": "claimed and dispatched"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s1-neon"
+  ],
+  "scripts": [
+    {
+      "cmd": "d3_s1_fork_verify.py completed shards (8 in DONE.txt)",
+      "rc": 0,
+      "last_line": "probe_features_actuation rc=0"
+    },
+    {
+      "cmd": "d3_s1_fork_verify.py stopped shards (features, features_model, probe_features_surface)",
+      "rc": null,
+      "last_line": "stopped per inbox note 2"
+    }
+  ],
+  "not_run": [
+    "remaining smaller tests/*.py shards",
+    "tests/stress.py",
+    "tests/edge.py",
+    "tests/backtest.py",
+    "tests/run.sh",
+    "full tests/replay.py",
+    "check_report.mjs"
+  ],
+  "updated_at": "2027-01-02T10:07:20Z",
+  "note": "stopped per inbox note 2 (Claude takes over D3); fast-forward d65eddffb2e3 pushed (2633/5658 rows, 8 completed shards); privacy clean"
 }
