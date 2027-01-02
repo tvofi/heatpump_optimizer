@@ -1,4 +1,4 @@
-Done
+INCOMPLETE
 Live design review of R13-INPUT-RANKING, at the note as handed in, design/r13-input-ranking 9d9f026184. Prototype applied to b98e37619a and run; "read" marks what was only read. Points 1 to 9 are as first sent; 10 to 14 and "Small" came later. Blocking first. Line numbers are those of design.md. The patch also applies to the settings table at 9f84a6059e.
 
 ## 1. Blocking: the first setup tells every home something false about the power meter, and its own last page says the opposite

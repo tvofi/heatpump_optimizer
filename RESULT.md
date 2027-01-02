@@ -1,6 +1,6 @@
-Done
+INCOMPLETE
 Design review: revise 9d9f0261843a11cb3bf8daab4f6ce03448d680bd class-open
-Live design review of R13-INPUT-RANKING, at the note as handed in on design/r13-input-ranking. It answers no point: it was handed in before FOUND.md arrived. The designer's own done line was not on origin when this was written; the note says of itself that it is handed in. Prototype applied to b98e37619a and run; "read" marks what was only read. The smallest change for each point is in FOUND.md, same numbers. Brackets: lines of design.md.
+Live design review of R13-INPUT-RANKING, at the note as handed in on design/r13-input-ranking. It answers no point: it was handed in before FOUND.md arrived. The branch has moved since to 93c0c40511ccb078b4b4c4313657ef9f2d61b205; the verdict is for 9d9f026184 only. Prototype applied to b98e37619a and run; "read" marks what was only read. The smallest change for each point is in FOUND.md, same numbers. Brackets: lines of design.md.
 The core holds: one ordered table, one function, no invented money, 560 lines fewer. What is open is that the one list still says untrue things to some homes and that two pages can disagree.
 
 ## Revise points, heaviest first
@@ -34,4 +34,4 @@ The core holds: one ordered table, one function, no invented money, 560 lines fe
 ## Unread
 The card after CARD-HOUSE-ZONES, the five other languages, and the null control over 57 fixtures: taken from the note, not run again.
 
-Left: nothing at this head. A new head needs its delta read against the points above.
+Left: the delta from 9d9f026184 to 93c0c40511 (changed: design.md) is not read against the points above.
