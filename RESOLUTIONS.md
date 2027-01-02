@@ -33,3 +33,7 @@ seam_cut_total 270 where the joined tree counts 273 (the removed cuts overlap): 
 ## D: test calls the merge did not show
 
 B's checks passed `banded` to `_solve_hubs`, which solve-inputs removes. Mended in db28914fa27c and 99d2bceb4add.
+
+## D takes batch 0 at 3f607d02fef1 (4124d8825a86)
+
+No conflict, no hand edit.
