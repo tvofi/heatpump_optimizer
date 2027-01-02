@@ -5,7 +5,7 @@ Run standalone or via ``tests/features_model.py``::
     PYTHONPATH=tests/hastub:tests python3 tests/physics_metamorphic.py
     PYTHONPATH=tests/hastub:tests python3 tests/physics_metamorphic.py --verify-perturbations
 
-Checks six oracle families over seeded multi-day seasonal and DST-fold
+Checks seven oracle families over seeded multi-day seasonal and DST-fold
 trajectories, exercising real production symbols directly:
 
 1. Dimensional round-trips (flow, power, energy/duration, temperature, price).
@@ -14,6 +14,7 @@ trajectories, exercising real production symbols directly:
 4. Stepwise and cumulative first-law energy conservation across layouts.
 5. Booked-vs-metered and scalar-vs-batch parity across layout x emitter cells.
 6. Multi-day DST-fold safety across autumn repeated and spring skipped hours.
+7. Rooms behind thermostats: far setpoints, batches, swapped rooms, a lower setpoint, heat delivered and refused.
 
 Pre-existing flat-price defects found on ``origin/main`` are marked strict
 ``xfail`` so they stay visible without weakening any invariant.
@@ -26,6 +27,7 @@ import math
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -41,19 +43,23 @@ if __name__ == "__main__":
         if _p not in sys.path:
             sys.path.insert(0, _p)
 
+import room_plant  # noqa: E402
 from harness import Results  # noqa: E402
 from profiles import house, solve_inputs, weather  # noqa: E402
 
 from heatpump_optimizer import const  # noqa: E402
 from heatpump_optimizer import drift  # noqa: E402
+from heatpump_optimizer import emitters  # noqa: E402
 from heatpump_optimizer import external_heat  # noqa: E402
 from heatpump_optimizer import flow_meter  # noqa: E402
 from heatpump_optimizer import heat_energy  # noqa: E402
 from heatpump_optimizer import inputs  # noqa: E402
 from heatpump_optimizer import optimizer as opt_mod  # noqa: E402
+from heatpump_optimizer import room_law  # noqa: E402
 from heatpump_optimizer import tariff  # noqa: E402
 from heatpump_optimizer import thermal_model as tm_mod  # noqa: E402
 from heatpump_optimizer import valve_store  # noqa: E402
+from heatpump_optimizer import zone_groups  # noqa: E402
 
 _UTC = timezone.utc
 _STHLM = ZoneInfo("Europe/Stockholm")
@@ -65,6 +71,7 @@ PERTURBATIONS = (
     "sign-invert",
     "energy-sign-invert",
     "dst-wall-clock",
+    "rooms-share-walks",
 )
 
 
@@ -1194,6 +1201,10 @@ def _apply_perturbation(name: str | None):
         with mock.patch.object(zg_mod, "zone_loss", _bad_loss), mock.patch.object(tm_mod, "zone_loss", _bad_loss):
             yield
         return
+    if name == "rooms-share-walks":  # what sets the schedules apart is read off their powers alone
+        with mock.patch.object(room_law.RoomLaw, "apart", None):
+            yield
+        return
     if name == "dst-wall-clock":
         def _naive_walk(start, n, step, offset=0):
             return [start + step * (offset + i) for i in range(n)]
@@ -1202,6 +1213,60 @@ def _apply_perturbation(name: str | None):
             yield
         return
     raise ValueError(f"unknown perturbation: {name}")
+
+
+def _check_room_law(rec: Results, rng: np.random.Generator) -> None:
+    """A walk through thermostats (``room_law``), in a house of three rooms, one over a slab."""
+    rec.section("physics oracles: rooms behind thermostats")
+    model, state = (built := room_plant.chosen((21.0, 20.0, 19.0), slabs=(1,)))[0].model, built[1].state
+    uas, n = np.array(emitters.nzone_start_uas(model.params)), 24
+    # A slab drinks behind its own thermostat, at the air over it. The pump's heat is known, and the lift costs it nothing: every kWh is countable.
+    plain = replace(model.params, cop_flow_reference_temp=200.0)
+
+    def walked(heat, ceilings, p=model.params, start=state, outdoor=-3.0):
+        law = None if ceilings is None else room_law.RoomLaw(np.asarray(ceilings, float), uas, np.full(3, 9.0), np.ones(3, bool))
+        return tm_mod.ThermalModel(p).simulate_trajectory_batch(
+            start, np.atleast_2d(heat), tm_mod.WeatherSeries(outdoor_temps=np.full(n, outdoor), rooms=law), dt_hours=0.5)
+
+    heat, by_row = rng.uniform(0.0, 2.5, (5, n)), np.repeat(rng.uniform(18.0, 23.0, (5, 6, 3)), 4, axis=1)
+    by_row[1] = by_row[0]
+    by_row[1, 12:] += 1.0
+    heat[1] = heat[0]  # the same heat, and the thermostats apart from half-way on: the two rows must part there
+    batch = walked(heat, by_row)
+    alone = [walked(heat[b], by_row[b]) for b in range(5)]
+    names = ("zone_air", "zone_slab", "refused", "buffer")
+    rec.check("each row of a batch of thermostats is, to the bit, the row walked alone",
+              all(np.array_equal(batch[name][b], one[name][0]) for b, one in enumerate(alone) for name in names))
+    apart = np.flatnonzero((batch["zone_air"][0] != batch["zone_air"][1]).any(axis=0))
+    rec.check("two rows of one heat plan part after their setpoints do, and not before", apart.size > 0 and apart[0] >= 13, str(apart[:3]))
+    far, free = walked(heat, np.full((n, 3), 60.0)), walked(heat, np.full((n, 3), np.inf))
+    rec.check("setpoints far over the rooms are as good as none", all(np.allclose(far[name], free[name], rtol=0, atol=1e-9) for name in names))
+    lower = by_row[0].copy()
+    lower[:, 0] -= 0.7
+    cooled = walked(heat[0], lower)["zone_air"][0, 0] - alone[0]["zone_air"][0, 0]
+    rec.check("a lower setpoint never warms its room, and cools it somewhere", cooled.max() <= 1e-9 and cooled.min() < -0.05, f"{cooled.max()} {cooled.min()}")
+
+    order = [2, 1, 0]
+    swapped_p = replace(model.params, zone_groups=tuple(
+        replace(model.params.zone_groups[k], adjacency=tuple((peer, kw) for peer, kw in model.params.zone_groups[k].adjacency)) for k in order))
+    air, slab = zone_groups.zone_temperatures(model.params, state)
+    swapped = zone_groups.with_zone_temperatures(swapped_p, state, air[order], slab[order])
+    uas, kept = uas[order], uas
+    turned = walked(heat[0], by_row[0][:, order], swapped_p, swapped)["zone_air"][0]
+    uas = kept
+    rec.check("rooms told in another order are the same rooms", np.allclose(turned, alone[0]["zone_air"][0][order], rtol=0, atol=1e-9))
+
+    sealed = replace(plain, heat_loss_coefficient=0.0, internal_gains=0.0)
+    ran = walked(heat * 2.0, by_row, sealed)
+    zones = zone_groups.zone_arrays(sealed.zones)
+    kept_kwh = ((ran["zone_air"][:, :, -1] - ran["zone_air"][:, :, 0]) * zones.c_air + (ran["zone_slab"][:, :, -1] - ran["zone_slab"][:, :, 0]) * zones.c_slab).sum(axis=1)
+    made = tm_mod._nzone_pump_heat(tm_mod.ThermalModel(sealed), heat * 2.0, heat * 2.0, tm_mod.WeatherSeries(outdoor_temps=np.full(n, -3.0))).known.T
+    short = np.abs((made - ran["refused"]).sum(axis=1) * 0.5 - kept_kwh)
+    rec.check("in a house that loses nothing, the pump's heat is what the rooms and slabs took and what was refused, to 1e-9 kWh",
+              short.max() < 1e-9 and ran["refused"].max() > 0.1, f"{short.max():.1e} refused {ran['refused'].max():.2f}")
+    closed = [22.0, 16.0, 16.0]
+    lifted, unlifted = (walked(np.full(n, 1.0), np.tile(closed, (n, 1)), p)["zone_air"][0, 0, -1] for p in (model.params, plain))
+    rec.check("with rooms closed the water is hotter and the pump's heat costs more: the open room gets less of it", lifted < unlifted - 0.01, f"{lifted} {unlifted}")
 
 
 def run(rec: Results, *, seed: int = 0, perturb: str | None = None) -> None:
@@ -1214,6 +1279,7 @@ def run(rec: Results, *, seed: int = 0, perturb: str | None = None) -> None:
         _check_energy_conservation(rec, rng)
         _check_booked_vs_metered_parity(rec, rng)
         _check_dst_fold_safety(rec)
+        _check_room_law(rec, rng)
 
 
 def _verify_perturbations(seed: int) -> int:

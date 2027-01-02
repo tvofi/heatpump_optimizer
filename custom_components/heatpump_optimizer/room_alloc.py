@@ -132,13 +132,19 @@ def worth(day: Day, heat: np.ndarray, ends: np.ndarray) -> np.ndarray:
 
 def choose(day: Day, start: np.ndarray, last: np.ndarray | None, whole: bool) -> Choice:
     """The first plan, or the best candidate the judge takes. ``start`` is the heat plan in hand, ``last`` the ceilings
-    that ran with it, ``whole`` asks for the pump's whole search instead of one from the plan in hand."""
+    that ran with it, ``whole`` asks for the pump's whole search instead of one from the plan in hand.
+
+    A candidate's heat that does better than the first plan with no ceiling beside it was only missed by the first search: it
+    takes the first plan's place, or rooms that are alike would be given ceilings that never close anything."""
     found = day.ceilings.found
     first, cost = day.pump(start, found, whole)
     candidates = []
     for heat, begun in [(first, day.warmest(first)), *([] if last is None else [(start, last)])]:
         setpoints = _least_cost_ceilings(day, heat, begun)
         candidates.append((*day.pump(heat, setpoints, whole), setpoints))
+    for heat, _, _ in candidates:
+        if (bare := float(day.scores(heat, found[None])[0])) < cost:
+            first, cost = heat, bare
     candidates.sort(key=lambda one: one[1])
     gain, margin = cost - candidates[0][1], MARGIN * abs(cost)
     if gain > margin:
@@ -163,11 +169,11 @@ class RoomPlan:
     command_shift: np.ndarray | None
 
     def moved_on(self, start: Any, steps: int) -> tuple[np.ndarray, np.ndarray | None]:
-        """Its heat and ceilings for a horizon of ``steps`` from ``start``: past its own end, the same clock time a day before."""
-        day = round(24.0 / self.step_hours)
+        """Its heat and ceilings for a horizon of ``steps`` from ``start``: past its own end, the same clock time a day before, or its last step where it has none."""
+        day, last = round(24.0 / self.step_hours), len(self.heat) - 1
         at = np.arange(steps) + round((start - self.start).total_seconds() / 3600.0 / self.step_hours)
-        over = np.maximum(0, -((len(self.heat) - 1 - at) // day))
-        at = np.clip(at - over * day, 0, len(self.heat) - 1)
+        at -= day * np.maximum(0, -((last - at) // day))
+        at = np.where(at < 0, last, at)
         return self.heat[at], None if self.ceilings is None else self.ceilings[at]
 
 

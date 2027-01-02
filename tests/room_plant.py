@@ -218,6 +218,38 @@ def lived(house: Rooms, days: list[Weather], law: Judge | None, every: int = 6, 
     return Lived(cost + missing * days[-1].price.mean() / cop, taken)
 
 
+#: Two sunny days, then frost without sun: the plan takes tomorrow to be like today, so it has taken heat out of a thick slab that the
+#: next day wants back. ``features_plan.py`` lists what that loses; it may only fall.
+TURNING = [weather(-3, 1.5), weather(-3, 1.5), weather(3, 0.0), weather(6, 0.0, 1.5), weather()]
+
+
+def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(1.0, 1.0), mode="climate", hours=12.0, hot_water=False, **params) -> tuple:
+    """The product's own house with a thermostat in each room, every one chosen for control: its optimizer and the inputs of a half-hourly winter solve."""
+    from datetime import datetime
+
+    from harness import UTC
+    from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from heatpump_optimizer.zone_groups import ZoneActuationSlot, ZoneGroupSpec, with_zone_temperatures
+    from profiles import solve_inputs
+
+    count = len(wants)
+    groups = tuple(ZoneGroupSpec(
+        f"g{k}", f"R{k}", rooms=(f"climate.r{k}",), thermal_mass_kwh_per_k=6.0 / count, emitter_share=emitter[k % len(emitter)], solar_share=sun[k % len(sun)],
+        emitter_kind="slab" if k in slabs else "direct", slab_mass_kwh_per_k=2.0 if k in slabs else 0.0, slab_transfer_kw_per_k=0.5 if k in slabs else 0.0,
+        comfort_day_c=want, comfort_night_c=want - 1.0, comfort_min_c=want - 2.0, comfort_max_c=want + 2.0,
+        adjacency=((f"g{k + 1}", 0.08),) if k + 1 < count else (), actuation_slot=ZoneActuationSlot((f"climate.r{k}",), (), mode, share),
+    ) for k, want in enumerate(wants))
+    p = ThermalParameters(zone_groups=groups, mixing_valve_mode=params.pop("mixing_valve_mode", "none"), dhw_enabled=hot_water, **params)
+    optimizer = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=hours, time_step_minutes=30.0))
+    clock = np.arange(int(2 * hours)) / 2.0
+    air = np.array(wants) + np.where(np.array(wants) < 20.0, 1.0, 0.0)
+    return optimizer, solve_inputs(
+        initial_state=with_zone_temperatures(p, ThermalState(outdoor_temperature=-4.0), air, air + 3.0), prices=1.0 + np.sin(clock / 24 * 4 * np.pi),
+        outdoor_temps=np.full(len(clock), -4.0), solar_radiation=np.clip(np.sin((clock - 2) * np.pi / 8), 0.0, None) * 200.0,
+        start_time=datetime(2026, 1, 12, 6, tzinfo=UTC))
+
+
 def main() -> None:
     from multiprocessing import Pool
 
