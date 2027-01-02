@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:HeatPumpOptimizerEntity.extra_state_attributes RETURN_DEL d7923b87",
+  "old": "        return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the property's only statement returns None, and a function that ends without a return answers None too. No caller can tell them apart.",
+  "verdict": "equivalent"
+}

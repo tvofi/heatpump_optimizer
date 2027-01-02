@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:HeatPumpOptimizerEntity.available BOOLOP 009111df",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        return bool(super().available and self._missing() is None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(super().available or self._missing() is None)`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

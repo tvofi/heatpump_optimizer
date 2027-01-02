@@ -209,7 +209,7 @@ from . import cop_law, cycle_draw
 from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
-from . import draw_range, emitters
+from . import day_record, draw_range, emitters
 from . import heat_energy
 from . import hybrid_source, learning_freeze, room_source
 from . import heat_curve
@@ -691,15 +691,13 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
 
 
 def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
-    """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
+    """The reload handover as a new payload, its frozen ages judged anew: the entities hold what they read off the old one."""
     last = handover.get("last_optimization")
     if isinstance(last, datetime):
         coord._plan_hub.hand_over(last)
     age = coord._plan_age_minutes()
-    handover["plan_age_minutes"] = round(age, 1) if age is not None else None
-    handover["plan_stale"] = coord._plan_is_stale()
-    handover["next_optimization"] = dt_util.now()  # the background solve setup requested
-    return handover
+    return {**handover, "plan_age_minutes": round(age, 1) if age is not None else None, "plan_stale": coord._plan_is_stale(),
+            "next_optimization": dt_util.now()}  # the background solve setup requested
 
 
 def _utc_age_seconds(newer: datetime, older: datetime) -> float:
@@ -2526,6 +2524,8 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
     stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
     frost_hold.let_go(pump_arbiter.state_for(coord), coord.arbiter_inputs, stale)
+    if stale:
+        day_record.hear(coord, day_record.DayRecord.note_let_go, dt_util.now())
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
     await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
     await number_restore.async_release_on_off(coord.hass, coord.entry, config)
@@ -3209,6 +3209,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         module assigns the slot (#1739).
         """
         self._plan_hub.run_action(action)
+        day_record.hear(self, day_record.DayRecord.note_action, action, dt_util.now())
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -3841,6 +3842,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
             await _best_effort_cycle_step(self._record_accuracy, "Accuracy pairing skipped: %s")
+            await _best_effort_cycle_step(lambda: day_record.async_note_cycle(self, dt_util.now()), "Day record skipped: %s", hass=self.hass)
             await _best_effort_cycle_step(
                 self._track_realised_peak, "Realised-peak tracking skipped: %s"
             )
@@ -5539,8 +5541,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         ``recommend_target`` has existed since v3.7.0 and nothing called it —
         the integration could recommend a setting and told nobody. The price
-        ratio feeding it is cheapest over dearest of the currently published
-        prices, so the reason can say when storing is not worth much today.
+        ratio beside it, cheapest over dearest of the published prices, says
+        how much storing is worth today; it does not move the target.
         """
         ctx = _ctx_of(self)
         params = ctx._thermal_params
@@ -5556,11 +5558,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ratio = (
             min(positives) / max(positives) if len(positives) >= 2 else None
         )
-        rec = mixing_valve.recommend_target(
-            comfort_min=ctx._opt_config.min_temp,
-            comfort_max=ctx._opt_config.max_temp,
-            price_ratio=ratio,
-        )
+        rec = mixing_valve.recommend_target(ctx._opt_config.max_temp)
         return {
             "mixing_valve_mode": mode,
             "valve_target_recommendation": {
@@ -7190,7 +7188,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         when = pending.get("when") or dt_util.now()
         actual = planned_space + planned_dhw if sample.actual_power_kw is None else sample.actual_power_kw
         energy = max(0.0, actual * elapsed_hours)
-        ctx = getattr(self, "_ctx", self)
         snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
         parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
 
@@ -7199,17 +7196,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The interval ``pending`` governed, read at this cycle's close: an
             # unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
-            dhw_energy = energy * dhw_share
-            self._energy_totals["space_energy_kwh"] += energy - dhw_energy
-            self._energy_totals["dhw_energy_kwh"] += dhw_energy
-            self._energy_totals["total_energy_kwh"] += energy
             # T4a #11: resistive kWh are CARVED OUT of the spot line, not
             # booked on top of it: the lines must sum to the metered energy.
-            metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
-                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
+            metered = Metered(energy, energy * dhw_share, dhw_share, resistive_carve_out(
+                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=_ctx_of(self)._config.immersion_feedback_enabled,
+                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(_ctx_of(self)._thermal_params), hours=elapsed_hours,
             ) or ("", 0.0), actual)
+            for key, kwh in metered.totals().items():
+                self._energy_totals[key] += kwh
 
+        day_record.hear(self, day_record.DayRecord.note_settled, sample, parts, metered, pending.get("pv_export_price"), _live_reader(self), rooms.whole_c(rooms.readings_of(self), _ctx_of(self)._thermal_params.two_floors), self._solar_radiation if self._open_meteo or self._reading_ok(CONF_SOLAR_RADIATION_ENTITY) else None)
         for part in parts:
             fraction = part.hours / elapsed_hours
             part_kwh = energy * fraction
@@ -7222,7 +7218,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # The månadsspot shadow column (#23) settles on the month's
             # average spot, so idle intervals sample it too.
             settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
-            scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
+            scenario_savings.maybe_book_interval(self._ledger, part.when, _ctx_of(self)._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
             # T6 #65: the day book samples idle hours too, where the price was known. It grades
             # timing at the spot price: solar cover would flatter it against the flat buyer.
             self._fold_score_sample(part.when, part_kwh, part_kwh * spot, spot, part.hours, part.spot is not None)

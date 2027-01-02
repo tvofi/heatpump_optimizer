@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:quarters CMP_BOUND 158b09fb",
+  "killed_by": "tests/features_surface.py",
+  "old": "    while start < end:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while start <= end:`) took tests/features_surface.py from rc=0 failed=0 to rc=-9 failed=1."
+}
