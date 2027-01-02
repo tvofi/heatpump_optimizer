@@ -26,3 +26,4 @@
 1798892774 INIT r13-thermostat
 1798892798 CKPT note read; base being rebuilt snapshot 6d843b247d03
 1798892881 HB waits for done-unshallow
+1798893143 CKPT base rebuilt, tree as named; events and bound running snapshot 1777efc5db00
