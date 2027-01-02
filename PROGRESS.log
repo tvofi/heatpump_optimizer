@@ -130,3 +130,4 @@
 1798853826 HB waits for done-g5
 1798853856 CKPT code head a278a0e0cd (e36625c888 + one docs sentence) is stable, both live reviews settled; the limits asked for in CMD 27 and 28 are in BODY.md. Gate at features_plan and arch_score, 0 red so far; 157 pins running, they follow as a pin-only commit snapshot 806c8a3b86d4
 1798853861 HB waits for done-g5
+1798854102 HB alive
