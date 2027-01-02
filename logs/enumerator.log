@@ -1,0 +1,39 @@
+=== BEFORE real origin/handoff/audit-r13-roster (rc=0) ===
+round 10 (dev/programme/rosters/wave-r10-groups.json)
+  escapes unread (48 of 48 owing groups unrecorded: R10-HOTFIX-AWAY-SETBACK, R10-HOTFIX-AWAY-LIVE, R10-HOTFIX-LEARNER-INPUTS, R10-HOTFIX-PREHEAT-LABEL, R10-HOTFIX-AWAY-PRESENCE ...)
+round 11 (dev/programme/rosters/wave-r11-groups.json)
+  escapes unread (19 of 19 owing groups unrecorded: R10-START-COUNTER-EDGES, R11-OUTSIDE-HONEST-STARTS-RUNS, R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3, R11-OUTSIDE-HONEST-STARTS-RUNS-P2, R11-OUTSIDE-HONEST-STARTS-RUNS-P3 ...)
+round 12 (dev/programme/rosters/wave-r12-groups.json)
+  escapes 0 by found_by {} by owned_by {}
+round 13 (dev/programme/rosters/wave-r13-groups.json)
+  escapes unread (1 of 1 owing groups unrecorded: R13-HOTFIX-LIVE-1)
+
+=== BEFORE synthetic r12 (fields filled, COMBI-LAYERED no owned_by, others escape: false) (rc=0) ===
+round 12 (<synth>/wave-r12-groups.json)
+  escapes 0 by found_by {} by owned_by {}
+
+=== AFTER real origin/handoff/audit-r13-roster (rc=0) ===
+round 10 (dev/programme/rosters/wave-r10-groups.json)
+  escapes unread (48 of 48 owing groups unrecorded: R10-HOTFIX-AWAY-SETBACK, R10-HOTFIX-AWAY-LIVE, R10-HOTFIX-LEARNER-INPUTS, R10-HOTFIX-PREHEAT-LABEL, R10-HOTFIX-AWAY-PRESENCE ...)
+round 11 (dev/programme/rosters/wave-r11-groups.json)
+  escapes unread (19 of 19 owing groups unrecorded: R10-START-COUNTER-EDGES, R11-OUTSIDE-HONEST-STARTS-RUNS, R11-OUTSIDE-CONTRIBUTOR-CYCLE-P3, R11-OUTSIDE-HONEST-STARTS-RUNS-P2, R11-OUTSIDE-HONEST-STARTS-RUNS-P3 ...)
+round 12 (dev/programme/rosters/wave-r12-groups.json)
+  escapes unread (16 groups of kind defect or fix from a user carry no found_by)
+round 13 (dev/programme/rosters/wave-r13-groups.json)
+  escapes unread (4 groups of kind defect or fix from a user carry no found_by; 1 of 1 owing groups unrecorded: R13-HOTFIX-LIVE-1)
+
+=== AFTER synthetic r12 (7 fields, COMBI-LAYERED no owned_by, others escape: false) (rc=0) ===
+round 12 (dev/programme/rosters/wave-r12-groups.json)
+  escapes unread (1 of 7 owing groups unrecorded: R12-OWNER-COMBI-LAYERED)
+
+=== AFTER synthetic r12 (all 7 with owned_by=none on COMBI-LAYERED) (rc=0) ===
+round 12 (dev/programme/rosters/wave-r12-groups.json)
+  escapes 7 by found_by {outside: 1, owner: 6} by owned_by {D1: 2, D17: 1, D2: 2, D9: 1, none: 1}
+
+=== AFTER synthetic r12 + feature(found_by=owner, custom_components/) (rc=0) ===
+round 12 (dev/programme/rosters/wave-r12-groups.json)
+  escapes 7 by found_by {outside: 1, owner: 6} by owned_by {D1: 2, D17: 1, D2: 2, D9: 1, none: 1}
+
+=== AFTER synthetic r12 + feature(no found_by, custom_components/) (rc=0) ===
+round 12 (<synth>/wave-r12-groups.json)
+  escapes 7 by found_by {outside: 1, owner: 6} by owned_by {D1: 2, D17: 1, D2: 2, D9: 1, none: 1}

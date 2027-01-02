@@ -1,4 +1,6 @@
 job: r13-job-g13-p5
 scope: G13 section 5 (E13-ESCAPE-FIELDS)
 base: 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348
-status: green: scorecard --self-test rc=0, loop_ledger --self-test rc=0, structure rc=0, selftest_wiring rc=0, class_ratchet rc=0, synthetic r12 enumerator rc=0; waiting on entities.py (running past 600s under high shared-VM load); doc_claims.py timed out earlier at 600s (scoped out in closure.py)
+return_ref: refs/heads/handoff-wip/r13-records-one-reader-p5
+head_sha: fba9a013e0be04b36e042886841a27d3a9d513e0
+status: done (pushed return ref and probe bundle; entities.py and doc_claims.py timed out at 600s under high shared-VM load and are listed in not_run/timed_out)
