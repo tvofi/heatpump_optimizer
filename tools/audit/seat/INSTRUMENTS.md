@@ -27,6 +27,7 @@ re-runnable measurement harnesses a fixer or judge lands with a PR —
 - [`outside.py` (tools/pr/)](instruments/outside.py.md) — the outside-contributor contract (decision 0017): admission, the three path classes, the class-O check and its one mandated approval writer
 - [`role_pack.py` (tools/policy/)](instruments/role_pack.py.md) — renders one seat's policy pack: its role contract, the rules its reads load and the INSTRUMENTS.md entries it names, verbatim, in one file
 - [`approve_held_runs.sh` (tools/pr/)](instruments/approve_held_runs.sh.md) — approves the workflow runs GitHub holds `action_required` on a branch
+- [`refusal_sites.py` (tools/ci/)](instruments/refusal_sites.py.md) — empties each refusal a diff touches and refuses one its tool's self-test does not miss
 - [`entry_exits.py` (tools/ci/)](instruments/entry_exits.py.md) — one table of policy and plan refusals, each driven through the program's own command line
 - [`check_scopes.py`](instruments/check_scopes.py.md) — proves the finder scopes are disjoint and complete within each dimension
 - [`enumerate.py`](instruments/enumerate.py.md) — prints one audit universe, one item per line, so a finder reports examined over a command's output

@@ -1,0 +1,1337 @@
+{
+ "_comment": "Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as its function and a digest of its line (`refusal_sites.py list` prints the lines). tools/ci/refusal_sites.py check refuses an entry the base does not have; an entry whose line is gone counts for nothing and `measure` drops it. `no_control` names the tools that hold refusals and have no self-test a workflow starts; it may only fall too.",
+ "untested": {
+  "tools/audit/archscore/gate.py": [
+   "main: 19f6d564a3",
+   "main: 3283729dcd",
+   "main: 486d9affb6",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/carry_audit.py": [
+   "gh_json: 31fe534408",
+   "issue_reader: 14f1843d97",
+   "issue_reader: c116979c91",
+   "main: 5663d70629",
+   "main: 9c7ae53265",
+   "main: bd4e6c1295",
+   "main: d0327a2823",
+   "main: d454cdf067",
+   "main: d7fa969840"
+  ],
+  "tools/audit/check_scopes.py": [
+   "bounds: 3952bedd75",
+   "compare_levels: 048896c389",
+   "flow_range_levels: c827730d6b",
+   "levels: 0eef20a9f9",
+   "lookup: 40ff671a95",
+   "main: 12afb371f4",
+   "main: f73b218e26",
+   "number: df2ebe81dc",
+   "strs: 7a92313199"
+  ],
+  "tools/audit/enumerate.py": [
+   "d1solve: 0008aec4f9",
+   "go: 826e88d259",
+   "k5: df236b5b13",
+   "main: 8373f7e086",
+   "si_check_bundles: 2d64f69f69",
+   "si_check_spec: 53a78a3614",
+   "si_check_spec: 74022639f4",
+   "si_check_spec: dffe75ddd6",
+   "si_gate: 2ad6bab02d",
+   "si_gate: 415d056d25",
+   "si_key: 58d6b7ba16",
+   "si_load: df17dccf55",
+   "si_mapping: 0bc17f0e04",
+   "si_render: 2b0e78af43",
+   "si_render: 6b77dd416f",
+   "si_render: 8e142660f3",
+   "si_render: 90afcd4c1d",
+   "si_render_either: 6d5e192f55",
+   "si_row: 21bbf786d7",
+   "si_row: 9a423d87fd",
+   "si_row: f1e009a357",
+   "si_symbol: f84935b9e9"
+  ],
+  "tools/audit/fold_ledger.py": [
+   "sync: 486d9affb6"
+  ],
+  "tools/audit/leak_detectors.py": [
+   "main: bd4e6c1295",
+   "main: fa70c655a5"
+  ],
+  "tools/audit/machinery_ratchet.py": [
+   "_budgets_text: 6252f278eb",
+   "load_budgets: 3af22a4b48",
+   "load_budgets: 92151d796b",
+   "load_target: 532a2fb384",
+   "main: bd4e6c1295",
+   "metrics: ffb5af91a5"
+  ],
+  "tools/audit/merge_fastpath.py": [
+   "_git: fb57967ac7",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/merge_throughput.py": [
+   "_bus_verdicts: 29871435a5",
+   "_bus_verdicts: 9663e041c5",
+   "flow_main: 486d9affb6",
+   "flow_main: 8373f7e086",
+   "main: 486d9affb6",
+   "percentile: 7a2ebda9cf"
+  ],
+  "tools/audit/round4/D11/d11lib.py": [
+   "done: 7d64fd1c67",
+   "merged_prs: 0313d5e2ec"
+  ],
+  "tools/audit/seat/agy_capacity_sample.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/agy_cloud_dispatch.py": [
+   "_git: 98f799b512",
+   "_publish_queue_files: a0d128a6d1",
+   "_publish_queue_files: b1795917c0",
+   "call_service: 8e6d58cf10",
+   "call_service: b9c231fe49",
+   "cmd_discover: 486d9affb6",
+   "load_config: 79b9d18fd0",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/agy_cloud_health.py": [
+   "main: 34397beec6"
+  ],
+  "tools/audit/seat/agy_compact_done.sh": [
+   "<top>: 49c6ec044d"
+  ],
+  "tools/audit/seat/agy_dispatch_brief.py": [
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "main: fa70c655a5"
+  ],
+  "tools/audit/seat/agy_sync_from_claude.py": [
+   "compute_targets: 84e7b61fc4",
+   "compute_targets: e4889c768d",
+   "platform_section: aceed4e2c4"
+  ],
+  "tools/audit/seat/autofix_statuses.sh": [
+   "<top>: 62dc28c686"
+  ],
+  "tools/audit/seat/beatd.py": [
+   "cmd_run: b7008b6be0",
+   "fresh: 25efcf208f",
+   "load_table: 00779e42b3",
+   "load_table: 3df129cd4b",
+   "load_table: 5c9f3d87af",
+   "load_table: 61fc452580",
+   "load_table: 998354e6de",
+   "load_table: a2da04c38d",
+   "load_table: b850a36d89",
+   "load_table: c084d384d8",
+   "load_table: c544566946",
+   "load_table: e70d82b350",
+   "resolve_git: e0d37eeca2"
+  ],
+  "tools/audit/seat/body_patch.sh": [
+   "<top>: d3dc30cb92",
+   "contract: 0e1fd607c3",
+   "contract: 20a9c31dcc",
+   "contract: 92d9a5e715",
+   "contract: 9a589e640a",
+   "contract: a30fef5388",
+   "contract: d82316e5e5",
+   "patch_body: 13b9eaec94",
+   "patch_body: 2c96fdaf54",
+   "patch_body: 85e4420483",
+   "patch_body: 8697f02736",
+   "patch_body: 8b5fe920ec",
+   "patch_body: 95bf645008",
+   "patch_body: b1c2a2a9ae",
+   "patch_body: cdd3ae4981",
+   "patch_body: ce80308c3a",
+   "patch_body: dc48b91394",
+   "patch_body: de28e603af"
+  ],
+  "tools/audit/seat/body_push.sh": [
+   "<top>: 1a21be8bb1",
+   "<top>: 1c144b87ce",
+   "<top>: 29088d37ea",
+   "<top>: 6cb30cacd2",
+   "<top>: 851400cc3e",
+   "<top>: 8baf582787",
+   "<top>: af42c71701",
+   "<top>: e303f8ccc9",
+   "keep_refused: 501e1942d0",
+   "keep_refused: 54d96839dd",
+   "keep_refused: 9393beec95",
+   "keep_refused: 99eb9c87ab"
+  ],
+  "tools/audit/seat/bottleneck_check.py": [
+   "main: 34e9a97e35"
+  ],
+  "tools/audit/seat/bus.sh": [
+   "<top>: 2585889e1b",
+   "<top>: 6022f4d466",
+   "<top>: 78dc500fd2",
+   "<top>: 8bd787e973",
+   "adopt: 341b882065",
+   "adopt: 528fcbfd8e",
+   "adopt: a1829b62f7",
+   "adopt: c2c37948fa",
+   "adopt: cbb4955fa0",
+   "adopt: ee8ec189b3",
+   "adopt_from_main: 013682ec53",
+   "adopt_from_main: 0e113f3416",
+   "adopt_from_main: 1f5aa04941",
+   "adopt_from_main: 2eb687e638",
+   "adopt_from_main: 308416a2ce",
+   "adopt_from_main: 3f6b0d60f4",
+   "adopt_from_main: 45e3058b5f",
+   "adopt_from_main: 532b833d2c",
+   "adopt_from_main: 65f0f69352",
+   "adopt_from_main: 75cfd67eba",
+   "adopt_from_main: 7c80a169ec",
+   "adopt_from_main: 80092ad0d9",
+   "adopt_from_main: 8a65afeafa",
+   "adopt_from_main: a9d6ef29d6",
+   "adopt_from_main: b508020122",
+   "adopt_from_main: b918e8a77c",
+   "adopt_from_main: c2c37948fa",
+   "adopt_from_main: cd08e0dda2",
+   "adopt_from_main: cfefe8da6a",
+   "adopt_from_main: fcfe8b5e9c",
+   "confirm: 5b0b589d69",
+   "confirm: de9d636d42",
+   "confirm_locked: 261ff509d1",
+   "confirm_locked: 5b0b589d69",
+   "confirm_locked: b1635f67a9",
+   "confirm_locked: de9d636d42",
+   "dispatch: 0184f1d037",
+   "dispatch: 0627500c34",
+   "dispatch: 24dae601db",
+   "dispatch: 2ae7c8a56a",
+   "dispatch: 40b167f8aa",
+   "dispatch: 5cbbb428db",
+   "dispatch: 68c4c8f3c7",
+   "dispatch: 764f972bab",
+   "dispatch: a315cfab4f",
+   "dispatch: a72a04e0f9",
+   "dispatch: ae5d276046",
+   "dispatch: c868b0d99c",
+   "dispatch: d080eda672",
+   "dispatch: d6ed5f25e9",
+   "dispatch: dd04c7ed4d",
+   "dispatch: e91ad9dae1",
+   "dispatch: f83f8905b4",
+   "dispatch_handoff: 0ae3b56b8e",
+   "dispatch_handoff: 168459f729",
+   "dispatch_handoff: 1e0dd035ec",
+   "dispatch_handoff: 29f2fd6669",
+   "dispatch_handoff: 2da7f0eb31",
+   "dispatch_handoff: 8607a04b35",
+   "dispatch_handoff: 983eed8f43",
+   "dispatch_handoff: c8a632fc1e",
+   "dispatch_handoff: d6f2c452d2",
+   "orphans: 34c7b79ad4",
+   "orphans: bb279c5785",
+   "orphans: ce49a806be",
+   "orphans: f8efdef15d",
+   "push_design: 8e9a305214",
+   "push_design: afa933227e",
+   "push_design: b93e337163",
+   "push_design_verdict: 0b56421c4e",
+   "push_design_verdict: 52b4bb0358",
+   "push_design_verdict: 88e79ab488",
+   "push_design_verdict: d194f11910",
+   "push_verdict: 40575eff42",
+   "push_verdict: 42a9d1a61d",
+   "push_verdict: 5929a24fcb",
+   "push_verdict: 68911176af",
+   "push_verdict: ad13d9c7c0",
+   "push_verdict: f0a88fd2d7",
+   "push_verdict: f9840fe21d",
+   "push_verdict: fcbd827ab2",
+   "rekey: 51c386f515",
+   "rekey: 6006f99d7d",
+   "rekey: 87d7cd1a31",
+   "rekey: b086a5c3ce",
+   "watch: 92b87dd859",
+   "watch: e6951f0140",
+   "watch: fa62b3f562",
+   "watch_once: 5663d70629",
+   "watch_once: eae0e56411",
+   "watch_once: f1c4925945"
+  ],
+  "tools/audit/seat/carry_fold.py": [
+   "main: 5663d70629",
+   "main: 5c62738152"
+  ],
+  "tools/audit/seat/ci-watch.sh": [
+   "gate_deferred: 457b0241a2",
+   "gate_deferred: 716b2db910"
+  ],
+  "tools/audit/seat/ci_critpath.py": [
+   "_gh: 4d839f0373",
+   "visit: b00b500681"
+  ],
+  "tools/audit/seat/ci_priority.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/ci_probe.py": [
+   "do_dismiss: c190da1403",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "owner_check: 6da4531234",
+   "record: 9da05ef30d"
+  ],
+  "tools/audit/seat/ci_rerun.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/ci_supersede.sh": [
+   "<top>: df3b97586e",
+   "loop: 2eeee797de"
+  ],
+  "tools/audit/seat/closeout.py": [
+   "git: eae75b1b29",
+   "main: 6fda2ab41b",
+   "main: 8373f7e086",
+   "main: fa70c655a5",
+   "plan_refs: 8ef733c160"
+  ],
+  "tools/audit/seat/cloud-setup.sh": [
+   "<top>: a0ce6f97ca"
+  ],
+  "tools/audit/seat/cloud_dispatch.py": [
+   "_config: 99def68f57",
+   "_config: ca4d7a3e4b",
+   "_git: 612971affb",
+   "_tip: 512827150c",
+   "main: 6a292e2260",
+   "main: 802cac4055",
+   "main: b7c68e260d",
+   "publish_tree_updates: 019c6c6b79",
+   "publish_tree_updates: 6621636eea",
+   "publish_tree_updates: 6920222581",
+   "publish_tree_updates: 6e0c837304"
+  ],
+  "tools/audit/seat/cloud_relay.sh": [
+   "<top>: ac4af38839",
+   "<top>: c13e1793fd",
+   "<top>: e88abdbb68",
+   "dispose: baaacb0058",
+   "dispose: d85a415f9e",
+   "handoff_arm: f7a797d63b",
+   "held: 1be0a63d80",
+   "hold_list: 8c3bade607",
+   "job_run: 59443b11b8",
+   "job_run: 88f3adfb34",
+   "pass: 190773f1aa",
+   "relay: 2191f21135",
+   "relay: 816cc24ab8",
+   "relay: d151efce95",
+   "relay: d531d28c03",
+   "tools_level: 05efccfbc7",
+   "tools_level: 9253fc83b2",
+   "tools_level: e09d49c85c",
+   "watch: 5019620711"
+  ],
+  "tools/audit/seat/content_guard.py": [
+   "added_names: 09bac5ec38",
+   "git: 8d168b872d",
+   "on_main: e54010aa13",
+   "read_new: 3555dde166",
+   "read_new: 9ba4dcca6d",
+   "read_new: b7478c3368"
+  ],
+  "tools/audit/seat/corpus_mirror.py": [
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "main: fa70c655a5"
+  ],
+  "tools/audit/seat/daemonize.py": [
+   "daemonize: f293beeaef"
+  ],
+  "tools/audit/seat/delivery_row.sh": [
+   "<top>: 2a2aeb0891",
+   "commit_row: 52f0bcd4ac",
+   "commit_row: f1e53f85f2"
+  ],
+  "tools/audit/seat/failure_logs.sh": [
+   "<top>: 644046ad1e",
+   "<top>: 8fb85cb66a"
+  ],
+  "tools/audit/seat/features_block.py": [
+   "emit_prelude: 486d9affb6"
+  ],
+  "tools/audit/seat/finder_overlap.py": [
+   "main: 2c2a8a1f12",
+   "main: 77b914d7fd"
+  ],
+  "tools/audit/seat/gh_calls.py": [
+   "buckets: b55a5aeae1",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "main: fa70c655a5"
+  ],
+  "tools/audit/seat/handoff_push.sh": [
+   "<top>: 023712867f",
+   "<top>: 0c4053b6c9",
+   "<top>: 139a3317d9",
+   "<top>: 5330217052",
+   "<top>: 6f218fbb00",
+   "<top>: 72017310ab",
+   "<top>: a2eb09f315",
+   "<top>: aef977e428",
+   "<top>: c540c77592",
+   "<top>: e1448763bf"
+  ],
+  "tools/audit/seat/head_ready.py": [
+   "_holds: 543fff5a2a"
+  ],
+  "tools/audit/seat/heartbeat.sh": [
+   "<top>: 0cbf12a8ce",
+   "<top>: 6894e5d744",
+   "<top>: 7b1f3fe6ce",
+   "<top>: d06bbc3a43",
+   "hb_push: 95f26167ab",
+   "hb_watch: 4d19d46b43"
+  ],
+  "tools/audit/seat/hooks/liveness.py": [
+   "prove: 486d9affb6"
+  ],
+  "tools/audit/seat/hpo_exec.sh": [
+   "<top>: 7c4b0f78aa"
+  ],
+  "tools/audit/seat/ledger.py": [
+   "_import_disposed: 0aac261369",
+   "_import_disposed: 2524009d88",
+   "_import_log: f4d245508a",
+   "_rows: 7b705e5bcc",
+   "dispose: f846a732cf",
+   "handoff_level: 767b74fd89",
+   "handoff_level: b43b36a3bd",
+   "main: 5d2ab50920",
+   "main: 6173c105e0",
+   "main: 6fda2ab41b",
+   "main: 79e394057f",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "read_topics: e24e2e1b02",
+   "record: 7d5526693e",
+   "record: 914bc49ed9"
+  ],
+  "tools/audit/seat/merge_pr.sh": [
+   "<top>: 53a1d37cd7"
+  ],
+  "tools/audit/seat/merge_train.py": [
+   "_body: 4b13987f40",
+   "_build_readiness_facts: 1abf20501b",
+   "_carry_owner_approval: 085e2b45e9",
+   "_carry_owner_approval: b63f6eb6c2",
+   "_mandate_gate: dcd513c6a3",
+   "_mandate_read: 29d379ca5a",
+   "_mandate_read: 47ada36f23",
+   "_post_agent_approval: 4ee15079e4",
+   "_post_carry: 6ede6b85cb",
+   "_reviews: fdaafcf53a",
+   "admit: 33c05e58b3",
+   "admit: 5bc2059fe7",
+   "admit: a388404fcc",
+   "admit: b6ebd0ea50",
+   "admit: c7822ec50e",
+   "blast_replay: aeb9d867e8",
+   "blast_world: 3bdabd288b",
+   "blast_world: 54d57f4a15",
+   "blast_world: b4cb23b31b",
+   "blast_world: de8120ca84",
+   "boom: a3dcd15a11",
+   "build: d66137f104",
+   "build_queue: f06cf536b3",
+   "classify_cmd: 4db9565d58",
+   "fetch: fafb9c666b",
+   "fetch_head: 3d71a2b124",
+   "free_holder: b6ebd0ea50",
+   "git: 4e29c0f860",
+   "git: ac61bef99e",
+   "grade_merge: 525f8c3180",
+   "grade_merge: d16134a5dc",
+   "grade_tree: 59e7b01de3",
+   "grade_tree: ac7ddbfa45",
+   "guard: 22d1a4e9d6",
+   "introduced: c5c2949cef",
+   "introduced_at: 24bbb941f0",
+   "launch: 11bd96f659",
+   "launch: 1b4ba91123",
+   "launch: 96dfa7bbbb",
+   "main: 192e5f05ec",
+   "main: 1c3fc28694",
+   "onto: 47d88b56a8",
+   "policy_gate: 60cce2b9c1",
+   "policy_gate: 6826934a15",
+   "policy_gate: 80f8c247b4",
+   "queue_batches: e77cd37666",
+   "raise_hold: 0ffbe98c73",
+   "raise_hold: 1b13178fec",
+   "raise_hold: 2cd55b3ba2",
+   "recarry: 33c05e58b3",
+   "settle: d09fa7759c",
+   "simulate: 4d745d0114",
+   "structure_reaches: 8d4d711faa"
+  ],
+  "tools/audit/seat/mutant_run.py": [
+   "__init__: 216dda5af5"
+  ],
+  "tools/audit/seat/offline_spy.py": [
+   "f: 42ff1dd4f7",
+   "main: 19f6d564a3",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/open_pr.sh": [
+   "<top>: 0b0974f68e",
+   "<top>: 0f83b775b2",
+   "<top>: 216c308515",
+   "<top>: 234dcce2eb",
+   "<top>: 8e432405d4",
+   "<top>: abc13cf908",
+   "<top>: f5b196bebd",
+   "<top>: fee7dc2e3a",
+   "op_figures: 522bdb6e97"
+  ],
+  "tools/audit/seat/orchestrator_tick.py": [
+   "_dispatch_age: 18f79496c5",
+   "last_opening: 5572f2b500"
+  ],
+  "tools/audit/seat/origin_scan.py": [
+   "git: abaa902664",
+   "listed: 178dc2f2b1"
+  ],
+  "tools/audit/seat/outside_intake.py": [
+   "discussions: 320a113e35",
+   "discussions: 7c45d187c4",
+   "main: 486d9affb6",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/owed_unactioned.py": [
+   "main: 8373f7e086",
+   "run: 0a8bc6c913",
+   "utc: 2820c12c46"
+  ],
+  "tools/audit/seat/plan_audit.py": [
+   "_py: 51cbe1390c",
+   "_replan: 42e2902251",
+   "main: 19f6d564a3",
+   "main: 8373f7e086",
+   "main: 880e3312df",
+   "main: b6494cce5f",
+   "objective_check: 19f6d564a3",
+   "objective_check: 486d9affb6",
+   "open_cards: 9487488870",
+   "run_end_to_end: d1c08d8e6c"
+  ],
+  "tools/audit/seat/plan_table.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/plant_recall.py": [
+   "main: 486d9affb6",
+   "main: 8373f7e086",
+   "main: bd4e6c1295"
+  ],
+  "tools/audit/seat/policy_reread_check.py": [
+   "main: 3283729dcd"
+  ],
+  "tools/audit/seat/postmerge.py": [
+   "postmerge: 9b3de4d151"
+  ],
+  "tools/audit/seat/pr_args.sh": [
+   "<top>: 2a2aeb0891"
+  ],
+  "tools/audit/seat/pr_cap.py": [
+   "main: 8373f7e086",
+   "main: bd4e6c1295"
+  ],
+  "tools/audit/seat/probe_bridge.py": [
+   "job_log: 92e45d83cc"
+  ],
+  "tools/audit/seat/proof_watch.py": [
+   "_allowlist: 771f6363a3",
+   "check_runs: 8f447ac720",
+   "live_head: 24dc5114c7",
+   "main: 486d9affb6",
+   "main: 8373f7e086",
+   "mergeable: d4ad240c34",
+   "required_names: 72cf97e01c",
+   "required_state: da0abb1398",
+   "verdict_comment: 5d1f2aa790",
+   "wait_green: d06f23e9f9"
+  ],
+  "tools/audit/seat/prune_refs.py": [
+   "main: 6fd7c57eae",
+   "main: 6fda2ab41b",
+   "main: 8373f7e086",
+   "main: 9c644b8e5c",
+   "remote_tags: 47c702a7db"
+  ],
+  "tools/audit/seat/queue_pre_flight.py": [
+   "main: 5e953ecc57"
+  ],
+  "tools/audit/seat/record_beat.py": [
+   "facts: 3fa0fc2779"
+  ],
+  "tools/audit/seat/record_row.py": [
+   "_no_closing_where: 0008aec4f9",
+   "main: 6fda2ab41b",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "main: fa70c655a5"
+  ],
+  "tools/audit/seat/ref_privacy.py": [
+   "added_lines: dcc8e699de",
+   "added_names: f8e8a24052",
+   "grep: 7165d4c791",
+   "main: 19f6d564a3",
+   "main: 8373f7e086",
+   "main: 9404645703",
+   "main: bd4e6c1295",
+   "published: 9e1caed736"
+  ],
+  "tools/audit/seat/replay_draws.py": [
+   "fetch: b9e189d12b",
+   "grade: 19f6d564a3",
+   "grade: 8373f7e086",
+   "interleave: 8373f7e086",
+   "window_grade: d99bf437c7"
+  ],
+  "tools/audit/seat/resume_doc.py": [
+   "gh_open_prs: 00612ae0be",
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/review_carry.py": [
+   "_t: 8dfc8298f0",
+   "app_approve_carry: f74cf256f6",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "must: 31f7f59aab",
+   "run: 32344f74c4",
+   "run: 3757396f63",
+   "run: 3bcd3f12ea",
+   "run: b10f333326",
+   "run: c8e55af20f",
+   "run: d0911c866d"
+  ],
+  "tools/audit/seat/review_packet.py": [
+   "class_ratchet_at: dde6fcfeb5",
+   "fetch_roster_ref: 5f85d45450",
+   "gh: 0c1448382d",
+   "gh: 14d8b01681",
+   "handoff: a8b95ce3f5",
+   "head_named: 7badc4867a",
+   "main: 486d9affb6",
+   "main: 5663d70629",
+   "main: 6ee2a8b9ad",
+   "main: 8373f7e086",
+   "main: fa097ed70d",
+   "previous_verdict: ac9f839526",
+   "repo: 34bdc80325",
+   "run_harness: 9e9de699fb",
+   "structure_at_merge: 878347f2c1",
+   "tool: a7f368c26c"
+  ],
+  "tools/audit/seat/review_strength.py": [
+   "verdict_aliases: 2e84c332a1",
+   "verdict_aliases: 4e19d2b987",
+   "verdict_aliases: 9b50a878c2"
+  ],
+  "tools/audit/seat/roster_edit.py": [
+   "_paths: dfa874b95c",
+   "_text: 26a828530c",
+   "edit: d14539c191",
+   "op_append_group: 16cb5ce233",
+   "op_append_group: 2b2d6730e1",
+   "op_append_group: 35a51336b1",
+   "op_record_commit: 3ccfc5f893",
+   "op_record_commit: d11f5c5b55",
+   "op_set_bug: bc26df41d0",
+   "op_set_bugs: 65f7b31b0c",
+   "op_set_field: 2a0d75550f",
+   "op_set_field: 2ff4f58ad4",
+   "op_set_field: 34c82a4599",
+   "op_set_field: 9464c502f2",
+   "op_set_field: 95b454b3b0",
+   "op_set_field: d45b3a19df",
+   "op_set_field: e3de23cfbb",
+   "op_set_resume: e484ff2600",
+   "op_set_size: bc495d349f",
+   "op_set_stage: 3b60bb2c31",
+   "op_set_stage: ec431c6bd2",
+   "op_unwire_issue: 2aa51eb1fd",
+   "prepare_worktree: f69522f7de",
+   "refspecs: 51b1567c69",
+   "run: 571386e339",
+   "write_roster: cdd467db4b"
+  ],
+  "tools/audit/seat/roster_lib.py": [
+   "d: 305bec6af8",
+   "d: 5e4a8fa47f",
+   "owner_price: 5af27e47cb",
+   "roster_path: 566760f824",
+   "roster_round: 78132e1b52",
+   "round_literal_defaults: 379235b1e4",
+   "round_literal_defaults: 6d9b5b0be0",
+   "run_refusing: 8373f7e086",
+   "show_roster: 4088d4e572"
+  ],
+  "tools/audit/seat/roster_queue.py": [
+   "heal_clone: dd457c9632",
+   "load_editor: 5dc94ffab5",
+   "main: 3283729dcd",
+   "main: 8373f7e086",
+   "main: bd4e6c1295",
+   "main: f4c1211939",
+   "readback: e09276fe69",
+   "readback_text: b33d7b86a3",
+   "readback_text: e09276fe69",
+   "roster_at: 9eadb0b4e9",
+   "roster_rel: f9a624c1e6",
+   "state_verb: 8373f7e086",
+   "state_verb: 93f24878c0"
+  ],
+  "tools/audit/seat/roster_sync.py": [
+   "issue_reader: 99644c2cbe",
+   "load_prs: 015f72dff1",
+   "load_prs: 11a50efff2",
+   "load_prs: c2d5b09bb5",
+   "normalize_pr: 59fc3c3aca",
+   "normalize_pr: 5caf9a5d20",
+   "normalize_pr: 6b4ea3b76e",
+   "normalize_pr: 749e5ef132",
+   "normalize_pr: da0746c8f0",
+   "pr_body: 33b0b8a2fb",
+   "run: 571386e339",
+   "state: d902649fa5",
+   "sync: 218a62db01",
+   "sync: 43604f1fdd",
+   "sync: 43d61dd4b2",
+   "target: 43d61dd4b2"
+  ],
+  "tools/audit/seat/round_metrics.py": [
+   "produce: eb9daa9001"
+  ],
+  "tools/audit/seat/run_twins.py": [
+   "main: 8373f7e086",
+   "main: bd4e6c1295"
+  ],
+  "tools/audit/seat/seat_gen.py": [
+   "state_dir: 10c8eb2453"
+  ],
+  "tools/audit/seat/seat_venv.sh": [
+   "<top>: 19c4bca02c",
+   "<top>: 1aa66e0490",
+   "<top>: 289a20e0d8",
+   "<top>: 3831f2d4dd",
+   "<top>: 67090527ed",
+   "<top>: 73d1131c54",
+   "<top>: 81dcbfbaf6",
+   "check: 24e4603023",
+   "check: 3e60a1b279",
+   "check: 512f2e7155",
+   "check: 9e12c2cbde",
+   "check: e63016bf3f",
+   "reader: 486d9affb6"
+  ],
+  "tools/audit/seat/session_yield.py": [
+   "cloud_counts: f0c6555eb5",
+   "load_cloud_yield: 03440849cf",
+   "load_cloud_yield: 03453c8a99",
+   "validate_cloud_yield: 1a69797f8b",
+   "validate_cloud_yield: 2c5588fd10",
+   "validate_cloud_yield: 90bdb2d62f",
+   "validate_cloud_yield: 91d20a124c",
+   "validate_cloud_yield: a08830f0e5",
+   "validate_cloud_yield: a1b00b1b17",
+   "validate_cloud_yield: bccf9f0b6d",
+   "validate_cloud_yield: dc0c11545f",
+   "validate_cloud_yield: e0fb5efdca",
+   "validate_cloud_yield: edc97df078",
+   "validate_cloud_yield: fc471bba80"
+  ],
+  "tools/audit/seat/survivor_list.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/sweep_driver.py": [
+   "get: 6a15aa1042",
+   "rate_ok: 83acc5f27d"
+  ],
+  "tools/audit/seat/sweep_render.py": [
+   "declared: b7544ebf9c",
+   "flag_text: 315c6cc1fb",
+   "main: 2c2a8a1f12",
+   "main: 486d9affb6"
+  ],
+  "tools/audit/seat/tick_loop.sh": [
+   "<top>: 116b027caf",
+   "<top>: 71fe27f665",
+   "<top>: 9f893b43a3",
+   "<top>: a0c616fb86",
+   "<top>: b9bdabfb57",
+   "<top>: fe48976c56",
+   "relay_reap: f450567f68"
+  ],
+  "tools/audit/seat/tmp_paths.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/token_ledger.py": [
+   "fetch_cloud_telemetry: 0632ea7f29",
+   "fetch_cloud_telemetry: 7c9fc1134d",
+   "main: 79ca81404d",
+   "main: 8373f7e086",
+   "main: b6b751d382",
+   "publish_cloud: 8012bcba2e",
+   "select_sessions: f0c6555eb5",
+   "session_key: 3979d769c6",
+   "session_key: 5eed7124cd",
+   "session_key: 76ab603ae0",
+   "validate_cloud_tsv: 061cec642a",
+   "validate_cloud_tsv: 80fa05006e",
+   "validate_cloud_tsv: 9a6ec06b62",
+   "validate_cloud_tsv: cbb011e475"
+  ],
+  "tools/audit/seat/toolchain.py": [
+   "behind: 3cde745187",
+   "promote: 11e7a5328b",
+   "promote: 36db1216fb",
+   "promote: 839229b6b7"
+  ],
+  "tools/audit/seat/topic_grammar.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/audit/seat/train.sh": [
+   "<top>: 0056e1d89f",
+   "<top>: 05bf307bd3",
+   "<top>: 0619a07da0",
+   "<top>: 06dc1427b7",
+   "<top>: 0777d479dd",
+   "<top>: 0cdb129b5c",
+   "<top>: 0e85d4225c",
+   "<top>: 13e6fe2a26",
+   "<top>: 1558f40826",
+   "<top>: 1ab59fb77a",
+   "<top>: 200bbc924d",
+   "<top>: 3b8ca2ce34",
+   "<top>: 455957ab4d",
+   "<top>: 4726107ffb",
+   "<top>: 47ade11a17",
+   "<top>: 52fb32a0dd",
+   "<top>: 580171b211",
+   "<top>: 5bd4aa0f7f",
+   "<top>: 6af76690bc",
+   "<top>: 6bae07f543",
+   "<top>: 72b875d0f7",
+   "<top>: 738c2a6383",
+   "<top>: 7b62a30ec5",
+   "<top>: 7baa035f7a",
+   "<top>: 7da52e4d71",
+   "<top>: 7edad55f8f",
+   "<top>: 828f044b3b",
+   "<top>: 8465105155",
+   "<top>: 8729c19663",
+   "<top>: 93a5965f66",
+   "<top>: 93c2ffbe84",
+   "<top>: 94a4773093",
+   "<top>: a07a370d72",
+   "<top>: a1ac3ae12c",
+   "<top>: a2e3cf3d61",
+   "<top>: a7d9aa732d",
+   "<top>: b35a1f185c",
+   "<top>: b9f32248bf",
+   "<top>: baa6c27d9d",
+   "<top>: bc2c8fcd8b",
+   "<top>: c2b187f9a0",
+   "<top>: c32c9a36af",
+   "<top>: c70320bbf3",
+   "<top>: c8bdf20fd9",
+   "<top>: cb7ebe1868",
+   "<top>: d085a5d1be",
+   "<top>: d1e22b315c",
+   "<top>: d8923e8074",
+   "<top>: dc6baa6ef4",
+   "<top>: e4cabda73e",
+   "<top>: e750249979",
+   "<top>: e7cb69113e",
+   "<top>: e96258ff3c",
+   "<top>: ea61f86202",
+   "<top>: ec1545cb9d",
+   "<top>: fc01f55ecb",
+   "<top>: fd48e1acbe",
+   "die: 7a19c5eedb"
+  ],
+  "tools/audit/seat/update_pr.sh": [
+   "<top>: 1198a2e38a",
+   "<top>: 1c874517d4",
+   "<top>: 3ca2f3f602",
+   "<top>: 672995eedb",
+   "<top>: 7e2e8e81aa",
+   "<top>: 81994adef0",
+   "<top>: bc14a345a3",
+   "<top>: e5120378f4",
+   "<top>: e9f8276c26",
+   "<top>: f2ae5ecf5c",
+   "<top>: f5b196bebd",
+   "<top>: f63f54239c"
+  ],
+  "tools/audit/text_ledger.py": [
+   "main: 1a943140a3"
+  ],
+  "tools/audit/worktree_gc.sh": [
+   "<top>: 0c6151908c",
+   "<top>: 1a21be8bb1",
+   "<top>: 3842ecc108",
+   "<top>: 5f068224dd",
+   "<top>: 8201a42740",
+   "<top>: 89e5def083",
+   "<top>: 9432f71602",
+   "<top>: 9d91e8c813",
+   "<top>: a6341293f8",
+   "<top>: bb5ed083e0",
+   "<top>: c7c4e60bc0",
+   "<top>: f9d5a54cc2",
+   "cwd_inside: 1d2df71d41",
+   "cwd_inside: a9a432b9f3",
+   "head_is_merged_ancestor: 2cb8f0b51a",
+   "remove_worktree: 12d25c1a1d"
+  ],
+  "tools/ci/alert_list.py": [
+   "main: 3283729dcd",
+   "pages: 2bcd9556cd",
+   "read: bf4dbeec15",
+   "reds: 15da3a058d",
+   "reds: 4f56ee3bc3"
+  ],
+  "tools/ci/codescan_wait.py": [
+   "_get: 0472ac7059",
+   "run: c8e60a8486"
+  ],
+  "tools/ci/entry_exits.py": [
+   "go: 0db1c0fd90",
+   "go: 6e8ba4565d",
+   "main: 8373f7e086"
+  ],
+  "tools/ci/gate.py": [
+   "main: 486d9affb6"
+  ],
+  "tools/ci/ghapi.py": [
+   "paginate: 1be164a4f1",
+   "paginate: 2ef17d2735",
+   "paginate: 86d25e66df"
+  ],
+  "tools/ci/prelude.py": [
+   "defer_to: 1d09ca1aba",
+   "main: 8373f7e086"
+  ],
+  "tools/ci/ruleset_cutover.py": [
+   "apply: a71c5d6e58",
+   "apply: f176205fd2",
+   "call: 052bb49038",
+   "call: 36ecb4f26c",
+   "disable: a71c5d6e58",
+   "disable: fb1015824c",
+   "enable: 58d331957a",
+   "enable: c326d5bd06",
+   "load: 0e384dc310",
+   "main: 2da8818ad2",
+   "main: 4ccb2bf6d6",
+   "read_copy: a26da994c9",
+   "rollback: 4ccec07332",
+   "rsc_rule: c19e549482",
+   "save_rollback: 90560321ad",
+   "save_rollback: bd94e05ea3",
+   "six: c8e03da256"
+  ],
+  "tools/ci/shards.py": [
+   "main: bd4e6c1295"
+  ],
+  "tools/ci/sweep.py": [
+   "j: 6a15aa1042",
+   "main: 8373f7e086"
+  ],
+  "tools/merge/ledger_merge.py": [
+   "_table_arm: 509ec8ad38",
+   "install: 9586e890a9",
+   "main: 486d9affb6",
+   "main: 8373f7e086",
+   "merge3: 2de41e0f76",
+   "merge3: b4f1328163",
+   "merge3: b966d0017f",
+   "merge_text: e2b8ed5460",
+   "run_driver: 2c2a8a1f12"
+  ],
+  "tools/plan/replan.py": [
+   "_next_stamp_version: c75fde1364",
+   "build_plan: 47e4a39e7a",
+   "build_plan: 89a5f56bd5",
+   "build_plan: a914cbfffb",
+   "build_round_plan: 2a71c2911c",
+   "capacity_run: 9da185b663",
+   "dependency_graph: 291999bc5f",
+   "git_commits_since_tag: e73baa43d7",
+   "load_capacity: 12de29e6a0",
+   "load_capacity: 68bf214996",
+   "load_capacity: 7d2b217be5",
+   "load_capacity: b26fc69133",
+   "load_capacity: d800ff6199",
+   "load_group_costs: 16e661366d",
+   "load_group_costs: 841cbf558f",
+   "load_group_costs: f9677da006",
+   "load_roster: 722f402d83",
+   "main: 6de86a547d"
+  ],
+  "tools/plan/size_durations.py": [
+   "pctl: a3d7b491f1"
+  ],
+  "tools/policy/agreement.mjs": [
+   "<top>: 3d90a92e30",
+   "constFromSource: 2d95d15eac",
+   "entityLeaves: 7cda0ee0a7",
+   "inlineRefs: 29d4551e15",
+   "jsonConstFromSource: 5cb220055a",
+   "main: 3f7892c847",
+   "main: 8234885ae9",
+   "py: 3d408d4c5b",
+   "py: 41c6967ddc",
+   "quoted: 1b8274f326",
+   "quoted: 867467c9d4",
+   "quoted: f0e6bf49b9"
+  ],
+  "tools/policy/agreement_py.py": [
+   "budget_raise: 258f21c46c",
+   "governance_jobs: 08d8970c8b",
+   "governance_jobs: a1e6d7d85e",
+   "main: 8373f7e086",
+   "restore_specs: 065eeaa819",
+   "restore_specs: 8182db0ae8",
+   "structure_rows: d4252149be"
+  ],
+  "tools/policy/brief_lint.mjs": [
+   "git: 1415c0b5c7",
+   "main: 1b164c3d37",
+   "main: fd52491742"
+  ],
+  "tools/policy/budget_raise_gate.py": [
+   "_body: 124bf06584",
+   "_mandate: 124bf06584",
+   "_mandate: 3ebf408f85",
+   "main: fa70c655a5",
+   "measured_score: 955028e424",
+   "must: 0d1d17063f"
+  ],
+  "tools/policy/check-wave-script.mjs": [
+   "<top>: 040edf5567",
+   "<top>: 126098bbfa",
+   "<top>: f58948f10c",
+   "<top>: f6f9be9b19",
+   "<top>: fc060d7d9f"
+  ],
+  "tools/policy/field_coverage.mjs": [
+   "<top>: 38573997cf",
+   "<top>: 3db05f8da4",
+   "<top>: 571ef35754",
+   "<top>: 6b3b34bb1d",
+   "<top>: 95647550b6",
+   "<top>: 9aa05e2624",
+   "<top>: bef7f94082",
+   "<top>: dd05e00bd5",
+   "<top>: e01440809f",
+   "main: 3f7892c847",
+   "main: bac400d617",
+   "main: f1245b0ec9"
+  ],
+  "tools/policy/figure_census.mjs": [
+   "main: bb86b3abcc"
+  ],
+  "tools/policy/figure_lint.mjs": [
+   "main: 486d9affb6",
+   "main: 8373f7e086",
+   "main: f3fc6f261e"
+  ],
+  "tools/policy/fragments_sync.mjs": [
+   "<top>: 5f9745d562",
+   "<top>: 6370fa44cc",
+   "<top>: cbde29b173",
+   "<top>: d99eb1c96b",
+   "<top>: fe7e283e60"
+  ],
+  "tools/policy/friction_issues.mjs": [
+   "<top>: edfae8d62e",
+   "die: cbde29b173",
+   "run: e526838fe3"
+  ],
+  "tools/policy/policy_lint.mjs": [
+   "backtrackingCases: c8bc781ff3",
+   "cmdHooks: 2c2a8a1f12",
+   "cmdHooks: 486d9affb6",
+   "cmdPrBody: 2c2a8a1f12",
+   "cmdPrBody: 486d9affb6",
+   "cmdPrBody: 9f85b49c77",
+   "cmdPrBody: c561751880",
+   "cmdRecordDispositions: bf03f80d2b",
+   "cmdVerdictAliases: cbde29b173",
+   "cmdVerdictClass: 486d9affb6",
+   "cmdVerdictClass: 8373f7e086",
+   "git: 1415c0b5c7",
+   "main: 04df57c15a",
+   "main: 07bd05b8d2",
+   "main: c59b4d9131",
+   "main: f535e3896a",
+   "parseRuleFrontmatter: 6e06beaaab",
+   "parseRuleFrontmatter: d0d0d5ef44"
+  ],
+  "tools/policy/record-predicate/row_files_replay.py": [
+   "main: 4ae443748a"
+  ],
+  "tools/policy/record-predicate/sweep.mjs": [
+   "main: 8373f7e086",
+   "main: 99ec629742",
+   "main: d0294ca8eb",
+   "main: f50cc4733f"
+  ],
+  "tools/policy/role_pack.py": [
+   "_read: 2b5898faa2",
+   "main: 19f6d564a3",
+   "main: 3efc150676",
+   "main: 8373f7e086"
+  ],
+  "tools/policy/rules_sync.mjs": [
+   "main: 2968ebaf9f",
+   "main: b38fd25b39",
+   "mapClaudeHookCommand: 3c8d5c8472",
+   "mapPreToolUseMatcher: 7a59df6a47",
+   "platformSection: c52a9fa028",
+   "readdirNames: 1415c0b5c7",
+   "renderAgentsHooks: 0b0575f323",
+   "renderAgentsHooks: ce426a1211",
+   "syncFile: be0f9b9dee",
+   "syncRoot: 54d9604783",
+   "syncRoot: 5d4e215983",
+   "syncRoot: be0f9b9dee",
+   "syncRoot: ce28b488ec"
+  ],
+  "tools/pr/app_approve.sh": [
+   "<top>: 03a029105c",
+   "<top>: 087b117701",
+   "<top>: 0b70c95cec",
+   "<top>: 15a9e2f502",
+   "<top>: 172453eab5",
+   "<top>: 1ecf85560e",
+   "<top>: 4302d6337a",
+   "<top>: 754ca29600",
+   "<top>: 946af6217f",
+   "<top>: a1cdd3ca56",
+   "<top>: a85cf04676",
+   "<top>: d3dc30cb92",
+   "<top>: d50d359f4f",
+   "<top>: d63a0a9e50",
+   "<top>: da82676299",
+   "<top>: e551f6d2b7",
+   "<top>: f5e41864d9",
+   "approve: 4233899270",
+   "approve: 4658c8eb83",
+   "approve: 51a5d382c1",
+   "approve: 5ec68e326f",
+   "approve: 72a1f6a606",
+   "approve: 7c9f9eae76",
+   "approve: 811e2e172c",
+   "approve: 95bf645008",
+   "approve: a9e7445d09",
+   "approve: b914a540b3",
+   "approve: bcdfa62005",
+   "approve: d08b294b22",
+   "approve: d78d890bd8",
+   "approve: fea9b43f7c",
+   "check_pr: 0fff413156",
+   "claim_merge: 1ecf85560e",
+   "cqueue: 2ff1f28d61",
+   "cqueue: 3f9a70877e",
+   "ourcarry: 35937366a3",
+   "run: e4672745a0"
+  ],
+  "tools/pr/app_comment.sh": [
+   "<top>: d3dc30cb92",
+   "crun: cb737be6df",
+   "post: 48ccbb8670",
+   "run: d398c73462"
+  ],
+  "tools/pr/app_push.sh": [
+   "<top>: 051d060e22",
+   "<top>: d3dc30cb92",
+   "merged_grade: 8d3a5e95d5",
+   "merged_grade_kind: 9f001da594",
+   "mintid: 96b5377e28",
+   "push_and_open: 5e55200819",
+   "push_and_open: 929c21f2ce",
+   "push_and_open: ef537ad43a",
+   "recarry_verdict: 9fd5cd2f64",
+   "row_only_checks: 41ba0908b8",
+   "row_only_verdict: 1a76d2e23b",
+   "row_only_verdict: 9fd5cd2f64",
+   "row_only_verdict: ec1c33c2c8"
+  ],
+  "tools/pr/approve_bot_runs.sh": [
+   "<top>: 9951719aee",
+   "<top>: a6e2ae48b7",
+   "main: ecdaa92747"
+  ],
+  "tools/pr/approve_held_runs.sh": [
+   "<top>: d3dc30cb92"
+  ],
+  "tools/pr/ci_predict.py": [
+   "_load_ratchet_module: 1d9ad4632b",
+   "eval_class_ratchet: 546b38ee17",
+   "main: 8373f7e086"
+  ],
+  "tools/pr/codeql_scope.py": [
+   "write_stand_in: 5663d70629",
+   "write_stand_in: 5c62738152"
+  ],
+  "tools/pr/dependabot_merge.py": [
+   "main: fa70c655a5"
+  ],
+  "tools/pr/depgraph.py": [
+   "gh_json: 9a762df865",
+   "main: 8373f7e086",
+   "pip_pins: 2d0339f603"
+  ],
+  "tools/pr/figure_block.py": [
+   "_git: eafcdee92f",
+   "_scope: 486d9affb6",
+   "_scope: 878fae5371",
+   "main: 486d9affb6",
+   "main: 8373f7e086",
+   "parse: 8612c42d1c",
+   "parse: f43413b354",
+   "run_instrument: 096f4a4029",
+   "run_instrument: cbe9a7ccd7"
+  ],
+  "tools/pr/gh_comment.py": [
+   "main: 8373f7e086"
+  ],
+  "tools/pr/head_note.py": [
+   "main: 486d9affb6",
+   "main: 8373f7e086"
+  ],
+  "tools/pr/local_alerts.py": [
+   "read: 66722d7815"
+  ],
+  "tools/pr/merge_main_bot.py": [
+   "gh_json: 4928082c06",
+   "git: 5bbd72fbc9",
+   "main: 486d9affb6"
+  ],
+  "tools/pr/prepr.sh": [
+   "<top>: 0dd1cbc592",
+   "<top>: 3de4990061",
+   "<top>: 5d7eb68193",
+   "<top>: b89260f1e0",
+   "<top>: fbf67a3011",
+   "full_optin_check: caf36839a4"
+  ],
+  "tools/pr/push.sh": [
+   "<top>: 2f82e2fd24",
+   "<top>: 3de4990061",
+   "<top>: 497fd2761b",
+   "<top>: 693088c0bb",
+   "<top>: 7d22cc00c3",
+   "<top>: a2e505f0b7",
+   "<top>: b0e7f84b03",
+   "<top>: b75ee3bed3",
+   "<top>: b926c09110",
+   "<top>: bcf25dd5b0",
+   "<top>: caf36839a4",
+   "<top>: da345c54b4",
+   "<top>: e272ff1105",
+   "<top>: f83f8905b4",
+   "head_section_names: dc8efe5a92",
+   "push_branch: d5db68faad",
+   "write_head: 94ae69766b",
+   "write_head: e36847b9d1"
+  ],
+  "tools/release/stamp.py": [
+   "rewrite_card_version: 5d7c34af33"
+  ],
+  "tools/replay/install_replay.py": [
+   "_check_baseline_ref: 73dd93f4d9",
+   "main: 486d9affb6",
+   "newest_release: b70e5b284b",
+   "replay_all: 486d9affb6",
+   "replay_all: a82817b58d"
+  ],
+  "tools/replay/release_speed.py": [
+   "checkout: 124690d754",
+   "child: 28bcf7f0b3",
+   "main: bd4e6c1295",
+   "main: be7d3083d8",
+   "measure: 124690d754",
+   "measure: df36d9c957",
+   "perturb_doc: fc150e431f",
+   "plant_check: 3283729dcd"
+  ],
+  "tools/site/day_chart.mjs": [
+   "main: 27f54b164a",
+   "main: 3dc7e097b4",
+   "main: 458df9ce47",
+   "main: 4903bb33de"
+  ]
+ },
+ "no_control": [
+  "tools/audit/archscore/calibrate.py",
+  "tools/audit/archscore/metrics/family_splits.py",
+  "tools/audit/archscore/metrics/footprint.py",
+  "tools/audit/archscore/planted/cases.py",
+  "tools/audit/archscore/planted/controls.py",
+  "tools/audit/archscore/planted/redteam/rt_lib.py",
+  "tools/audit/archscore/score.py",
+  "tools/audit/classes/n_finally_return.py",
+  "tools/audit/classes/n_instrument_locator.py",
+  "tools/audit/classes/n_leaf_imports_solver.py",
+  "tools/audit/classes/n_objective_as_money.py",
+  "tools/audit/classes/n_order_coupling.py",
+  "tools/audit/classes/n_record_before_send.py",
+  "tools/audit/classes/n_restore_race.py",
+  "tools/audit/classes/n_solve_recompute.py",
+  "tools/audit/classes/n_stale_step_actuation.py",
+  "tools/audit/classes/n_step_grid.py",
+  "tools/audit/classes/n_swallowed_failure.py",
+  "tools/audit/classes/n_unbudgeted_background.py",
+  "tools/audit/classes/n_untracked_task.py",
+  "tools/audit/classes/n_vocabulary_drift.py",
+  "tools/audit/classes/p11_write_record.py",
+  "tools/audit/classes/p2_fact_twice.py",
+  "tools/audit/classes/p7_dst_compare.py",
+  "tools/audit/classes/ratchet.py",
+  "tools/audit/judge_batch.py",
+  "tools/audit/operation_runner.py",
+  "tools/audit/prepare_baseline.sh",
+  "tools/audit/prose_counts_census.py",
+  "tools/audit/regret_oracle.py",
+  "tools/audit/repo_root.mjs",
+  "tools/audit/repo_root.py",
+  "tools/audit/repo_root.sh",
+  "tools/audit/seat/gh_read.py",
+  "tools/audit/seat/plan_phases.py",
+  "tools/audit/seat/r10_bash_kill_hook_drive.py",
+  "tools/audit/seat/remerge_main.sh",
+  "tools/audit/seat/wt_sync.sh",
+  "tools/ci/ha_typing_bump.py",
+  "tools/ci/nightly_gate.py",
+  "tools/coverage/coverage_tree.sh",
+  "tools/devices/measure_prefill_corpus.py",
+  "tools/merge/d6_register.py",
+  "tools/policy/counts.mjs",
+  "tools/policy/policy_lint_envmatrix.mjs",
+  "tools/pr/app_mint.sh",
+  "tools/pr/lang_subsets.py",
+  "tools/replay/cut_day.py",
+  "tools/replay/dbg_bundle_gen.py",
+  "tools/replay/debug_ingest.py",
+  "tools/replay/debug_replay.py",
+  "tools/replay/export.py",
+  "tools/site/build_docs.mjs"
+ ]
+}
