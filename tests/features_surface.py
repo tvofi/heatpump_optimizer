@@ -12995,6 +12995,7 @@ from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf
 from heatpump_optimizer import fault_hold as _sf_fault_hold, inputs as _sf_inputs, notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _SfParams  # noqa: E402
 from heatpump_optimizer import legionella_notices as _sf_notices, supply_hold as _sf_supply  # noqa: E402
+from heatpump_optimizer import arbiter_record as _sf_record, legionella as _sf_guard, thermal_learning as _sf_learners  # noqa: E402
 import re as _sf_re  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
 
@@ -13173,16 +13174,16 @@ R.check(
 
 def _sf_first_refresh(last):
     """``(no-plan notice kept, timers armed)`` by a reload's first refresh that republishes a payload whose last plan is ``last``."""
-    hass, timers, real = _SfHass({}), [], _sf_coordinator.async_call_later
+    hass, timers, real = _SfHass({}), [], _sf_issues.async_call_later
     _sf_issues.set_issue(hass, "no_plan_after_start", True, entry_id="r")
     _sf_issues.release(hass, "r")
     coord = _SfCoord(hass, FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}, entry_id="r"),
                      skip_first_solve=True, reload_handover={"last_optimization": last})
-    _sf_coordinator.async_call_later = lambda _hass, seconds, _late: (timers.append(seconds), lambda: None)[1]
+    _sf_issues.async_call_later = lambda _hass, seconds, _late: (timers.append(seconds), lambda: None)[1]
     try:
         _fl_aio.run(coord._async_first_refresh_light())
     finally:
-        _sf_coordinator.async_call_later = real
+        _sf_issues.async_call_later = real
     _sf_issues.clear_unraised(hass, "r")
     return "no_plan_after_start" in _sf_up(hass), timers
 
@@ -13212,8 +13213,9 @@ def _sf_borne_out(stands, probe=None, handed=True, key=None):
     async def record():
         return {"disinfection_lost": ["switch.x"], "last_attempt": "2026-01-02T00:00:00+00:00"} if stands else {}
     coord._learned.async_load, coord._legionella.store.async_load = learned, record
-    for load in (_sf_coordinator._async_start_learned(coord), coord._async_load_snapshots(), coord._legionella.async_load()):
+    for load in (_sf_learners.async_start(coord._learned), coord._legionella.async_load()):
         _fl_aio.run(load)
+    _sf_issues.settle(coord.hass, coord.entry, {}, lambda: dict.fromkeys(("accuracy_drift", "cop_degradation", "freq_watchdog"), stands))
     return tuple(_sf_up(coord.hass))
 
 
@@ -13227,6 +13229,34 @@ R.check(
     "stays with a sensor, and the entry's own stays",
     _sf_borne == [(*_SF_LATCHED[:3], _SF_SHORT[0], _SF_LATCHED[3]), (*_SF_LATCHED[:3], _SF_SHORT[1], _SF_LATCHED[3]), (), (),
                   (_SF_SHORT[0],), (), _SF_SHORT, _SF_SHORT], f"{_sf_borne}",
+)
+
+
+def _sf_silence(after):
+    """Whether the silent-sensor notice is up after a reload's first cycle: ``after`` is what is silent then."""
+    hass, entry, t0 = _SfHass({}), FakeEntry(entry_id="k"), _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc)
+
+    def cycle(minutes, silent):
+        _sf_coordinator.dt_util.freeze(t0 + _sf_td(minutes=minutes))
+        try:
+            _sf_issues.settle(hass, entry, {"input_problems": [
+                {"input": "floor_return_temp_entity", "entity_id": e, "problem": "unavailable"} for e in silent]}, dict)
+        finally:
+            _sf_coordinator.dt_util.freeze(None)
+        return "floor_return_silent" in _sf_up(hass)
+    before = [cycle(m, ["sensor.f"]) for m in (0, 59, 61)]
+    _sf_issues.release(hass, "k")
+    if after is None:
+        _sf_issues.put_down(hass, entry)
+        after = ["sensor.f"]
+    return before, cycle(63, after)
+
+
+_sf_silences = [_sf_silence(after) for after in (["sensor.f"], [], ["sensor.g"], None)]
+R.check(
+    "a silent sensor's clock runs on over a reload, so its notice stands; it goes with a reading, with another sensor in "
+    "its place, and with the entry switched off",
+    _sf_silences == [([False, False, True], up) for up in (True, False, False, False)], f"{_sf_silences}",
 )
 
 
@@ -13256,7 +13286,7 @@ _SF_LIVES = {
         "lower_floor_modelled", "setup_check", "solve_failures", "solve_worker_fallback", "valve_target_above_comfort"), "stored"),
     "scenario_external_offer": "domain", "store_version": "domain",
     "dhw_disinfection_reverted": '"dhw_disinfection_reverted"', "dhw_disinfection_write_failed": '"dhw_disinfection_write_failed"',
-    "floor_return_silent": "ISSUE_FLOOR_RETURN_SILENT",
+    "floor_return_silent": "cycle",
     "no_plan_after_start": "ISSUE_UNPLANNED", "pump_mode_cooling": "ISSUE_COOLING", "pump_mode_cooling_kept": "ISSUE_RETURN",
     "pump_mode_unreadable": '"pump_mode_unreadable"', "pump_write_ignored": "ISSUE_IGNORED", "solve_shortened": '"solve_shortened"',
 }
@@ -13266,7 +13296,7 @@ _sf_keeps = {how for how in _SF_LIVES.values() if how not in ("cycle", "stored",
 R.check(
     "reload census: every notice says how it outlives a reload, none is listed in vain, and each whose evidence takes "
     "longer than a cycle has a writer that keeps it",
-    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 9
+    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 8
     and all(_sf_re.search(rf"\bkeep\([\w.]+, {how}, ", _sf_pkg) for how in _sf_keeps),
     f"{[k for k, v in _sf_stem.items() if v is None]} {set(_SF_LIVES) - set(_sf_stem.values())} "
     f"{[h for h in _sf_keeps if not _sf_re.search(rf'{chr(92)}bkeep{chr(92)}([{chr(92)}w.]+, {h}, ', _sf_pkg)]}",
@@ -13292,7 +13322,7 @@ def _sf_hold(pump, taken):
     _sf_arb.state_for(pump).written = {slot: (value, now - _sf_td(hours=1)) for slot, value in taken.items()}
     _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda _inp, slot: taken[slot])
     try:
-        _sf_arb._keep_ignored(pump.arbiter_inputs(), _sf_arb.state_for(pump))
+        _sf_record.keep_ignored(_sf_arb.state_for(pump), pump.hass, "k", True)
         _sf_arb.hold(pump, now)
     finally:
         _sf_arb._settled, _sf_arb._observed = real
@@ -13326,17 +13356,18 @@ def _sf_kept_by():
             coord._check_pump_mode_expired()
         return step
 
-    def floor(hass):
-        watch = _sf_issues.FloorReturnWatch(hass, "k")
-        silent = [{"input": "floor_return_temp_entity", "entity_id": "sensor.f", "problem": "unavailable"}]
-        return lambda good: watch.handle({"input_problems": [] if good else silent})
-
     def shortened(hass):
         return lambda good: _sf_issues.note_shortened(hass, "k", 0 if good else 1)
 
     def unplanned(hass):
         gate = _SfNS(entry_id="k", unplanned=None)
-        return lambda good: (gate.unplanned or (lambda: None))() if good else _sf_issues.keep_unplanned(hass, gate)
+
+        def step(good):
+            if good:
+                return (gate.unplanned or (lambda: None))()
+            with _ms_mock.patch.object(_sf_issues, "async_call_later", lambda *_a: None):
+                _sf_issues.await_first_plan(hass, FakeEntry(entry_id="k"), gate, 60.0, lambda: "auto")
+        return step
 
     def refused(hass, runs=True):
         raised = [False]
@@ -13378,7 +13409,7 @@ def _sf_kept_by():
         return lambda good: _sf_hold(pump, {"space_setpoint": 21.0, **({"dhw_setpoint": 50.0} if good else {})})
 
     return {"dhw_disinfection_write_failed": failed, "dhw_disinfection_write_failed, the cycle off": lambda hass: failed(hass, False),
-            "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "floor_return_silent": floor, "solve_shortened": shortened,
+            "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "solve_shortened": shortened,
             "no_plan_after_start": unplanned, "dhw_disinfection_reverted": refused, "pump_mode_cooling": cooling,
             "pump_mode_cooling_kept": returned, "pump_write_ignored": ignored}
 
@@ -13401,7 +13432,7 @@ _sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True,
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 11 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 10 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))
@@ -13467,7 +13498,7 @@ def _sf_withdrawn(raised, **off):
     for issue_id in raised:
         _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="off")
     _fl_aio.run(coord._legionella.async_track_cycle(None))
-    _fl_aio.run(_sf_coordinator._async_start_learned(coord))
+    _fl_aio.run(_sf_learners.async_start(coord._learned))
     return _sf_up(coord.hass), coord._learned.cop_health_cusum.tripped
 
 
@@ -13483,7 +13514,7 @@ def _sf_spawned():
 
 
 R.check("D10-s2-02: a set-up starts the learners by the step that ends an unfed watch",
-        "_async_start_learned" in _sf_spawned(), f"{_sf_spawned()}")
+        "async_start" in _sf_spawned(), f"{_sf_spawned()}")
 _SF_FEATURE = ("cop_degradation", "dhw_legionella_unreachable", "dhw_legionella_unverified")
 _sf_off_rows = {name: _sf_withdrawn(_SF_FEATURE, **off) for name, off in (
     ("as it was", {}), ("no disinfection", {"dhw_legionella_enabled": False}), ("no hot water", {"dhw_enabled": False}),
@@ -13560,7 +13591,7 @@ R.check("a cycle that completes now is 0 h old, not unknown; only a house with a
 def _sf_ahead(mode, legionella):
     coord = _sf_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=legionella)
     coord._mode = mode
-    return coord._legionella._cycle_ahead()
+    return _sf_guard._cycle_ahead(coord._legionella)
 
 
 _sf_aheads = [_sf_ahead(*case) for case in (("auto", True), ("off", True), ("auto", False))]

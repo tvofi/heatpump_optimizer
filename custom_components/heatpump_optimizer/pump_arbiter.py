@@ -192,9 +192,9 @@ from .const import (
     SPACE_SETPOINT_WATER_UNITS,
 )
 from .arbiter_record import (
+    ISSUE_IGNORED as ISSUE_IGNORED,
     NIGHT_KEYS as _NIGHT_KEYS,
     OWN_MODES as _OWN_MODES,
-    OWN_VALUE_SLOTS,
     SLOTS as _SLOTS,
     STATES as _STATES,
     ArbiterState as ArbiterState,
@@ -211,7 +211,7 @@ from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
-    service as _service, slot_entity as _slot_entity,
+    service as _service, slot_entity as _slot_entity, written_entities,
 )
 from .inputs import (
     InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, read_setpoints, reads_back, setpoint_grid, switch_reads,
@@ -267,7 +267,6 @@ FLOW_HOLD_C = 35.0
 #: not ``thermal_model.FLOW_MIN_LIFT_K``, which is the floor's default lift
 #: and may change on its own.
 RETURN_SUPPLY_OFFSET_K = 5.0
-ISSUE_IGNORED = "pump_write_ignored"
 #: How long an ignored write waits before it is sent again.
 RETRY_MINUTES = 5.0
 
@@ -1429,25 +1428,7 @@ def hold(coord: Any, now: datetime) -> None:
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
             _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
-    _judge_kept(inp, held, taken)
-
-
-def _keep_ignored(inp: ArbiterInputs, held: ArbiterState) -> None:
-    """Under control, what the load before said of an ignored write stands until :func:`_judge_kept`, over a pass that writes nothing too."""
-    if issues.keep(inp.hass, ISSUE_IGNORED, inp.entry_id):
-        held.ignored = issues.placeholder(inp.hass, ISSUE_IGNORED, inp.entry_id, "entity") or ""
-
-
-def _judge_kept(inp: ArbiterInputs, held: ArbiterState, taken: set[Any]) -> None:
-    """Take down an ignored write's notice from before a reload once its entity takes a write, or the settings write it none."""
-    if held.ignored is None or held.retry:
-        return
-    # Without a silent window the silent switch and the night registers are the pump's own.
-    silent = quiet_windows.silent_rows(EntryConfig.from_mapping(inp.config).quiet_silent_windows)
-    named = [_slot_entity(inp.config, slot) for slot in (*_SLOTS, *_NIGHT_KEYS) if silent or slot not in OWN_VALUE_SLOTS]
-    if held.ignored in taken or held.ignored not in named:
-        held.ignored = None
-        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
+    arbiter_record.judge_ignored(held, inp.hass, inp.entry_id, taken, written_entities(inp.config))
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
@@ -1767,8 +1748,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if inp.mode == MODE_OFF:
             duty_switch.drop_run(rec, False)
             return
-    if mode == DUTY_CONTROL:
-        _keep_ignored(inp, held)
+    arbiter_record.keep_ignored(held, inp.hass, inp.entry_id, mode == DUTY_CONTROL)
     booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)

@@ -140,8 +140,8 @@ async def reloaded_with(issue, options):
     assert await ha_unload_entry(integration, hass, entry)
     entry.options = dict(options)
     coord = await setup(hass, entry)
-    if hasattr(cm, "_async_start_learned"):  # the stub closes the load a set-up spawns
-        await cm._async_start_learned(coord)
+    if hasattr(cm.thermal_learning, "async_start"):  # the stub closes the load a set-up spawns
+        await cm.thermal_learning.async_start(coord._learned)
     coord._freq_fallback = latch  # restored from the learned store in production
     for _ in range(CYCLES):
         await cycle(coord)

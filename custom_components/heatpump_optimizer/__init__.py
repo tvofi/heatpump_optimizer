@@ -448,8 +448,8 @@ async def async_unload_entry(
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        if final:  # switched off: no later cycle will judge what it said
-            (await _async_lazy(hass, "issues")).clear_unraised(hass, entry.entry_id)
+        if final:
+            (await _async_lazy(hass, "issues")).put_down(hass, entry)
 
     return unload_ok
 

@@ -83534,16 +83534,11 @@ R.check(
 
 
 def _frs_wiring():
-    """The cycle's two notice steps, in the order it takes them."""
-    lines = inspect.getsource(Coord._async_update_data).splitlines()
-    return [line.strip() for line in lines if "_floor_return." in line or "clear_unraised" in line]
+    """The steps the cycle hands its payload to."""
+    return inspect.getsource(Coord._async_update_data).count("return issues.settle(self.hass, self.entry, await _with_sensor_advisor(")
 
 
-R.check(
-    "the coordinator's cycle feeds the silence watch, before it clears what nothing raised again",
-    _frs_wiring() == ["self._floor_return.handle(data)", "issues.clear_unraised(self.hass, self.entry.entry_id)"],
-    str(_frs_wiring()),
-)
+R.check("the coordinator's cycle ends by feeding its payload to the silence watch", _frs_wiring() == 1, str(_frs_wiring()))
 _FRS_PKG = _frs_Path(__file__).resolve().parent.parent / "custom_components/heatpump_optimizer"
 for _frs_file in ("strings.json", *SHIPPED_CATALOGUES):
     _frs_doc = _frs_json.loads((_FRS_PKG / _frs_file).read_text(encoding="utf-8"))

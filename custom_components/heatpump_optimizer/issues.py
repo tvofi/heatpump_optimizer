@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterable
+from functools import partial
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from . import plan_breach
@@ -227,23 +229,48 @@ class FloorReturnWatch:
         self._hass = hass
         self._entry_id = entry_id
         self._since: datetime | None = None
+        self._silent: str | None = None
 
     def handle(self, data: Payload, now: datetime | None = None) -> None:
         """One payload, read at ``now`` (the wall clock unless a test passes one)."""
         problems = data.get("input_problems")
         if problems is None:
             return
+        silent = next((str(p.get("entity_id")) for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY), None)
+        self._silent, self._since = silent, self._since if silent == self._silent else None
         self._since, found = floor_return_silence(
             problems, self._since, now or dt_util.utcnow()
         )
-        if found is None and self._since is not None:
-            silent = next(p.get("entity_id") for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY)
-            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id, silent)  # for how long, this load cannot say
-            return
         set_issue(
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
             placeholders=found, entry_id=self._entry_id,
         )
+
+
+#: Per entry, its silence watch, whose clock a reload does not start anew.
+_WATCHES: WeakKeyDictionary[Any, FloorReturnWatch] = WeakKeyDictionary()
+
+
+def settle(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Payload, latched: Callable[[], dict[str, bool]]) -> Payload:
+    """At the end of a whole cycle, read ``data``, returned, for a silent sensor and clear what no one says again.
+
+    ``latched`` tells, of the notices a stored latch answers for, whether it
+    stands: one :func:`adopt` handed the entry goes where it does not.
+    """
+    watch: FloorReturnWatch = _WATCHES.get(entry) or _WATCHES.setdefault(entry, FloorReturnWatch(hass, entry.entry_id))
+    watch.handle(data)
+    if _HANDED.get(hass):
+        for issue_id, stands in latched().items():
+            if not stands and handed(hass, issue_id, entry.entry_id):
+                clear_issue(hass, issue_id, entry.entry_id)
+    clear_unraised(hass, entry.entry_id)
+    return data
+
+
+def put_down(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """An entry switched off: no later cycle will judge what it said."""
+    _WATCHES.pop(entry, None)
+    clear_unraised(hass, entry.entry_id)
 
 
 async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
@@ -263,10 +290,12 @@ def _clear_when_planned(hass: Any, gate: SolveGate) -> None:
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
-def keep_unplanned(hass: Any, gate: SolveGate) -> None:
-    """A reload is no plan: the notice the load before left stands until the first one."""
+def await_first_plan(hass: Any, entry: HeatPumpOptimizerConfigEntry, gate: SolveGate, minutes: float, mode_of: Callable[[], str]) -> None:
+    """No plan is out: what the load before said of that stands until the first one, and it is said where none is ``minutes`` from now."""
     if keep(hass, ISSUE_UNPLANNED, gate.entry_id):
         _clear_when_planned(hass, gate)
+    late = partial(async_warn_unplanned, hass, gate, entry.title, minutes, mode_of)
+    entry.async_on_unload(async_call_later(hass, 60.0 * minutes, late))
 
 
 def release(hass: Any, entry_id: str) -> None:
@@ -340,29 +369,33 @@ def adopt(hass: Any) -> None:
     """Give a notice an earlier version left without an entry to each enabled entry, ignored where it was.
 
     Which of two entries raised it was not kept, so neither loses it. One whose
-    own stores do not bear it out takes it down when it has read them. Of a
-    notice a restart drops only the user's answer is left, on an inactive row:
-    it is raised ignored, and the first whole cycle clears it or says it again.
+    own stores do not bear it out takes it down when it has read them.
     """
     entries = hass.config_entries.async_entries(DOMAIN)
     scoped = tuple(notice_id("", entry.entry_id) for entry in entries)
     for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
         if domain != DOMAIN or issue_id.endswith(scoped) or issue_id.startswith(_OF_NO_ENTRY):
             continue
+        # Of a notice a restart drops only the user's answer is left, on an inactive row.
         kept = issue_id.startswith(LOST_SWITCH) or issue_id in _UNSCOPED
-        if not kept and (old.active or old.dismissed_version is None):
-            continue
-        for entry_id in (entry.entry_id for entry in entries if entry.disabled_by is None):
-            create_issue(
-                hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=kept,
-                severity=old.severity or ir.IssueSeverity.WARNING,
-                translation_key=old.translation_key or issue_id, translation_placeholders=old.translation_placeholders)
-            if old.dismissed_version is not None:
-                ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
-            _HANDED.setdefault(hass, set()).add(notice_id(issue_id, entry_id))
-            if not kept:
-                _STANDING[hass][entry_id][issue_id] = False  # no load has raised it yet
-        clear_issue(hass, issue_id)
+        if kept or not old.active and old.dismissed_version is not None:
+            for entry in entries:
+                if entry.disabled_by is None:
+                    _hand_over(hass, issue_id, old, entry.entry_id, kept)
+            clear_issue(hass, issue_id)
+
+
+def _hand_over(hass: Any, issue_id: str, old: Any, entry_id: str, kept: bool) -> None:
+    """Raise ``old``'s notice for one entry; not ``kept``, the first whole cycle clears it or says it again."""
+    create_issue(
+        hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=kept,
+        severity=old.severity or ir.IssueSeverity.WARNING,
+        translation_key=old.translation_key or issue_id, translation_placeholders=old.translation_placeholders)
+    if old.dismissed_version is not None:
+        ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
+    _HANDED.setdefault(hass, set()).add(notice_id(issue_id, entry_id))
+    if not kept:
+        _STANDING[hass][entry_id][issue_id] = False  # no load has raised it yet
 
 
 def handed(hass: Any, issue_id: str, entry_id: str) -> bool:

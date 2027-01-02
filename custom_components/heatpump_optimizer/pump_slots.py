@@ -12,7 +12,7 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from . import pump_mode, quiet_windows
-from .arbiter_record import NIGHT_KEYS
+from .arbiter_record import NIGHT_KEYS, OWN_VALUE_SLOTS, SLOTS
 from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint
 from .modbus_prefill import night_mode_write_ids, package_prefix
@@ -42,6 +42,13 @@ def slot_entity(config: Any, slot: str) -> Any:
         prefix = package_prefix(EntryConfig.from_mapping(config).heat_pump_capacity_limited_entity)
         return None if not prefix else night_mode_write_ids(prefix).get(NIGHT_KEYS[slot])
     return entities(config).get(slot)
+
+
+def written_entities(config: Any) -> list[Any]:
+    """Every slot's entity the settings have the arbiter write: without a silent window the silent switch and the
+    night registers are the pump's own."""
+    silent = quiet_windows.silent_rows(EntryConfig.from_mapping(config).quiet_silent_windows)
+    return [slot_entity(config, slot) for slot in (*SLOTS, *NIGHT_KEYS) if silent or slot not in OWN_VALUE_SLOTS]
 
 
 def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
