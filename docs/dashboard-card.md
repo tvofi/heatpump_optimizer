@@ -613,15 +613,24 @@ wood did not heat, and only where too few of those were metered is it scaled
 by the whole month, upwards only. A month whose booked baseline used under
 half the energy the meter recorded (`METER_FLOOR` in `ledger.py`, over at least
 1 kWh metered) keeps its two columns and states no saving, with the reason in
-the table and on the receipt. So does a month booked partly or wholly against an earlier baseline (`REFERENCE_BASIS` in `ledger.py`), badged *old basis*. When an update changes baseline booking, every month up to that update stops stating a saving. That is a low-side check, not a validation of
+the table and on the receipt. So does a month booked partly or wholly against an earlier baseline (`REFERENCE_BASIS` in `ledger.py`), badged *old basis*. When an update changes baseline booking, every month up to that update stops stating a saving. The half-the-meter rule is a low-side check, not a validation of
 the figure: a baseline above it can still be wrong.
+
+Under the table, the newest month that states a saving is shown in parts that add up to it to the cent:
+
+- **Cheaper hours**: the energy your meter recorded, at the plain thermostat's average price, less what it cost; your own solar counts here.
+- **Less electricity** (below zero **More electricity**): what is left once the other lines are counted, energy not bought for the same warmth, for example because hot water is not kept hot around the clock.
+- **Cooler rooms**: worth no more than the energy not bought and the heat kept in the house, together; **Warmer rooms** cost no more than the energy bought beyond the thermostat's, so rooms the sun warms show 0.
+- **Heat left in the house** or **taken** from it: what each plan expected, added up, in an open month scaled to the whole month, not measured; then **Wood** and **Second heat source**, their estimated fuel cost, taken off.
+
+With a pump too small for the house **Cooler rooms** can read 0 for weeks and appear late in a month, because the plan first lives on heat taken from the house: in one simulated house it read 0 after five days, with 74 SEK under **Less electricity**, and first appeared on day 22; a house that buys more energy than the thermostat to use cheaper hours, and keeps its rooms cooler too, can also show 0 there.
 
 When optional **Scenario savings** is configured, a **Show scenario** chip toggles a sixth column (**Scenario savings**), persisted per card in browser storage. A counterfactual disclaimer below the table names the scenario source, citing `ha-nuclear-whatif` when selected. A month with at least 50% and below 100% scenario coverage carries a *partial* badge. Under 50% coverage it shows a dash, and a month booked under another scenario is marked *other scenario* with no figure. Entity or currency-conversion problems render a
 status banner above the table.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/savings-dark.png">
-  <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month" src="img/card/savings-light.png">
+  <img alt="The Savings tab: a table of months with the baseline, what was paid, the difference and its percentage, and a bar per month; under it, the newest month's saving in parts" src="img/card/savings-light.png">
 </picture>
 
 ## The advisor page

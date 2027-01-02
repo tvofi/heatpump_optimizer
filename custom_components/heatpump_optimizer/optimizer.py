@@ -949,7 +949,8 @@ def _settlement_tracks(
         tracks |= {"upper_floor_temperature": as_list(trajectories.upper), "lower_floor_temperature": as_list(trajectories.lower)}
     if buffer_temps is not None and len(buffer_temps) > n_steps:
         tracks["buffer_tank_temperature"] = as_list(buffer_temps)
-    air: list[Any] = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
+    air: list[Any] = ([list(pair) for pair in zip(tracks["upper_floor_temperature"], tracks["lower_floor_temperature"])]
+                      if p.two_zone_enabled else [[value] for value in tracks["room_temperature"]])
     if zone_walk is not None:
         air, slab = (as_list(track.T) for track in zone_walk)
         tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
@@ -985,12 +986,11 @@ def _settlement_schedule(
     cold one would book the COP-timing saving back as a draw.
 
     The comfort shortfall is the steady thermostat at the step's comfort
-    target less at the room the plan delivered (the slab-fed zone, at
-    the step's midpoint), through ``shortfall_kw``: what the
-    plan saved by delivering less comfort than the schedule. Published
-    beside the saving, never netted out of it. With zone groups it is the
-    sum of theirs, each at its own target; ``zone_walk`` is their air and
-    slab over the horizon, ``[K, n + 1]``.
+    target less at the room the plan delivered, at the step's midpoint
+    (``shortfall_kw``). That is what the plan saved by giving less comfort than
+    the schedule, published beside the saving and never netted out of it.
+    Two floors or zone groups are summed, each at its own target;
+    ``zone_walk`` is the groups' air and slab over the horizon, ``[K, n + 1]``.
 
     The comfort shortfall converts at the step's steady COP, the one the
     thermostat's steady demand is bought at.

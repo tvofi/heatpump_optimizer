@@ -85,8 +85,9 @@ from .zone_solver import schedule_targets
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
 HORIZON_DAYS = 30
 
-#: Hours in the month a what-if is scaled to: 30.4 days, the mean month.
-MONTH_HOURS = 30.4 * 24.0
+#: The mean month every per-month estimate is scaled to.
+MONTH_DAYS = 30.4
+MONTH_HOURS = MONTH_DAYS * 24.0
 
 #: A schedule ask's steady figure once more, at the what-if plan's own average
 #: purchase price. Present, None where that price is unusable, exactly when

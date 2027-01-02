@@ -916,8 +916,8 @@ def book_metered(
         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
     bought = energy * (1.0 - share)
     if part.fee is not None and part.fee != 0.0 and bought > 0:
-        # Covered: what is paid over the spot line, as fee and cover vary together.
-        fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee
+        fees = tuple((p.hours, cast(float, p.fee), p.surplus) for p in part.pieces)
+        fee_sek = energy * drawn(fees, 0.0, metered.draw_kw)[0]
         ledger.add(when, "grid_fee", kwh=bought, sek=fee_sek)
     if resistive_line:
         ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * at_spot)
@@ -927,6 +927,16 @@ def book_metered(
         return {}
     return {"space_cost": space_kwh * price, "dhw_cost": dhw_kwh * price,
             "total_cost": (space_kwh + dhw_kwh) * price}
+
+
+def _saving_parts(saved: float, hours_sek: float, stored_sek: float, comfort_sek: float) -> SavingsMonth:
+    """A stated saving, before its fuel, as cheaper hours, cooler rooms and the rest; ``stored_sek`` is the fourth part."""
+    fewer_kwh = saved - stored_sek - hours_sek
+    # A pump too small leaves the thermostat cold as well, and the sun warms rooms for nothing.
+    # Cooler rooms are worth no more than the heat gone without, warmer ones no more than the heat bought beyond it.
+    spared = fewer_kwh + stored_sek
+    cooler = round(min(max(comfort_sek, min(spared, 0.0)), max(spared, 0.0)), 2)
+    return {"cheaper_hours_sek": hours_sek, "cooler_rooms_sek": cooler, "less_energy_sek": round(fewer_kwh - cooler, 2)}
 
 
 def build_savings_row(
@@ -943,7 +953,7 @@ def build_savings_row(
 ) -> SavingsMonth | None:
     """Compose one published ``SavingsMonth`` row from a ledger month dict.
 
-    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``fuel_factor = factor``
+    ``N11``: ``stored_sek`` and ``_fuel_columns`` scale by ``factor``
     alone, while electricity lines scale by ``line_factor = factor * line_factor_scale``.
     """
     month = ledger.months[key]
@@ -962,16 +972,21 @@ def build_savings_row(
     if factor is None:
         return None
     line_factor = factor * line_factor_scale
-    fuel_factor = factor
-    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * fuel_factor, 2)
+    baseline_sek = round(ledger.line(key, baseline_name)["sek"] * scale * line_factor + stored_sek * factor, 2)
     actual_sek = round(actual["sek"] * line_factor, 2)
-    stored_sek, comfort_sek = stored_sek * fuel_factor, comfort_sek * line_factor
-    fuel_sek, unpriced, extra = ledger._fuel_columns(key, fuel_factor, wood, hybrid)
+    stored_sek, comfort_sek = stored_sek * factor, comfort_sek * line_factor
+    fuel_sek, unpriced, extra = ledger._fuel_columns(key, factor, wood, hybrid)
     saved = round(baseline_sek - actual_sek - fuel_sek, 2)
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
     stated = None if old_basis or below_floor or unpriced else saved
+    stored_sek, comfort_sek = round(stored_sek, 2), round(comfort_sek, 2)
+    if stated is not None:
+        baseline = ledger.line(key, baseline_name)
+        hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
+        fuel_off = stated + sum(extra.get("fuel_sek", {}).values())
+        extra |= _saving_parts(fuel_off, round(hours * line_factor, 2), stored_sek, comfort_sek)
     return {
         "month": key,
         "baseline_sek": baseline_sek,
@@ -983,8 +998,8 @@ def build_savings_row(
         "estimated": estimated,
         "meter_calibration": None if calibration is None else round(calibration, 3),
         "calibration_basis": calibration_basis,
-        "stored_heat_sek": round(stored_sek, 2),
-        "comfort_sek": round(comfort_sek, 2),
+        "stored_heat_sek": stored_sek,
+        "comfort_sek": comfort_sek,
         **extra,
     }
 

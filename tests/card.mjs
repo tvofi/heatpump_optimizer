@@ -4994,7 +4994,7 @@ const inboxStates = () => {
     current_setpoint: 55, recommended_setpoint: 48, covers_heaviest_window: true,
     candidates: [[48, 9.0], [50, 9.4], [52, 9.9], [54, 10.5], [56, 11.2], [58, 12.0],
       [60, 12.9]].map(([setpoint, cost_per_day]) =>
-      ({ setpoint, cost_per_day, meets_heaviest_window: true })) } };
+      ({ setpoint, cost_per_day, cost_per_month: cost_per_day * 30.4, meets_heaviest_window: true })) } };
   s[`${ADVISOR_PFX}_optimization_score`] = { state: "80", last_updated: "t1", attributes: {
     price_tiles: {
       target_minus_1: { overrides: { target_temp: 20 }, monthly_cost_delta: -90, horizon_days: 30 },
@@ -5057,12 +5057,12 @@ const restartStates = (patch = {}) => {
   // from it, so only a sort puts the rows here.
   const order = ['data-act="try_degree"', 'data-act="apply_dhw"',
     'data-act="assign"', 'data-act="apply_valve"'].map(at);
-  check("rows rank by monthly value: degree 90 > hot water 55 > gap 40 > valve (no money)",
+  check("rows rank by monthly value: degree 90 > hot water 56 > gap 40 > valve (no money)",
     order.every((i) => i > 0) && order.every((i, k) => k === 0 || order[k - 1] < i),
     `positions ${order}; build order is gap, hot water, valve, degree`);
   check("the hot water at the off-grid default 55 is priced by interpolation",
-    /≈ 55 SEK\/month/.test(page) && /Hot-water setpoint 55 → 48 °C/.test(page),
-    "cost(55) = 10.85, cost(48) = 9.00, 1.85 * 30 = 55.5");
+    /≈ 56 SEK\/month/.test(page) && /Hot-water setpoint 55 → 48 °C/.test(page),
+    "cost(55) = 10.85, cost(48) = 9.00 a day, 1.85 * 30.4 = 56.24");
   check("price of a degree: the cooler tile is the saving, the warmer one is in the detail",
     /≈ 90 SEK\/month/.test(page) && /Keeping the house a degree cooler is cheaper/.test(page)
     && /Keeping it a degree warmer costs 95 SEK\/month more \(a 30-day average\)/.test(page));
@@ -12206,7 +12206,8 @@ const STOCK_THEMES = {
   ledgerCard.dialog.page = "savings";
   ledgerCard._sig = null;
   ledgerCard._render();
-  const ledgerCells = [...ledgerCard.shadowRoot.querySelectorAll("td")]
+  const ledgerTd = [...ledgerCard.shadowRoot.querySelectorAll("td")];
+  const ledgerCells = ledgerTd.slice(0, sav.ledger_rows.length * COLS)
     .map((el) => (el.textContent || "").replace(/\u00a0/g, " ").trim());
   const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—");
   const expected = sav.ledger_rows.flatMap((r) => [r.month, fmt(r.baseline_sek), fmt(r.actual_sek),
@@ -12218,6 +12219,43 @@ const STOCK_THEMES = {
   check("#2492: and each row's cells are one basis: baseline less actual is the saving shown",
     sav.ledger_rows.every((r) => fmt(r.baseline_sek - r.actual_sek) === fmt(r.savings_sek)),
     JSON.stringify(sav.ledger_rows));
+
+  // R13-HONEST-SAVING: under the table, the newest month that states a saving, in the parts that sum to it.
+  const partsOf = (rows, language = "en") => {
+    const c = build({ ...savStates, "sensor.heat_pump_optimizer_monthly_savings": { state: "1",
+      attributes: { unit_of_measurement: "SEK", savings_months: rows } } }, { title: "c3-savings-parts" });
+    c.hass = { ...c._hass, language };
+    const html = c._savingsPageHtml();
+    const at = html.indexOf("savings-parts");
+    return at < 0 ? null : [...html.slice(at, html.indexOf("</table>", at)).matchAll(/<t([dh])(?: class="num")?>([^<]*)<\/t\1>/g)].map((m) => m[2]);
+  };
+  const split = { month: "2026-01", baseline_sek: 200, actual_sek: 120, savings_sek: 71.5, savings_pct: 36, stored_heat_sek: 1.5,
+    comfort_sek: 90, cheaper_hours_sek: 40, cooler_rooms_sek: 12.25, less_energy_sek: 26.25, fuel_sek: { wood: 8.5 } };
+  const turned = { ...split, savings_sek: -50, stored_heat_sek: -5, cooler_rooms_sek: -3, less_energy_sek: -90, cheaper_hours_sek: 48, fuel_sek: undefined };
+  const plain = { month: "2026-02", baseline_sek: 9, actual_sek: 9, savings_sek: null };
+  const shown = (rows, language) => JSON.stringify(partsOf(rows, language));
+  check("the saving's parts: each named with its money, fuel taken off, the month in the title and its saving at the foot",
+    shown([{ ...split, month: "2025-12", savings_sek: 1 }, split, plain]) === JSON.stringify(["Where the saving of 2026-01 comes from", "SEK",
+      "Cheaper hours", "40.00", "Less electricity", "26.25", "Cooler rooms", "12.25", "Heat left in the house", "1.50", "Wood", "-8.50",
+      "Savings", "71.50"]), shown([split, plain]));
+  check("a part below zero has its own word: more electricity, warmer rooms, heat taken from the house",
+    shown([turned]) === JSON.stringify(["Where the saving of 2026-01 comes from", "SEK", "Cheaper hours", "48.00", "More electricity", "-90.00",
+      "Warmer rooms", "-3.00", "Heat taken from the house", "-5.00", "Savings", "-50.00"]), shown([turned]));
+  const withScenario = build({ ...savStates, "sensor.heat_pump_optimizer_monthly_savings": { state: "1", attributes: { unit_of_measurement: "SEK",
+    savings_months: [{ ...split, scenario_savings_sek: 9, scenario_coverage: 1 }], scenario_savings: { status: "ok", label: "Flat 2.00" } } } },
+    { title: "c3-savings-parts-scenario" })._savingsPageHtml();
+  check("the scenario's note stays under the table it is about, above the parts",
+    withScenario.indexOf("savings-scenario-note") > 0 && withScenario.indexOf("savings-scenario-note") < withScenario.indexOf("savings-parts"),
+    `${withScenario.indexOf("savings-scenario-note")} ${withScenario.indexOf("savings-parts")}`);
+  const words = ["en", "sv", "de", "fi", "nb", "da"].map((lang) => [split, turned].flatMap((r) => (partsOf([r], lang) || []).filter((_, i) => i % 2 === 0)));
+  check("every line of the parts has a word of its own in each of the six languages, none of them a bare key",
+    words.every((w) => w.length === 13 && !w.some((t) => t.includes("savings.")) && new Set(w).size === 10), JSON.stringify(words));
+  check("null control: rows from before the parts, or that state no saving, draw no second table",
+    partsOf([{ ...plain, savings_sek: 5 }, plain]) === null, shown([plain]));
+  const told = partsOf(sav.attributes.savings_months) || [];
+  const cents = told.slice(2).filter((_, i) => i % 2).map((t) => Math.round(Number(t.replace(/,/g, "")) * 100));
+  check("the parts of a month settled by the production path add up to its saving, to the cent, as the card prints them",
+    cents.length >= 5 && cents.slice(0, -1).reduce((a, b) => a + b, 0) === cents.at(-1), told.join(" | "));
 }
 
 // --- D4-03 (#1456): one screen, one quantity, one currency -----------------
@@ -18977,20 +19015,20 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     // DHW advisor in °F: equal target suppresses row; different target without
     // recommended_setpoint converts before interpolation and write.
     const dhwEq = { state: "125.6", attributes: { unit_of_measurement: "°F", device_class: "temperature",
-      current_setpoint: 52, candidates: [{ setpoint: 52, cost_per_day: 10 }, { setpoint: 60, cost_per_day: 12 }] } };
+      current_setpoint: 52, candidates: [{ setpoint: 52, cost_per_month: 304 }, { setpoint: 60, cost_per_month: 364.8 }] } };
     check("#4528 dhw advisor in °F (125.6 °F == 52 °C) produces no row",
       !advisorRows({
         plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwEq : null), currency: () => "SEK" },
         hass: {},
       }).some((r) => r.kind === "dhw"));
     const dhwDiff = { state: "131", attributes: { unit_of_measurement: "°F", device_class: "temperature",
-      current_setpoint: 60, candidates: [{ setpoint: 55, cost_per_day: 9 }, { setpoint: 60, cost_per_day: 11 }] } };
+      current_setpoint: 60, candidates: [{ setpoint: 55, cost_per_month: 273.6 }, { setpoint: 60, cost_per_month: 334.4 }] } };
     const dhwRow = advisorRows({
       plan: { statEntity: (s) => (s === "_dhw_setpoint_advisor" ? dhwDiff : null), currency: () => "SEK" },
       hass: {},
     }).find((r) => r.kind === "dhw");
     check("#4528 dhw advisor in °F (131 °F -> 55 °C) interpolates and writes °C",
-      !!dhwRow && dhwRow.target === 55 && dhwRow.value > 0 && dhwRow.title.includes("60 → 55 °C"),
+      !!dhwRow && dhwRow.target === 55 && Math.abs(dhwRow.value - 60.8) < 1e-9 && dhwRow.title.includes("60 → 55 °C"),
       JSON.stringify(dhwRow));
   }
 }

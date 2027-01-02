@@ -916,7 +916,8 @@ November–March. Month, hour and weekday masks on the **Grid peak tariff** page
 plan which hours a peak actually costs money in, so night-time stacking that is
 genuinely free stops being avoided. Metering windows are anchored at local
 midnight and stepped by the window length; the **Grid peak tariff** page offers
-**15- and 60-minute** windows (`PEAK_WINDOW_OPTIONS` in `grid_fee.py`).
+**15- and 60-minute** windows (`PEAK_WINDOW_OPTIONS` in `grid_fee.py`). A window ends by
+the clock: a month's receipt holds its last one whether or not a new reading has come.
 
 ### Living inside the peak
 

@@ -15758,6 +15758,83 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
+R.section("R13-HONEST-SAVING: the grid fee of a stretch the sun covers in part, and the saving in parts")
+
+
+def _hs_fee(spot, pieces):
+    """The fee booked for 1 kWh over half-hour ``pieces`` of (fee, surplus), and its kWh."""
+    rows = [(_ms_at(1, 10, 10, 30 * i), spot, fee, None, surplus) for i, (fee, surplus) in enumerate(pieces)]
+    part = _ms_l.interval_parts({"when": rows[0][0], "price_steps": rows, "pv_export_price": 0.5}, 1.0)[0]
+    led = _ms_l.MonthlyLedger()
+    _ms_l.book_metered(led, part, _ms_l.Metered(1.0, 0.0, 0.0, ("", 0.0), 1.0), 1.0, {"pv_export_price": 0.5})
+    return tuple(round(v, 9) for v in led.line("2026-01", "grid_fee").values())
+
+
+_hs_got = {spot: [_hs_fee(spot, pieces) for pieces in (((0.2, 0.0), (0.8, 10.0)), ((0.2, 0.25), (0.8, 0.75)), ((0.2, None), (0.8, None)))]
+           for spot in (None, 1.0, -0.5)}
+R.check("#5260: each stretch pays its own fee on its own bought share, with or without a spot price; without sun it is the plain mean",
+        all(got == [(0.5, 0.1), (0.5, 0.175), (1.0, 0.5)] for got in _hs_got.values()), str(_hs_got))
+
+
+def _hs_month(base, power, stored=0.0, comfort=0.0, prices=(1.0,), now=_ms_at(3, 1, 0), hours=30, **more):
+    """January's row of ``hours`` hours at ``prices`` in turn: kW drawn, the heat stored and the comfort given up."""
+    led = _ms_l.MonthlyLedger()
+    for h in range(hours):
+        drew = power[h % len(power)] if isinstance(power, tuple) else power
+        led.observe_spot_and_settle_savings(_ms_at(1, 1 + h // 24, h % 24), prices[h % len(prices)], {
+            "baseline_kw": base, "power": drew, "stored_kw_th": stored, "comfort_kw": comfort, "steady_cop": 3.0, **more}, drew, 1.0)
+    return led.savings_months(now)[0]
+
+
+def _hs_parts(row):
+    """(cheaper hours, cooler rooms, heat kept, less electricity), and what they leave of the saving once the fuel is off."""
+    parts = [row.get(k, float("nan")) for k in ("cheaper_hours_sek", "cooler_rooms_sek", "stored_heat_sek", "less_energy_sek")]
+    return parts, round(row["savings_sek"] - sum(parts) + sum(row.get("fuel_sek", {}).values()), 2)
+
+
+_hs_got = _hs_parts(_hs_month(1.5, 1.7, 2.0, 0.4))
+R.check("a house that warms up after an absence shows its cooler rooms whole: the heat it kept counts beside the kWh not bought",
+        _hs_got == ([0.0, 12.0, 20.0, -18.0], 0.0), str(_hs_got))
+_hs_got = _hs_parts(_hs_month(1.0, 0.9, -2.0, 0.4))
+R.check("a pump too small, its heat taken from the house, shows none: the thermostat would have been cold as well",
+        _hs_got == ([0.0, 0.0, -20.0, 3.0], 0.0), str(_hs_got))
+_hs_got = _hs_parts(_hs_month(1.5, 1.4, 0.0, 0.4))
+R.check("cooler rooms are never worth more than the kWh not bought", _hs_got == ([0.0, 3.0, 0.0, 0.0], 0.0), str(_hs_got))
+_hs_got = [_hs_parts(_hs_month(1.5, power, stored, -0.4)) for power, stored in ((1.9, 0.0), (1.7, 0.0), (1.9, 1.2))]
+R.check("warmer rooms cost what was bought beyond the thermostat's for them: all of it, half, and none where the house kept that heat",
+        _hs_got == [([0.0, -12.0, 0.0, 0.0], 0.0), ([0.0, -6.0, 0.0, 0.0], 0.0), ([0.0, 0.0, 12.0, -12.0], 0.0)], str(_hs_got))
+_hs_got = [_hs_parts(_hs_month(1.5, power, 0.0, -0.4)) for power in (1.5, 0.9)]
+R.check("rooms the sun warms cost nothing: a pump that draws what the thermostat would reads 0 in every part, one that draws less reads that",
+        _hs_got == [([0.0, 0.0, 0.0, 0.0], 0.0), ([0.0, 0.0, 0.0, 18.0], 0.0)], str(_hs_got))
+_hs_got = _hs_parts(_hs_month(1.0, 1.0))
+R.check("null control: a pump that draws what the thermostat would saves nothing, in every part", _hs_got == ([0.0] * 4, 0.0), str(_hs_got))
+_hs_got = _hs_parts(_hs_month(1.0, (2.0, 0.0), prices=(1.0, 3.0)))
+R.check("the same kWh drawn in the cheap hours are cheaper hours and nothing else", _hs_got == ([30.0, 0.0, 0.0, 0.0], 0.0), str(_hs_got))
+_hs_wood = _hs_month(1.0, 0.5, wood_heated=True, fuel={"wood": [1.0, 0.25]})
+R.check("fuel is taken off the sum, and the electricity it replaced is the rest",
+        _hs_wood.get("fuel_sek") == {"wood": 7.5} and _hs_parts(_hs_wood) == ([0.0, 0.0, 0.0, 15.0], 0.0), repr(_hs_wood))
+_hs_led = _ms_l.MonthlyLedger()
+for _hs_i, _hs_p in enumerate((1.0, 3.0)):
+    _hs_led.observe_spot_and_settle_savings(_ms_at(1, 1, _hs_i), _hs_p, {"baseline_kw": 1.0, "power": 2.0 - 2 * _hs_i}, 2.0 - 2 * _hs_i, 1.0)
+_hs_got = _hs_parts(_ms_l.build_savings_row(_hs_led, "2026-01", _ms_at(3, 1, 0), line_factor_scale=2.0))
+R.check("a row whose electricity is scaled up scales its cheaper hours the same way", _hs_got == ([4.0, 0.0, 0.0, 0.0], 0.0), str(_hs_got))
+_hs_got = _hs_parts(_hs_month(0.0, 0.5, hours=1, now=_ms_at(3, 1, 0)))
+R.check("a month the thermostat would have drawn nothing in has no mean price: its cost is electricity, not hours",
+        _hs_got == ([0.0, 0.0, 0.0, -0.5], 0.0), str(_hs_got))
+_hs_rows = [_hs_month(1.0, 0.5, wood_heated=True, fuel={"wood": [1.0, None]}), _hs_month(1.0, 0.4)]
+R.check("a month that states no saving has no parts, for fuel without a price and under the meter's floor alike",
+        all(r["savings_sek"] is None and not {"cheaper_hours_sek", "cooler_rooms_sek", "less_energy_sek"} & set(r)
+            for r in (_hs_rows[0], _hs_month(0.4, 1.0))) and "less_energy_sek" in _hs_rows[1], repr(_hs_rows))
+_hs_rng = np.random.default_rng(5260)
+_hs_gaps = []
+for _hs_i in range(200):
+    _hs_b, _hs_p, _hs_s, _hs_c = _hs_rng.uniform((1.0, 1.0, -2.0, -0.5), (2.0, 2.0, 2.0, 1.0))
+    _hs_row = _hs_month(float(_hs_b), float(_hs_p), float(_hs_s), float(_hs_c), prices=tuple(_hs_rng.uniform(-0.5, 3.0, 7)),
+                        now=_ms_at(1, 3, 6) if _hs_i % 2 else _ms_at(3, 1, 0), wood_heated=True, fuel={"wood": [0.1, 0.5], "hybrid": [0.2, 1.1]})
+    _hs_gaps.append(_hs_parts(_hs_row)[1])
+R.check("the parts sum to the saving to the cent in 200 drawn months, open and closed, with two fuels and prices below zero",
+        len(_hs_gaps) == 200 and not any(_hs_gaps), str([g for g in _hs_gaps if g]))
+
 R.section("D1-s2-71 (#5143): the savers that wait for the startup read")
 # D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then
 # restarts against a startup read held open and saves during it; the document
