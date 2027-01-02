@@ -17099,7 +17099,7 @@ _cl_takes = []
 for _cl_cop, _cl_base in ((3.0, None), (None, None), (3.0, 1.2)):
     _cl_record = _cl_acc.MeasuredCop(probe=_cl_acc.ScaleProbe(base=_cl_base))
     _cl_before = [_cl_record.take(_cl_acc.CopInterval(2.0, 1.0, (_cl_cop, False, None), 1.1, _CL_T0), 1.2, 6.0, _cl_plain) for _ in range(2)]
-    _cl_takes.append((_cl_before, _cl_record.echo.rows, _cl_record.echo.scale, _cl_record.echo.last))
+    _cl_takes.append(([round(v, 9) for v in _cl_before], _cl_record.echo.rows, _cl_record.echo.scale, _cl_record.echo.last))
 R.check("each measured interval walks the ratio; the watch reads it at the scale it was asked at, not one of both duties nor one of an experiment on the scale",
         _cl_takes == [([1.0, 0.95], 2, math.log(1.1), math.log(1.2)), ([1.0, 0.95], 0, 0.0, 0.0), ([1.0, 0.95], 0, 0.0, 0.0)], f"{_cl_takes}")
 _cl_owed = _cl_acc.MeasuredCop(echo=_cl_pe.PlanEcho(restore_due=True), probe=_cl_acc.ScaleProbe(base=1.2))

@@ -3604,9 +3604,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _max_pump_rise(self, tank: str, metered: bool = True) -> float | None:
         """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
-        No pump outruns its own heat into a known volume, at the COP of the water the rise began from: an
-        external source shows even while the compressor runs. Where no meter would show an element (not
-        ``metered``), at the outdoor temperature's, which leaves it room.
+        No pump outruns its own heat into a known volume, at the COP of the water the rise began from. Where no
+        meter would show an element (not ``metered``), at the outdoor temperature's, which leaves it room.
         """
         ctx = getattr(self, "_ctx", self)
         params, state, dhw = ctx._thermal_params, ctx._current_state, tank == "dhw"
