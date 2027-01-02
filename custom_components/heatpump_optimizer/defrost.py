@@ -70,7 +70,7 @@ from typing import Any, TypeVar
 
 from homeassistant.util import dt as dt_util
 
-from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN, finite_float
+from .const import DEFROST_STORE_VERSION, DERATE_MAX, DERATE_MIN, clamp, finite_float
 from .payload import DefrostBucket
 
 _LOGGER = logging.getLogger(__name__)
@@ -189,8 +189,8 @@ def derate_from_duty(duty: float) -> float:
     ``1 - duty x DEFROST_LOSS_MULTIPLIER``, bounded. Separate from the class
     so the physics can be read, and tested, without a learner around it.
     """
-    duty = min(max(float(duty), 0.0), DEFROST_DUTY_MAX)
-    return min(DERATE_MAX, max(DERATE_MIN, 1.0 - duty * DEFROST_LOSS_MULTIPLIER))
+    duty = clamp(float(duty), 0.0, DEFROST_DUTY_MAX)
+    return clamp(1.0 - duty * DEFROST_LOSS_MULTIPLIER, DERATE_MIN, DERATE_MAX)
 
 
 @dataclass
@@ -390,7 +390,7 @@ class DefrostDerate:
         if ratio <= 0 or ratio > 3.0 or (cell := self._moved_cell(outdoor_temp, humidity)) is None:
             return
         t, h = cell
-        target = min(max(ratio, DERATE_MIN), DERATE_MAX)
+        target = clamp(ratio, DERATE_MIN, DERATE_MAX)
         current = self.factors[t][h]
         self.factors[t][h] = (1.0 - DERATE_ALPHA) * current + DERATE_ALPHA * target
         self.counts[t][h] += 1

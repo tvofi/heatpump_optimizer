@@ -51,14 +51,14 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin
 from .emitters import slabs
-from .entry_config import EntryConfig
+from .entry_config import EntryConfig, dhw_enabled_from_config
 from .heat_curve import COMMAND_SLOTS
 from . import plan_rows
 from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
+from .thermal_model import ThermalParameters, feedback_gaps, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:

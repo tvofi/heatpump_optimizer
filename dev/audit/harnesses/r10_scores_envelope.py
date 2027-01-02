@@ -71,7 +71,6 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 
 import argparse  # noqa: E402
 import inspect  # noqa: E402
-import json  # noqa: E402
 import math  # noqa: E402
 import sys  # noqa: E402
 
@@ -226,11 +225,13 @@ def arm_band():
 
 
 def arm_bundle(path):
-    with open(path) as fh:
-        data = json.load(fh)["data"]
-    stores = data["debug"]["stores"]
+    sys.path.insert(0, "tools/replay")
+    import home_download
+
+    bundle = home_download.load_bundle(path)
+    stores, config = bundle["stores"], dict(bundle[home_download.CONFIG_KEY])
     th = next(v for k, v in stores.items() if k.endswith("_thermal_learning"))
-    params = ThermalParameters.from_config(dict(data["config"]))
+    params = ThermalParameters.from_config(config)
     s, r = float(th["house_heat_loss_scale"]), float(th["lower_floor_loss_ratio"])
     n = int(th["house_heat_loss_samples"])
     configured = params.heat_loss_coefficient * s
@@ -241,7 +242,7 @@ def arm_bundle(path):
           f"grade={grade(params.room_thermal_mass / configured)}")
     print(f"RESULT bundle tau_effective_h={params.room_thermal_mass / effective:.1f} "
           f"grade={grade(params.room_thermal_mass / effective)} "
-          f"tree_grade={tree_grade(params, effective)}")
+          f"tree_grade={tree_grade(params, effective, config)}")
 
 
 def main():
