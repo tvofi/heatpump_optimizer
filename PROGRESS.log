@@ -20,3 +20,4 @@
 1798887766 CKPT second source: a test that fails on the first prototype and passes on this one; whole-cycle runs queued snapshot e6132267ac00
 1798887772 HB waits for done-matrix
 1798887891 HB alive
+1798887968 HB waits for done-matrix
