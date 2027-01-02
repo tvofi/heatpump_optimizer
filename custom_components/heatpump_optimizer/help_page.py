@@ -340,7 +340,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
     return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": _kept(src)}, symptom)
 
 
-def _filled(text: str, values: Mapping[str, Any]) -> str:
+def _with_values(text: str, values: Mapping[str, Any]) -> str:
     """``text`` with its values; one that names a value missing here still shows its words."""
     try:
         return text.format_map(values)
@@ -385,9 +385,9 @@ class _Words:
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
         if "given" in part.values:  # a notice's title takes its own values
-            values["notice"] = _filled(str(values["notice"]), part.values["given"])
+            values["notice"] = _with_values(str(values["notice"]), part.values["given"])
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
-        text = _filled(text, values)
+        text = _with_values(text, values)
         return f"{text} ({part.where})" if admin and part.where else text
 
 

@@ -143,7 +143,7 @@ def _linked(ev: Evidence, name: str) -> list[Part] | None:
     return None if link["last"] else one(CANNOT, "no_record")
 
 
-def prices(ev: Evidence) -> list[Part]:
+def price_row(ev: Evidence) -> list[Part]:
     if silent := _linked(ev, "price"):
         return silent
     if not ev("D.price_known_steps"):
@@ -662,7 +662,7 @@ def notices(ev: Evidence) -> list[Part]:
 PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
     ("plan", "ABDFIK", plan),
-    ("prices", "EFGIK", prices),
+    ("prices", "EFGIK", price_row),
     ("forecast", "ABEIK", forecast),
     ("sensors", "ABCDEFIK", sensor_row),
     ("why_heat", "ABEFGK", why_heat),
