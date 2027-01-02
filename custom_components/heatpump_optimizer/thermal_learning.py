@@ -141,6 +141,11 @@ def _needs_anchor_save(stored: Mapping[str, Any], params: ThermalParameters, sen
     return (not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(k in stored for k in HEAT_LOSS_ANCHOR_KEYS)
             or cop_law.law_moved(stored, params.cop_map) or cop_save or sol_save or buf_save)
 
+def _reopen_losses(learner: ThermalLearning) -> None:
+    """Let the losses move freely again from where they stand: on emitters believed too strong, they took the blame for the heat that never came."""
+    learner.house_heat_loss_samples = min(learner.house_heat_loss_samples, 1)
+    learner.splits = {zone: split._replace(samples=min(split.samples, 1)) for zone, split in learner.splits.items()}
+
 def _sync_learned_settings(learner: ThermalLearning, prior_params: ThermalParameters) -> bool:
     changed, params = False, learner._ports.params()
     if (prior_params.heat_loss_coefficient, prior_params.upper_floor_heat_loss, prior_params.lower_floor_heat_loss) != (
@@ -815,12 +820,7 @@ class ThermalLearning:
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
         self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
         if HEAT_LOSS_ANCHOR_KEYS[-1] not in stored and starts_apart(self._ports.params()):
-            self._reopen_losses()
-
-    def _reopen_losses(self) -> None:
-        """Let the losses move freely again from where they stand: on emitters believed too strong, they took the blame for the heat that never came."""
-        self.house_heat_loss_samples = min(self.house_heat_loss_samples, 1)
-        self.splits = {zone: split._replace(samples=min(split.samples, 1)) for zone, split in self.splits.items()}
+            _reopen_losses(self)
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:

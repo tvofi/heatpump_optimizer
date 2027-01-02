@@ -53979,7 +53979,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning._reanchor'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('thermal_learning.py', 'ThermalLearning.payload'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning.track_comfort'): ('guarded', ('_ports.frozen', 'Sample.COMFORT'), 'features.py', '_track_curve_comfort'),
-    ('thermal_learning.py', 'ThermalLearning._reopen_losses'): ('no_fold', 'lowers the stored counts once after an update; folds no interval and moves no value'),
+    ('thermal_learning.py', '_reopen_losses'): ('no_fold', 'lowers the stored counts once after an update; folds no interval and moves no value'),
     ('thermal_learning.py', 'ThermalLearning._void'): ('no_fold', _R11_CL_WHY["restore"]),
     ('thermal_learning.py', 'ThermalLearning._async_earn_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning._apply_split'): ('learner', _R11_CL_WHY["learn"]),

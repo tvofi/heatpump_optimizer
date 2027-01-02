@@ -542,16 +542,19 @@ _br_table("the learned spread between the coupled tanks holds from its least off
           ((_br_vs.CHARGE_OFFSET_MIN_K - 0.01,), _br_vs.COUPLING_SPREAD_PRIOR_K), ((9.0,), 9.0))
 
 
+_br_rated = _br_replace(_br_floors, emitters_rated=True)  # straight lines, whose heat the table states by hand
+
+
 def _br_tank(heat_kw, tank_c, two_tank=False, wood_c=None):
     """What two floors at 20 °C draw in a quarter from a buffer of 0.5 kWh/K at ``tank_c`` that gets ``heat_kw``."""
-    c = _br_vs.zone_circuits(_br_floors)._replace(c_buf=0.5)
+    c = _br_vs.zone_circuits(_br_rated)._replace(c_buf=0.5)
     node = _br_np.full((2, 1), 20.0)
     tanks = (_br_np.array([tank_c]), _br_np.array([wood_c]) if two_tank and wood_c is not None else None)
-    got = _br_vs.nzone_valve_delivery(_br_floors, c, node, tanks, 60.0, (_br_np.array([heat_kw]), _br_np.array([0.0]), 0.0), 0.25, None)
+    got = _br_vs.nzone_valve_delivery(_br_rated, c, node, tanks, 60.0, (_br_np.array([heat_kw]), _br_np.array([0.0]), 0.0), 0.25, None)
     return _br_round(float(got.stores.sum()))
 
 
-_br_ua = float(_br_vs.zone_circuits(_br_floors).ua.sum())
+_br_ua = float(_br_vs.zone_circuits(_br_rated).ua.sum())
 _br_table("two floors draw what their circuits ask, at most what the tank holds over them, and nothing from one that holds none",
           _br_tank, ((0.0, 20.0), 0.0), ((-1.0, 20.5), 0.0), ((-1.0, 21.0), _br_round(min(1.0, _br_ua))),
           ((9.0, 30.0), _br_round(10.0 * _br_ua)), ((-1.0, 20.5, True, 20.0), 0.0))
@@ -1114,10 +1117,15 @@ _br_table("a hold is kept for the card, and a house without groups holds nothing
 
 
 # A replay's heat, split by who called.
+def _bd_heat(params):
+    """Each group's part of the heat: its share, and behind a valve the part of its circuit that is open."""
+    return [_br_round(g.emitter_share * dict(params.zone_open_parts).get(g.group_id, 1.0)) for g in params.zone_groups]
+
+
 def _bd_weighed(calls, mode="manual"):
     params = _br_replace(_bd_house, mixing_valve_mode=mode)
     got = _br_zl.replay_params(params, calls)
-    return ([_br_round(g.emitter_share) for g in got.zone_groups], _br_round(1.0 / got.emitter_open_part), got is params)
+    return (_bd_heat(got), _br_round(1.0 / got.emitter_open_part), got is params)
 
 
 _bd_own = [_br_round(g.emitter_share) for g in _bd_house.zone_groups]
@@ -1133,7 +1141,7 @@ def _bd_replayed(params):
     watch.calls, watch.read = (1.0, 0.0), (True, True)
     watch.close(_br_min(0))
     got = _br_zl.replay_model(owner, model, SimpleNamespace(start=_br_min(0), dt_h=0.5))
-    return got is not model and [_br_round(g.emitter_share) for g in got.params.zone_groups]
+    return got is not model and _bd_heat(got.params)
 
 
 _br_table("an interval is replayed on a copy of the model, a house of groups with the calling its record holds",
@@ -1466,8 +1474,8 @@ def _ba_old(basis):
 
 
 # The basis is a figure in the users' stores: this row moves only with a new one.
-_br_table("a stored month of the sixth reference states its saving, and one of any other is of an old basis",
-          _ba_old, ((7.0,), False), ((6.0,), True), ((8.0,), True))
+_br_table("a stored month of the reference in force states its saving, and one of any other is of an old basis",
+          _ba_old, ((8.0,), False), ((7.0,), True), ((9.0,), True))
 
 
 def _ba_memo(share):
