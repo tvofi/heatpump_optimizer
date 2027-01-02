@@ -4,7 +4,7 @@ Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
 constants above it). The handlers were nested closures over ``hass``; as
 module functions they take it explicitly -- the one signature change of the
-move, bodies byte-identical. ``async_register_services`` binds each handler
+move, bodies byte-identical. ``async_setup_services`` binds each handler
 to the registering ``hass`` with ``functools.partial``: the registry calls a
 handler with one argument (the ``ServiceCall``), as it did when the same
 functions were closures. Registration happens once, from ``async_setup``
@@ -20,7 +20,7 @@ from functools import cache, partial
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
@@ -1286,7 +1286,10 @@ async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[st
     since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
     return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
                          for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
-def async_register_services(hass: HomeAssistant) -> None:
+
+
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
     """The service handlers, registered by ``async_setup``.
 
     They take ``hass`` explicitly and close over nothing else: which

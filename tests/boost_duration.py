@@ -258,7 +258,7 @@ def _attributes() -> None:
 
 def _set_boost_service() -> None:
     hass = FakeHass()
-    services_mod.async_register_services(hass)
+    services_mod.async_setup_services(hass)
     coords = {}
     for entry_id, dhw in (("tank", True), ("tankless", False)):
         coord = _Coord(entry_id=entry_id, dhw=dhw)
@@ -336,7 +336,7 @@ def _one_helper() -> None:
     coord.entry.state = ConfigEntryState.LOADED
     hass = coord.hass
     hass.config_entries.entries.append(coord.entry)
-    services_mod.async_register_services(hass)
+    services_mod.async_setup_services(hass)
     boost_mod.press = spy
     try:
         _run(switch_mod.BoostDhwSwitch(coord, coord.entry).async_turn_on())
@@ -431,7 +431,7 @@ def _block_panel_service() -> None:
     """R11-OWNER-HEAT-BLOCK evidence items 1 and 2: the card's block panel
     through ``set_boost`` (``channel: all``, ``block: true``)."""
     hass = FakeHass()
-    services_mod.async_register_services(hass)
+    services_mod.async_setup_services(hass)
     coords = {}
     for entry_id, dhw in (("tank", True), ("tankless", False)):
         coord = _Coord(entry_id=entry_id, dhw=dhw)

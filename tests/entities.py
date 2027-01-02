@@ -5953,9 +5953,9 @@ from heatpump_optimizer import modbus_prefill as _p6_modbus_prefill  # noqa: E40
 #: read; their producer is upstream, so they are not this class.
 P6_UPSTREAM_PROBES = {
     "async_update_entry", "_get_reauth_entry", "cur_step", "async_on_unload",
-    "async_start_reauth", "last_update_success", "async_items",
+    "last_update_success", "async_items",
     "register_static_path", "async_update_item", "last_updated", "last_changed",
-    "last_reported", "isoformat", "temperature_unit",
+    "isoformat", "temperature_unit",
     # SensorDeviceClass member since 2025.11.0, read above the hacs.json floor (D10-s2-04).
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
@@ -13189,7 +13189,7 @@ def _ut_dict_schema(schema):
 
 
 class _UtRegistry:
-    """A stand-in for hass.services that records what async_register_services registers, so the schemas read
+    """A stand-in for hass.services that records what async_setup_services registers, so the schemas read
     are the ones production hands Home Assistant, not a name-matched guess."""
 
     def __init__(self) -> None:
@@ -13202,7 +13202,7 @@ class _UtRegistry:
 
 
 _ut_registry = _UtRegistry()
-_ut_services.async_register_services(_ut_registry)
+_ut_services.async_setup_services(_ut_registry)
 _UT_SCHEMAS = {service: _ut_dict_schema(schema) for service, schema in _ut_registry.schemas.items()}
 
 

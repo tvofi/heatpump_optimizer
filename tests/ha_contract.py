@@ -937,6 +937,7 @@ DROPPED: dict[str, tuple] = {
         "compressed_state_format",
     ),
     "homeassistant.components.mqtt.async_subscribe": ("a", "k"),
+    "homeassistant.config_entries.ConfigEntry": ("hass",),
     "homeassistant.config_entries.ConfigFlow": ("raise_on_progress", "reload_on_update"),
     "homeassistant.helpers.aiohttp_client.async_get_clientsession": ("hass", "verify_ssl"),
     "homeassistant.helpers.config_validation.config_entry_only_config_schema": ("domain",),

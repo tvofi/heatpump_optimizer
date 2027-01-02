@@ -109,6 +109,9 @@ class ConfigEntry(Generic[_DataT]):
         """
         self.async_cancel_retry_setup()
 
+    def async_start_reauth(self, hass: Any) -> None:
+        """Ask for a reauth flow; the stub starts none."""
+
     def async_cancel_retry_setup(self) -> None:
         """The stub schedules no setup retry, so there is none to cancel."""
 

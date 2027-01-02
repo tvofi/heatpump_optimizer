@@ -383,7 +383,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
     forwards, so ``async_setup`` keeps one registration path and nothing is
     captured per entry.
     """
-    (await _async_lazy(hass, "services")).async_register_services(hass)
+    (await _async_lazy(hass, "services")).async_setup_services(hass)
 
 
 async def async_update_options(

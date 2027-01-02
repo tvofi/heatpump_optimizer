@@ -37,12 +37,22 @@
 rules:
   # Bronze
   action-setup: done
-  appropriate-polling: done
+  appropriate-polling:
+    status: exempt
+    comment: >-
+      Not met, on purpose: the rule says a household does not set the polling
+      interval. Here the interval is how often the plan is solved again, a
+      setting kept for installs that trade plan freshness against processor load.
   brands:
     status: done
     comment: adapted check for a custom integration — brand assets shipped in-repo (brand/ 256×256), HACS validate green
   common-modules: done
-  config-flow: done
+  config-flow:
+    status: exempt
+    comment: >-
+      Not met, on purpose: the first step asks for a name, which the rule says a
+      flow does not. The name becomes the entry title, which tells two heat
+      pumps in one home apart. The rest of the rule is met.
   config-flow-test-coverage:
     status: done
     comment: >-
@@ -65,7 +75,12 @@ rules:
       reachable ones (#304), the tree then grew new branches under the
       claim, and this row re-took the measurement with the instrument
       named above.
-  dependency-transparency: done
+  dependency-transparency:
+    status: done
+    comment: >-
+      numpy>=1.24.0 and scipy>=1.10.0 are ranges on purpose, not exact pins:
+      Home Assistant ships its own numpy, and an exact pin here would conflict
+      with it whenever the two differ.
   docs-actions: done
   docs-triggers:
     status: done
@@ -77,7 +92,14 @@ rules:
   docs-installation-instructions: done
   docs-removal-instructions: done
   entity-event-setup: done
-  entity-unique-id: done
+  entity-unique-id:
+    status: exempt
+    comment: >-
+      Not met, on purpose: the climate entity's unique_id ends in _climate and
+      the optimizer switch's in _optimizer_switch, which repeat the platform
+      name. Both are already in installed entity registries; renaming them needs
+      a registry migration and changes nothing a household sees. Every entity
+      has a unique_id.
   has-entity-name: done
   runtime-data: done
   test-before-configure: done
@@ -205,7 +227,8 @@ rules:
       tests/doc_claims.py derives the census from the code and reads this
       number, #1545), and so is the coordinator's config_entry (D10-s3-02).
       All manifest requirements carry type information: numpy ships py.typed
-      and scipy is covered by scipy-stubs in tests/requirements-typing.txt.
+      and scipy, which ships no py.typed, is typed by the third-party stub package
+      scipy-stubs==1.18.1.1, pinned in tests/requirements-typing.txt.
       The untyped threadpoolctl dependency was replaced with the in-package
       strictly typed ctypes controller in fd_gradient.py (untyped_requirements=0).
       #1465, #1466, #303, #829.

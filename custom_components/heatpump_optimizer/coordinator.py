@@ -4496,7 +4496,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._tibber_reauth_started:
             return
         entry = getattr(self, "config_entry", None)
-        if entry is None or not hasattr(entry, "async_start_reauth"):
+        if entry is None:
             return
         self._tibber_reauth_started = True
         entry.async_start_reauth(self.hass)

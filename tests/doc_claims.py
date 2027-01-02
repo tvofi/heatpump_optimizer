@@ -1974,6 +1974,107 @@ def _exception_keys(path: pathlib.Path) -> set[str]:
     return set(json.loads(path.read_text()).get("exceptions", {}))
 
 
+# A rule the integration does not meet is ``exempt`` with its reason, and the
+# row is tied to the code that makes it so: mend the code and the row goes red.
+_NOT_MET = "Not met, on purpose:"
+_FLOOR_GUARDED = frozenset({"async_start_reauth", "last_reported"})
+
+
+def _rule_row(rule: str) -> tuple[str, str]:
+    """A rule's status and comment, from the register."""
+    import yaml
+
+    row = yaml.safe_load(QUALITY_SCALE)["rules"][rule]
+    return (row, "") if isinstance(row, str) else (row["status"], row.get("comment", ""))
+
+
+def unmet_rules(trees: dict[str, ast.Module] | None = None) -> set[str]:
+    """The three rules whose departure the package's own code shows."""
+    trees = _PKG_TREES if trees is None else trees
+    calls = {
+        name: [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
+        for name, tree in trees.items()
+    }
+
+    def asks_for(key: str) -> bool:
+        """A schema marker for ``key``, or its row in the options table."""
+        return any(
+            (isinstance(c.func, ast.Attribute) and c.func.attr in ("Required", "Optional")
+             and c.args[:1] and getattr(c.args[0], "id", None) == key)
+            or (getattr(c.func, "id", None) == "_F" and getattr(c.args[1], "id", None) == key)
+            for c in calls.get("config_flow.py", [])
+        )
+
+    unmet = set()
+    if asks_for("CONF_OPTIMIZATION_INTERVAL"):
+        unmet.add("appropriate-polling")
+    if asks_for("CONF_NAME"):
+        unmet.add("config-flow")
+    for platform in ("climate", "switch"):
+        for call in calls.get(f"{platform}.py", []):
+            key = call.args[1] if len(call.args) > 1 else None
+            if (
+                isinstance(call.func, ast.Attribute) and call.func.attr == "_pin_identity"
+                and isinstance(key, ast.Constant) and str(key.value).endswith(platform)
+            ):
+                unmet.add("entity-unique-id")
+    return unmet
+
+
+def floor_guards(trees: dict[str, ast.Module] | None = None) -> list[str]:
+    """``hasattr``/``getattr`` probes for what hacs.json's floor always has."""
+    return [
+        f"{name}:{n.lineno} {n.args[1].value}"
+        for name, tree in (_PKG_TREES if trees is None else trees).items()
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+        and n.func.id in ("hasattr", "getattr") and len(n.args) > 1
+        and isinstance(n.args[1], ast.Constant) and n.args[1].value in _FLOOR_GUARDED
+    ]
+
+
+def check_quality_rules() -> None:
+    R.section("quality_scale.yaml states what is not met (R13-HA-RULES)")
+    unmet = unmet_rules()
+    R.check("the code shows all three departures (anchor)", len(unmet) == 3, str(sorted(unmet)))
+    for rule in ("appropriate-polling", "config-flow", "entity-unique-id"):
+        status, comment = _rule_row(rule)
+        R.check(
+            f"{rule} is exempt with its reason exactly while the code departs from it",
+            (status == "exempt" and comment.startswith(_NOT_MET)) == (rule in unmet),
+            f"{status}: {comment[:80]}; code departs: {rule in unmet}",
+        )
+    ranged = [r for r in json.loads((PKG / "manifest.json").read_text())["requirements"] if "==" not in r]
+    comment = _rule_row("dependency-transparency")[1]
+    R.check(
+        "dependency-transparency names every requirement the manifest leaves a range",
+        all(r in comment for r in ranged), f"{ranged} in {comment!r}",
+    )
+    pins = re.findall(r"^scipy-stubs==[0-9.]+", (ROOT / "tests/requirements-typing.txt").read_text(), re.M)
+    R.check(
+        "strict-typing names the stub package the typing lane pins for scipy",
+        len(pins) == 1 and pins[0] in _rule_row("strict-typing")[1], str(pins),
+    )
+    setup = [
+        n for n in _PKG_TREES["services.py"].body
+        if isinstance(n, ast.FunctionDef) and n.name == "async_setup_services"
+    ]
+    R.check(
+        "action-setup: services.async_setup_services is a @callback",
+        len(setup) == 1 and "callback" in {ast.unparse(d) for d in setup[0].decorator_list},
+        str(len(setup)),
+    )
+    R.check(
+        "no guard for a Home Assistant older than hacs.json's floor",
+        not floor_guards(), str(floor_guards()),
+    )
+    R.check(
+        "the floor-guard census sees a guard (null control)",
+        floor_guards(_fixture("a = getattr(s, 'last_reported', None)\nb = hasattr(s, 'other')"))
+        == ["m.py:1 last_reported"],
+    )
+
+
 def check_quality_scale() -> None:
     R.section("quality_scale.yaml censuses (#1545, #1546)")
     typing_rule = _rule_block("strict-typing")
@@ -2305,7 +2406,7 @@ def registered_service_fields() -> dict[str, set[str]]:
     from heatpump_optimizer import services
 
     hass = FakeHass()
-    services.async_register_services(hass)
+    services.async_setup_services(hass)
     out: dict[str, set[str]] = {}
     for (_, name), schema in hass.services._schemas.items():
         while schema is not None and not hasattr(schema, "schema"):
@@ -6219,6 +6320,7 @@ def main() -> int:
     check_prose_tree_counts()
     check_census_self_test()
     check_quality_scale()
+    check_quality_rules()
     check_py_typed_claim()
     check_quick_setup_promises()
     check_card_version_tracks_stamp()

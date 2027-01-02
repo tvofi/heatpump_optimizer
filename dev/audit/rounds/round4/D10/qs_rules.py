@@ -150,8 +150,12 @@ def bronze() -> None:
     has_interval = "update_interval=timedelta(" in coord
     m = re.search(r"DEFAULT_OPTIMIZATION_INTERVAL[^=]*=\s*([0-9.]+)", src(PKG / "const.py"))
     default_min = m.group(1) if m else "?"
+    flow = src(PKG / "config_flow.py")
+    asks_interval = "_F(CONF_OPTIMIZATION_INTERVAL" in flow.replace("\n", "") or bool(
+        re.search(r"(Required|Optional)\(\s*CONF_OPTIMIZATION_INTERVAL\b|_F\([^()]*?,\s*CONF_OPTIMIZATION_INTERVAL\b", flow))
     rule(
-        "appropriate-polling", "bronze", "done" if has_interval else "todo",
+        "appropriate-polling", "bronze",
+        "todo" if not has_interval else "exempt" if asks_interval else "done",
         "grep -n 'update_interval=timedelta(' coordinator.py; "
         "grep DEFAULT_OPTIMIZATION_INTERVAL const.py",
         f"update_interval set from config; default={default_min} min "
@@ -194,7 +198,9 @@ def bronze() -> None:
             undescribed += sum(1 for k in data if k not in desc)
     rule(
         "config-flow", "bronze",
-        "done" if manifest.get("config_flow") and undescribed == 0 else "todo",
+        "todo" if not manifest.get("config_flow") or undescribed
+        else "exempt" if re.search(r"Required\(\s*CONF_NAME\b", src(PKG / "config_flow.py"))
+        else "done",
         "python: manifest.json config_flow; count strings.json config/options "
         "step fields with no matching data_description entry",
         f"config_flow={manifest.get('config_flow')}; steps={steps_n}; "
@@ -282,7 +288,12 @@ def bronze() -> None:
     uid_keyed = bool(uid_values) and all(
         v.startswith('f"{entry.entry_id}_') for v in uid_values
     )
-    rule("entity-unique-id", "bronze", "done" if uid_keyed else "todo",
+    redundant = [
+        n for n in ("climate", "switch")
+        if re.search(rf"_pin_identity\(\s*entry,\s*\"[a-z_]*{n}\"", src(PKG / f"{n}.py"))
+    ]
+    rule("entity-unique-id", "bronze",
+         "todo" if not uid_keyed else "exempt" if redundant else "done",
          "grep '_attr_unique_id = <value>' package; every value f'{entry.entry_id}_...'",
          f"_attr_unique_id assignment sites={len(uid_values)}; every one is "
          f"f'{{entry.entry_id}}_...'={uid_keyed}")

@@ -649,10 +649,9 @@ def _since(states: list[Any], start: datetime) -> list[Any]:
 
 
 def _record(state: Any) -> tuple[str, Any, dict[str, Any], str | None]:
-    # A recorder older than its ``last_reported_ts`` column (2024.3) has none.
-    reported = getattr(state, "last_reported", None)
+    reported = state.last_reported
     return (state.last_updated.isoformat(), state.state, dict(state.attributes),
-            reported.isoformat() if reported and reported > state.last_updated else None)
+            reported.isoformat() if reported > state.last_updated else None)
 
 
 def replay_document(
