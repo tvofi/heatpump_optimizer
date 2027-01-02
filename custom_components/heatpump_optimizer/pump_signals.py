@@ -80,6 +80,7 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from . import pump_mode
+from .heat_energy import observed_duty as observed_duty_of
 from .inputs import is_flag_domain, parse_bool
 from .const import (
     CONF_EXTERNAL_HEAT_ENTITY,
@@ -667,14 +668,18 @@ def _mode_of(state: Any) -> ModeCapability | None:
     return pump_mode.capability(raw, strict=valid is not pump_mode.is_known) if valid(raw) else None
 
 
-def _hear_duty(key: str, state: Any, at: datetime, duty: Any) -> None:
-    """Tell ``duty`` what ``state`` says the pump serves, since when: the duty role's word, or the mode's key."""
+def _duty_of(key: str, state: Any, at: datetime) -> tuple[str | None, datetime]:
+    """The duty ``state`` names, and since when: by the duty role's word, or the mode's key."""
     since = getattr(state, "last_changed", None) or at
     if key == CONF_HEAT_PUMP_DUTY_ENTITY:
-        duty(at, None, pump_mode.served_duty(getattr(state, "state", None)), since)
-    else:
-        mode = _mode_of(state)
-        duty(at, None if mode is None else mode.key, None, since)
+        return observed_duty_of(None, False, pump_mode.served_duty(getattr(state, "state", None))), since
+    return None if (mode := _mode_of(state)) is None else observed_duty_of(mode.key, True), since
+
+
+def _stood_by(key: str, entity: str, data: Any, detecting: Any) -> set[str]:
+    """The plant states a change's ``data`` shows, before it or after; a stove's only while ``detecting``."""
+    found = {standing(key, entity, data.get(state)) for state in ("old_state", "new_state")}
+    return {why for why in found if why is not None and (why != REASON_EXTERNAL_HEAT or detecting())}
 
 
 def standing(key: str, entity: str, state: Any) -> str | None:
@@ -696,7 +701,9 @@ _STANDING_FLAGS = {
     CONF_HEAT_PUMP_FAULT_ENTITY: FREEZE_FAULT,
     CONF_EXTERNAL_HEAT_ENTITY: REASON_EXTERNAL_HEAT,
 }
-_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
+#: Who names the pump's duty, the first that is configured.
+_DUTY_SLOTS = (CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY)
+_PLANT_SLOTS = (*_DUTY_SLOTS, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
 _PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 
@@ -712,26 +719,23 @@ def watch_plant(
     thirty above all. Each change marks what stood before it and what stands
     after (``learning_freeze.Stood``); a defrost's also feeds the duty window
     (``defrost``, ``DefrostWindow.observe``), and every word of the slot that
-    names the pump's duty goes to ``duty`` (``HeatEnergyMeter.hear_duty``):
+    names the pump's duty goes to ``duty`` (``ModeDwell.hear``):
     a rest, a defrost or a charge between two reads is then seen, and no gap.
     ``detecting``: whether the household lets the stove's flag count. Not
     freshness-guarded: a change that has just arrived is current.
     """
-    slots = [(key, config.get(key)) for key in _PLANT_SLOTS if config.get(key)]
-    names_duty = CONF_HEAT_PUMP_DUTY_ENTITY if config.get(CONF_HEAT_PUMP_DUTY_ENTITY) else CONF_HEAT_PUMP_MODE_ENTITY
+    slots = [(key, entity) for key in _PLANT_SLOTS if (entity := config.get(key))]
+    names_duty = next((key for key, _ in slots if key in _DUTY_SLOTS), None)
     if not slots or entry in _PLANT_UNSUBS:
         return
 
     def _on_event(event: Any) -> None:
         data, at = event.data, now()
         for key, entity in (slot for slot in slots if slot[1] == data.get("entity_id")):
-            if key == CONF_EXTERNAL_HEAT_ENTITY and not detecting():
-                continue  # the household turned the detection off
             if key == names_duty:
-                _hear_duty(key, data.get("new_state"), at, duty)
-            for state in (data.get("old_state"), data.get("new_state")):
-                if (why := standing(key, entity, state)) is not None:
-                    stood.saw(why, at)
+                duty(at, *_duty_of(key, data.get("new_state"), at))
+            for why in _stood_by(key, entity, data, detecting):
+                stood.saw(why, at)
             if key == CONF_HEAT_PUMP_DEFROST_ENTITY:
                 defrost(at, _flag_of(entity, data.get("new_state")))
 

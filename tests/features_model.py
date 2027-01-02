@@ -17892,10 +17892,10 @@ _LE_BAND = {"accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pendin
 _LE_ROWS = {
     _la_c.CONF_INDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "vent_cusum", "internal_gains_profile", "solar_aperture", "curve_learner", *_LE_EMITTER, *_LE_BAND},
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
-    _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
-    _la_c.CONF_POWER_ENTITY: {"accuracy/draw", *_LE_COP, *_LE_EMITTER},
+    _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", "curve_learner", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
+    _la_c.CONF_POWER_ENTITY: {"accuracy/draw", "defrost", "flow_bias/coupling", *_LE_COP, *_LE_EMITTER},
     **{k: _LE_COP for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY)}, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
-    **{k: _LE_COP | _LE_EMITTER for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
+    **{k: _LE_COP | _LE_EMITTER | {"flow_bias/coupling"} for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
     _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
     **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_HOUSE_RETURN_TEMP_ENTITY, _la_c.CONF_FLOOR_RETURN_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
@@ -17904,6 +17904,30 @@ _le_ids = _la_fab.learner_entities({})
 _le_swaps = {k: set(_la_fab.swapped_learners(_le_ids, {**_le_ids, k: "sensor.new"})) for k in _le_ids}
 R.check("D2-s4-74: every sensor a learner is fitted on voids it when it is replaced or added, and nothing else; null control, the same ids void nothing",
         _le_swaps == _LE_ROWS and _la_fab.swapped_learners(_le_ids, _le_ids) == (), f"{({k: v ^ _LE_ROWS.get(k, set()) for k, v in _le_swaps.items() if v != _LE_ROWS.get(k)})}")
+
+
+def _le_asks():
+    """Per learner, the sensors its folds ask the freeze about that its row does not name."""
+    import ast
+    import inspect
+    folds = {"house": ("_replay_gate", "_async_learn_house"), "solar": ("_fold_aperture",), "curve": ("track_comfort",), "cop": ("_fold_cop",), "buffer": ("async_learn_buffer",),
+             "emitter": ("_async_learn_emitters",), "flow": ("fold_flow_lift",), "defrost": ("_record_accuracy",)}
+    shared = {_la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"flow"}, _la_c.CONF_DHW_TEMP_ENTITY: {"flow"}, _la_c.CONF_POWER_ENTITY: {"flow"}, _la_c.CONF_INDOOR_TEMP_ENTITY: {"defrost"}, _la_c.CONF_THERMAL_POWER_ENTITY: {"house"}}
+    # the tank's leaves have rows of their own; the room is the accuracy record's; a first heat meter starts the house loss again by its basis
+    found, missing = 0, {}
+    defs = {n.name: n for mod in (_la_tl, _la_cm) for n in ast.walk(ast.parse(inspect.getsource(mod))) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    for row, names in folds.items():
+        for name in names:
+            for call in (c for c in ast.walk(defs[name]) if isinstance(c, ast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) in ("frozen", "_learning_frozen", "admitted", "_store_admitted")):
+                for arg in (n.id for a in call.args for n in ast.walk(a) if isinstance(n, ast.Name) and n.id.startswith("CONF_")):
+                    sensor, found = getattr(_la_c, arg), found + 1
+                    if sensor not in _la_fab.LEARNERS[row].fitted and row not in shared.get(sensor, ()):
+                        missing.setdefault(row, set()).add(arg)
+    return found, missing
+
+
+_le_asked = _le_asks()
+R.check("... and a learner's row names every sensor its own folds ask about", _le_asked[0] >= 15 and _le_asked[1] == {}, f"{_le_asked}")
 
 
 def _le_history(**new):
