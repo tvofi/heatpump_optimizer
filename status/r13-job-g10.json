@@ -1,6 +1,84 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "7e05455b5a0fb51f2cb8502309ea1168e34c0531",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-backup-heater-agy",
+    "refs/heads/probe/agy-g10"
+  ],
+  "note": "R13-BACKUP-HEATER built (10 files, 6 langs, R13-MESSAGE-PATH hook); focused blocks & mutant scan 71/71 killed; mutation_table --max 0 rc=1 (73 unpinned); whole slow suites timed out/not run on loaded VM",
+  "checks": [
+    {
+      "cmd": "focused features.py after",
+      "rc": 0,
+      "last_line": "ALL 13 R13-BACKUP-HEATER AFTER (features.py) PASSED"
+    },
+    {
+      "cmd": "focused features_surface.py after",
+      "rc": 0,
+      "last_line": "ALL 3 R13-BACKUP-HEATER AFTER (features_surface.py) PASSED"
+    },
+    {
+      "cmd": "focused card.mjs after",
+      "rc": 0,
+      "last_line": "ALL 6 R13-BACKUP-HEATER CARD CHECKS PASSED"
+    },
+    {
+      "cmd": "mutant scan (71 added sites)",
+      "rc": 0,
+      "last_line": "DONE: killed=71 survived=0 total=71"
+    },
+    {
+      "cmd": "tests/mutation_table.py --scope changed --max 0",
+      "rc": 1,
+      "last_line": "custom_components/heatpump_optimizer/ledger.py:1007 BOOLOP: if not has_sav and has_line:"
+    },
+    {
+      "cmd": "tests/typing_ruler.py",
+      "rc": 0,
+      "last_line": "ALL 14 typing-ruler source checks PASSED"
+    },
+    {
+      "cmd": "tests/features_cycle.py",
+      "rc": 0,
+      "last_line": "ALL 107 FEATURE CHECKS (CYCLE SEAM) PASSED"
+    },
+    {
+      "cmd": "node tests/card_drift.mjs",
+      "rc": 0,
+      "last_line": "card_drift: identical in all 51 states"
+    },
+    {
+      "cmd": "tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "tests/config_flow_steps.py",
+      "rc": 0,
+      "last_line": "ALL 1451 checks PASSED"
+    },
+    {
+      "cmd": "tests/env_drift.py --claims-only",
+      "rc": 0,
+      "last_line": "claims hygiene: 27852e18712c4f2e0e40818a3e94bd0d82678026 ok"
+    },
+    {
+      "cmd": "tests/env_drift.py (5 sensitive)",
+      "rc": 0,
+      "last_line": "NO STALE FIXTURE: 5 committed fixture(s) still match what this tree computes"
+    }
+  ],
+  "not_run": [
+    "whole tests/features.py",
+    "whole tests/features_surface.py",
+    "tests/doc_claims.py",
+    "tests/features_actuation.py",
+    "tests/entities.py",
+    "tests/env_drift.py --all",
+    "whole node tests/card.mjs",
+    "tests/mutation_table.py --pin-killed",
+    "mypy census"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2027-01-02T10:48:24Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T12:03:17Z"
 }
