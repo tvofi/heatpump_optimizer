@@ -1,9 +1,9 @@
 diff --git a/custom_components/heatpump_optimizer/ceilings.py b/custom_components/heatpump_optimizer/ceilings.py
 new file mode 100644
-index 0000000000..098b31357e
+index 00000000..b855720b
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/ceilings.py
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,70 @@
 +"""The ceilings on the pump: one fold of everything that sets one, and when a limit no level fits under gives way."""
 +from __future__ import annotations
 +
@@ -50,17 +50,22 @@ index 0000000000..098b31357e
 +def relieved(
 +    optimizer: Any, limits: SolveLimits, state: ThermalState, weather: WeatherSeries, step_hours: np.ndarray, floors: np.ndarray,
 +) -> SolveLimits:
-+    """``limits`` with its ceilings those of ``relief`` from two hours before the stopped house or its tank leaves the floor; itself without one."""
++    """``limits`` with its ceilings those of ``relief`` from two hours before the stopped house or its tank leaves the floor; itself without one.
++
++    A channel the pump's mode cannot serve is not asked: no ceiling warms what it does not heat.
++    """
 +    if limits.relief is None:
 +        return limits
 +    off, dt, params = np.zeros(len(step_hours)), optimizer.config.dt_hours, optimizer.model.params
 +    rows = optimizer.model.simulate_trajectory_batch(state, off[None], weather, dt_hours=dt, step_hours=step_hours)
-+    if params.nzone_active:
++    if limits.space_blocked:
++        short = np.zeros(len(step_hours), dtype=bool)
++    elif params.nzone_active:
 +        heated = np.array([group.emitter_share > 0.0 for group in params.zone_groups])
 +        short = (rows["zone_air"][0][heated, 1:] < floors[heated]).any(axis=0)
 +    else:
 +        short = (np.minimum(rows["upper"], rows["lower"]) if params.two_floors else rows["room"])[0][1:] < floors
-+    if params.dhw_enabled:
++    if params.dhw_enabled and not limits.dhw_blocked:
 +        tank = optimizer.model.simulate_trajectory_with_dhw(state, off, off, weather, step_hours=step_hours, dt_hours=dt).dhw
 +        short = short | (tank[1:] < [params.dhw_store.store_temp_for_tap(
 +            params.dhw_min_temp if hour_in_windows(float(h), params.dhw_windows) else params.dhw_idle_min_temp) for h in step_hours])
@@ -70,7 +75,7 @@ index 0000000000..098b31357e
 +        (limits.power_caps_extra, limits.power_caps_reasons), limits.relief))
 +    return replace(limits, power_caps_extra=caps, power_caps_reasons=why)
 diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
-index 62a28e8e04..7bb4c9cbe8 100644
+index 62a28e8e..7bb4c9cb 100644
 --- a/custom_components/heatpump_optimizer/const.py
 +++ b/custom_components/heatpump_optimizer/const.py
 @@ -1362,6 +1362,10 @@ CONFIDENCE_MARGIN_CAP_C: Final = 0.8
@@ -95,10 +100,10 @@ index 62a28e8e04..7bb4c9cbe8 100644
  # The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
  CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index feb225ed1d..48c94a9206 100644
+index feb225ed..612e120a 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -87,9 +87,11 @@ from .store_schema import admitted
+@@ -87,9 +87,10 @@ from .store_schema import admitted
  from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
  from homeassistant.util import dt as dt_util
  
@@ -107,19 +112,27 @@ index feb225ed1d..48c94a9206 100644
      DOMAIN,
 -    CONF_INDOOR_HUMIDITY_ENTITY,
 +    CONF_INDOOR_HUMIDITY_TEMP_ENTITY,
-+    CONF_POWER_LIMIT_ENTITY,
      CONF_PV_PRODUCTION_ENTITY,
      CONF_INDOOR_TEMP_ENTITY,
      CONF_OUTDOOR_TEMP_ENTITY,
-@@ -1800,6 +1802,7 @@ class CoordinatorContext:
+@@ -196,6 +197,7 @@ from .external_heat import (
+ from . import away as away_mode
+ from . import external_heat as extheat
+ from . import boost
++from . import power_limit
+ from . import published_plan, thermal_learning
+ from . import solve_record
+ from .fabric_learning import (
+@@ -1800,6 +1802,8 @@ class CoordinatorContext:
      _current_state: ThermalState
      _opt_config: OptimizationConfig
      tanks: tank_memory.TankMemory
 +    moisture: MoistureMean = field(default_factory=MoistureMean)
++    power_limit: power_limit.PowerLimit = field(default_factory=power_limit.PowerLimit)
  
      def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
          """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
-@@ -2632,6 +2635,7 @@ def _event_memory(coord: Any) -> dict[str, Any]:
+@@ -2632,6 +2636,7 @@ def _event_memory(coord: Any) -> dict[str, Any]:
      """What the learners' document also carries for the coordinator's detectors."""
      return {
          "immersion_events": list(coord._immersion_events),
@@ -127,7 +140,7 @@ index feb225ed1d..48c94a9206 100644
          # T4b #30: roof-snow memory, so a restart mid-snow does not
          # brighten the roof. Weather memory riding the nearest store.
          "snow_accum_cm": round(coord._snow_accum_cm, 3),
-@@ -2652,6 +2656,7 @@ def _event_memory(coord: Any) -> dict[str, Any]:
+@@ -2652,6 +2657,7 @@ def _event_memory(coord: Any) -> dict[str, Any]:
  
  def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
      """The detectors' part of the document, read at the store's load alone, never at a rollback."""
@@ -135,7 +148,24 @@ index feb225ed1d..48c94a9206 100644
      raw_events = stored.get("immersion_events")
      if isinstance(raw_events, list):
          coord._immersion_events = _aware_instant_iso(raw_events)
-@@ -4350,6 +4355,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -2792,6 +2798,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self, self._spawn, self._adopt_away_override, config, self._entity_state
+         )
+         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
++        self._ctx.power_limit.follow(hass, entry, config, lambda: power_limit.Facts(_live_reader(self), _ctx_of(self)._thermal_params, self._optimization_result, solve_gate.gate_for(self).solving or self._refresh_task is not None), self.async_request_refresh)
+         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
+         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
+             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
+@@ -3887,6 +3894,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         await self._apply_action()
+         async with held.tail_lock:
+             await held.run_tail(self._async_step_tail)
++        if _ctx_of(self).power_limit.landed():  # a limit written while this plan was solved
++            await self.async_request_refresh()
+         return extras
+ 
+     async def async_apply_held(self) -> None:
+@@ -4350,6 +4359,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
          record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
                           live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
@@ -145,7 +175,7 @@ index feb225ed1d..48c94a9206 100644
  
          # The defrost derate's humidity bucket is resolved from this, so it has
          # to be current before anything calls compute_cop.
-@@ -6418,45 +6426,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6418,45 +6430,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              dtype=float,
          )
          return margins if bool(np.any(margins > 1e-9)) else None
@@ -184,12 +214,12 @@ index feb225ed1d..48c94a9206 100644
 +        """#54: the per-step room floor keeping every surface under mold RH, held at the configured target; None without a live humidity."""
          ctx = getattr(self, "_ctx", self)
 -        if not ctx._config.mold_guard_enabled:
--            return None
++        if not ctx._config.mold_guard_enabled or live_humidity(_live_reader(self), ctx._config) is None:
+             return None
 -        floors = solve_record.mold_floors_for(
 -            outdoor, self._indoor_humidity_value(), ctx._current_state.room_temperature, ctx._config.thermal_bridge_frsi)
 -        if floors is None:
-+        if not ctx._config.mold_guard_enabled or live_humidity(_live_reader(self), ctx._config) is None:
-             return None
+-            return None
 -        cap = float(target_cap) if target_cap is not None else ctx._config.target_temperature
 -        return np.asarray(np.minimum(floors, cap))
 +        floors = solve_record.mold_floors_for(outdoor, ctx.moisture.e_hpa, ctx._config.thermal_bridge_frsi)
@@ -198,17 +228,16 @@ index feb225ed1d..48c94a9206 100644
      def _immersion_dhw_margin(self, now: datetime) -> float:
          """#11's gated feedback: extra readiness when rescues recur.
  
-@@ -8132,6 +8110,8 @@ def _solve_readings(
+@@ -8132,6 +8114,7 @@ def _solve_readings(
          mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
          space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
          away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state),
-+        outside_kw=None if not cfg.power_limit_entity else _live_reader(coord).read_state_power_kw(
-+            CONF_POWER_LIMIT_ENTITY, entity_id=cfg.power_limit_entity, sign="clamp"),
++        outside_kw=ctx.power_limit.held_kw(_live_reader(coord), cfg),
          configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),
      )
  
 diff --git a/custom_components/heatpump_optimizer/entry_config.py b/custom_components/heatpump_optimizer/entry_config.py
-index f880339239..d9b6c04e31 100644
+index f8803392..d9b6c04e 100644
 --- a/custom_components/heatpump_optimizer/entry_config.py
 +++ b/custom_components/heatpump_optimizer/entry_config.py
 @@ -224,6 +224,8 @@ class EntryConfig(Mapping[str, Any]):
@@ -222,7 +251,7 @@ index f880339239..d9b6c04e31 100644
      mixing_valve_write_entity: str | None = _entity_slot()
 diff --git a/custom_components/heatpump_optimizer/moisture.py b/custom_components/heatpump_optimizer/moisture.py
 new file mode 100644
-index 0000000000..75ebaeb2e8
+index 00000000..75ebaeb2
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/moisture.py
 @@ -0,0 +1,51 @@
@@ -278,7 +307,7 @@ index 0000000000..75ebaeb2e8
 +        if isinstance(raw, list) and len(raw) == 3 and None not in (values := [finite_float(v) for v in raw]):
 +            self.e_hpa, self.at, self.hours = values
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index 4b8f2bf5cb..03f6a4d617 100644
+index 4b8f2bf5..f6674377 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
 @@ -55,7 +55,7 @@ from typing import Any, Callable, Iterable, NamedTuple, NoReturn
@@ -290,25 +319,27 @@ index 4b8f2bf5cb..03f6a4d617 100644
  from .const import (
      DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
      DEFAULT_PRICE_RISK_LAMBDA,
-@@ -2598,6 +2598,8 @@ class OptimizationResult:
+@@ -2598,6 +2598,9 @@ class OptimizationResult:
      #: Absent (None) keeps ``step_duty``'s duty-cycle reading. Not a
      #: caller argument: the plan carries the floor it was solved under.
      duty_floor_kw: float | None = None
 +    #: The ceilings the plan was held to, kW per step; None without one.
 +    ceilings_kw: np.ndarray | None = None
++    outside_kw: float | None = None  #: The limit of another automation the plan was held to, kW.
      #: Per step, the most hot water may draw under the limits and orders this solve was given, kW
      #: (``dhw_charges.room_kw``); empty on a plan no solve bounded. ``duty_switch`` carries a charge by it.
      dhw_room_kw: list[float] = field(default_factory=list)
-@@ -3070,6 +3072,8 @@ class SolveLimits:
+@@ -3070,6 +3073,9 @@ class SolveLimits:
      dhw_pins: np.ndarray | None = None
      power_caps_extra: np.ndarray | None = None
      power_caps_reasons: np.ndarray | None = None
 +    #: The same two where a limit under the pump's lowest level gives way to that level (``_relieved``); None without such a limit.
 +    relief: tuple[np.ndarray, np.ndarray] | None = None
++    outside_kw: float | None = None  #: The limit of another automation these ceilings hold, kW.
      min_temp_margins: np.ndarray | None = None
      min_temp_floors: np.ndarray | None = None
      space_blocked: bool = False
-@@ -4401,9 +4405,7 @@ class HeatPumpOptimizer:
+@@ -4401,9 +4407,7 @@ class HeatPumpOptimizer:
          price_known, pv_surplus = series.price_known, series.pv_surplus
          price_sigma, external_heat_kw = series.price_sigma, series.external_heat_kw
          space_pins, dhw_pins = limits.space_pins, limits.dhw_pins
@@ -318,7 +349,7 @@ index 4b8f2bf5cb..03f6a4d617 100644
  
          n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
          dt = self.config.dt_hours
-@@ -4459,6 +4461,9 @@ class HeatPumpOptimizer:
+@@ -4459,6 +4463,9 @@ class HeatPumpOptimizer:
                  step_datetimes, limits.room_lifts, limits.zone_lifts,
              )
          )
@@ -328,16 +359,16 @@ index 4b8f2bf5cb..03f6a4d617 100644
          away_drops = slot_drivers.away_floor_drops(self.config, step_hours, step_datetimes, limits.away_floor_drop_c)
          if inputs.held_start:
              initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, dt)
-@@ -4655,6 +4660,7 @@ class HeatPumpOptimizer:
+@@ -4655,6 +4662,7 @@ class HeatPumpOptimizer:
                  prices, step_hours, valve_targets, _solve,
              )
  
-+        result.ceilings_kw = power_caps_extra
++        result.ceilings_kw, result.outside_kw = power_caps_extra, limits.outside_kw
          result.work_budget, result.work_spent, result.work_dropped = meter.budget, meter.spent, meter.dropped
          result.manual_pins_active = space_pins is not None or dhw_pins is not None
          result.manual_released_space = sorted(released_space)
 diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
-index 82efad3e7a..f3c465f8f1 100644
+index 82efad3e..f3c465f8 100644
 --- a/custom_components/heatpump_optimizer/payload.py
 +++ b/custom_components/heatpump_optimizer/payload.py
 @@ -85,6 +85,7 @@ REASON_IDLE_OTHER = "idle_other_channel"
@@ -357,8 +388,111 @@ index 82efad3e7a..f3c465f8f1 100644
      REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
  })
  
+diff --git a/custom_components/heatpump_optimizer/power_limit.py b/custom_components/heatpump_optimizer/power_limit.py
+new file mode 100644
+index 00000000..ce72f1c5
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/power_limit.py
+@@ -0,0 +1,97 @@
++"""Another automation's limit on the pump: what its source said lately, and when a change of it asks for a new plan."""
++from __future__ import annotations
++
++from collections.abc import Callable, Coroutine
++from datetime import datetime
++from typing import TYPE_CHECKING, Any, NamedTuple
++
++from homeassistant.core import callback
++from homeassistant.helpers.event import async_track_state_change_event
++from homeassistant.util import dt as dt_util
++
++from .const import CONF_POWER_LIMIT_ENTITY, DEFAULT_HEAT_PUMP_MIN_POWER
++from .entry_config import EntryConfig
++
++if TYPE_CHECKING:
++    from .optimizer import OptimizationResult
++    from .thermal_model import ThermalParameters
++
++#: A limit broken by less than this waits for the next plan, kW: a limit that falls slowly asks once per step of it.
++SLACK_KW = 0.1
++_NONE_KW = float("inf")
++
++
++class Facts(NamedTuple):
++    """What the limit is judged against, read when it is judged."""
++
++    reader: Any
++    params: ThermalParameters
++    plan: OptimizationResult | None
++    solving: bool
++
++
++def _drawn_until_next(plan: OptimizationResult, now: datetime, span_s: float) -> float:
++    """The most ``plan`` draws from now until the next one is due, kW: the step in force, and those that start before it."""
++    first = max((i for i, t in enumerate(plan.timestamps) if t <= now), default=0)
++    dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
++    return max((space + hot for t, space, hot in list(zip(plan.timestamps, plan.power_schedule, dhw))[first:]
++                if (t - now).total_seconds() < span_s), default=0.0)
++
++
++class PowerLimit:
++    """The limit's source over the last interval: plans hold the lowest it said, and only a limit broken or lifted asks for a new one."""
++
++    def __init__(self) -> None:
++        self._lows: list[tuple[float, float]] = []  # epoch seconds and kW, each lower than all after it
++        self._lifted_at = -_NONE_KW
++        self._judge: Callable[[], bool] = lambda: False  # armed by :meth:`follow`
++
++    @staticmethod
++    def _now_kw(reader: Any, config: EntryConfig) -> float | None:
++        entity_id = config.power_limit_entity
++        return reader.read_state_power_kw(CONF_POWER_LIMIT_ENTITY, entity_id=entity_id, sign="clamp") if entity_id else None
++
++    def held_kw(self, reader: Any, config: EntryConfig) -> float | None:
++        """The limit a plan asked now is held to, kW; None where the source says none."""
++        now_kw, at = self._now_kw(reader, config), dt_util.utcnow().timestamp()
++        return None if now_kw is None else min([now_kw, *(kw for t, kw in self._lows if at - t < 60.0 * config.optimization_interval)])
++
++    def asks(self, config: EntryConfig, facts: Facts) -> bool:
++        """Take in the limit as it stands; whether the plan in force cannot wait with it. While one is solved, its landing judges."""
++        reader, params, plan, solving = facts
++        now, span_s = dt_util.now(), 60.0 * config.optimization_interval
++        at, said = now.timestamp(), self._now_kw(reader, config)
++        kw = _NONE_KW if said is None else said
++        self._lows = [(t, low) for t, low in self._lows if at - t < span_s and low < kw] + [(at, kw)]
++        if plan is None or solving:
++            return False
++        lowest, top = params.min_electrical_power or DEFAULT_HEAT_PUMP_MIN_POWER, params.max_electrical_power
++
++        def level(limit: float) -> float:  # every limit under the lowest level stops the pump alike
++            return 0.0 if limit < lowest - 1e-9 else min(limit, top)
++
++        was, low = level(_NONE_KW if plan.outside_kw is None else plan.outside_kw), level(self._lows[0][1])
++        if low < was and _drawn_until_next(plan, now, span_s) > low + SLACK_KW:
++            return True
++        if was < top <= kw and at - self._lifted_at >= span_s:  # lifted: at once, and once an interval
++            self._lifted_at, self._lows = at, self._lows[-1:]
++            return True
++        return False
++
++    def landed(self) -> bool:
++        """Whether the plan that just landed is broken by what the source said while it was solved."""
++        return self._judge()
++
++    def follow(self, hass: Any, entry: Any, config: EntryConfig, facts: Callable[[], Facts],
++               refresh: Callable[[], Coroutine[Any, Any, None]]) -> None:
++        """Hear every write of the limit's source, and refresh where the plan in force cannot wait with it."""
++        if not config.power_limit_entity or getattr(entry, "async_on_unload", None) is None:
++            return
++
++        @callback
++        def _changed(_event: Any) -> None:
++            if self.asks(config, facts()):
++                entry.async_create_background_task(hass, refresh(), name="heatpump_optimizer_power_limit_refresh")
++
++        entry.async_on_unload(async_track_state_change_event(hass, [config.power_limit_entity], _changed))
++        self._judge = lambda: self.asks(config, facts()._replace(solving=False))
 diff --git a/custom_components/heatpump_optimizer/solve_lead.py b/custom_components/heatpump_optimizer/solve_lead.py
-index 044ecc91f6..bb32cf3aa3 100644
+index 044ecc91..bb32cf3a 100644
 --- a/custom_components/heatpump_optimizer/solve_lead.py
 +++ b/custom_components/heatpump_optimizer/solve_lead.py
 @@ -119,8 +119,8 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
@@ -373,7 +507,7 @@ index 044ecc91f6..bb32cf3aa3 100644
      for leg, series in legs.items():
          if series and planned_draw_runs(series[k]) and np.isfinite(held[leg, k]):
 diff --git a/custom_components/heatpump_optimizer/solve_record.py b/custom_components/heatpump_optimizer/solve_record.py
-index dd0722d9be..6ca201ff52 100644
+index dd0722d9..31c4d078 100644
 --- a/custom_components/heatpump_optimizer/solve_record.py
 +++ b/custom_components/heatpump_optimizer/solve_record.py
 @@ -12,11 +12,9 @@ from typing import TYPE_CHECKING, Any
@@ -436,12 +570,25 @@ index dd0722d9be..6ca201ff52 100644
      return dict(
          space_pins=r.space_pins, dhw_pins=r.dhw_pins,
          power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
-+        relief=None if relief is None else (relief.caps, relief.cap_reasons),
++        relief=None if relief is None else (relief.caps, relief.cap_reasons), outside_kw=r.outside_kw,
          # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
          **rooms.floor_limits(r.lift, r.margins, config, start, n_steps),
          min_temp_floors=capped_floors(r.mold_floors, r.mold_cap_c(overrides)),
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 0b99536d..1ec4ad8d 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -1091,7 +1091,7 @@
+               "indoor_humidity_entity": "A relative humidity sensor in the living space. Without one the mold guard stays off regardless of the switch.",
+               "mold_guard_enabled": "The coldest spot in the house — a window reveal, a corner behind a wardrobe — sits well below room temperature, and mold starts growing where its surface humidity stays above 80%. With this on, the optimizer will not coast the house below the temperature that keeps that spot safe, computed from the measured indoor humidity and the outdoor forecast. Needs the humidity sensor below; it never heats past your comfort target — persistent high humidity is a ventilation problem, not a heating one.",
+               "mold_floor_breach_margin": "How far below the mold-safe floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode (space heating off) cannot hold the floor, so the room can free-cool below it while the plan still promises the floor.",
+-              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard."
++              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard. It sets the floor the guard holds: with 50% humidity at 21 °C indoors and 0 °C outside, a factor of 0.75 keeps the rooms above 18.1 °C and 0.65 above 20.9 °C. Lower it only for a spot you have measured colder."
+             }
+           }
+         }
 diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
-index b8db11def5..39b66bafec 100644
+index b8db11de..39b66baf 100644
 --- a/custom_components/heatpump_optimizer/thermal_model.py
 +++ b/custom_components/heatpump_optimizer/thermal_model.py
 @@ -2550,17 +2550,21 @@ def dew_point_for_pressure(vapor_pressure_hpa: float) -> float:
@@ -479,8 +626,21 @@ index b8db11def5..39b66bafec 100644
      if e <= 1e-9:
          return -100.0  # bone-dry air: no floor at all
      t_surface_min = dew_point_for_pressure(e / max(surface_rh_limit, 0.05))
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 0b99536d..1ec4ad8d 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -1091,7 +1091,7 @@
+               "indoor_humidity_entity": "A relative humidity sensor in the living space. Without one the mold guard stays off regardless of the switch.",
+               "mold_guard_enabled": "The coldest spot in the house — a window reveal, a corner behind a wardrobe — sits well below room temperature, and mold starts growing where its surface humidity stays above 80%. With this on, the optimizer will not coast the house below the temperature that keeps that spot safe, computed from the measured indoor humidity and the outdoor forecast. Needs the humidity sensor below; it never heats past your comfort target — persistent high humidity is a ventilation problem, not a heating one.",
+               "mold_floor_breach_margin": "How far below the mold-safe floor the measured room may fall before the Mold Floor Breach binary sensor turns on. The warning exists because a hot-water-only mode (space heating off) cannot hold the floor, so the room can free-cool below it while the plan still promises the floor.",
+-              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard."
++              "thermal_bridge_frsi": "How cold your worst surface gets, as a fraction: surface = outdoor + fRsi × (room − outdoor). 0.75 is the Swedish building-code guidance; lower means a colder worst spot and a more cautious guard. It sets the floor the guard holds: with 50% humidity at 21 °C indoors and 0 °C outside, a factor of 0.75 keeps the rooms above 18.1 °C and 0.65 above 20.9 °C. Lower it only for a spot you have measured colder."
+             }
+           }
+         }
 diff --git a/tests/seam_map.json b/tests/seam_map.json
-index a439ef4230..e6b4176e45 100644
+index a439ef42..e6b4176e 100644
 --- a/tests/seam_map.json
 +++ b/tests/seam_map.json
 @@ -102,7 +102,6 @@

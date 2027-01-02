@@ -22,7 +22,7 @@ def mold_away(c):
 HOUSES["mold guard 70 %, away"] = ({**MOLD, "dhw_tank_volume": 200.0}, mold_away)
 '''
 src = head + "def differing(a, b" + tail
-src = src.replace('    return [f"{path}={o.tolist()', '    return [] if path.endswith(".limits.relief") and o is None else [f"{path}={o.tolist()')
+src = src.replace('    return [f"{path}={o.tolist()', '    return [] if path.endswith((".limits.relief", ".limits.outside_kw")) and o is None else [f"{path}={o.tolist()')
 if ARM == "null":
     sys.argv = ["x", "plan", "--repo", REPO]
     exec(compile(src, "harness", "exec"), {"__name__": "__main__", "__file__": f"{REPO}/dev/audit/harnesses/r13_solve_inputs.py"})
