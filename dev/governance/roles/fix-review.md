@@ -104,7 +104,8 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     hunt one it missed: one that truly improves the code is `metric-gamed` too.
 15. **Judge `fixer.md` step 17 on added lines**: a breach, or a departure
     from the architect or approved design note, is `blocked <sha> architecture-unsound: <how>`.
-    So is a new second copy (`CLAUDE.md`), code or policy text: `<how>` names both places.
+    So is a new second copy `CLAUDE.md` does not allow, code or policy text: `<how>` names both
+    places; an older one is a `Note:`.
 16. **A new refusal on an actuator write names its release.** Where the diff
     adds a path skipping a write the plan demands (a hold, a latch, a refusal
     returning before the service call), the body names what ends it on a valid

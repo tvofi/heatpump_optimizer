@@ -169,9 +169,10 @@ restoring it leaves a production file broken in its worktree. Check
 
 ## 9. The record, and the one living handover
 
-**State each fact once** (`CLAUDE.md`, one source of truth): a brief, a record
+**State each fact once** (`CLAUDE.md`, one source of truth): a brief
 or a status links the owner of a date, a count or a state, or a tool renders it
-from there; one you find typed a second time, you delete.
+from there; a second one you replace by the link, not in a dated
+record or a quoted ruling.
 
 `delivery-status-tracking.mdc`, at **each merge**: `postmerge.py`'s #3394 line and roster `resume`,
 no per-PR row; resolve verdict paperwork notes at merge. For any group

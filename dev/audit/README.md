@@ -205,7 +205,8 @@ merges its key file lists on `probe/pre-t-judge-r13-doc-map` (or its
 - `tests/harness.py:FakeHass.async_add_executor_job` runs the function inline
   on the calling thread. An event-loop or GIL measurement built on `FakeHass`
   measures nothing about the executor boundary; use a real loop and a
-  `ThreadPoolExecutor`.
+  `ThreadPoolExecutor`. Its `async_create_task` closes the coroutine; real
+  Home Assistant runs it.
 - `golden.py`, `env_drift.py`, `closure.py`, `frontend.py`, `manual_plan.py`,
   `stress.py` and `structure.py` have `__main__` guards.
   `entities.py`, `features.py`, `rolling.py`, `backtest.py` and

@@ -14,9 +14,9 @@ Found one: delete it and derive; where that cannot be done, generate it from the
 owner under a check that refuses drift. Comparing two hand-kept copies is the last
 resort.
 
-**Not a second copy:** a value a test states independently to catch a
-wrong one; a golden or a measured record of a past state; an output generated from
-the owner under such a check; a value a person chose, stored in a live installation.
+**Not a second copy:** two different facts equal today (would a change of one have to change the other?); a value a
+test states independently to catch a wrong one; a golden or a dated record of what was measured, said or decided; an output generated
+from the owner under such a check; a copy the platform requires, under a check that compares the two; a value a person chose, stored in a live installation.
 
 ## Four rules that will refuse your pull request
 

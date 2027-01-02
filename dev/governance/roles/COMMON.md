@@ -69,8 +69,8 @@ A falsifiable claim about the baseline (naming any failed `owner_criteria` line)
 8. **A stop-rule class**: `bug` (wrong behaviour) or `hygiene` (naming, wording,
    structure, dead code).
 
-A second copy (`CLAUDE.md`) is proven by its two places and an input where they differ,
-or an edit to one that no check refuses.
+A second copy (`CLAUDE.md`) is proven by the one fact both places state and an input where
+they differ, or an unrefused edit to one.
 
 Group by phenomenon, not symptom: one finding per mechanism, a property plus the command
 enumerating its seams (formed as `harness_path`). The shown seams are the evidence; the fixer is held to the property
