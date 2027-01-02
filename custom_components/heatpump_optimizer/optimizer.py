@@ -56,7 +56,7 @@ from scipy.optimize import minimize
 
 from . import heat_price, mixing_valve, pv, slot_drivers, solve_lead
 from .const import (
-    DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
+    DEFAULT_COMFORT_TEMP_DAY, DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_PRICE_RISK_LAMBDA,
     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
     PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
@@ -5114,9 +5114,11 @@ class HeatPumpOptimizer:
         # How far the user is willing to let the house drift below target. The
         # pull-to-target term is normalised by this, so widening the allowed
         # band actually buys cheaper operation instead of being overwhelmed by
-        # a fixed quadratic penalty.
+        # a fixed quadratic penalty. Counted from at most the shipped day
+        # temperature: a wish above it moves the target and not the band, which
+        # would weaken the very pull the wish asks for (#4451).
         comfort = (comfort_targets, temp_min_bounds, h.temp_max_bounds,
-                   np.maximum(comfort_targets - temp_min_bounds, 1.0))
+                   np.maximum(np.minimum(comfort_targets, DEFAULT_COMFORT_TEMP_DAY) - temp_min_bounds, 1.0))
         terminal_cost = self._terminal_cost(
             prices, outdoor_temps, h.solar_gains, h.humidity, end_price(h.second_source, h.source_cost), h.room_heat_kw)
         fuel_cost_of = None if h.source_cost is None else partial(fuel_cost, h.source_cost, dt=dt)

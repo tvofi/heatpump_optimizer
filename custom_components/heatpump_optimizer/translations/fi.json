@@ -83,7 +83,7 @@
           "min_temperature": "Alin lämpötila, johon suunnitelma päästää talon päivällä; yöllä raja on sallitun yöalituksen verran alempana (0,5 K, ellei muuteta). Säästö-optimointitila laskee sitä vielä 1,5 K, ja havaittu avoin ikkuna 1 K, kun Kevennä lämmitystä ikkunan ollessa auki on päällä, mutta ei koskaan alle 15 °C:n. Kyseessä on voimakkaasti hinnoiteltu raja eikä ehdoton rajoite — ehdoton raja jättäisi kylmän aamun, jota pumppu ei pysty lämmittämään, kokonaan ilman suunnitelmaa — mutta sen alittaminen maksaa paljon enemmän kuin säästetty sähkö, jopa pari kertaluokkaa todellisia hintoja korkeammilla hinnoilla, joten suunnitelma pysyy sen yläpuolella. Mitä suurempi ero mukavuuslämpötiloihin, sitä enemmän on säästövaraa.",
           "night_min_offset": "Kuinka paljon alinta hyväksyttävää lämpötilaa kylmemmäksi talo saa yöllä jäähtyä. Yön mukavuuslämpötila on suunnitelman tavoite; tämä on se, kuinka alas se saa laskea. 0 pitää vähimmäislämpötilan myös yöllä.",
           "max_temperature": "Korkein lämpötila, johon suunnitelma esilämmittää talon edullisina tunteina. Hinnoiteltu löysemmin kuin alaraja: suunnitelma voi ylittää sen hieman, kun kyseinen lämpö on myöhemmin arvokkaampaa. Raja, ei tavoite: suunnitelma tavoittelee päivän ja yön mukavuuslämpötiloja ja lähestyy tätä vain, kun edulliset tunnit tekevät lämmön varastoinnista kannattavaa. Se ei pysty pidättelemään lämpöä, jota talo saa ilmaiseksi, joten aurinkoinen kesähuone voi silti ylittää rajan.",
-          "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana.",
+          "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana. Yli 21 °C:n toive maksaa enemmän: simuloituina talvipäivinä 22 °C antoi 21 °C:seen verrattuna 0–0,7 °C lämpimämmät huoneet, ja kustannus oli 2 % pienemmästä 11 % suurempaan, ja 23 °C antoi 0–1,1 °C lämpimämmät huoneet, ja kustannus oli 2 % pienemmästä 23 % suurempaan. Jos pumppu käy jo täydellä teholla, mikään ei muutu, ja päivinä, joina laskutetaan tehohuipuista, huoneet voivat jäädä ennalleen.",
           "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin. Yölämpötilan saavuttamiseksi yön alkaessa suunnitelma voi antaa lämpötilan laskea viimeisinä iltatunteina, erityisesti hitaan lattialämmityksen kanssa.",
           "day_start_hour": "Aamun tunti, jolloin päivälämpötila tulee voimaan.",
           "day_end_hour": "Illan tunti, jolloin yölämpötila tulee voimaan."
@@ -1043,7 +1043,7 @@
               "day_start_hour": "Päivä alkaa"
             },
             "data_description": {
-              "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana.",
+              "comfort_temp_day": "Toivottu lämpötila valveillaoloaikana. Yli 21 °C:n toive maksaa enemmän: simuloituina talvipäivinä 22 °C antoi 21 °C:seen verrattuna 0–0,7 °C lämpimämmät huoneet, ja kustannus oli 2 % pienemmästä 11 % suurempaan, ja 23 °C antoi 0–1,1 °C lämpimämmät huoneet, ja kustannus oli 2 % pienemmästä 23 % suurempaan. Jos pumppu käy jo täydellä teholla, mikään ei muutu, ja päivinä, joina laskutetaan tehohuipuista, huoneet voivat jäädä ennalleen.",
               "comfort_temp_night": "Toivottu lämpötila yöllä. Asettamalla tämän asteen tai kaksi alemmaksi säästät rahaa ja yleensä nukut paremmin.",
               "day_end_hour": "Illan tunti, jolloin yölämpötila tulee voimaan.",
               "day_start_hour": "Aamun tunti, jolloin päivälämpötila tulee voimaan."
