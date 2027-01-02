@@ -225,6 +225,19 @@ def _ways_answer(
     return answers, dead
 
 
+def _cycle_facts(src: PageSource) -> dict[str, Any]:
+    """What the latest cycle did, which is newer than the payload while updates fail."""
+    read_at, shown = getattr(src.health, "read_at", None), src.data.get("input_ages_at")
+    return {
+        "update_failed": src.update_failed,
+        "read_at": shown,
+        # whether a cycle has read the sensors since the payload was built
+        "health_live": read_at is not None and (shown is None or read_at > shown),
+        "rooms_dead": {r.entity_id: str(r.problem) for r in src.readings if rooms.usable_c(r) is None},
+        "commanded": src.held.supply is not None,
+    }
+
+
 def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
@@ -236,7 +249,6 @@ def _facts(src: PageSource) -> dict[str, Any]:
     signals = src.data.get("heat_pump_signals") or {}
     answers, dead = _ways_answer(src.hass, cfg, targets)
     quiet = quiet_windows.quiet_reason(cfg, now)
-    read_at, shown = getattr(health, "read_at", None), src.data.get("input_ages_at")
     return {
         "plan_start": {"house": start.house, "lower_floor": start.lower_floor, "tank": start.tank} if start else None,
         "tank_read": reads.tank,
@@ -244,12 +256,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "paths": ways,
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
-        "update_failed": src.update_failed,
-        "read_at": shown,
-        # whether a cycle has read the sensors since the payload was built
-        "health_live": read_at is not None and (shown is None or read_at > shown),
-        "rooms_dead": {r.entity_id: str(r.problem) for r in src.readings if rooms.usable_c(r) is None},
-        "commanded": src.held.supply is not None,
+        **_cycle_facts(src),
         "fault_text": _fault_text(src.hass, stored.heat_pump_fault_text_entities),
         "power_sensor": bool(stored.heat_pump_power_entity),
         "room_order": [r.entity_id for r in src.readings],

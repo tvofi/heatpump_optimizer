@@ -233,7 +233,11 @@ def obeyed(ev: Evidence) -> list[Part]:
         return [_old(ev)]
     if duty["retrying"]:
         return one(LOOK, "ignored", slots=duty["retrying"])
-    steps = [step["verdict"] for step in duty["ledger"]["steps"]]
+    return _judged(ev, [step["verdict"] for step in duty["ledger"]["steps"]])
+
+
+def _judged(ev: Evidence, steps: list[str]) -> list[Part]:
+    """The ledger's closed steps, in the words for what the pump did over them."""
     missed = [v for v in steps if v in ("no-rise", "not-startable") or v.endswith("-instead")]
     start = ev("C.dhw_start")
     if missed:
