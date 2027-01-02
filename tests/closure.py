@@ -242,9 +242,11 @@ NOT_A_TEST = {
     # The shared throwaway-repository helper (R9-RCA-stamp-race): a library
     # the scripts that build a scratch git repository import. Its own
     # `--check` and `--self-test` run in governance's instrument-self-tests,
-    # which is never scoped. NOT inert: arch_score.py, case_select.py,
-    # closure.py, doc_claims.py, entities.py, layout.py, setup_outcomes.py and
-    # structure.py import it, so an edit selects them.
+    # which is never scoped. NOT inert: arch_score.py, class_ratchet.py,
+    # doc_claims.py, entities.py and layout.py carry it in `closures.json`,
+    # so an edit selects them. Several other scripts (case_select.py,
+    # closure.py, setup_outcomes.py, and structure.py's self-test) import it
+    # outside those recorded closures.
     "throwaway_git.py",
     # Deterministic all-pairs generality covering-array runner (R12-OWNER-GENERALITY-MATRIX,
     # decision 0018): run on demand with --emit-ledger / --all / --self-test, never wired as

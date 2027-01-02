@@ -34,8 +34,9 @@ entities.py drives the exact CLI a seat runs. Exit 0 below the threshold,
 cannot be read.
 
 Why a hand-run script and not a CI post: `ci-autofix.md` capped that family
-at two jobs, and write permissions widen the surface. An automated post also
-adds nothing: a seat must verify both captures' numbers first.
+at two jobs when this was written (now three), and write permissions widen
+the surface. An automated post also adds nothing: a seat must verify both
+captures' numbers first.
 """
 from __future__ import annotations
 

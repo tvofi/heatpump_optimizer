@@ -166,8 +166,9 @@ NEW_WINDOW = SCHEDULE_PERIOD + SCHEDULE_LATENCY
 ACTIVE_STATE = "active"
 
 # Conclusions that are not this repository saying no. `skipped` matters for
-# jobs skipped by design in `tests.yml` (such as `fast`, `browser`, `typing`
-# and `closure-scope`), so treating a skip as a failure would report red.
+# `nightly.yml` jobs skipped by condition (such as `nightly-gate` on `push`
+# or `inputs.lanes == 'beat'`), so treating a skip as a failure would report
+# red.
 OK_CONCLUSIONS = frozenset({"success", "skipped", "neutral"})
 
 # The lanes that exist only on the schedule, and so are the only ones a pull
