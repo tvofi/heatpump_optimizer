@@ -1,0 +1,29 @@
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -2544,7 +2544,7 @@
+     frequency and the valve are all cut from the plan, so all stop being
+     written on it, and ``off_restore.async_cycle`` hands them back.
+     """
+-    return coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale())
++    return boost.held_for(coord).void or (coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale()))
+ 
+ 
+ async def _async_hand_back(coord: Any) -> bool:
+@@ -4184,7 +4184,7 @@
+         was, mode = held.mode_told, self.plan_mode
+         if was == mode:
+             return
+-        held.mode_told = mode
++        held.mode_told, held.owes_plan = mode, held.owes_plan or was is not None
+         boost.note_mode_change(self, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
+         if was is not None:
+             await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
+@@ -5286,6 +5286,8 @@
+ 
+     async def _apply_action(self) -> None:
+         """Apply current action as (heat_pump_on, displace_value)."""
++        if _plan_let_go(self):  # a hold stands in for the plan's OFF: let go, there is none
++            pump_arbiter.state_for(self).frost_holding = False
+         # #1644 (D1-s2-51): best-effort like the steps beside it -- an
+         # arbiter raise used to fail the whole cycle and skip everything.
+         await _best_effort_cycle_step(

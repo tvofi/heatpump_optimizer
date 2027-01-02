@@ -1,0 +1,139 @@
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -3179,7 +3179,7 @@
+     @property
+     def plan_mode(self) -> str:
+         """The mode in force: a standing wish's (a pause's Off), else ``mode`` unless nobody is home (``away.mode_in_force``)."""
+-        return boost.wishes.book_of(self).mode() or away_mode.mode_in_force(self._mode, self._away_state)
++        return wishes.book_of(self).mode_asked() or away_mode.mode_in_force(self._mode, self._away_state)
+     # -- collaborator interfaces (#1739) --------------------------------------
+     #
+     # The collaborators used to reach these private members directly; each
+@@ -4179,20 +4179,8 @@
+             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
+ 
+     async def _mode_moved(self) -> None:
+-        """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
+-        held = boost.held_for(self)
+-        was, mode = held.mode_told, self.plan_mode
+-        if was == mode:
+-            return
+-        held.mode_told = mode
+-        boost.note_mode_change(self, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
+-        if was is not None:
+-            await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
+-        if mode not in SOLVING_MODES:
+-            # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
+-            # scored against a fixed rule's room or tank, they charge the model with errors it never made.
+-            self._accuracy.void_pending()
+-            self._dhw_accuracy.void_pending()
++        """Tell everybody who judges the mode in force that it changed, whoever changed it."""
++        await boost.mode_moved(self, self.plan_mode, _ctx_of(self)._config, self._accuracy, self._dhw_accuracy)
+ 
+     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
+         """Set the operation mode, once a startup load has landed (R6)."""
+@@ -5214,17 +5202,10 @@
+     def _cut_action(self, by: HeatPumpOptimizer | None = None) -> None:
+         self._pipeline.cut(by)
+ 
+-    def standing(self) -> dict[str, tuple[str, ...]]:
+-        """What holds wishes back in this house now, and which duties (``Wishes.waits_for``)."""
+-        w, signals = boost.wishes, self._pump_signals
+-        both = (w.SPACE, w.DHW)
+-        return {w.OFF: both if self._mode == MODE_OFF else (), w.PAUSE: both if self.plan_mode == MODE_OFF else (),
+-                w.AWAY: both if self._away_state.active else (),
+-                w.PUMP_MODE: tuple(d for d, blocked in zip(both, (signals.space_blocked, signals.dhw_blocked)) if blocked)}
+-
+     def _overlay_boost(self) -> None:
++        no_duty = (self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)
+         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
+-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=self.standing(), no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
++                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=wishes.standing(self._mode, self.plan_mode, self._away_state.active, no_duty), no_duty=no_duty))
+ 
+     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
+         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
+--- a/custom_components/heatpump_optimizer/boost.py
++++ b/custom_components/heatpump_optimizer/boost.py
+@@ -37,7 +37,7 @@
+ from homeassistant.util import dt as dt_util
+ 
+ from . import away as away_mode, solve_gate, work
+-from . import hybrid_source
++from . import hybrid_source, off_restore
+ from . import room_source, rooms
+ from . import wishes
+ from .drift import utc_elapsed_seconds, utc_shift
+@@ -50,6 +50,7 @@
+     ECONOMY_MIN_TEMP_WIDENING,
+     HOUSE_LOSS_MAX_SAMPLE_HOURS,
+     MODE_BOOST,
++    SOLVING_MODES,
+     SPACE_PUMP_FLOOR_MARGIN_C,
+ )
+ from .dhw_schedule import hour_in_windows, windows_in_force
+@@ -689,6 +690,22 @@
+     return over
+ 
+ 
++async def mode_moved(coord: Any, mode: str, config: Any, *ledgers: Any) -> None:
++    """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
++    held = held_for(coord)
++    was = held.mode_told
++    if was == mode:
++        return
++    held.mode_told = mode
++    note_mode_change(coord, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
++    if was is not None:
++        await off_restore.async_mode_change(coord.hass, coord.entry, config, was, mode)
++    if mode not in SOLVING_MODES:
++        # The plan stops being what runs, so its unmatured promises (T5 #16) are void.
++        for ledger in ledgers:
++            ledger.void_pending()
++
++
+ def no_plan_came(coord: Any) -> None:
+     """The cycle is past its solve: a plan still owed will not come from it, so the one in hand is let go."""
+     held = held_for(coord)
+--- a/custom_components/heatpump_optimizer/wishes.py
++++ b/custom_components/heatpump_optimizer/wishes.py
+@@ -10,6 +10,7 @@
+ from homeassistant.core import callback
+ from homeassistant.helpers.event import async_call_later
+ 
++from .const import MODE_OFF
+ from .drift import utc_elapsed_seconds, utc_shift
+ 
+ BOOST = "boost"
+@@ -120,7 +121,7 @@
+         wish = self.get(kind, target)
+         return wish is not None and not wish.ended(now)
+ 
+-    def mode(self) -> str | None:
++    def mode_asked(self) -> str | None:
+         """The mode a standing wish puts in force. It stands until a cycle takes it out: the action in hand was made under it."""
+         return next((mode for w in self.held.values() if (mode := w.row.mode) is not None), None)
+ 
+@@ -169,6 +170,13 @@
+         return min(due, key=lambda w: (w.at.timestamp(), not w.cycle), default=None)
+ 
+ 
++def standing(chosen: str, in_force: str, away: bool, no_duty: tuple[bool, bool]) -> dict[str, tuple[str, ...]]:
++    """What holds wishes back in a house now, and which duties (``Wishes.waits_for``)."""
++    both = (SPACE, DHW)
++    return {OFF: both if chosen == MODE_OFF else (), PAUSE: both if in_force == MODE_OFF else (), AWAY: both if away else (),
++            PUMP_MODE: tuple(d for d, blocked in zip(both, no_duty) if blocked)}
++
++
+ _BOOKS: WeakKeyDictionary[Any, Wishes] = WeakKeyDictionary()
+ 
+ 
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -74,7 +74,6 @@
+   "_effective_cycling_cost": "core",
+   "_entity_state": "core",
+   "_mode_moved": "core",
+-  "standing": "core",
+   "plan_mode": "core",
+   "_external_heat_config": "core",
+   "_external_heat_forecast": "core",
