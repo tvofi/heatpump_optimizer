@@ -11409,7 +11409,7 @@ R.check("a mode chosen while no plan can be made runs its own action, or lets th
 
 
 async def _tw_pressed_meanwhile(press):
-    """Away pressed while the cycle waits for the recovery estimate: whether the house is away once that cycle has written."""
+    """A return time set while the cycle waits for the recovery estimate: whether it is kept once that cycle has written."""
     r = await _TwRig().start()
     real, pressed = _tw_away.resolve, []
 
@@ -11417,19 +11417,19 @@ async def _tw_pressed_meanwhile(press):
         got = await real(*a, **k)
         if press and not pressed:
             pressed.append(True)
-            await r.c.async_set_away(True, refresh=False)
+            await r.c.async_set_away(return_time=(r.now + 9 * _TW_H).isoformat(), refresh=False)
         return got
     _tw_away.resolve = slow
     try:
         await r.c._resolve_away()
     finally:
         _tw_away.resolve = real
-    return r.c._away_state.active, _tw_away.wish_of(r.c) is not None
+    return r.c._away_state.next_return_iso == (r.now + 9 * _TW_H).isoformat(), _tw_away.wish_of(r.c) is not None
 
 
 _tw_race = {press: _tw_run(_tw_pressed_meanwhile, press) for press in (True, False)}
-R.check("Away pressed while a cycle works out whether the house is empty is not written over by that cycle; null: no press",
-        _tw_race == {True: (True, True), False: (False, False)}, f"{_tw_race}")
+R.check("a return time set while a cycle works out whether the house is empty is not written over by that cycle; null: none set",
+        _tw_race == {True: (True, False), False: (False, False)}, f"{_tw_race}")
 
 
 # -- a reload after a plan was let go ---------------------------------------------------------------
