@@ -1,0 +1,13 @@
+parameters {'dhw_combi_legionella_force': False, 'dhw_legionella_enabled': True, 'dhw_legionella_temp': 60.0, 'dhw_legionella_interval_days': 7.0, 'dhw_elastic_legionella_enabled': False, 'dhw_legionella_min_interval_days': 5.0, 'dhw_legionella_price_ceiling': None}
+windows=True hour 5 to 6 pinned on by hand held=False kWh= 4.80 steps=[13, 14, 27, 33, 34, 35, 45, 46, 55, 67, 72, 76]
+windows=True hour 5 to 6 pinned on by hand held=True  kWh= 0.36 steps=[20, 21, 22, 23]
+windows=True hours since a cycle=    24 held=False kWh= 4.91 steps=[13, 14, 23, 27, 33, 34, 35, 45, 46, 55, 67, 72] tank max= 55.0 end= 45.1 predicted=  4.67 comparison= 34.71 {}
+windows=True hours since a cycle=    24 held=True  kWh= 0.00 steps=[] tank max= 50.0 end= 50.0 predicted=  0.00 comparison= 26.51 {}
+windows=True hours since a cycle=  2000 held=False kWh= 5.08 steps=[0, 1, 27, 28, 31, 35, 45, 46, 55, 67, 75, 76] tank max= 60.0 end= 45.3 predicted=  5.23 comparison= 34.71 {}
+windows=True hours since a cycle=  2000 held=True  kWh= 1.14 steps=[0, 1] tank max= 60.0 end= 60.0 predicted=  0.96 comparison= 26.51 {}
+windows=False hour 5 to 6 pinned on by hand held=False kWh= 4.68 steps=[13, 14, 27, 33, 45, 46, 55, 67, 74, 75, 76, 79]
+windows=False hour 5 to 6 pinned on by hand held=True  kWh= 0.36 steps=[20, 21, 22, 23]
+windows=False hours since a cycle=    24 held=False kWh= 4.79 steps=[13, 14, 23, 27, 33, 45, 46, 55, 67, 74, 75, 76] tank max= 55.0 end= 44.5 predicted=  4.65 comparison= 34.71 {}
+windows=False hours since a cycle=    24 held=True  kWh= 0.00 steps=[] tank max= 50.0 end= 50.0 predicted=  0.00 comparison= 26.51 {}
+windows=False hours since a cycle=  2000 held=False kWh= 4.92 steps=[0, 1, 27, 28, 45, 46, 55, 67, 74, 75, 76, 79] tank max= 60.0 end= 44.6 predicted=  5.16 comparison= 34.71 {}
+windows=False hours since a cycle=  2000 held=True  kWh= 1.14 steps=[0, 1] tank max= 60.0 end= 60.0 predicted=  0.96 comparison= 26.51 {}

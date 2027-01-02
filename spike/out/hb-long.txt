@@ -1,0 +1,4 @@
+set  low   always  kwh=3.21 sek=2.83 starts=8.00 short=0.50 low=42.07 fuel=4.06 held=0.00 solves=192.00 cpu=15.64
+set  low   latch   kwh=3.12 sek=3.05 starts=6.75 short=0.72 low=42.07 fuel=4.06 held=0.25 solves=193.00 cpu=14.84
+set  back  always  kwh=1.78 sek=1.83 starts=5.00 short=0.21 low=43.28 fuel=8.02 held=0.00 solves=192.00 cpu=15.84
+set  back  latch   kwh=1.30 sek=1.15 starts=2.75 short=0.41 low=42.45 fuel=9.08 held=0.74 solves=192.00 cpu=13.00

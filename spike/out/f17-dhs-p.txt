@@ -1,0 +1,54 @@
+Pump duty: the pump does not hold a write, select.mode: Heating (set by the optimizer: DHW); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 25.0); retrying
+Pump duty: the pump does not hold a write, select.mode: Heating (set by the optimizer: DHW); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 25.0); retrying
+Pump duty: the pump does not hold a write, select.mode: Heating (set by the optimizer: DHW); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 25.0); retrying
+Pump duty: the pump does not hold a write, select.mode: Heating (set by the optimizer: DHW); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 25.0); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 25.0); retrying
+Pump duty: the pump does not hold a write, number.dsp: 50.0 (set by the optimizer: 55.0); retrying
+Pump duty: the pump does not hold a write, number.sp: 35.0 (set by the optimizer: 20.0); retrying
+off (5.58, 3.72, ['Hot water', 'Hot water'], 'active', True)
+RESULT pump_dhw_kwh_off=5.58 kWh
+RESULT hot_water_mode_writes_off=2 count
+RESULT pump_dhw_cost_off=3.72 SEK
+on (5.58, 3.72, ['Hot water', 'Hot water'], 'active', True)
+RESULT pump_dhw_kwh_on=5.58 kWh
+RESULT hot_water_mode_writes_on=2 count
+RESULT pump_dhw_cost_on=3.72 SEK
+on_flat_price (5.6, 4.48, [], 'active', True)
+RESULT pump_dhw_kwh_on_flat_price=5.6 kWh
+RESULT hot_water_mode_writes_on_flat_price=0 count
+RESULT pump_dhw_cost_on_flat_price=4.48 SEK
+on_source_unavailable (5.52, 3.69, [], 'off', False)
+RESULT pump_dhw_kwh_on_source_unavailable=5.52 kWh
+RESULT hot_water_mode_writes_on_source_unavailable=0 count
+RESULT pump_dhw_cost_on_source_unavailable=3.69 SEK
+on_perturbed (0.0, 0.0, ['Heating'], 'active', True)
+RESULT pump_dhw_kwh_on_perturbed=0.0 kWh
+RESULT hot_water_mode_writes_on_perturbed=0 count
+RESULT pump_dhw_cost_on_perturbed=0.0 SEK
+on_tank35 (6.16, 4.07, [], 'active', True)
+RESULT pump_dhw_kwh_on_tank35=6.16 kWh
+RESULT hot_water_mode_writes_on_tank35=0 count
+RESULT pump_dhw_cost_on_tank35=4.07 SEK
+on_tank45 (0.0, 0.0, [], 'active', True)
+RESULT pump_dhw_kwh_on_tank45=0.0 kWh
+RESULT hot_water_mode_writes_on_tank45=0 count
+RESULT pump_dhw_cost_on_tank45=0.0 SEK
+on_tank50 (0.0, 0.0, [], 'active', True)
+RESULT pump_dhw_kwh_on_tank50=0.0 kWh
+RESULT hot_water_mode_writes_on_tank50=0 count
+RESULT pump_dhw_cost_on_tank50=0.0 SEK
+on_tank54 (0.0, 0.0, [], 'active', True)
+RESULT pump_dhw_kwh_on_tank54=0.0 kWh
+RESULT hot_water_mode_writes_on_tank54=0 count
+RESULT pump_dhw_cost_on_tank54=0.0 SEK
+RESULT thread_factor=1.003
+RESULT load1=33.79736328125

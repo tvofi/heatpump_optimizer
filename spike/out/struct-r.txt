@@ -1,0 +1,47 @@
+########## ratchet vs structure_budgets.json (recorded_at 4989674191b5) ##########
+  gain class_excess_loc 13667 (budget 13699, -32; not yet recorded -- see below)
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 101 <= 101
+  ok   coordinator_module_reach 9 <= 9
+  ok   coordinator_multiassigned_attrs 70 <= 70
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 0 <= 0
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 5 <= 5
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 747 <= 747
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 5419 <= 5419
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 7 <= 7
+  ok   methods_over_200 4 <= 4
+  gain module_excess_loc 16325 (budget 16329, -4; not yet recorded -- see below)
+  ok   name_kept_members 33 <= 33
+  ok   seam_cut_total 303 <= 303
+  ok   unloaded_package_imports 0 <= 0
+
+########## 2 metric(s) IMPROVED and not yet recorded ##########
+  metric                                 budget     measured      delta
+  class_excess_loc                        13699        13667        -32  BETTER (lower is better)
+  module_excess_loc                       16329        16325         -4  BETTER (lower is better)
+
+  You made the tree better here, so write it down. The ratchet only
+  guards numbers that are recorded: for everything in the gap between
+  a budget and a better tree the gate is not loose, it is ABSENT, and
+  the improvement can be given back without anything failing (#350).
+  This belongs in the PR that earned it -- that is the only PR that can
+  say what moved and why.
+
+  Run this, and commit the result with this change:
+
+      python3 tests/structure.py --record
+
+  Then say in the COMMIT message which rows moved and why -- the
+  history of main keeps a commit message, never a PR body.
+
+2 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED

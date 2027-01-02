@@ -1,0 +1,18 @@
+owns=True available=on switch=True mode='Hot water'            offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=on switch=True mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=on switch=True mode='Heating + hot water'  offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=on switch=False mode='Hot water'            offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=True available=on switch=False mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=True available=on switch=False mode='Heating + hot water'  offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=True available=off switch=True mode='Hot water'            offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=off switch=True mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=off switch=True mode='Heating + hot water'  offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=True available=off switch=False mode='Hot water'            offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=True available=off switch=False mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=True available=off switch=False mode='Heating + hot water'  offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=False available=on switch=True mode='Hot water'            offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=False available=on switch=True mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=False available=on switch=True mode='Heating + hot water'  offered=True idle: mode=None tank=30.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.35
+owns=False available=on switch=False mode='Hot water'            offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=False available=on switch=False mode='Heating'              offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59
+owns=False available=on switch=False mode='Heating + hot water'  offered=True idle: mode=None tank=55.0  space: mode=heat tank=55.0  dhw: mode=DHW tank=55.0  answer=-  plan_kwh=4.59

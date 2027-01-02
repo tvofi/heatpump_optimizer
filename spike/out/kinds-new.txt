@@ -1,0 +1,24 @@
+{"kind": "option off", "dhw": 4.534, "cost": 33.942, "ref": 29.538, "why": "not_asked", "digest": "a1769ed382425aa9", "size": 47097}
+{"kind": "no second source", "dhw": 4.49, "cost": 18.857, "ref": 29.057, "why": "not_asked", "digest": "695085c7684ebf79", "size": 40033}
+{"kind": "one zone", "dhw": 0.0, "cost": 29.992, "ref": 24.927, "why": "None", "digest": "e1c4f3843378866d", "size": 44011}
+{"kind": "two zones", "dhw": 0.0, "cost": 24.879, "ref": 24.823, "why": "None", "digest": "dae3e93dc6bed641", "size": 47008}
+{"kind": "season switch not mapped", "dhw": 0.0, "cost": 29.992, "ref": 24.927, "why": "None", "digest": "761ed51bb8b0c0c6", "size": 43969}
+{"kind": "no cost given", "dhw": 0.0, "cost": 15.065, "ref": 24.927, "why": "None", "digest": "5302d90a0c75fe30", "size": 37480}
+{"kind": "season switch off", "dhw": 4.49, "cost": 18.857, "ref": 29.057, "why": "off", "digest": "c7e4fff6584625ed", "size": 42616}
+{"kind": "season switch unavailable", "dhw": 4.507, "cost": 19.31, "ref": 29.538, "why": "unknown", "digest": "6ed008238d4670e2", "size": 42483}
+{"kind": "no tank sensor", "dhw": 4.043, "cost": 33.563, "ref": 29.538, "why": "tank_unread", "digest": "b872a317804086a6", "size": 47650}
+{"kind": "tank sensor unavailable", "dhw": 4.043, "cost": 33.563, "ref": 29.538, "why": "tank_unread", "digest": "b090216bab748ed7", "size": 47712}
+{"kind": "tank 44 (minimum 45)", "dhw": 4.914, "cost": 34.153, "ref": 29.538, "why": "tank_short", "digest": "c273332b2ef7f1fb", "size": 49410}
+{"kind": "tank 45.5", "dhw": 0.0, "cost": 29.992, "ref": 24.927, "why": "None", "digest": "ec2e2d676dc3e4f4", "size": 44027}
+{"kind": "combi, layered", "dhw": 5.555, "cost": 34.801, "ref": 29.623, "why": "shared_tank", "digest": "f4029d2d1ae560f6", "size": 49077}
+{"kind": "combi, mixed", "dhw": 5.555, "cost": 31.852, "ref": 29.141, "why": "shared_tank", "digest": "495a0ccf3ca1f1f4", "size": 47857}
+{"kind": "combi, tank in tank", "dhw": 5.555, "cost": 31.852, "ref": 29.141, "why": "shared_tank", "digest": "495a0ccf3ca1f1f4", "size": 47857}
+{"kind": "no valve (refused)", "dhw": 4.469, "cost": 21.401, "ref": 29.84, "why": "not_asked", "digest": "b3ce89097e3b2cb1", "size": 38922}
+{"kind": "two tanks, wood (refused)", "dhw": 4.507, "cost": 12.636, "ref": 29.434, "why": "not_asked", "digest": "729fae660949f6f5", "size": 43234}
+{"kind": "no hot water", "dhw": 0.0, "cost": 30.005, "ref": 24.927, "why": "no_hot_water", "digest": "b04a19b66038a9e6", "size": 40993}
+{"kind": "no room sensor", "dhw": 0.0, "cost": 29.475, "ref": 24.927, "why": "None", "digest": "ed2f43b77326044a", "size": 44187}
+{"kind": "pump mode select", "dhw": 0.0, "cost": 29.992, "ref": 24.927, "why": "None", "digest": "4b1ee077369042a2", "size": 43422}
+{"kind": "Off", "dhw": 0.0, "cost": 31.585, "ref": 24.015, "why": "None", "digest": "318899266f71ed82", "size": 42281}
+{"kind": "Comfort", "dhw": 0.0, "cost": 31.585, "ref": 24.015, "why": "None", "digest": "4e1d2aef609a025d", "size": 42291}
+{"kind": "Economy", "dhw": 0.0, "cost": 29.976, "ref": 24.927, "why": "None", "digest": "db5e52854fb48702", "size": 44397}
+{"kind": "Off, option off", "dhw": 4.33, "cost": 34.696, "ref": 28.625, "why": "not_asked", "digest": "92b8ec54907def8b", "size": 45797}

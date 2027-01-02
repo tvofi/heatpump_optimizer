@@ -21,7 +21,7 @@ index 06a95de742..f8f65922cd 100644
          config["zones"] = zones  # their bands at home, which the set-back figures no longer give (``zone_away_drops``)
      return config, dhw
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 12cc9493fa..3283b1b407 100644
+index 12cc9493fa..a0bf8ce0e8 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -3249,7 +3249,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
@@ -42,34 +42,32 @@ index 12cc9493fa..3283b1b407 100644
          )
          state = replace(
              copy.deepcopy(ctx._current_state),
-@@ -4063,6 +4063,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4063,6 +4063,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          ctx = getattr(self, "_ctx", self)
          n = len(horizon.prices)
          band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
-+        hybrid_source.observe(self, **hybrid_source.cycle_fields(
-+            hybrid_source.observed(self), ctx._config, hybrid_source.flags_of(self), ctx._thermal_params, _live_reader(self),
-+            cooling=bool(self._pump_signals.mode.cooling), pump_heats=duty_switch.record_for(self).charging))
++        hybrid_source.observe(self, **hybrid_source.cycle_fields(hybrid_source.observed(self), ctx._config, hybrid_source.flags_of(self), ctx._thermal_params,
++                              _live_reader(self), cooling=bool(self._pump_signals.mode.cooling), pump_heats=duty_switch.record_for(self).charging))
          config, params, state = self._solve_hubs(n, banded=True, band=band)
          space_pins, dhw_pins = self._manual_pins(solve_now, n)
          # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
-@@ -4076,9 +4079,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4076,9 +4078,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              REASON_IDLE_CAPACITY,
          )
          reader = _live_reader(self)
 -        source, reading = hybrid_source.forecast(
 -            ctx._config, hybrid_source.flags_of(self), reader, n, cooling=bool(self._pump_signals.mode.cooling))
 -        hybrid_source.observe(self, reading=reading)
-+        source = hybrid_source.forecast(
-+            ctx._config, hybrid_source.flags_of(self), hybrid_source.observed(self).reading, reader, n, cooling=bool(self._pump_signals.mode.cooling))
++        source = hybrid_source.forecast(ctx._config, hybrid_source.observed(self), n)
          quiet = quiet_windows.compose_with_silent(
              caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
              params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
-@@ -8139,7 +8141,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
+@@ -8139,7 +8139,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
      rec = duty_switch.record_for(coord)
      return replace(whatif.build_snapshot(
          ctx._config, ctx._opt_config, horizon.outdoor_temps, ctx.hass.states.get,
 -        hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
-+        hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), hybrid_source.observed(coord).reading, _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling)) if hybrid_source.configured(ctx._config) else None,
++        hybrid_source.forecast(ctx._config, hybrid_source.observed(coord), len(horizon.prices)) if hybrid_source.configured(ctx._config) else None,
          coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
          (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
          (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
@@ -90,7 +88,7 @@ index 3b1ec5f313..eb77290896 100644
          """Drop the open switch and approach episodes uncounted."""
          self.learner.episode = self.approach_ep = None
 diff --git a/custom_components/heatpump_optimizer/hybrid_source.py b/custom_components/heatpump_optimizer/hybrid_source.py
-index aac1acb17c..e2d1af26ae 100644
+index aac1acb17c..0d66bf44b8 100644
 --- a/custom_components/heatpump_optimizer/hybrid_source.py
 +++ b/custom_components/heatpump_optimizer/hybrid_source.py
 @@ -27,6 +27,7 @@ import numpy as np
@@ -110,10 +108,13 @@ index aac1acb17c..e2d1af26ae 100644
  from .valve_store import SecondSource, SourceStep
  from .wood_fuel import cheaper_steps, wood_furnace_on
  
-@@ -124,6 +125,20 @@ class Observed:
+@@ -124,6 +125,23 @@ class Observed:
      reading: Any = None
      interval: tuple[float, float] | None = None
      settled: tuple[float, float] | None = None
++    #: why the source is not there (:func:`availability_reason`), and its price, both read with :attr:`reading`
++    why_not: str | None = REASON_UNKNOWN
++    cost: float | None = None
 +    #: why the pump makes the hot water now; ``None``: the source does
 +    hot_water: str | None = "not_asked"
 +    #: a tank the source let fall: (the tank at the pump's last charge since, the coldest after it); ``None``: trusted
@@ -131,7 +132,7 @@ index aac1acb17c..e2d1af26ae 100644
  
  
  _DEFAULT_OBSERVED = Observed()
-@@ -177,6 +192,45 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
+@@ -177,6 +195,47 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
      return settled
  
  
@@ -162,22 +163,24 @@ index aac1acb17c..e2d1af26ae 100644
 +    the source makes the hot water now. ``pump_heats``: the pump made hot water since the reading before."""
 +    if not configured(config):
 +        return {"reading": None}
-+    reading, _ = _read_inputs(config, reader)
++    reading, cost = _read_inputs(config, reader)
++    why = _reason(config, flags, cooling, reading)
++    source = {"reading": reading, "why_not": why, "cost": cost}
 +    if not (offered(config) and config.get(CONF_HYBRID_SOURCE_OWNS_DHW)):
-+        return {"reading": reading}
-+    why, tank = _reason(config, flags, cooling, reading), reader.read(CONF_DHW_TEMP_ENTITY).ok_value
++        return source
++    tank = reader.read(CONF_DHW_TEMP_ENTITY).ok_value
 +    short = tank is not None and store_short_of_tap(params, tank)
 +    fall = None if why is not None else fall_after(seen.fall, tank, short, pump_heats)
 +    if why is None:
 +        why = ("no_hot_water" if not params.dhw_enabled else "shared_tank" if params.one_store else "tank_unread" if tank is None
 +               else "tank_short" if short else "handed_back" if fall is not None else None)
-+    return {"reading": reading, "hot_water": why, "fall": fall}
++    return {**source, "hot_water": why, "fall": fall}
 +
 +
  def refusal(config: Mapping[str, Any] | None) -> str | None:
      """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
  
-@@ -253,28 +307,19 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
+@@ -253,28 +312,15 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
      return reading, cost
  
  
@@ -190,30 +193,30 @@ index aac1acb17c..e2d1af26ae 100644
 -
 -def forecast(config: Mapping[str, Any], flags: HybridFlags, reader: Any, n_steps: int, *,
 -             cooling: bool) -> tuple[dict[str, Any], Any]:
-+def forecast(config: Mapping[str, Any], flags: HybridFlags, reading: Any, reader: Any, n_steps: int, *,
-+             cooling: bool) -> dict[str, Any]:
-     """``ForecastSeries``' source fields for a solve, the source held across the horizon at its
+-    """``ForecastSeries``' source fields for a solve, the source held across the horizon at its
 -    cost (D6) or none, and the availability reading they rest on. ``reader`` is an
 -    ``InputReader``: the availability entity is a season switch that rarely changes state, so
 -    its age is no staleness, as the fault flag's is not."""
-+    cost (D6) or none. ``reading`` is the cycle's of the season switch (:attr:`Observed.reading`)."""
-     if not configured(config):
+-    if not configured(config):
 -        return {}, None
 -    reading, cost = _read_inputs(config, reader)
-+        return {}
-+    cost = cost_per_kwh(config, _cost_reading(config, reader))
-     step = source_step(config, flags, reading, cooling=cooling)
-     if step is None or cost is None:
+-    step = source_step(config, flags, reading, cooling=cooling)
+-    if step is None or cost is None:
 -        return {}, reading
++def forecast(config: Mapping[str, Any], seen: Observed, n_steps: int) -> dict[str, Any]:
++    """``ForecastSeries``' source fields for a solve: the source held across the horizon at the price the
++    cycle read (D6), or none where it was not there or has no price."""
++    if not offered(config) or seen.why_not is not None or seen.cost is None:
 +        return {}
++    step = _available_step(config)
      return {"second_source": SecondSource(capacity_kw=np.full(n_steps, step.capacity_kw),
                                            hold_temp_c=step.hold_temp_c, design_spread_k=step.design_spread_k),
 -            "source_cost": np.full(n_steps, cost)}, reading
-+            "source_cost": np.full(n_steps, cost)}
++            "source_cost": np.full(n_steps, seen.cost)}
  
  
  def pending_settlement(
-@@ -286,7 +331,7 @@ def pending_settlement(
+@@ -286,7 +332,7 @@ def pending_settlement(
      reading, cost = _read_inputs(config, reader)
      return {
          "hybrid_basis": True,
@@ -222,7 +225,7 @@ index aac1acb17c..e2d1af26ae 100644
          "hybrid_cost": cost,
      }
  
-@@ -503,6 +548,9 @@ def view_from_parts(
+@@ -503,6 +549,9 @@ def view_from_parts(
          "cost_per_kwh": cost,
      }
      out.update(metrics)

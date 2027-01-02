@@ -1,0 +1,5 @@
+set  ok    latch   kwh=0.00 sek=0.00 starts=0.00 short=0.00 low=50.01 fuel=12.51 held=1.00 solves=96.00 cpu=6.02
+set  weak  latch   kwh=0.00 sek=0.00 starts=0.00 short=0.13 low=43.94 fuel=12.89 held=1.00 solves=96.00 cpu=5.92
+set  out   latch   kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.68
+set  back  latch   kwh=2.75 sek=2.62 starts=6.50 short=0.82 low=42.45 fuel=5.20 held=0.21 solves=96.00 cpu=7.50
+set  low   latch   kwh=3.00 sek=2.85 starts=7.50 short=1.18 low=42.07 fuel=4.02 held=0.21 solves=96.00 cpu=7.44

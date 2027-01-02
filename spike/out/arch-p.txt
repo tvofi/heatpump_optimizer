@@ -1,0 +1,2 @@
+Architecture score: dS -0.0159 WORSENS (inadmissible: coord_footprint 2076->2099)
+  coord_footprint 2076 -> 2099  -0.0159

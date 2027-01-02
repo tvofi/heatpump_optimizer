@@ -1,0 +1,10 @@
+set  ok    above@1.5 kwh=0.00 sek=0.00 starts=0.00 short=0.00 low=50.01 fuel=12.51 held=1.00 solves=96.00 cpu=5.92
+set  ok    above@3 kwh=0.00 sek=0.00 starts=0.00 short=0.00 low=50.01 fuel=12.51 held=1.00 solves=96.00 cpu=5.98
+set  weak  above@1.5 kwh=0.54 sek=0.44 starts=0.50 short=0.00 low=45.69 fuel=11.56 held=0.94 solves=96.00 cpu=6.08
+set  weak  above@3 kwh=0.54 sek=0.44 starts=0.50 short=0.00 low=45.69 fuel=11.56 held=0.94 solves=96.00 cpu=6.11
+set  out   above@1.5 kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.87
+set  out   above@3 kwh=4.39 sek=4.32 starts=9.00 short=4.27 low=35.28 fuel=0.00 held=0.14 solves=96.00 cpu=7.75
+set  back  above@1.5 kwh=2.60 sek=2.31 starts=5.50 short=0.82 low=42.45 fuel=5.57 held=0.48 solves=96.00 cpu=7.18
+set  back  above@3 kwh=2.60 sek=2.31 starts=5.50 short=0.82 low=42.45 fuel=5.57 held=0.48 solves=96.00 cpu=7.23
+set  low   above@1.5 kwh=3.04 sek=2.93 starts=8.00 short=1.18 low=42.07 fuel=4.02 held=0.15 solves=97.00 cpu=7.95
+set  low   above@3 kwh=3.04 sek=2.93 starts=8.00 short=1.18 low=42.07 fuel=4.02 held=0.15 solves=97.00 cpu=7.75
