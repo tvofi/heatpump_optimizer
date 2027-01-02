@@ -11349,12 +11349,13 @@ R.check("it is a valve without a thermostat where a person chose it, for one roo
 _bv_co, _bv_sent = importlib.import_module("heatpump_optimizer.coordinator"), []
 _bv_coord = _bv_co.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data=dict(_LC_DATA), entry_id="bv"))
 _bv_coord._weather_forecast = _bv_rows([7.0] * 200)
-with _bv_mock.patch.object(_bv_co.room_alloc, "review", _bv_mock.AsyncMock(side_effect=lambda *a: _bv_sent.append(a[-1]()))), _bv_mock.patch.object(_bv_co.dt_util, "now", lambda: _BV_NOW):
+with _bv_mock.patch.object(_bv_co.room_alloc, "review", _bv_mock.AsyncMock(side_effect=lambda *a: _bv_sent.append((a[6](), [f.func for f in a[7:9]], a[9]())))), _bv_mock.patch.object(_bv_co.dt_util, "now", lambda: _BV_NOW):
     for _bv_since in (None, _BV_NOW):
         _bv_coord._weather_stale_since = _bv_since
         _asyncio.run(_bv_co._plan_rooms(_bv_coord, SimpleNamespace(params=_bv_opt.model.params)))
-R.check("the coordinator hands over its outdoor reading, its forecast and whether that is stale",
-        [(o.reading_c, o.rows is _bv_coord._weather_forecast, o.stale) for o in _bv_sent] == [(7.0, True, False), (7.0, True, True)] and [_bv_cold(o) for o in _bv_sent] == [7.0, None], str([(o.reading_c, o.stale) for o in _bv_sent]))
+R.check("the coordinator hands over the readers of its thermostats, the way to its worker, its outdoor reading, its forecast and whether that is stale",
+        [(len(said), ways) for said, ways, _ in _bv_sent] == [(3, [_bv_co._publish_uncycled, _bv_co._await_process])] * 2 and
+        [(o.reading_c, o.rows is _bv_coord._weather_forecast, o.stale) for *_, o in _bv_sent] == [(7.0, True, False), (7.0, True, True)] and [_bv_cold(o) for *_, o in _bv_sent] == [7.0, None], str(_bv_sent)[:400])
 
 
 R.section("R13-HOTFIX-LIVE-1: the power-feedback law does not follow the water up on a coarse step (#5064)")

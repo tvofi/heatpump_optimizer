@@ -108,8 +108,9 @@ _STAYS = {
     "position": ("{valve} stays where it is when nobody steers it.", "is turned down", "gets only part of its heat"),
     "switch": ("{valve} stays shut if it is shut when nobody steers it. It has not been shown to open by itself.", "is shut", "gets no heat"),
 }
-#: The simulated house by kind of valve, its door shut: degC after a day, three days and two weeks at ``LOWER_FROM_C``; then, for a stop between October
-#: and April from which the weather went on, one in so many under 5 degC within two weeks, and the coldest, degC. Only true of the limits named first.
+#: The simulated house by kind of valve, its door shut, and the limits these figures belong to. First degC after a day, three days and two weeks at
+#: ``LOWER_FROM_C``. Then for a stop between October and April from which the weather went on: one in so many under 5 degC within two weeks, and the
+#: coldest, degC. Half of the rooms shut, or all at 25 % through an equal percentage valve.
 FIGURES = {"position": ((2.0, 168), (10, 6, 5), (6, 0)), "switch": ((5.0, 168), (11, 7, 6), (3, 3))}
 _LOWERS = {
     "position": "When it is {from_c:.0f} °C or warmer, now and in the forecast for the next {days:.0f} days, this integration turns the valve down to {mild:.0f} % open at the lowest. "

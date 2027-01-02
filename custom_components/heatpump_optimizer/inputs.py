@@ -90,6 +90,7 @@ from .log_latch import log_held
 from .payload import InputProblem
 from .room_law import BareReading, Thermostat, ValveReading
 from .rooms import RoomReading, usable_c
+from .runs import switch_age
 from .zone_groups import ZoneGroupSpec, bare_valved
 
 _LOGGER = logging.getLogger(__name__)
@@ -1595,7 +1596,7 @@ def _read_valve(reader: InputReader, entity_id: str) -> ValveReading:
 def _read_bare(reader: InputReader, group: ZoneGroupSpec) -> Thermostat:
     """A room's valves, its own sensor, and how long that sensor's value has stood: ``last_changed``, for a frozen one still reports."""
     slot, [room] = group.actuation_slot, group.rooms
-    age = age_of(SimpleNamespace(last_updated=getattr(reader.hass.states.get(room), "last_changed", None)), reader._utcnow())
+    age = switch_age(reader.hass.states.get(room), reader._utcnow())
     valves = tuple(_read_valve(reader, entity) for entity in (() if slot is None else slot.valve_entities))
     bare = BareReading(valves, usable_c(read_room(reader, room)), None if age is None else age.total_seconds() / 3600.0)
     return Thermostat(None, all(v.kind is not None and v.opening_pct is not None for v in valves), bare=bare)
