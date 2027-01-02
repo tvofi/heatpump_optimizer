@@ -1,3 +1,2 @@
-INCOMPLETE
-
-R13-SEAM-STEP-PASS on refs/heads/handoff-wip/r13-step-pass: all eight issues built with a failing check each, both bases merged. Open: the last whole runs, pins, BODY.md, and the repaired head of handoff-wip/r13-freq-split-ready.
+INCOMPLETE: the scoped gate and the whole suites still run at the head below.
+Code: refs/heads/handoff-wip/r13-step-pass, d8cb414b84bde148b48dd60f5c19b8a7ff3d11c7. Group R13-SEAM-STEP-PASS, issues 5083, 5092, 5103, 5104, 5186, 5210, 5211, 5236.
