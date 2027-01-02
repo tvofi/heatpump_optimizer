@@ -1,6 +1,6 @@
-INCOMPLETE
+Done
 Design review: revise 9d9f0261843a11cb3bf8daab4f6ce03448d680bd class-open
-Live design review of R13-INPUT-RANKING, at the note as handed in on design/r13-input-ranking. It answers no point: it was handed in before FOUND.md arrived. Prototype applied to b98e37619a and run; "read" marks what was only read. The smallest change for each point is in FOUND.md, same numbers. Brackets: lines of design.md.
+Live design review of R13-INPUT-RANKING, at the note as handed in on design/r13-input-ranking. It answers no point: it was handed in before FOUND.md arrived. The designer's own done line was not on origin when this was written; the note says of itself that it is handed in. Prototype applied to b98e37619a and run; "read" marks what was only read. The smallest change for each point is in FOUND.md, same numbers. Brackets: lines of design.md.
 The core holds: one ordered table, one function, no invented money, 560 lines fewer. What is open is that the one list still says untrue things to some homes and that two pages can disagree.
 
 ## Revise points, heaviest first
@@ -8,11 +8,11 @@ The core holds: one ordered table, one function, no invented money, 560 lines fe
 2. A pump with switch and set-point that publishes its frequency (14, 44). Today it is offered the frequency sensor beside the meter; the new list names the meter alone, a purchase it does not need. Fix: a row for `compressor_freq_sensor` under the same gate. Run.
 3. A home that switched on a feature and lacks its sensor (6 to 11, 49). Wood furnace, no throttling valve: the buffer probe is gone from the list, today it is there. Fuse guard, no house meter: no row, and the plan gives the pump the whole fuse. Peak tariff: seventh. Hybrid source's design counts on such a place. Fix: a gain `needed`, first in the order, gate = the feature is on. Run; the fuse and hybrid parts read.
 4. Homes with zone groups (75). A thermometer in every zone: told "The plan cannot see whether the house is warm or cold." None in a zone: not told. Fix: decide how a row names a zone's sensor, and let the indoor row see the zones' own. Run.
-10. Homes with a COP sensor, or with heat and electricity counters (the meter's last row). Told that the efficiency is not learned though it is measured. Fix: the gate asks `cop_measured`. Run.
+10. Homes with a COP sensor, or with heat and electricity counters (the meter's last row). Told that the efficiency is not learned though it is measured. Fix: where `cop_measured(False)` is true the sentence loses that half. Run.
 9. The zone editor (38). Four fields hold a value and keep the star; one is empty and required and is not in the note's list. Fix: name them, and let the test walk every form. Read.
 6. Every home (45). The old ranking ran off the event loop, the new one runs on it at each state write: entity 0.05 to 2.3 ms, `describe_setup` 0.78 to 2.22 ms, same server. Fix: work it out once per configuration and let every surface read that. Run.
 8. Gain and basis reach no person (40). The brief asks for both; only the payload has them, as English codes. Fix: headings by gain, one sentence for the basis. Read.
-14. Homes with floor heating (33, 74). The floor return sensor is asked for as "some"; the design's own runs with half the error give -28 to 117 a month. Fix: `little`, last. Read.
+14. Homes with floor heating (33, 74). The floor return sensor is asked for as "some"; the design's own runs with half the error give -28 to 117 a month. The meter of a pump that learns anyway, called `little`, stays above zero (+360 in the mild home and +497 in the one-zone home with the crossed error, run). Fix: `little`, after the meter.
 
 ## Notes for the fixer
 5. No list says that nothing steers the pump (37). One sentence above the list, from R13-HELP-PAGE's own answer. Carry: R13-HELP-PAGE (`help_page.paths`).
@@ -34,4 +34,4 @@ The core holds: one ordered table, one function, no invented money, 560 lines fe
 ## Unread
 The card after CARD-HOUSE-ZONES, the five other languages, and the null control over 57 fixtures: taken from the note, not run again.
 
-Left: whether the meter of a pump that learns anyway is worth more than "little" (four runs, their comparison is running).
+Left: nothing at this head. A new head needs its delta read against the points above.

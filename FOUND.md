@@ -1,4 +1,4 @@
-INCOMPLETE
+Done
 Live design review of R13-INPUT-RANKING, at the note as handed in, design/r13-input-ranking 9d9f026184. Prototype applied to b98e37619a and run; "read" marks what was only read. Points 1 to 9 are as first sent; 10 to 14 and "Small" came later. Blocking first. Line numbers are those of design.md. The patch also applies to the settings table at 9f84a6059e.
 
 ## 1. Blocking: the first setup tells every home something false about the power meter, and its own last page says the opposite
@@ -40,7 +40,7 @@ The brief asks for "whether that is measured or estimated". In the prototype nei
 `zone_flow.py` 221, 227, 228 (emitter, area, heat loss of a zone) and 133 are `vol.Required` with a default: starred though they hold a value. Its name field (215) is empty and required, so "only the forecast and the price source keep the star" is not the whole list. Name both, and let the test walk every form, the zone editor too.
 
 ## 10. New: "no saving can be measured" is untrue where the efficiency is measured already
-Run: a home with a switch and the pump's own efficiency (COP) sensor, and one with a heat counter and an electricity counter, still get "The pump's efficiency is not learned, and no saving can be measured." for the missing power meter. `cop_measured` already answers this for both. Smallest change: the last row's gate asks it too.
+Run: a home with a switch and the pump's own efficiency (COP) sensor, and one with a heat counter and an electricity counter, still get "The pump's efficiency is not learned, and no saving can be measured." for the missing power meter. `InstallCapability.cop_measured(False)` already answers this for both. Smallest change: where it is true the sentence loses its first half, and the row goes if nothing true is left. Not followed: whether a saving can be measured there without a meter.
 
 ## 11. New: "Optional." is a larger job than the note says
 Counted over every row of the settings table at b98e37619a: 120 rows start empty, and 88 of them have no text that begins with "Optional" (line 38 says 42 of 72). Test 3 as written ("every empty-by-default text") takes all 120. Say which rows the rule is for, or the builder of commit (3) meets twice the texts, in six languages.
@@ -52,7 +52,7 @@ The brief says it goes. Line 14 counts three field texts with it among today's a
 design/r13-all-well-wip line 88 pays for its new lines in `sensor.py` by moving the sensor-gap helpers to `topology.py`, "beside `rank_sensor_gaps`". Both are deleted here, and "Hot files" (line 68) does not name R13-ALL-WELL. Say which lands first. If this group does, the room in `sensor.py` is already there.
 
 ## 14. New: the floor return sensor is in "some", and your own runs say it is worth next to nothing
-Lines 33 and 74: with half the error -28 to 117 a month, with the whole error -83 to 2,331. A row that changes sign asks people to buy a sensor and strap it to a pipe for nothing, and the same field is the one where the pump's own return sensor makes the plan stop heating. "Stands last of some" does not tell anyone that. Smallest change: `little`, after the meter, in INPUTS and in line 33's "the next four".
+Lines 33 and 74: with half the error -28 to 117 a month, with the whole error -83 to 2,331. A row that changes sign asks people to buy a sensor and strap it to a pipe for nothing, and the same field is the one where the pump's own return sensor makes the plan stop heating. "Stands last of some" does not tell anyone that. The meter of a pump that learns anyway, which the note calls `little`, does not change sign: run with and without on one server +360 in the mild home and +497 in the one-zone home with the crossed error, beside your +336 and +524. Smallest change: `little`, after the meter, in INPUTS and in line 33's "the next four".
 
 ## Small
 - "Extra a month" is three simulated days times ten. Say so beside the table.
