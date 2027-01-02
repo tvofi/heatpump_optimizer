@@ -2150,7 +2150,7 @@ async def _cl_started(hass, entry, stored=None, unread=False):
 
 def _cl_force(c):
     """(weight in the plan, its price in the plan, the entry's weight, the entry's mark)."""
-    config = c._solve_hubs(4, banded=True)[0]
+    config = c._solve_hubs(4)[0]
     return (round(config.comfort_weight, 2), round(config.comfort_weight * config.money_level / _CL_EUR, 2),
             c.entry.options["comfort_weight"], "comfort_weight_old_scale" in c.entry.options)
 
@@ -2210,10 +2210,10 @@ async def _cl_at_once():
     hass, entry = _cl_home("at_once", comfort_weight=0.5, comfort_learning_enabled=True)
     await _cl_integ.async_migrate_entry(hass, entry)
     c = _cl_co.HeatPumpOptimizerCoordinator(hass, entry)
-    first = c._solve_hubs(4, banded=True)[0].comfort_weight
+    first = c._solve_hubs(4)[0].comfort_weight
     c._prices = [{"total": 0.2}]
     await _cl_co._async_restate_comfort(c)
-    return first, c._solve_hubs(4, banded=True)[0].comfort_weight
+    return first, c._solve_hubs(4)[0].comfort_weight
 
 
 try:
@@ -2395,7 +2395,7 @@ R.check("#5184: the migration marks a weight that is not the default, in an entr
 
 
 async def _cl_cycle():
-    """The cycle itself restates, and both callers of the solve's hubs get the level."""
+    """The cycle itself restates, and the solve's hubs get the level."""
     hass, entry = _cl_home("cycle", comfort_weight=0.5)
     c = await _cl_started(hass, entry, _CL_OLD(0.5))
     c._prices = [{"total": 0.2}]
@@ -2404,15 +2404,15 @@ async def _cl_cycle():
         return ()
     c._async_read_inputs, c._actuate_plan, c._mode = _none, _none, _cl_const.MODE_OFF
     await c._async_update_data()
-    return entry.options["comfort_weight"], [c._solve_hubs(4, banded=away)[0].money_level for away in (False, True)]
+    return entry.options["comfort_weight"], c._solve_hubs(4)[0].money_level
 
 
 try:
     _cl_cyc = _asyncio.run(_cl_cycle())
 except Exception as _cl_err:  # noqa: BLE001 - as above
     _cl_cyc = repr(_cl_err)
-R.check("#5184: the cycle restates the weight, and the plan and the what-if are handed the currency's level",
-        _cl_cyc == (5.0, [_CL_EUR, _CL_EUR]), repr(_cl_cyc))
+R.check("#5184: the cycle restates the weight, and the hubs the plan and the what-if are both built from carry the currency's level",
+        _cl_cyc == (5.0, _CL_EUR), repr(_cl_cyc))
 
 R.section("R12-OWNER-EMITTER-CONDUCTANCE part 2: the emitters an entry lists, at setup and in a cycle")
 
