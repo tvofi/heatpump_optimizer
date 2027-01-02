@@ -1,0 +1,12 @@
+=== REPRO: LIMITS ===
+[L1a] EntryConfig({}): parsed=True, .get(..., False)=False -> DEFECT (inverted default!)
+[L1b] Explicit space_setpoint_power_feedback=True w/o power meter: _feedback_on=False, t(shift=0)=42.0, t(shift=3,power_loop_active=True)=40.0 -> DEFECT (shift dropped AND floor lowered!)
+[L1c] Default config WITH power meter: _feedback_on=True, coordinator power_loop_active=False -> DEFECT (double-shift path!)
+[L2] Fahrenheit 1.0°F step: read step_k=1.0 (true=0.5556 K), target_c=21.0, sent=69.80 °F, on_1F_grid=False -> DEFECT (off-grid °F write!)
+[L3] C9 with r1 therm_max_c=21.0: reason=None, lift_k=1.500, r1_cmd=21.0, r2_cmd=23.0, actual_flow=0.500 (<1.0!) -> DEFECT (misses minimum_flow!)
+[L4] therm_max_c=21.2, step_k=0.5: target_c=21.2, planned_setpoints=22.0 -> DEFECT (off-step & planned mismatch!)
+[L5] offset_k=2.0, reported_c=23.0 (room=21.0): stored last_reported_c=23.0, silent planned_setpoint=23.0 (expected 21.0!) -> DEFECT (scale mismatch!)
+[L6] validate_slot_entities: share=2.5 raised=False, empty climate_entities raised=False -> DEFECT (unvalidated share/empty)! 
+[L7] room_actuation.py: 1372 lines; worst fn=decide (267 lines, McCabe CC=99 vs budget max_cc=44); unused imports=['mixing_valve', 'Thermostat']
+[L8] FlowCurveBias.observe(shift_c=None): TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''
+[rc=0]

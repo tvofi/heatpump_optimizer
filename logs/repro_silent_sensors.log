@@ -1,0 +1,8 @@
+=== REPRO: SILENT SENSORS & FRESHNESS ===
+[S1] Live steady sensor (last_reported 1m ago, last_changed 3h ago): inputs.read_room.problem=None, ra.air_fresh=False, ra.answers=False -> DEFECT (healthy steady sensor marked stale after 2h!)
+[S2] Cycle 1 empty states: d2.states['r2'].sensor=SensorFreshness(last_value=None, unchanged_since_ts=None) -> DEFECT (first freshness stamp discarded!)
+[S3] Existing states['r2'].sensor mutated in place by read_actuation_readings: last_value=20.5 -> NOTE (in-place side effect in reader)
+[S4] ha_last_changed_ts=0.0 pulls unchanged_since_ts back: new_ts=0.0, fresh=False -> DEFECT (bogus old stamp forces stale!)
+[S5] Unavailable sensor_entity (thermostat reports 21.0): air_fresh=False, answers=False -> OK (unified freshness pauses room)
+[S6] Silent room with prior owed rise: r1.owed=False, r2_lift=12.000, cmds=[('r2', 'rise', 24.0)] -> OK
+[rc=0]

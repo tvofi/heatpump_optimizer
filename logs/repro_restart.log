@@ -1,0 +1,13 @@
+=== REPRO: RESTART & RESTORE ===
+[R1] Turn back to before_c=20.0 after kept=True: before_restart=person, after_restart=owed -> DEFECT (C6 violated across restart!)
+[R2] Clamped echo 21.0 within 10s of write 22.3: before_restart=ours, after_restart=person -> DEFECT (R1 broken across restart!)
+[R3] standing.gone persisted across restart: before=True, after=False -> DEFECT (R2 gone flag dropped!)
+[R4] After Sent.LANDED (thermostat still reads 21.5, not 23.0): sent=1, st.owed=False -> DEFECT (C5 owed cleared before read-back!)
+[R5] offset_k=2.0 (device found=23.0, room found=21.0): hold.before=21.0, restore wrote=[21.0] -> DEFECT (off_restore armed/restores room-scale instead of device-scale!)
+[R6a] Restore failed (still 22.0): cycle1 cmds=['restore'] status=watching, cycle2 cmds=[] -> DEFECT (failed restore never retried!)
+[R6b] Restore succeeded (reads 20.0), control resumes: status=person, wish=PersonWish(value_c=20.0, until=datetime.datetime(2027, 1, 2, 22, 0, tzinfo=datetime.timezone.utc), set_at=datetime.datetime(2027, 1, 2, 12, 0, tzinfo=datetime.timezone.utc), raw=True) -> DEFECT (restore echo misread as person!)
+[R7] Refused async_arm: sent=0, controlled_entities=frozenset({'climate.r1'}), wanted_map={'climate.r1': (21.5, 21.5)} -> DEFECT (unwritten room marked controlled!)
+[R8] off_restore family_batch with still()=False after 1st check: sent=['climate.zb', 'climate.za'], still_calls=1 -> NOTE (gather dispatches whole family at once, no per-item still() check)
+[R9] Crash after save-ahead (written_device_c=None), person turns to 18.0: verdict=none -> NOTE (standing.asked not persisted; wheel turn after crash cannot be told from none)
+[R10] async_apply_commands with st.found_c=None: sent=1, calls=1 -> DEFECT (falls back to baseline_of instead of refusing missing found_c)
+[rc=0]

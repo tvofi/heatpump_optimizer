@@ -1,0 +1,9 @@
+=== REPRO: E3 'ours' LEAKS, NULL CONTROL, WIRING GAPS ===
+[N1] All rows marked ours for climate.r1: room_report={'code': 'short_history', 'pairs': 0}, group_report=separable/pairs=179 -> DEFECT (group_identifiability_report bypasses ours!)
+[N2] 160 unmarked (r<0.9) + 450 lockstep marked rows: unmarked_only=separable, with_ours_marked={'code': 'collinear', 'with': 'climate.r2', 'r': 0.902} -> DEFECT (ours rows leak into collinearity!)
+[N3] room_actuation attrs referenced outside room_actuation.py: ['controlled_entities', 'shift_in_force', 'wanted_map']
+[N3] Unwired entrypoints: ['async_apply_commands', 'decide', 'diagnostics_view', 'house_entry_reason', 'note_thermostat_change', 'read_actuation_readings', 'room_entry_reason', 'set_shift_in_force', 'validate_slot_entities'] -> DEFECT (production loop/listener unwired!)
+[N4] status='person' (no write): wanted_map={'climate.r1': (18.0, 18.0)}, published={'temperature': 20.0, 'target': 18.0, 'calling': True, 'hvac_mode': 'heat', 'command': 18.0} -> NOTE (emits command=wish even though optimizer did not write)
+[N5] Zero-zone null control: command_in_pub=False, ours_in_doc=False, diag_none=True, flow_equal=True
+[N6] room_actuation in closures.json=False, in closure.py=False; nzone_actuation_checks in closures.json=False -> DEFECT (new tracked files unclassified!)
+[rc=0]

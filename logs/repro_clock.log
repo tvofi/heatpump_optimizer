@@ -1,0 +1,10 @@
+=== REPRO: CLOCK, DST, WISH EXPIRY, SHADOW LEDGER ===
+[C1] Wish expiry: t=12:00 until=2027-01-02T22:00:00+00:00, t=22:01 status=person new_until=2027-01-03T06:00:00+00:00, t=06:01 status=person -> DEFECT (wish re-triggers forever!)
+[C2] Person turned thermostat 12.0->22.0 (matching old written): status=person, planned=12.0 (expected 22.0!) -> DEFECT (stale wish overrides live reading!)
+[C3] 10 future days loaded from store + record_day('2027-01-02'): returned=True, today_kept=False, first_kept=2027-01-12 -> DEFECT (future days evict today!)
+[C4a] record_day('2027-2-01', today='2027-10-01'): accepted=False (lex compare thinks '2'>'1'!)
+[C4b] 7 days from Oct 2026 (90 days old): counted_days=7 -> DEFECT (counts old records, not last 10 calendar days!)
+[C5] _clamp_wish_clock: moderate jump (2h in, back 1h) until=2027-01-02T15:00:00+00:00 (unchanged); repeated back-jumps reset until=2027-01-02T11:00:00+00:00 (hold=3.0h from new now)
+[C6] DST boundary at 02:30: spring=2027-03-28 02:30:00+01:00 (+2.00h UTC), fall=2027-10-31 02:30:00+02:00 (+2.00h UTC) -> OK
+[C7] override_active=True: empty=None, after 1 no_run day='no_gain' -> DEFECT (single no_run day drops override with no_gain!)
+[rc=0]

@@ -1,0 +1,54 @@
+=== GIT RANGE & COMMITS ===
+bcdf00ff4b feat(nzone-actuation): Part 3 - restart, clock, short-forecast, and silent-sensor guards
+5a97863396 feat(nzone-actuation): Part 2 - zero-zone bit-identical null control
+ca061cca92 feat(nzone-actuation): Part 1 - core thermostat dispatch, limits, and seams
+=== DIFF STAT ===
+ .../heatpump_optimizer/arbiter_record.py           |    1 +
+ .../heatpump_optimizer/coordinator.py              |   32 +-
+ .../heatpump_optimizer/flow_anchor.py              |    5 +-
+ custom_components/heatpump_optimizer/flow_lift.py  |   11 +-
+ .../heatpump_optimizer/off_restore.py              |   48 +-
+ .../heatpump_optimizer/pump_arbiter.py             |   36 +-
+ .../heatpump_optimizer/room_actuation.py           | 1372 ++++++++++++++++++++
+ .../heatpump_optimizer/room_history.py             |   44 +-
+ .../heatpump_optimizer/room_record.py              |   10 +-
+ custom_components/heatpump_optimizer/rooms.py      |   23 +-
+ .../heatpump_optimizer/thermal_learning.py         |    4 +-
+ tests/nzone_actuation_checks.py                    |  769 +++++++++++
+ 12 files changed, 2308 insertions(+), 47 deletions(-)
+=== COORDINATOR LINE COUNT BASE VS HEAD ===
+base:     8161
+head:     8175
+=== KEY LINE REFS IN HEAD ===
+custom_components/heatpump_optimizer/room_actuation.py:192:    def record_day(self, entry: ShadowDay, *, today: str | None = None) -> bool:
+custom_components/heatpump_optimizer/room_actuation.py:206:    def counted_days(self) -> int:
+custom_components/heatpump_optimizer/room_actuation.py:243:    def from_dict(cls, raw: Any) -> ShadowLedger:
+custom_components/heatpump_optimizer/room_actuation.py:415:def validate_slot_entities(
+custom_components/heatpump_optimizer/room_actuation.py:499:    def observe(
+custom_components/heatpump_optimizer/room_actuation.py:531:    def from_dict(cls, raw: Any) -> SensorFreshness:
+custom_components/heatpump_optimizer/room_actuation.py:642:    def hydrate_standing(self) -> None:
+custom_components/heatpump_optimizer/room_actuation.py:677:    def from_dict(cls, raw: Mapping[str, Any]) -> RoomState | None:
+custom_components/heatpump_optimizer/room_actuation.py:750:def _clamp_wish_clock(wish: PersonWish, now: datetime) -> PersonWish:
+custom_components/heatpump_optimizer/room_actuation.py:759:def decide(
+custom_components/heatpump_optimizer/room_actuation.py:838:            st.owed = False
+custom_components/heatpump_optimizer/room_actuation.py:846:            st.owed = False
+custom_components/heatpump_optimizer/room_actuation.py:859:            st.owed = False
+custom_components/heatpump_optimizer/room_actuation.py:882:                    st.owed = False
+custom_components/heatpump_optimizer/room_actuation.py:980:            st.owed = False
+custom_components/heatpump_optimizer/room_actuation.py:1134:def read_actuation_readings(
+custom_components/heatpump_optimizer/room_actuation.py:1201:def _write_room_thermostat_c(hass: Any, entry: Any, entity_id: str, value_c: float, step_k: float) -> Any:
+custom_components/heatpump_optimizer/room_actuation.py:1219:def _thermostat_restorer(config: EntryConfig, group_id: str) -> off_restore.Restorer:
+custom_components/heatpump_optimizer/room_actuation.py:1268:async def async_apply_commands(
+custom_components/heatpump_optimizer/room_actuation.py:1310:            if not await off_restore.async_arm(hass, entry, config, key, before=st.found_c):
+custom_components/heatpump_optimizer/room_actuation.py:1322:                st.owed = False
+=== ROOM_ACTUATION REFERENCES IN CUSTOM_COMPONENTS ===
+custom_components/heatpump_optimizer/coordinator.py:244:from . import room_actuation, room_alloc, room_record, rooms, slab_keep, slab_seed, tank_memory
+custom_components/heatpump_optimizer/coordinator.py:3235:            room_shift_c=room_actuation.shift_in_force(self),
+custom_components/heatpump_optimizer/coordinator.py:3844:                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups), room_actuation.controlled_entities(self)), "Room history skipped: %s", hass=self.hass)
+custom_components/heatpump_optimizer/coordinator.py:4214:        if wmap := room_actuation.wanted_map(self):
+custom_components/heatpump_optimizer/coordinator.py:5153:        shift_c = room_actuation.shift_in_force(self) if apply_room_shift else 0.0
+custom_components/heatpump_optimizer/coordinator.py:7045:            **({"shift_in_force": s} if (s := room_actuation.shift_in_force(self)) > 0.0 else {}),
+=== THERMOSTAT RESTORER OWNER ARG ===
+custom_components/heatpump_optimizer/room_actuation.py:1201:def _write_room_thermostat_c(hass: Any, entry: Any, entity_id: str, value_c: float, step_k: float) -> Any:
+custom_components/heatpump_optimizer/room_actuation.py:1240:        sent = await _write_room_thermostat_c(hass, hass, eid, target, step)
+custom_components/heatpump_optimizer/room_actuation.py:1318:            sent = await _write_room_thermostat_c(hass, entry, cmd.entity_id, cmd.target_c, reading.step_k)
