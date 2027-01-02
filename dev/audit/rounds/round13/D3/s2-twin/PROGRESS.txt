@@ -1,8 +1,8 @@
-ts=2027-01-02T11:17:22Z
+ts=2027-01-02T11:45:18Z
 killed_by_unique_rows=1335/1335 resolved_killed=1318 equiv_twin=1 stale_pin_guard_pins=1 unresolved_features_cells=16
 equiv_sites_verified=35/35 counterexamples=0 (break-one perturb=1)
 debt_env_drift=9/9 killed=0
-debt_results_rows=166 debt_other_rows=4 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4)
-listed_results_rows=327 killed_sites=21/36 (+5 prior = 26/41)
+debt_results_rows=169 debt_other_rows=6 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4)
+listed_results_rows=336 killed_sites=21/36 (+5 prior = 26/41)
 m5_card_drift=rc=0 wall=19.05s (identical in all 50 states)
-active_jobs=debt_p2(features_dhw/surface), listed_p1(guard_pins+), debt_other(optimality/boost_drift_replay/finite_boundary/doc_claims/features_actuation)
+active_jobs=debt_p2(features_dhw 1 left + features_surface), listed_p1(guard_pins+), debt_other(optimality 2 left + boost_drift_replay/finite_boundary/doc_claims/features_actuation)
