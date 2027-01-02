@@ -11012,4 +11012,361 @@ _sp_out = _af_try(_sp_outage)
 R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
         abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
+R.section("R13-BLUEPRINTS: each blueprint reads what the integration publishes")
+import hashlib  # noqa: E402
+import pathlib as _r13b_pathlib  # noqa: E402
+from datetime import timezone  # noqa: E402
+
+import yaml as _r13b_yaml  # noqa: E402
+from heatpump_optimizer import manual_plan as _r13b_mp  # noqa: E402
+
+try:
+    from jinja2.nativetypes import NativeEnvironment as _r13b_Native
+    from jinja2.sandbox import ImmutableSandboxedEnvironment as _r13b_Sandbox
+
+    class _r13b_Env(_r13b_Sandbox, _r13b_Native):  # Home Assistant renders in an immutable sandbox
+        pass
+
+except ModuleNotFoundError:
+    _r13b_Env = None  # the source and payload checks below still run
+
+
+class _r13b_Loader(_r13b_yaml.SafeLoader):
+    pass
+
+
+_r13b_Loader.add_constructor("!input", lambda ld, n: _R13bInput(ld.construct_scalar(n)))
+
+
+class _R13bInput(str):
+    pass
+
+
+def _r13b_load(name, **given):
+    """A shipped blueprint with its inputs filled: ``given``, else the default."""
+    path = _r13b_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation" / f"{name}.yaml"
+    doc = _r13b_yaml.load(path.read_text(), _r13b_Loader)
+    values = {k: v.get("default") for k, v in doc["blueprint"]["input"].items()}
+    values.update(given)
+
+    def fill(node):
+        if isinstance(node, _R13bInput):
+            return values[str(node)]
+        if isinstance(node, dict):
+            return {k: fill(v) for k, v in node.items()}
+        return [fill(v) for v in node] if isinstance(node, list) else node
+
+    return doc["blueprint"]["input"], {k: fill(v) for k, v in doc.items() if k != "blueprint"}
+
+
+def _r13b_render(text, **ctx):
+    env = _r13b_Env()
+    env.globals.update(
+        is_number=lambda v: str(v).lstrip("-").replace(".", "", 1).isdigit(),
+        as_timestamp=lambda v, d=None: d if v is None else (
+            datetime.fromisoformat(v) if isinstance(v, str) else v).timestamp(),
+        states=lambda e: ctx["_states"][e][0],
+        state_attr=lambda e, a: ctx["_states"][e][1].get(a),
+    )
+    env.filters["timestamp_custom"] = lambda t, f: datetime.fromtimestamp(t, timezone.utc).strftime(f)
+    out = env.from_string(text).render(**ctx)
+    return out.strip() if isinstance(out, str) else out
+
+
+
+
+# -- the override's own identity --------------------------------------------
+_r13b_now = datetime(2026, 1, 15, 11, tzinfo=timezone.utc)
+
+
+def _r13b_plan(created, space=True, dhw=False, expires=10):
+    slot = [{"start": (_r13b_now + timedelta(hours=1)).isoformat(),
+             "end": (_r13b_now + timedelta(hours=3)).isoformat()}]
+    return _r13b_mp.ManualOverride.from_dict({
+        "space_slots": slot if space else None, "dhw_slots": slot if dhw else None,
+        "expires_at": (_r13b_now + timedelta(hours=expires)).isoformat(),
+        "created_at": created.isoformat(),
+    }).state_at(_r13b_now, "auto")
+
+
+R.check(
+    "the published manual plan carries when it was applied",
+    _r13b_plan(_r13b_now).get("created_at") == _r13b_now.isoformat(),
+    repr(_r13b_plan(_r13b_now)),
+)
+
+
+class _r13b_State:
+    def __init__(self, state, attributes, changed):
+        self.state, self.attributes, self.last_changed = state, attributes, changed
+
+
+def _r13b_notes(old, new):
+    """The messages notify_on_manual_plan sends for one change of the plan sensor."""
+    _, auto = _r13b_load("notify_on_manual_plan")
+    trigger = type("T", (), {"from_state": old, "to_state": new})()
+    if not all(str(_r13b_render(c, trigger=trigger)) == "True" for c in auto["condition"]):
+        return []
+    return [_r13b_render(auto["action"][0]["data"]["message"], trigger=trigger, plan_sensor="s",
+                         _states={"s": (new.state, new.attributes)})]
+
+
+if _r13b_Env is not None:
+    _r13b_on = _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now)}, _r13b_now)
+    _r13b_idle = _r13b_State("1", {"manual_override": None}, _r13b_now)
+    _r13b_gone = _r13b_State("unavailable", {}, _r13b_now + timedelta(hours=1))
+    _r13b_later = _r13b_State(
+        "1", {"manual_override": _r13b_plan(_r13b_now + timedelta(hours=2))}, _r13b_now)
+    _r13b_released = _r13b_State(
+        "1", {"manual_override": {**_r13b_plan(_r13b_now), "released_space": [{"step": 3}]}}, _r13b_now)
+    _r13b_counts = (
+        len(_r13b_notes(_r13b_idle, _r13b_on)),
+        len(_r13b_notes(_r13b_gone, _r13b_on)),
+        len(_r13b_notes(_r13b_on, _r13b_later)),
+        len(_r13b_notes(_r13b_on, _r13b_released)),
+        len(_r13b_notes(_r13b_gone, _r13b_later)),
+    )
+    R.check(
+        "the manual-plan blueprint notifies once per override: not after a reload or a release, "
+        "again for a replacement with the same end, and for one applied while unavailable",
+        _r13b_counts == (1, 0, 1, 0, 1), repr(_r13b_counts),
+    )
+    _r13b_words = [
+        "".join(_r13b_notes(_r13b_idle, _r13b_State("1", {"manual_override": _r13b_plan(_r13b_now, s, d)}, _r13b_now)))
+        for s, d in ((True, False), (False, True), (True, True))
+    ]
+    R.check(
+        "the manual-plan message names the pinned channels and a clock time",
+        _r13b_words == [
+            "Heating slots are pinned until 21:00.", "Hot water slots are pinned until 21:00.",
+            "Heating and hot water slots are pinned until 21:00.",
+        ], repr(_r13b_words),
+    )
+
+# -- the price-peak blueprint -------------------------------------------------
+_r13b_inputs, _r13b_peak = _r13b_load("economy_mode_on_price_peak")
+R.check(
+    "the price-peak blueprint takes a fixed price in any currency and ships none",
+    all(_r13b_inputs[k]["default"] == 0 and _r13b_inputs[k]["selector"]["number"]["max"] >= 50000
+        for k in ("price_high", "price_back_down")),
+    repr({k: _r13b_inputs[k] for k in ("price_high", "price_back_down")}),
+)
+
+
+def _r13b_price(readings, **given):
+    """The modes the price automation sets over ``readings``: (price, rank), a None price unavailable.
+
+    A reading marked ``("start", price, rank)`` is Home Assistant's start with
+    the sensor already at that value.
+    """
+    _, auto = _r13b_load("economy_mode_on_price_peak", price_sensor="p", **given)
+    old, modes = None, []
+    for reading in readings:
+        start, (price, rank) = reading[0] == "start", reading[-2:]
+        new = _r13b_State("unavailable", {}, _r13b_now) if price is None else _r13b_State(
+            str(price), {"day_rank": rank}, _r13b_now)
+        trigger = type("T", (), {"platform": "homeassistant"} if start else {
+            "platform": "state", "from_state": old, "to_state": new})()
+        ctx = {**auto["variables"], "trigger": trigger, "states": {"p": new}}
+        for name, text in auto["action"][0]["variables"].items():
+            ctx[name] = str(_r13b_render(text, **ctx)) == "True"
+        for branch in auto["action"][1]["choose"]:
+            if str(_r13b_render(branch["conditions"][0], **ctx)) == "True":
+                modes.append(str(_r13b_render(branch["sequence"][0]["data"]["mode"], **ctx)))
+                break
+        old = new
+    return modes
+
+
+if _r13b_Env is not None:
+    _r13b_days = (
+        _r13b_price([(1.0, 0.0), (2.0, 0.9), (2.0, 0.9), (1.0, 0.0)]),
+        _r13b_price([(1.5, 0.7), (1.0, None)]),
+        _r13b_price([(None, None), (1.0, 0.0)]),
+        _r13b_price([("start", 1.0, 0.0), (1.0, 0.0)]),
+        _r13b_price([(90.0, 0.9), (900.0, 0.1), (90.0, 0.9)], price_high=500, price_back_down=100),
+    )
+    R.check(
+        "economy is set once as the price turns dear and auto once as it returns, fixed prices overriding the level",
+        _r13b_days == (["auto", "economy", "auto"], [], ["auto"], ["auto"], ["auto", "economy", "auto"]),
+        repr(_r13b_days),
+    )
+
+
+# -- the EV blueprint ---------------------------------------------------------
+def _r13b_ev(readings, charger=11.0, on=False, fuse_less=None):
+    """The switch calls the EV automation makes over ``readings``, and the switch at the end.
+
+    A reading is (headroom, baseline_source); a headroom of None is the sensor
+    unavailable. ``fuse_less`` overrides the headroom with that much free room,
+    less the charger's own draw while it is on.
+    """
+    _, auto = _r13b_load("charge_ev_from_grid_headroom", headroom_sensor="h",
+                         charger_switch="s", charger_power_kw=charger)
+    old, calls = None, []
+    for room, source in readings:
+        if fuse_less is not None:
+            room = max(0.0, fuse_less - (charger if on else 0.0))
+        new = _r13b_State("unavailable", {}, _r13b_now) if room is None else _r13b_State(
+            str(room), {"baseline_source": source}, _r13b_now)
+        trigger = type("T", (), {"from_state": old, "to_state": new})()
+        ctx = {**auto["variables"], "trigger": trigger, "is_state": lambda e, v: v == ("on" if on else "off")}
+        start_at = _r13b_render(auto["action"][0]["variables"]["start_at"], **ctx)
+        for branch in auto["action"][1]["choose"]:
+            if str(_r13b_render(branch["conditions"][0], start_at=start_at, **ctx)) == "True":
+                on = branch["sequence"][0]["service"] == "switch.turn_on"
+                calls.append("on" if on else "off")
+                break
+        old = new
+    return calls, on
+
+
+if _r13b_Env is not None:
+    _r13b_meter, _r13b_pump = "house meter", "heat pump meter only (baseline load invisible)"
+    _r13b_cells = {
+        (f, b, c): _r13b_ev([(0, _r13b_meter)] * 48, charger=c, fuse_less=f - b)
+        for f in (11.0, 13.8, 17.3) for b in (0.5, 1.5, 3.0, 4.5) for c in (3.7, 7.4, 11.0)
+    }
+    R.check(
+        "the EV blueprint never switches a charger more than once on a steady house",
+        all(len(calls) <= 1 for calls, _ in _r13b_cells.values()) and any(on for _, on in _r13b_cells.values()),
+        repr({k: v for k, v in _r13b_cells.items() if len(v[0]) > 1}),
+    )
+    _r13b_stops = (
+        # A charger on at a start, before the meter has been read once.
+        _r13b_ev([(9.0, _r13b_pump), (1.0, _r13b_meter)], on=True),
+        _r13b_ev([(None, None), (1.0, _r13b_meter)], on=True),
+        # No house meter at all: a charger that is on is switched off.
+        _r13b_ev([(8.0, _r13b_pump), (1.0, _r13b_pump)], on=True),
+        _r13b_ev([(15.0, _r13b_pump)]),
+        # The room opens: started once, and one you switch off stays off.
+        _r13b_ev([(4.0, _r13b_meter), (15.0, _r13b_meter)]),
+        _r13b_ev([(15.0, _r13b_meter), (14.0, _r13b_meter)]),
+    )
+    R.check(
+        "the EV blueprint stops on what is true, starts as the room opens, and charges no house without a meter",
+        _r13b_stops == (
+            (["off"], False), (["off"], False), (["off"], False), ([], False), (["on"], True), (["on"], True),
+        ), repr(_r13b_stops),
+    )
+
+_r13b_claims_all = {
+    p.name: p.read_text()
+    for p in (_r13b_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation").glob("*.yaml")
+}
+_r13b_inputs_ev, _r13b_ev_auto = _r13b_load("charge_ev_from_grid_headroom")
+R.check(
+    "the EV blueprint's new input has a default, so an automation made from the old file still loads",
+    all("default" in v for k, v in _r13b_inputs_ev.items() if k != "charger_switch"),
+    repr(sorted(_r13b_inputs_ev)),
+)
+
+
+def _r13b_source(text):
+    return " ".join(str(text).split())
+
+
+# The same rules read off the source, for a lane without jinja2.
+if _r13b_Env is None:
+    print("  NOT RENDERED the blueprints' templates (jinja2 absent); their source is pinned below")
+_r13b_ev_text = [_r13b_source(b["conditions"][0]) for b in _r13b_ev_auto["action"][1]["choose"]]
+R.check(
+    "source: the EV stop acts on a low reading or no house meter, and a start needs the meter and the charger's room",
+    "trigger.to_state.state | float < stop_below_kw or trigger.to_state.attributes.get('baseline_source') != 'house meter'"
+    in _r13b_ev_text[0]
+    and "new.attributes.get('baseline_source') == 'house meter'" in _r13b_ev_text[1]
+    and "new.state | float > start_at" in _r13b_ev_text[1]
+    and _r13b_source(_r13b_ev_auto["action"][0]["variables"]["start_at"])
+    == "{{ [start_above_kw, charger_power_kw + stop_below_kw] | max }}",
+    repr(_r13b_ev_text),
+)
+_r13b_price_text = {k: _r13b_source(v) for k, v in _r13b_peak["action"][0]["variables"].items()}
+R.check(
+    "source: economy enters at or above the day's high share and returns at or below the low share",
+    all("rank * 100 >= day_high_share" in _r13b_price_text[k] for k in ("dear_now", "dear_before"))
+    and all("rank * 100 <= day_low_share" in _r13b_price_text[k] for k in ("cheap_now", "cheap_before"))
+    and (_r13b_inputs["day_high_share"]["default"], _r13b_inputs["day_low_share"]["default"]) == (75, 65),
+    repr(_r13b_price_text),
+)
+
+
+def _r13b_branches(choose):
+    return [(b["conditions"][0], b["sequence"][0]["service"], b["sequence"][0].get("data", {}).get("mode"))
+            for b in choose]
+
+
+R.check(
+    "source: the price blueprint also reads the price when Home Assistant starts",
+    any(t.get("platform") == "homeassistant" and t.get("event") == "start" for t in _r13b_peak["trigger"])
+    and all("else states[price_sensor]" in _r13b_price_text[k] for k in ("dear_now", "cheap_now")),
+    repr(_r13b_peak["trigger"]),
+)
+R.check(
+    "source: a dear price sets the expensive mode, a cheap one the normal mode",
+    _r13b_branches(_r13b_peak["action"][1]["choose"]) == [
+        ("{{ dear_now and not dear_before }}", "heatpump_optimizer.set_mode", "{{ expensive_mode }}"),
+        ("{{ cheap_now and not cheap_before }}", "heatpump_optimizer.set_mode", "{{ normal_mode }}"),
+    ],
+    repr(_r13b_branches(_r13b_peak["action"][1]["choose"])),
+)
+R.check(
+    "source: the EV stop switches the charger off and the start switches it on",
+    [b["sequence"][0]["service"] for b in _r13b_ev_auto["action"][1]["choose"]]
+    == ["switch.turn_off", "switch.turn_on"],
+    repr(_r13b_ev_auto["action"][1]["choose"]),
+)
+R.check(
+    "source: no blueprint template calls a mutating method, which Home Assistant's sandbox refuses",
+    not [n for n, t in _r13b_claims_all.items()
+         if any(f".{m}(" in t for m in ("append", "extend", "insert", "pop", "remove", "update", "add"))],
+    "a mutating call",
+)
+_r13b_manual_text = " ".join(_r13b_source(c) for c in _r13b_load("notify_on_manual_plan")[1]["condition"])
+R.check(
+    "source: the manual-plan blueprint compares when the override was applied",
+    "as_timestamp(new.get('created_at'), 0) > as_timestamp(old.last_changed)" in _r13b_manual_text
+    and "[was.get('created_at'), was.get('expires_at')]" in _r13b_manual_text,
+    _r13b_manual_text,
+)
+
+# Every expression the EV and price files act on, whole: a turned comparison, a
+# swapped side or a dead condition changes the digest. Change a file, then read
+# the rendered checks above (jinja2) before writing the new digest here.
+def _r13b_digest(name):
+    _, auto = _r13b_load(name)
+    acts = (auto.get("trigger"), auto.get("variables"), auto["action"])
+    return hashlib.sha256(_r13b_source(repr(acts).replace("\\n", " ")).encode()).hexdigest()[:16]
+
+
+_r13b_digests = {n: _r13b_digest(n) for n in ("charge_ev_from_grid_headroom", "economy_mode_on_price_peak")}
+R.check(
+    "source: the EV and price files' triggers, variables and actions are the ones the rendered checks ran",
+    _r13b_digests == {
+        "charge_ev_from_grid_headroom": "bb75ea73d5651371",
+        "economy_mode_on_price_peak": "03c5477f3fe1b42b",
+    },
+    repr(_r13b_digests),
+)
+
+# -- the receipt held, and the entity ids said truly ------------------------
+_, _r13b_note = _r13b_load("notifications")
+_r13b_receipt = _r13b_note["action"][1]["choose"][0]
+R.check(
+    "the notifications blueprint holds the receipt through quiet hours instead of dropping it",
+    _r13b_note["mode"] == "parallel"
+    and "{{ not quiet }}" not in _r13b_receipt["conditions"]
+    and _r13b_receipt["sequence"][0].get("if") == ["{{ quiet }}"]
+    and _r13b_receipt["sequence"][0]["then"][0].get("wait_for_trigger") == [{"platform": "time", "at": "07:00:00"}],
+    repr(_r13b_receipt),
+)
+_r13b_claims = {
+    p.name: " ".join(p.read_text().split())
+    for p in (_r13b_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation").glob("*.yaml")
+}
+R.check(
+    "no blueprint says an entity id is fixed without saying a second entry's ends in _2",
+    not [n for n, t in _r13b_claims.items() if "Entity ids are fixed at" in t and "`_2`" not in t],
+    "an unqualified claim",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

@@ -14035,6 +14035,27 @@ R.check(
      and _r13b_rank(1.0, _r13b_short, _r13b_noon, _r13b_no_fee) == 0.0),
     "a long cheap stretch does not read cheap",
 )
+_r13b_flat = [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows]
+_r13b_tou = lambda at: 0.6 if 6 <= at.hour < 22 else 0.2
+R.check(
+    "the day rank adds each step's own fee: a dear daytime fee makes noon dear on a flat spot day",
+    abs(_r13b_rank(1.6, _r13b_flat, _r13b_noon, _r13b_tou) - 2.0 / 3.0) < 1e-9,
+    repr(_r13b_rank(1.6, _r13b_flat, _r13b_noon, _r13b_tou)),
+)
+_r13b_two_days = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(),
+     "total": (1.0 if h < 12 else 2.0) * (1 if h < 24 else 2)}
+    for h in range(48)
+]
+_r13b_night = DayPrices()
+_r13b_over = tuple(
+    _r13b_night.price_now(2.0, _r13b_two_days, _r13b_midnight + timedelta(days=d, hours=13), _r13b_no_fee)["price_day_rank"]
+    for d in (0, 1)
+)
+R.check(
+    "the day rank is read again over midnight on the same price list",
+    _r13b_over == (0.75, 0.0), repr(_r13b_over),
+)
 R.check(
     "the day rank of a flat day is 0",
     _r13b_rank(1.0, [{"starts_at": r["starts_at"], "total": 1.0} for r in _r13b_rows],
