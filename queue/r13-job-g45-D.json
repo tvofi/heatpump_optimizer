@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-D",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-D-r13-sysid-one-fit",
+  "pr": null,
+  "head": "9822479207ad00ec6f233f3ebd6aed107f5543f1",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-D.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-D-r13-sysid-one-fit"
+  ],
+  "created_at": "2027-01-02T15:43:22Z"
+}
