@@ -2527,14 +2527,13 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 def _plan_let_go(coord: Any) -> bool:
     """Whether the cycle has stopped actuating: the plan in hand is stale, or none was made in time.
 
-    Asked in a plan mode, and in Comfort or Boost while the action in hand is not that mode's own: chosen behind a cycle that hangs,
-    or stored before a crash. The one let-go predicate: supply, space pump, frequency and valve are cut from the plan;
-    ``off_restore`` hands them back.
+    In Comfort and Boost only while the action in hand is not that mode's own: chosen behind a cycle that hangs, or before a crash.
+    The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
     never = getattr(coord, "_last_optimization", 0) is None
     gone = off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config)) if never else coord._plan_is_stale()
     return bool(gone) and (
-        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in ((None,) if never else (None, MODE_OFF)))
+        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in (None, MODE_OFF))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -3881,7 +3880,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             _fail_update_held(err)
         finally:
-            if not (actuated or self._entry_released):  # failed read still hands back (#4398), and a fixed mode asks no price (#5817)
+            if not (actuated or self._entry_released):  # failed read still hands back (#4398)
                 await _best_effort_cycle_step(functools.partial(boost.carry_out, self, self._mode, self._fixed_mode_action, self._actuate_plan), "Fixed mode skipped: %s")
                 await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
