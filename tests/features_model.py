@@ -13917,10 +13917,15 @@ R.check("the floor return reads the lower slab of two; the upper is seeded and m
         _sh_read.slabs[0][0] == 0.7 * 28.0 + 0.3 * 22.0 and abs(_sh_read.slabs[0][1] - _sh_want[1]) < 1e-6
         and _sh_read.slabs[1][0] == 0.7 * 28.0 + 0.3 * _sh_read.slabs[0][0] and _sh_read.slabs[1][1] not in (_sh_read.slabs[0][1], _sh_read.slabs[1][0]),
         f"{_sh_read.slabs}")
-_sh_above = _sh_life((_FL_FLOOR, _FL_RAD), returned=27.0)
-R.check("where only the upper floor has a slab, the floor return is that slab's reading, and it is the house's slab",
-        _sh_above.slabs[0] == (0.7 * 28.0 + 0.3 * 22.0,) * 2 and list(_sh_above.kept) == ["slab_c"]
-        and _sh_above.view == {"slab_temperature": _sh_above.slabs[0][0], "upper_slab_temperature": "absent"}, f"{_sh_above.slabs} {_sh_above.kept} {_sh_above.view}")
+# #5176: the help text puts the sensor in the lower floor's loop, so above radiators it says nothing of the one slab upstairs.
+_sh_above, _sh_bare = (_sh_life((_FL_FLOOR, _FL_RAD), returned=reading, cycles=3) for reading in (38.0, None))
+_sh_above_back, _sh_bare_back = (_sh_life((_FL_FLOOR, _FL_RAD), saved=_sh_record, returned=reading) for reading in (38.0, None))
+R.check("where only the upper floor has a slab, the floor return is not that slab's reading: state, record and view are as without the sensor",
+        _sh_bare.slabs[0] == (22.0, 22.0) and len(set(_sh_bare.slabs)) == 3 and list(_sh_above.kept) == ["slab_c"]
+        and (_sh_above.slabs, _sh_above.kept, _sh_above.view, _sh_above.battery) == (_sh_bare.slabs, _sh_bare.kept, _sh_bare.view, _sh_bare.battery),
+        f"{_sh_above.slabs} {_sh_bare.slabs} {_sh_above.kept} {_sh_above.view}")
+R.check("a restart of such a house takes the kept slab back, with the sensor as without it",
+        _sh_above_back.slabs == _sh_bare_back.slabs and 22.0 < _sh_bare_back.slabs[0][0] == _sh_bare_back.slabs[0][1], f"{_sh_above_back.slabs} {_sh_bare_back.slabs}")
 _sh_none = _sh_life((_FL_RAD, _FL_RAD), returned=27.0)
 R.check("a house of radiators has no slab to read, keep or show",
         _sh_none.slabs[0] == (22.0, None) and _sh_none.kept == {} and _sh_none.battery == {} and not _sh_none.read["slab_temperature"], f"{vars(_sh_none)}")
@@ -13928,7 +13933,7 @@ R.check("a second slab is published beside the first, only where there are two; 
         _sh_read.view == dict(zip(("slab_temperature", "upper_slab_temperature"), _sh_read.slabs[1]))
         and _sh_life((_FL_RAD, _FL_FLOOR)).view["upper_slab_temperature"] == "absent"
         and [_sh_read.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature")] == [True, False]
-        and _sh_above.read["upper_slab_temperature"] is True
+        and not any(_sh_above.read.get(k, False) for k in ("slab_temperature", "upper_slab_temperature"))
         and {n: c["temperature"] for n, c in _sh_read.battery.items()} == {"slab": round(_sh_read.slabs[1][0], 2), "upper_slab": round(_sh_read.slabs[1][1], 2)},
         f"{_sh_read.view} {_sh_read.read} {_sh_read.battery}")
 
