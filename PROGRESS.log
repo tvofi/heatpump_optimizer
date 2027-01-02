@@ -104,3 +104,4 @@
 1798898944 CKPT own loop plant run: level climbs on a slow meter with a naive planner; checking with the real solver snapshot 7baa05928713
 1798899250 HB waits for done-solver2
 1798899525 HB waits for done-solver2
+1798899775 CKPT two suspects measured further: climb on a slow meter, tank under its minimum on a level snapshot ac51ad848def
