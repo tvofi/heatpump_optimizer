@@ -11364,6 +11364,9 @@ _bv_got = _bv_read({"switch.a": FakeState("on"), "switch.b": FakeState("unavaila
 R.check("a room answers while each of its valves does, and its news is as old as its sensor's last change, not its last report",
         _bv_got.answers is False and _bv_got.setpoint_c is None and _bv_got.bare.air_c == 21.4 and _bv_got.bare.still_hours == 1.5
         and _bv_read({"switch.a": FakeState("on")}, valve_entities=("switch.a",)).answers is True, str(_bv_got))
+_bv_got = [_bv_read({"switch.a": FakeState("on"), "sensor.r0": state}, valve_entities=("switch.a",)) for state in (
+    FakeState("unavailable"), FakeState("21.4", last_updated=_BV_NOW - timedelta(days=5), last_reported=_BV_NOW - timedelta(days=5), unit="°C"))]
+R.check("a room whose sensor is gone or days old does not answer, whatever its valve says", [(r.answers, r.bare.air_c) for r in _bv_got] == [(False, None)] * 2, str(_bv_got))
 _bv_chosen = importlib.import_module("heatpump_optimizer.zone_groups").bare_valved
 _bv_slot = _bv_group.actuation_slot
 _bv_got = [_bv_chosen(g) for g in (_bv_group, _bv_replace(_bv_group, actuation_slot=None), *(_bv_replace(_bv_group, actuation_slot=_bv_replace(_bv_slot, **kw)) for kw in (

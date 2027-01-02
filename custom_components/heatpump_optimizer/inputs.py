@@ -1557,7 +1557,7 @@ def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: 
 def read_setpoints(reader: InputReader, groups: Sequence[ZoneGroupSpec]) -> list[Thermostat]:
     """What each zone group's thermostats are set to: those of its slot and among its rooms, the lowest setpoint for
     several. A group without one is open. One that does not read, or states no setpoint while it runs, does not answer.
-    A room steered by valves of its own (``bare_valved``) is open, with those valves in ``bare``, and answers while each of them does."""
+    A room steered by valves of its own (``bare_valved``) is open, with those valves in ``bare``, and answers while each of them does and its sensor is fresh."""
     return [_read_bare(reader, group) if bare_valved(group) else _read_thermostats(reader, group) for group in groups]
 
 
@@ -1599,7 +1599,7 @@ def _read_bare(reader: InputReader, group: ZoneGroupSpec) -> Thermostat:
     age = switch_age(reader.hass.states.get(room), reader._utcnow())
     valves = tuple(_read_valve(reader, entity) for entity in (() if slot is None else slot.valve_entities))
     bare = BareReading(valves, usable_c(read_room(reader, room)), None if age is None else age.total_seconds() / 3600.0)
-    return Thermostat(None, all(v.kind is not None and v.opening_pct is not None for v in valves), bare=bare)
+    return Thermostat(None, bare.air_c is not None and all(v.kind is not None and v.opening_pct is not None for v in valves), bare=bare)
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
