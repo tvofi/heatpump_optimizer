@@ -2826,7 +2826,7 @@
     },
     "price_token_refused": {
       "title": "Tibber nimmt das gespeicherte Token nicht an",
-      "description": "Bis du dich neu anmeldest, wird kein neuer Plan erstellt, und du bekommst keine Nachricht, wenn das Haus kalt wird. Öffne „Geräte & Dienste“ in den Einstellungen und folge der Aufforderung zur Anmeldung. Der Hinweis verschwindet, sobald Preise kommen."
+      "description": "Bis du dich neu anmeldest, wird kein neuer Plan erstellt, und du bekommst keine Nachricht, wenn das Haus kalt wird. Die Wärmepumpe bleibt so, wie sie zuletzt eingestellt wurde, und kann ausgeschaltet sein. Öffne „Geräte & Dienste“ in den Einstellungen und folge der Aufforderung zur Anmeldung. Der Hinweis verschwindet, sobald Preise kommen."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",

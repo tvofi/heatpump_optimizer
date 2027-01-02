@@ -3868,6 +3868,7 @@ _ad_admin = {
     "restore_learned_snapshot": "handle_restore_snapshot",  # learned state
     "export_tuning_brief": "handle_export_tuning_brief",  # redacted tuning brief (SupportsResponse.ONLY)
     "suggest_settings": "handle_suggest_settings",  # assistant validation/staging (SupportsResponse.ONLY)
+    "get_messages": "handle_get_messages",  # what was told on past days (SupportsResponse.ONLY)
 }
 _ad_read_only = {
     "simulate_plan": "handle_simulate_plan",
@@ -3969,6 +3970,7 @@ def _ad_payloads(entry_id: str) -> dict[str, dict]:
         "restore_learned_snapshot": {"entry_id": entry_id},
         "export_tuning_brief": {"entry_id": entry_id},
         "suggest_settings": {"entry_id": entry_id, "answer": '{"format":"hpo-suggest/1","items":[]}'},
+        "get_messages": {"since": datetime(2027, 1, 1, tzinfo=timezone.utc)},
         "factory_reset": {"entry_id": entry_id, "scope": "learners"},
     }
 
@@ -4071,7 +4073,7 @@ def _ad_registry_census() -> None:
         if getattr(handler, "func", None) is _ad_ha_service._async_admin_handler
     }
     R.check(
-        "the admin gate wraps the eight write actions and two assistant actions",
+        "the admin gate wraps the eight write actions, the two assistant actions and get_messages",
         gated == set(_ad_admin),
         f"gated {sorted(gated)}",
     )
@@ -4089,7 +4091,7 @@ def _ad_registry_census() -> None:
             name: (
                 "none"
                 if name == "set_thermal_parameters"
-                else ("only" if name in ("export_tuning_brief", "suggest_settings") else "optional")
+                else ("only" if name in ("export_tuning_brief", "suggest_settings", "get_messages") else "optional")
             )
             for name in _ad_admin
         },
@@ -17125,6 +17127,9 @@ class _MpCoord:
     def measured_beside_floor(self, now):
         return None if self.off else (self.room, self.floor)
 
+    def planned_floor_c(self, when):
+        return 19.0 if when.tzinfo is None else self.data.get("min_temperature", self.floor)
+
 
 class _MpHome:
     """One run of Home Assistant after another over one store and one registry; ``told`` are the ids of the messages fired."""
@@ -17782,6 +17787,93 @@ R.check("every sentence of the texts is one the notifier asks for, and every one
 _mp_titles = {(lang, k): doc["issues"][k]["title"] for lang, doc in _MP_DOCS.items() for k in doc["issues"]}
 R.check("a notice's title is short enough to be a phone message",
         max(map(len, _mp_titles.values())) <= 110, f"{max(_mp_titles.items(), key=lambda t: len(t[1]))}")
+
+# The floor in force, on a real coordinator: what the plan's warning holds the plan to, and what feeds the cold alarm.
+from heatpump_optimizer import away as _mp_away  # noqa: E402
+
+_MP_HOL = {"start_time": "2027-01-12 00:00:00", "end_time": "2027-01-13 00:00:00", "all_day": True, "message": "away"}
+_MP_REAL = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "min_temperature": 19.0,
+            "holiday_calendar_entity": "calendar.h", "holiday_comfort_temp_day": 16.0, "holiday_comfort_temp_night": 16.0}
+
+
+def _mp_real(entry_id, holidays=False, mode="auto", gone=None, **config):
+    degrees = {"unit_of_measurement": "\u00b0C"}
+    hass = FakeHass({"sensor.indoor": FakeState("15.0", attributes=degrees), "sensor.outdoor": FakeState("-5.0", attributes=degrees),
+                     "calendar.h": FakeState("on" if holidays else "off", attributes=_MP_HOL)})
+    entry = FakeEntry(entry_id=entry_id, data={**_MP_REAL, **config})
+    entry.title, hass.config.language, hass.issues = "Home", "en", []
+    entry.async_create_background_task = lambda hass, coro, name=None, eager_start=True: coro.close()
+    coord = _MpCoordinator(hass, entry)
+    coord._mode = mode
+    if gone is not None:
+        coord._away_state = gone
+    return hass, entry, coord
+
+
+async def _mp_warned(at, low, payload_floor, **home):
+    """The messages and the events of a plan that falls to ``low`` at ``at``, with the payload's floor as published."""
+    hass, entry, coord = _mp_real(**home)
+    await _mp_no.async_setup_notifier(hass, entry, coord)
+    notifier = _mp_no._NOTIFIERS[entry.entry_id]
+    notifier.heard = True
+    notifier.take_payload({"plan_stale": False, "input_problems": [], "mode": home.get("mode", "auto"),
+                           "min_temperature": payload_floor, "horizon": {"t": [at], "room": [low], "space_reason": [""]}})
+    return ([d["message"].split("below your minimum of ")[-1] for e, d in hass.bus.fired if e == _mp_no.EVENT_MESSAGE],
+            [d["floor_c"] for e, d in hass.bus.fired if e == _mp_no.EVENT_COMFORT_AT_RISK])
+
+
+def _mp_gone(back_h):
+    return _mp_away.AwayState(active=True, setback_temperature=16.0, target_temperature=16.0,
+                              return_time=_MP_T0 + back_h * _MP_H, hours_until_return=float(back_h))
+
+
+_MP_NOON, _MP_NIGHT = "2027-01-11T13:00:00+00:00", "2027-01-12T05:30:00+00:00"
+with _mp_world():
+    _mp_held = {
+        "holiday": _mp_aio.run(_mp_warned(_MP_NIGHT, 16.3, 19.0, entry_id="mpf_h", holidays=True)),
+        "holiday_other_day": _mp_aio.run(_mp_warned(_MP_NOON, 16.3, 19.0, entry_id="mpf_ho", holidays=True)),
+        "economy": _mp_aio.run(_mp_warned(_MP_NIGHT, 18.0, 19.0, entry_id="mpf_e", mode="economy")),
+        "economy_under": _mp_aio.run(_mp_warned(_MP_NIGHT, 16.0, 19.0, entry_id="mpf_eu", mode="economy")),
+        "away": _mp_aio.run(_mp_warned(_MP_NOON, 14.0, 16.0, entry_id="mpf_a", gone=_mp_gone(30))),
+        "away_past_return": _mp_aio.run(_mp_warned(_MP_NIGHT, 14.0, 16.0, entry_id="mpf_ar", gone=_mp_gone(8))),
+        "plain": _mp_aio.run(_mp_warned(_MP_NIGHT, 18.0, 19.0, entry_id="mpf_p")),
+    }
+R.check("a plan holding the floor a holiday date sets is no message, and the event is as it was; a day that is none keeps the minimum",
+        _mp_held["holiday"] == ([], [19.0]) and _mp_held["holiday_other_day"] == (["19.0 °C."], [19.0]), f"{_mp_held}")
+R.check("a plan holding Economy's floor is no message, one under it names that floor",
+        _mp_held["economy"] == ([], [19.0]) and _mp_held["economy_under"] == (["17.5 °C."], [19.0]), f"{_mp_held}")
+R.check("while away the setback is the floor named, and past the planned return the minimum again",
+        _mp_held["away"] == (["16.0 °C."], [16.0]) and _mp_held["away_past_return"] == (["19.0 °C."], [16.0]), f"{_mp_held}")
+R.check("a house without away, holiday dates or Economy is told as before", _mp_held["plain"] == (["19.0 °C."], [19.0]), f"{_mp_held}")
+
+
+async def _mp_fed():
+    """What the line that feeds the cold alarm hands on, on a real coordinator."""
+    async def read(coord, state):
+        coord.hass.states.set("sensor.indoor", FakeState(state, attributes={"unit_of_measurement": "\u00b0C"}))
+        await coord._update_current_state()
+        return coord.measured_beside_floor(_MP_T0)
+    coord = _mp_real("mpf_read")[2]
+    out = {"read": await read(coord, "15.0"), "silent": await read(coord, "unavailable"),
+           "kept": coord._ctx._current_state.room_temperature}
+    coord._mode = "off"
+    out["off"] = await read(coord, "15.0")
+    out["lowered"] = await read(_mp_real("mpf_away", gone=_mp_gone(30))[2], "15.0")
+    return out
+
+
+_mp_clock.freeze(_MP_T0)
+_mp_fed_out = _mp_aio.run(_mp_fed())
+_mp_clock.freeze(None)
+R.check("the cold alarm is fed no held value: a silent thermometer gives no reading, though the state keeps the last one",
+        _mp_fed_out["read"] == (15.0, 19.0) and _mp_fed_out["silent"] == (None, 19.0) and _mp_fed_out["kept"] == 15.0, f"{_mp_fed_out}")
+R.check("mode Off hands the cold alarm nothing", _mp_fed_out["off"] is None, f"{_mp_fed_out}")
+R.check("the cold alarm is fed the floor in force, not the house's minimum", _mp_fed_out["lowered"] == (15.0, 16.0), f"{_mp_fed_out}")
+_mp_future = _mp_cw.Cold(readings=((_MP_T0 + _MP_H, 14.0),), since=_MP_T0 - 5 * _MP_H)
+R.check("a reading stamped ahead of the clock is no reading: it does not count as measured, nor as a lower one the room has risen from",
+        not _mp_cw.measured(_mp_future, _MP_T0) and _mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0).readings == ((_MP_T0, 15.0),),
+        f"{_mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0)}")
+
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
 

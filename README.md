@@ -793,15 +793,15 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `get_messages` | Return the messages sent since a given time that still apply and did not need you at once; the *Notifications* blueprint asks for them when quiet hours end | Always |
 | `suggest_settings` | Validate an `hpo-suggest/1` JSON reply against the active catalog and plant-shape guard, optionally staging it for one Configure review | Always |
 
-**Ten of them need an administrator**: `set_thermal_parameters`,
+**Eleven of them need an administrator**: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect`, `reset_heat_loss_learners`, `restore_learned_snapshot`
 (the eight that change the configuration or what the integration has learned),
 plus `export_tuning_brief` and `suggest_settings` (read-only AI setup assistant
-actions).
+actions) and `get_messages` (what was told on past days).
 A logged-in user who is not an administrator gets an *Unauthorized* error, and
 the card hides the buttons that would call them; automations and scripts,
-which run with no user, can call them. The other eight — running the
+which run with no user, can call them. The other seven — running the
 optimizer, mode, away, boost, the manual plan, the simulation and the interval
 diagnosis — are open to every user, like the entities they mirror.
 

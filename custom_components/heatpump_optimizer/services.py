@@ -1619,9 +1619,9 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries Home Assistant holds and their state, never from anything
     captured at setup.
 
-    Ten actions are registered through ``async_register_admin_service``: the
-    eight that write options or stored state, plus the two read-only AI setup
-    assistant actions. A logged-in non-administrator is refused with
+    Eleven actions are registered through ``async_register_admin_service``: the
+    eight that write options or stored state, the two read-only AI setup
+    assistant actions, and ``get_messages``, which answers what was told on past days. A logged-in non-administrator is refused with
     ``Unauthorized`` before the handler runs; a call with no user runs.
     The helper passes ``supports_response`` through and returns the handler's
     response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
@@ -1751,7 +1751,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
         schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
     )
-    hass.services.async_register(
-        DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
         schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
     )

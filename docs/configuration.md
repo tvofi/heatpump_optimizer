@@ -1981,14 +1981,15 @@ assistant actions (staging at most an in-memory proposal), `get_messages`
 only answers, and the other six act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
-Ten services need an administrator: `set_thermal_parameters`,
+Eleven services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect` (all three of its actions, `status` included),
 `reset_heat_loss_learners`, `restore_learned_snapshot`,
-`export_tuning_brief` and `suggest_settings`. A call from a
+`export_tuning_brief`, `suggest_settings` and `get_messages` (what was told on
+past days). A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
-before. The other nine are open to every user.
+before. The other eight are open to every user.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
@@ -2239,7 +2240,7 @@ needs it.
 
 **`suggest_settings`** (administrator only, returns response) parses and validates an `hpo-suggest/1` JSON answer against the entry's active suggestible catalog and plant-shape guard without writing options or store files. Accepts exactly one of `answer` and `ai_task_entity` (an AI Task entity asked with the same prompt `export_tuning_brief` returns, 60-second limit, the reply then validated as a pasted `answer` would be), optional `entry_id`, and `stage` (boolean, default `false`); when `stage` is `true` and accepted changes exist, holds them in memory for 5 minutes for one single-use review upon opening **Configure**.
 
-**`get_messages`** (returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. A named `reader` is given each message once; without one nothing is changed.
+**`get_messages`** (administrator only, returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. A named `reader` is given each message once; without one nothing is changed.
 
 ---
 

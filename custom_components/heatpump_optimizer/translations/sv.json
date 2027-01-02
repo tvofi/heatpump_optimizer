@@ -2826,7 +2826,7 @@
     },
     "price_token_refused": {
       "title": "Tibber godtar inte den sparade token",
-      "description": "Tills du loggar in igen görs ingen ny plan, och du får inget meddelande om huset blir kallt. Öppna \"Enheter och tjänster\" i inställningarna och följ begäran om att logga in. Meddelandet försvinner så snart priser kommer."
+      "description": "Tills du loggar in igen görs ingen ny plan, och du får inget meddelande om huset blir kallt. Värmepumpen står kvar som den senast ställdes in och kan vara avstängd. Öppna \"Enheter och tjänster\" i inställningarna och följ begäran om att logga in. Meddelandet försvinner så snart priser kommer."
     },
     "cop_degradation": {
       "title": "Värmepumpens verkningsgrad har sjunkit",

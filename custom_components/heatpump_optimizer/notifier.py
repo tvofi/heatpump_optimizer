@@ -106,6 +106,8 @@ class Occurrence(NamedTuple):
     told: tuple[Sentence, ...] = ()
     #: too little to start a message with: the plan rides its floor, trading tenths of a degree
     slight: bool = False
+    #: nothing to tell: the plan holds the floor in force then, though it goes under the payload's
+    kept: bool = False
 
 
 #: Occurrences by id, or ``None`` when the payload does not carry the signal.
@@ -162,7 +164,8 @@ def _receipt_told(fields: Mapping[str, Any]) -> tuple[Sentence, ...]:
     return tuple(told)
 
 
-def _comfort(data: Payload) -> Detected:
+def _comfort(data: Payload, floor_at: Callable[[datetime], float] | None = None) -> Detected:
+    """The event by the payload's floor, as it was; what is said of it by the floor ``floor_at`` says the plan keeps then."""
     floor, horizon = data.get("min_temperature"), plan_rows.horizon_of(data)
     if floor is None or "horizon" not in data:
         return None
@@ -176,13 +179,16 @@ def _comfort(data: Payload) -> Detected:
     low, when, cause = min(cold, key=lambda step: step[0])
     if low >= floor:
         return {}
+    at = dt_util.parse_datetime(when) if isinstance(when, str) else None
+    held = floor if floor_at is None or at is None else floor_at(at)
     return {"comfort": Occurrence(EVENT_COMFORT_AT_RISK, "at_risk", {
         "predicted_min_c": round(low, 1),
         "at": when,
         "floor_c": floor,
         "peak_guard_suppressing": bool(data.get("peak_guard_suppressing")),
         "cause": cause or None,
-    }, (("message_comfort", {"low": f"{low:.1f}", "floor": f"{floor:.1f}", "time": _clock(when)}),), floor - low < plan_breach.NOTICE_ABOVE_K)}
+    }, (("message_comfort", {"low": f"{low:.1f}", "floor": f"{held:.1f}", "time": _clock(when)}),),
+        held - low < plan_breach.NOTICE_ABOVE_K, low >= held)}
 
 
 def _clock(at: Any) -> str:
@@ -495,6 +501,8 @@ class Notifier:
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
         self._last: Payload | None = None
+        #: the floor the plan keeps at a step, °C; the set-up hands the coordinator's
+        self.floor_at: Callable[[datetime], float] | None = None
         #: ends the wait of :meth:`_wake_later`
         self._unwake: Callable[[], None] | None = None
 
@@ -540,7 +548,7 @@ class Notifier:
         changed = adopt
         self._baseline = self._baseline and not adopt
         for prefix, detect in _DETECTORS:
-            seen = detect(data)
+            seen = _comfort(data, self.floor_at) if detect is _comfort else detect(data)
             if seen is None:
                 continue
             self._seen[prefix] = seen if prefix != "input_stale" else {**_still_silent(data, self._outbox.told), **seen}
@@ -665,7 +673,7 @@ class Notifier:
         """Every message that could be told now, by id: the notices up, and what the detectors see, each with its key."""
         notices = dict.fromkeys(issues.up_now(self._hass, self._entry_id), "up")
         return notices | {oid: occurrence.key for seen in self._seen.values() for oid, occurrence in seen.items()
-                          if not occurrence.slight or oid in self._outbox.told}
+                          if not occurrence.kept and (not occurrence.slight or oid in self._outbox.told)}
 
     def _message(self, ids: list[str]) -> Message:
         """What ``ids``, of one group, say, a line each."""
@@ -709,6 +717,7 @@ async def async_setup_notifier(
         entry.title,
     )
     await notifier.async_load()
+    notifier.floor_at = coordinator.planned_floor_c
     note_unmeasured(hass, entry, coordinator.effective_config)
 
     entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data)))

@@ -179,6 +179,12 @@ Nothing is sent before Home Assistant has started, because no automation would
 hear it: the first messages come a minute later. What already stood when this
 event first came to your installation is not announced.
 
+The message about a plan under your minimum is held to the floor in force at the
+plan's coldest step (away, holiday dates, mode Economy), and names it. The
+`comfort_at_risk` event below is by your minimum, as before.
+
+The action needs an administrator when a person calls it; an automation runs it.
+
 The `heatpump_optimizer.get_messages` action returns what was sent from `since`
 until `until` (now, if left out), still applies and did not need you at once.
 Limit it with `groups` and `entry_id`. An automation that keeps quiet hours asks

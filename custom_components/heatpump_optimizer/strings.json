@@ -2826,7 +2826,7 @@
     },
     "price_token_refused": {
       "title": "Tibber does not accept the saved token",
-      "description": "Until you sign in again, no new plan is made, and you get no message if the house gets cold. Open \"Devices & services\" in the settings and follow the request to sign in. This notice clears as soon as prices arrive."
+      "description": "Until you sign in again, no new plan is made, and you get no message if the house gets cold. The pump stays as it was last set and may be off. Open \"Devices & services\" in the settings and follow the request to sign in. This notice clears as soon as prices arrive."
     },
     "cop_degradation": {
       "title": "Heat pump efficiency has dropped",

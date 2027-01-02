@@ -2826,7 +2826,7 @@
     },
     "price_token_refused": {
       "title": "Tibber ei hyväksy tallennettua tunnusta",
-      "description": "Ennen kuin kirjaudut uudelleen, uutta suunnitelmaa ei tehdä etkä saa viestiä, jos talo kylmenee. Avaa asetuksista \"Laitteet ja palvelut\" ja noudata kirjautumispyyntöä. Ilmoitus poistuu heti, kun hinnat saadaan."
+      "description": "Ennen kuin kirjaudut uudelleen, uutta suunnitelmaa ei tehdä etkä saa viestiä, jos talo kylmenee. Lämpöpumppu jää viimeksi asetettuun tilaan ja voi olla pois päältä. Avaa asetuksista \"Laitteet ja palvelut\" ja noudata kirjautumispyyntöä. Ilmoitus poistuu heti, kun hinnat saadaan."
     },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",
