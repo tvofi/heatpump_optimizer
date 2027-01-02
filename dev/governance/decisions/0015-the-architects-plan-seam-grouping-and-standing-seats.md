@@ -33,7 +33,8 @@ its section 6 the round-11 template.
 3. **The programme-level architecture target**: a round's end-to-end
    `score.py --diff` at dS >= +22.7 in round 12 (a 30% weighted fall over the 17
    scored metrics at frozen weights: log2(1/0.7) x 44.18) and +22.2 from round 13
-   (the same fall over 16, x 43.19: `public_unused` left the set), admissible, read with the
+   (the same fall over 16, x 43.19: `public_unused` left the set), and from round 14
+   over the metrics `architect-planner.md` names (tvofi, 2027-01-01), admissible, read with the
    counters on, attributed per planned move, spread over at least three
    classes with no metric above 40%, and checked against holdouts the score
    does not contain. It binds the architect's plan, never a single seat; the

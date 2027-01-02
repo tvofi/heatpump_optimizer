@@ -252,10 +252,6 @@
           "Quick setup (recommended)"
         ],
         [
-          "assistant_setup",
-          "AI setup assistant"
-        ],
-        [
           "temperature",
           "Continue setup"
         ],
@@ -1103,10 +1099,6 @@
         "Pre-fill from a heat pump device"
       ],
       [
-        "assistant",
-        "AI setup assistant"
-      ],
-      [
         "all_settings",
         "All settings as text"
       ],
@@ -1292,17 +1284,6 @@
   },
   "_seeded": {
     "all_settings": {},
-    "assistant": {
-      "assistant_answer": {
-        "config": {
-          "multiline": "True",
-          "type": "'text'"
-        },
-        "default": "''",
-        "required": "Optional",
-        "selector": "TextSelector"
-      }
-    },
     "away": {
       "after_save": {
         "config": {
@@ -4710,17 +4691,6 @@
     }
   },
   "all_settings": {},
-  "assistant": {
-    "assistant_answer": {
-      "config": {
-        "multiline": "True",
-        "type": "'text'"
-      },
-      "default": "''",
-      "required": "Optional",
-      "selector": "TextSelector"
-    }
-  },
   "away": {
     "after_save": {
       "config": {
