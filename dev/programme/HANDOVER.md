@@ -1,6 +1,6 @@
 # Handover — the open-issues programme
 
-updated-for: 112bd310b5b679d64438fc0fd9a51d33cde693bb
+updated-for: 307d9a2dff98b8aba4b1923a1c78984931011e71
 
 This file is ruled by `dev/governance/rules/writing-for-agents.md` (generated
 into `.claude/rules/`, which the harness loads on this path). It holds durable
@@ -492,19 +492,20 @@ roster is `dev/programme/rosters/wave-r13-groups.json`, maintained on branch
   `handoff/r13-nzone-proto-p1-p3`, `handoff-body/r13-nzone-proto-p1-p3`,
   `handoff/r13-nzone-p4-v1`, `-p5-v1`,
   `-p6a-v1`, `-p6b-v1` and `-integrated-v1`.
-- **Audit scopes** are `dev/audit/config/scopes.json`; `python3 -I
-  tools/audit/check_scopes.py --repo . --round 13` fails until the round's start
-  evaluation is in the tree.
-- **Start evaluation** is pull request #5044, carrying the owner's 18 answers
-  in `dev/audit/yardstick/round13/EVALUATION.json`; it is not in the
-  `updated-for:` commit and merged after it, as `3080188d92`.
+- **The plan** is approved and in `dev/audit/rounds/round13/PLAN/`;
+  `UPDATE-2.md` there ends with the deviations and the beta dates. Later
+  revisions are made on branch `plan/r13`.
+- **Audit scopes** are `dev/audit/config/scopes.json`, checked by `python3 -I
+  tools/audit/check_scopes.py --repo . --round 13`.
+- **Start evaluation**, with the owner's 18 answers, is
+  `dev/audit/yardstick/round13/EVALUATION.json` (#5044).
 - **Finder coverage** is merged: the wave-check change it needed as #5039
   (`9fdad610b6`), the policy change as #5037 (`112bd310b5`).
 - **Help page** (`R13-HELP-PAGE`): the design is approved at
-  `1670858cb9ec5a4a03851ffb8ce70f0845539301` (`design/r13-help-page-v4`). Who
-  in the household may read the page is the owner's open decision.
-- **Finder seat routing** goes on #3394 before the first finder is dispatched;
-  when finders may start is in `dev/programme/RULINGS.md`.
+  `1670858cb9ec5a4a03851ffb8ce70f0845539301` (`design/r13-help-page-v4`).
+  Everyone in the home may read the page (`dev/programme/RULINGS.md`).
+- **The causes behind the live defects** repaired by the round's first hotfix
+  are `dev/audit/rca/r13-rca-*.md`.
 - **Home Assistant dependency changes** (`R13-HA-DEPS`), all three on
   `main`: #5041 (`f0bc7a277d`), then #5042 and #5048 together
   (`9b111749ab`). #5048 stands on its own delta review at `52fc2a7f85`.
