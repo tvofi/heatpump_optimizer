@@ -80,8 +80,9 @@ for _p in (str(ROOT / "tests" / "hastub"), str(ROOT / "tests"), str(ROOT / "cust
         sys.path.insert(0, _p)
 
 import generality_matrix as M  # noqa: E402
+import house_devices  # noqa: E402
 import house_plant  # noqa: E402
-from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
+from harness import FakeEntry, FakeHass, FakeState, _process_on_unload  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
     away as away_mod,
@@ -594,7 +595,8 @@ def make_hass_and_coord(
     session, _ot, _px = _install_outer_feeds(
         hass, cfg, climate, price_shape, now=now, feed_solar=feed_solar
     )
-    coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=dict(cfg)))
+    entry = FakeEntry(data=dict(cfg))
+    coord = entry.runtime_data = cm.HeatPumpOptimizerCoordinator(hass, entry)
     if seed_peaks:
         coord._peak_tracker.month = now.strftime("%Y-%m")
         coord._peak_tracker.peaks = list(seed_peaks)
@@ -611,6 +613,21 @@ def _seed_peaks_for_house(day: str, house_size: str) -> list[float] | None:
     if house_size == "max":
         return [3.0, 3.0, 3.0]
     return None
+
+
+def _group_band(zone: Any, low: float, high: float, away_c: float) -> dict[str, float]:
+    """What a zone group's own stored figures put in its solve: its minimum, and its day and night figure inside its limits."""
+    low, high = low if zone.min_c is None else zone.min_c, high if zone.max_c is None else zone.max_c
+    figures = {"min_temp": zone.min_c, "comfort_temp_day": zone.day_c, "comfort_temp_night": zone.night_c}
+    return {name: min(float(np.clip(own, low, high)), away_c) for name, own in figures.items() if own is not None}
+
+
+def _solved_field(config: Any, name: str, want: Any) -> Any:
+    """A solve's ``name`` to hold against ``want``; of the zone groups' bands only the figures the groups store."""
+    got = getattr(config, name, None)
+    if name != "zone_bands" or len(got) != len(want):
+        return got
+    return tuple({figure: band.get(figure) for figure in own} for band, own in zip(got, want))
 
 
 def _expected_from_stored(
@@ -713,6 +730,8 @@ def _expected_from_stored(
         "target_temp": t_temp,
         "min_temp": t_min,
         "max_temp": t_max,
+        "zone_bands": tuple(
+            _group_band(zone, t_min, t_max, away_t if away_active else float("inf")) for zone in want_oc.zones),
         "peak_price_per_kw": exp_peak_price,
         "peak_threshold_kw": exp_peak_thresh,
         "peak_window_minutes": tariff.window_minutes,
@@ -867,8 +886,13 @@ def _run_coordinator_cycles(
     seed_peaks: list[float] | None = None,
     coord_fault: str | None = None,
     compute_realistic_metrics: bool = False,
+    device_states: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds."""
+    """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds.
+
+    Each entity it commands is a device that follows (``house_devices``), found as ``device_states`` has it. The
+    integration's own ticks run every minute between the cycles, and each minute is judged against the plan.
+    """
     unknown = sorted(set(cfg) - KNOWN)
     seen: list[tuple[str, float, Any, Any]] = []
     read_keys: set[str] = set()
@@ -1010,6 +1034,7 @@ def _run_coordinator_cycles(
     hass = None
     coord = None
     session = None
+    judge: house_devices.Judge | None = None
     try:
         hass, coord, session = make_hass_and_coord(
             cfg, climate, price_shape, now=NOW, feed_solar=feed_solar, seed_peaks=seed_peaks
@@ -1021,6 +1046,11 @@ def _run_coordinator_cycles(
                 ent = cfg.get(key)
                 if ent and isinstance(ent, str):
                     hass.states.set(ent, FakeState(val, unit="°C"))
+        for ent, stands in (device_states or {}).items():
+            hass.states.set(ent, FakeState(
+                stands["state"], unit=stands.get("unit"), attributes=stands.get("attributes"), last_updated=NOW - timedelta(hours=1)))
+        devices, clock = house_devices.Devices(hass), house_devices.Clock(hass)
+        judge = house_devices.Judge(cfg, devices)
         orig_gs = hass.states.get
         hass.states.get = lambda e: (asked.add(e), orig_gs(e))[1]
         tracking["on"] = False
@@ -1033,36 +1063,51 @@ def _run_coordinator_cycles(
         if track_reads:
             object.__setattr__(coord.effective_config, "raw", TrackedRaw(eff_raw, cf_tracker))
 
+        async def _minutes(begin: datetime, count: int, *, judged: bool) -> None:
+            for m in range(count):
+                dt_util.freeze(begin + house_devices.MINUTE * m)
+                await clock.tick()
+                if judged:
+                    judge.minute()
+
         async def _go() -> None:
             nonlocal d, letgo_s, letgo_calls
             await asyncio.gather(*getattr(hass, "_tasks", []))
             for k in range(n_cycles):
-                dt_util.freeze(NOW + timedelta(minutes=30 * k))
+                begin = NOW + timedelta(minutes=30 * k)
+                dt_util.freeze(begin)
                 n_s = len(seen)
-                m_c = len(hass.services.calls)
+                m_c = len(devices.writes)
                 t = time.process_time()
                 d = await coord._async_update_data()
-                for _ in range(5):
-                    await asyncio.sleep(0)
+                await clock.settle()
+                judge.plan(d)
+                await _minutes(begin, 30, judged=True)
                 marks.append((
                     round(time.process_time() - t, 3),
                     len(seen) - n_s,
-                    len(hass.services.calls) - m_c,
+                    len(devices.writes) - m_c,
                 ))
             if do_letgo:
                 t_lg = time.process_time()
-                m_lg = len(hass.services.calls)
+                m_lg = len(devices.writes)
+                end = NOW + timedelta(minutes=30 * n_cycles)
+                dt_util.freeze(end)
                 await coord.async_set_mode(C.MODE_OFF, refresh=False)
                 await coord._async_update_data()
                 await coord.async_shutdown(
                     lambda: off_restore.async_unload(hass, coord.entry, coord.effective_config, final=True)
                 )
-                for _ in range(5):
-                    await asyncio.sleep(0)
+                await _process_on_unload(coord.entry)
+                await clock.settle()
+                judge.released()
                 letgo_s = round(time.process_time() - t_lg, 3)
-                letgo_calls = len(hass.services.calls) - m_lg
+                letgo_calls = len(devices.writes) - m_lg
+                await _minutes(end, 5, judged=False)
+                judge.silent_after(m_lg + letgo_calls)
 
-        asyncio.run(_go())
+        with clock.armed():
+            asyncio.run(_go())
         if track_reads:
             cf_tracker.flush()
     finally:
@@ -1134,7 +1179,7 @@ def _run_coordinator_cycles(
             cfg, hass, len(inputs.forecast.prices), inputs.start_time, seed_peaks=seed_peaks
         )
         tp_diff = sorted(f for f, want in exp_tp.items() if not _values_equal(getattr(opt.model.params, f, None), want))
-        oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(getattr(opt.config, f, None), want))
+        oc_diff = sorted(f for f, want in exp_oc.items() if not _values_equal(_solved_field(opt.config, f, want), want))
         cap_diff = not _values_equal(inputs.limits.power_caps_extra, exp_caps)
 
         if compute_realistic_metrics:
@@ -1210,6 +1255,7 @@ def _run_coordinator_cycles(
         "disqualified_levels": sorted(set(unread_ents) | set(unread_stored)),
         "http_post_calls": session.post_calls if session is not None else 0,
         "http_get_calls": len(session.get_urls) if session is not None else 0,
+        "devices": judge.result() if judge is not None else {},
     }
     if compute_realistic_metrics:
         out_d["owner_one_number"] = owner_score
@@ -1335,7 +1381,17 @@ def load_curated_fixtures(repo: Path = ROOT) -> dict[str, Any]:
     data = json.loads(path.read_text())
     if not isinstance(data.get("houses"), list) or not isinstance(data.get("refused"), list):
         raise ValueError(f"{CURATED_REL} must contain list keys 'houses' and 'refused'")
+    data["houses"] = [with_devices(house, data["devices"]) for house in data["houses"]]
     return data
+
+
+def with_devices(house: Mapping[str, Any], table: Mapping[str, Any]) -> dict[str, Any]:
+    """``house`` with the settings of the devices it names and the states they are found in."""
+    config, states = dict(house["config"]), {}
+    for name in house["devices"]:
+        config |= table[name]["config"]
+        states |= table[name]["states"]
+    return {**house, "config": config, "device_states": states}
 
 
 def load_described_installs(repo: Path = ROOT) -> tuple[list[dict[str, Any]], str | None]:
@@ -1486,16 +1542,11 @@ def compute_owner_one_number(
         step_times=timestamps[:n_steps],
     )
     c_band = np.maximum(c_targets - t_mins, 1.0)
-    c_pen, c_pull = comfort_rows(
-        opt,
-        room_t[: n_steps + 1][None, :],
-        upper_t[None, :],
-        lower_t[None, :],
-        c_targets,
-        t_mins,
-        t_maxs,
-        c_band,
-    )
+    comfort = (c_targets, t_mins, t_maxs, c_band)
+    if groups := getattr(result, "zone_temps", None):
+        c_pen, c_pull = opt._comfort_terms_batch(np.asarray([list(groups.values())], dtype=float)[..., : n_steps + 1], *comfort)
+    else:
+        c_pen, c_pull = comfort_rows(opt, room_t[: n_steps + 1][None, :], upper_t[None, :], lower_t[None, :], *comfort)
     comfort_terms = float(c_pen[0]) + float(c_pull[0])
     end_heat_value = -float(getattr(result, "deferred_energy_cost", 0.0))
     total = bill + comfort_terms - end_heat_value
@@ -1841,6 +1892,7 @@ def run_curated_house(
         feed_solar=feed_solar,
         seed_peaks=seed_peaks,
         compute_realistic_metrics=True,
+        device_states=entry.get("device_states"),
     )
     out: dict[str, Any] = {
         "id": hid,
@@ -1883,6 +1935,7 @@ def run_curated_house(
             feed_solar=feed_solar,
             seed_peaks=seed_peaks,
             compute_realistic_metrics=True,
+            device_states=entry.get("device_states"),
         )
         out["twin"] = {
             "confound_keys": confound,
@@ -2799,6 +2852,8 @@ def _cycle_failure_reasons(res: Mapping[str, Any], *, prefix: str = "") -> list[
     over_cap = res.get("over_cap")
     if over_cap is not None and over_cap > 1e-6:
         errs.append(f"{prefix}over_cap={over_cap}")
+    told = res.get("devices") or {}
+    errs.extend(f"{prefix}{fault}" for fault in (*told.get("faults", ()), *(f"refused call: {r}" for r in told.get("refused", ()))))
     return errs
 
 

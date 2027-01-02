@@ -1,6 +1,229 @@
 {
   "_doc": "Static curated realistic synthetic house fixtures for R12-OWNER-SETUP-TESTS Part 2. Zero personal data or real entity IDs. Tier realistic:common requires all 25 LEARNER_OR_TRIGGER_SWITCHES OFF; tier realistic:edge-case declares 1-2 explicit stress_axes; tier refused asserts run_config_validators() matches expected_refusals() without starting the coordinator.",
   "version": 1,
+  "devices": {
+    "switch": {
+      "config": {
+        "heat_pump_switch_entity": "switch.curated_pump"
+      },
+      "states": {
+        "switch.curated_pump": {
+          "state": "on"
+        }
+      }
+    },
+    "mode": {
+      "config": {
+        "heat_pump_mode_entity": "select.curated_pump_mode",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "select.curated_pump_mode": {
+          "state": "Heating + DHW",
+          "attributes": {
+            "options": [
+              "Heating",
+              "DHW (Hot Water)",
+              "Heating + DHW",
+              "Cooling",
+              "Cooling + DHW"
+            ]
+          }
+        }
+      }
+    },
+    "mode_no_single_duty": {
+      "config": {
+        "heat_pump_mode_entity": "select.curated_pump_register",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "select.curated_pump_register": {
+          "state": "Heat + DHW",
+          "attributes": {
+            "options": [
+              "Off",
+              "Cool + DHW",
+              "Heat + DHW"
+            ]
+          }
+        }
+      }
+    },
+    "tank_setpoint": {
+      "config": {
+        "dhw_setpoint_entity": "number.curated_tank_setpoint",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "number.curated_tank_setpoint": {
+          "state": "55.0",
+          "unit": "°C",
+          "attributes": {
+            "min": 20,
+            "max": 60,
+            "step": 1
+          }
+        }
+      }
+    },
+    "room_setpoint": {
+      "config": {
+        "space_setpoint_entity": "climate.curated_pump_room",
+        "space_setpoint_unit": "indoor",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "climate.curated_pump_room": {
+          "state": "heat",
+          "attributes": {
+            "temperature": 21.0,
+            "min_temp": 5,
+            "max_temp": 30,
+            "target_temp_step": 0.5,
+            "temperature_unit": "°C"
+          }
+        }
+      }
+    },
+    "flow_setpoint": {
+      "config": {
+        "space_setpoint_entity": "number.curated_flow_setpoint",
+        "space_setpoint_unit": "flow",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "number.curated_flow_setpoint": {
+          "state": "35.0",
+          "unit": "°C",
+          "attributes": {
+            "min": 25,
+            "max": 60,
+            "step": 1
+          }
+        }
+      }
+    },
+    "return_setpoint": {
+      "config": {
+        "space_setpoint_entity": "number.curated_return_setpoint",
+        "space_setpoint_unit": "return",
+        "pump_duty_mode": "control"
+      },
+      "states": {
+        "number.curated_return_setpoint": {
+          "state": "30.0",
+          "unit": "°C",
+          "attributes": {
+            "min": 15,
+            "max": 50,
+            "step": 0.5
+          }
+        }
+      }
+    },
+    "valve": {
+      "config": {
+        "mixing_valve_mode": "smart_write",
+        "mixing_valve_write_entity": "number.curated_valve_target",
+        "mixing_valve_write_target_kind": "indoor"
+      },
+      "states": {
+        "number.curated_valve_target": {
+          "state": "21.0",
+          "unit": "°C",
+          "attributes": {
+            "min": 5,
+            "max": 30,
+            "step": 0.5
+          }
+        }
+      }
+    },
+    "compressor_frequency": {
+      "config": {
+        "compressor_freq_entity": "number.curated_compressor",
+        "freq_control_mode": "control"
+      },
+      "states": {
+        "number.curated_compressor": {
+          "state": "45",
+          "unit": "Hz",
+          "attributes": {
+            "min": 20,
+            "max": 90,
+            "step": 1
+          }
+        }
+      }
+    },
+    "curve_offset": {
+      "config": {
+        "heat_curve_displace_entity": "number.curated_curve_offset",
+        "heat_curve_target_kind": "offset"
+      },
+      "states": {
+        "number.curated_curve_offset": {
+          "state": "0",
+          "unit": "K",
+          "attributes": {
+            "min": -5,
+            "max": 5,
+            "step": 1
+          }
+        }
+      }
+    },
+    "curve_stored": {
+      "config": {
+        "heat_curve_displace_entity": "number.curated_curve_level",
+        "heat_curve_target_kind": "persistent"
+      },
+      "states": {
+        "number.curated_curve_level": {
+          "state": "22",
+          "unit": "°C",
+          "attributes": {
+            "min": 15,
+            "max": 30,
+            "step": 1
+          }
+        }
+      }
+    },
+    "hot_water_loop": {
+      "config": {
+        "vvc_pump_entity": "switch.curated_hot_water_loop",
+        "dhw_schedule_enabled": true,
+        "dhw_windows": "05:00-06:40, 17:00-22:00"
+      },
+      "states": {
+        "switch.curated_hot_water_loop": {
+          "state": "on"
+        }
+      }
+    },
+    "rooms_pump": {
+      "config": {
+        "space_circulation_pump_entity": "switch.curated_rooms_pump"
+      },
+      "states": {
+        "switch.curated_rooms_pump": {
+          "state": "on"
+        }
+      }
+    },
+    "silent_switch": {
+      "config": {
+        "heat_pump_capacity_limited_entity": "switch.curated_cap_limited"
+      },
+      "states": {
+        "switch.curated_cap_limited": {
+          "state": "off"
+        }
+      }
+    }
+  },
   "houses": [
     {
       "id": "nv_direct_nordic_winter",
@@ -11,6 +234,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "room_setpoint"
+      ],
       "config": {
         "name": "Curated NV Direct Winter",
         "price_source": "tibber",
@@ -40,6 +267,12 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint",
+        "return_setpoint"
+      ],
       "config": {
         "name": "Curated NV DHW Tank",
         "price_source": "entity",
@@ -71,6 +304,10 @@
       "day": "grid_fee_rules",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode"
+      ],
       "config": {
         "name": "Curated NV Grid Rules",
         "price_source": "entity",
@@ -105,6 +342,9 @@
       "day": "grid_fee_entity",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch"
+      ],
       "config": {
         "name": "Curated NV Grid Entity",
         "price_source": "entity",
@@ -139,6 +379,10 @@
       "day": "away",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "hot_water_loop"
+      ],
       "config": {
         "name": "Curated NV Away",
         "price_source": "tibber",
@@ -172,6 +416,12 @@
       "day": "quiet_hours",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "mode",
+        "tank_setpoint",
+        "flow_setpoint",
+        "silent_switch"
+      ],
       "config": {
         "name": "Curated NV Quiet Hours",
         "price_source": "tibber",
@@ -206,6 +456,11 @@
       "day": "pump_held_off",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "tank_setpoint",
+        "room_setpoint"
+      ],
       "config": {
         "name": "Curated NV Quiet Off",
         "price_source": "tibber",
@@ -238,6 +493,9 @@
       "day": "power_tariff",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "curve_offset"
+      ],
       "config": {
         "name": "Curated NV Power Tariff",
         "price_source": "tibber",
@@ -271,6 +529,10 @@
       "day": "own_solar",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "tank_setpoint"
+      ],
       "config": {
         "name": "Curated NV Own Solar",
         "price_source": "tibber",
@@ -305,6 +567,12 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode_no_single_duty",
+        "tank_setpoint",
+        "flow_setpoint"
+      ],
       "config": {
         "name": "Curated NV OnOff Duty",
         "price_source": "tibber",
@@ -337,6 +605,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "valve"
+      ],
       "config": {
         "name": "Curated STV Small DHW",
         "price_source": "tibber",
@@ -369,6 +641,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "valve",
+        "rooms_pump"
+      ],
       "config": {
         "name": "Curated STV Small NoDHW",
         "price_source": "tibber",
@@ -399,6 +675,12 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint",
+        "flow_setpoint"
+      ],
       "config": {
         "name": "Curated STV Store DHW",
         "price_source": "tibber",
@@ -431,6 +713,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "return_setpoint"
+      ],
       "config": {
         "name": "Curated STV Combi Coil",
         "price_source": "tibber",
@@ -466,6 +752,11 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "valve"
+      ],
       "config": {
         "name": "Curated STV Combi TiT",
         "price_source": "tibber",
@@ -501,6 +792,11 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "rooms_pump"
+      ],
       "config": {
         "name": "Curated STV Hybrid",
         "price_source": "tibber",
@@ -537,6 +833,7 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [],
       "config": {
         "name": "Curated STV Combi Hybrid",
         "price_source": "tibber",
@@ -576,6 +873,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "rooms_pump"
+      ],
       "config": {
         "name": "Curated Two-Tank Wood",
         "price_source": "tibber",
@@ -620,6 +921,11 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint"
+      ],
       "config": {
         "name": "Curated Two-Tank Wood Coil",
         "price_source": "tibber",
@@ -664,6 +970,9 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "curve_stored"
+      ],
       "config": {
         "name": "Curated VUDS Two-Zone",
         "price_source": "tibber",
@@ -703,6 +1012,7 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [],
       "config": {
         "name": "Curated Room Source A",
         "price_source": "tibber",
@@ -737,6 +1047,9 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "compressor_frequency"
+      ],
       "config": {
         "name": "Curated Room Source B",
         "price_source": "tibber",
@@ -771,6 +1084,11 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "tank_setpoint",
+        "hot_water_loop"
+      ],
       "config": {
         "name": "Curated Two Floors Direct",
         "price_source": "tibber",
@@ -809,6 +1127,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "valve"
+      ],
       "config": {
         "name": "Curated Two Floors Small Buffer",
         "price_source": "tibber",
@@ -848,6 +1170,11 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "flow_setpoint"
+      ],
       "config": {
         "name": "Curated Two Floors One Store",
         "price_source": "tibber",
@@ -888,6 +1215,12 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint",
+        "room_setpoint"
+      ],
       "config": {
         "name": "Curated Groups Direct",
         "price_source": "tibber",
@@ -974,6 +1307,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "curve_offset"
+      ],
       "config": {
         "name": "Curated Groups Store",
         "price_source": "tibber",
@@ -1047,6 +1384,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "valve"
+      ],
       "config": {
         "name": "Curated Groups Small Buffer",
         "price_source": "tibber",
@@ -1118,6 +1459,9 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "rooms_pump"
+      ],
       "config": {
         "name": "Curated Groups Wood",
         "price_source": "tibber",
@@ -1196,6 +1540,12 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint",
+        "return_setpoint"
+      ],
       "config": {
         "name": "Curated Groups Wood Coil",
         "price_source": "tibber",
@@ -1274,6 +1624,10 @@
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],
+      "devices": [
+        "mode",
+        "flow_setpoint"
+      ],
       "config": {
         "name": "Curated Groups One Store",
         "price_source": "tibber",
@@ -1364,6 +1718,11 @@
       "stress_axes": [
         "external_station_zero_potable"
       ],
+      "devices": [
+        "switch",
+        "mode_no_single_duty",
+        "return_setpoint"
+      ],
       "config": {
         "name": "Curated Edge External Station",
         "price_source": "tibber",
@@ -1402,6 +1761,11 @@
         "small_buffer_valve",
         "quiet_silent_cap"
       ],
+      "devices": [
+        "switch",
+        "mode",
+        "silent_switch"
+      ],
       "config": {
         "name": "Curated Edge STV Small Quiet",
         "price_source": "tibber",
@@ -1439,6 +1803,10 @@
       "stress_axes": [
         "high_heat_loss",
         "hybrid_low_cap"
+      ],
+      "devices": [
+        "switch",
+        "curve_offset"
       ],
       "config": {
         "name": "Curated Edge Hybrid Peak",
@@ -1480,6 +1848,11 @@
       "stress_axes": [
         "wood_coil",
         "pump_held_off"
+      ],
+      "devices": [
+        "switch",
+        "mode",
+        "valve"
       ],
       "config": {
         "name": "Curated Edge Wood Coil Off",
@@ -1529,6 +1902,12 @@
         "direct_slab",
         "grid_fee_rules"
       ],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint",
+        "flow_setpoint"
+      ],
       "config": {
         "name": "Curated Edge VUDS Grid Rules",
         "price_source": "tibber",
@@ -1574,6 +1953,10 @@
         "dual_room_sources",
         "away"
       ],
+      "devices": [
+        "switch",
+        "room_setpoint"
+      ],
       "config": {
         "name": "Curated Edge Dual Room Sources",
         "price_source": "tibber",
@@ -1616,6 +1999,11 @@
         "on_off_large_dhw",
         "own_solar"
       ],
+      "devices": [
+        "switch",
+        "mode",
+        "tank_setpoint"
+      ],
       "config": {
         "name": "Curated Edge OnOff Solar",
         "price_source": "tibber",
@@ -1652,6 +2040,11 @@
       "stress_axes": [
         "price_risk_lambda",
         "volatile_prices"
+      ],
+      "devices": [
+        "switch",
+        "rooms_pump",
+        "hot_water_loop"
       ],
       "config": {
         "name": "Curated Edge Price Risk",
