@@ -619,7 +619,7 @@
             "tools/site/build_docs.mjs",
             "docs/configuration.md",
             "custom_components/heatpump_optimizer/t{o,p,q,r,s,t,u,v,w,x,y,z,_}*.py",
-            "README.md"
+            "docs/how-it-works.md"
           ],
           "steps": [
             "M1",
@@ -633,8 +633,7 @@
           "files": [
             "custom_components/heatpump_optimizer/{services.yaml,strings.json,manifest.json}",
             "hacs.json",
-            "blueprints/**",
-            "docs/img/**"
+            "blueprints/**"
           ],
           "steps": [
             "M1",
@@ -661,7 +660,8 @@
         {
           "files": [
             "custom_components/heatpump_optimizer/www/*.js",
-            "docs/ecl110.md"
+            "docs/ecl110.md",
+            "docs/img/**"
           ],
           "steps": [
             "M1",
@@ -701,7 +701,7 @@
         {
           "files": [
             "custom_components/heatpump_optimizer/translations/de.json",
-            "docs/how-it-works.md"
+            "dev/governance/dimensions/*.md"
           ],
           "steps": [
             "M1",
@@ -721,7 +721,9 @@
         },
         {
           "files": [
-            "dev/governance/{dimensions,dimensions/criteria,roles}/*.md"
+            "dev/governance/{dimensions/criteria/*,roles/fix-review}.md",
+            "README.md",
+            "docs/dashboard-card.md"
           ],
           "steps": [
             "M1",
@@ -734,7 +736,7 @@
         {
           "files": [
             "custom_components/heatpump_optimizer/translations/sv.json",
-            "docs/dashboard-card.md"
+            "dev/governance/roles/{C,a,d,e,fixe,j,o,p,r,s,v}*.md"
           ],
           "steps": [
             "M1",
