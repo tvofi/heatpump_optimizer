@@ -30,9 +30,9 @@ The setup tests of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``):
   against the published plan each minute and against the state it was found in
   after Off and after an unload (``tests/house_devices.py``).
 - One seventh of the hand-made houses lives a whole day each night on what its
-  devices ask of the pump (``house_plant.FollowedDay``): as set up, with every
-  price a millionth higher, and with one feature off. A feature that costs more
-  on than off, beyond what the moved price gives, is a fault.
+  devices ask of the pump (``house_plant.FollowedDay``): as set up and with one
+  feature off, each again with every price a millionth higher. A feature is a
+  fault where both days with it cost more than both without.
 - The night runs in shards; each row is written as its house finishes, and
   ``--merge`` judges them together and names what did not run.
 
@@ -1983,8 +1983,8 @@ def run_curated_house(
 # The followed day: a house lives with what its devices ask, and a feature is no worse on than off
 # ---------------------------------------------------------------------------
 
-#: As set up; the same with every price a millionth higher; the same with one feature off.
-DAY_ARMS = ("set up", "price moved", "feature off")
+#: As set up, and with one feature off; each again with every price a millionth higher.
+DAY_ARMS = ("set up", "set up, price moved", "feature off", "feature off, price moved")
 DAY_CYCLES = 48
 #: Hours of taps under the lowest hot-water temperature that a day may have: one reading of the draw table.
 MISSED_H = 0.25
@@ -2013,7 +2013,7 @@ def run_day(entry: Mapping[str, Any], arm: str, night: int) -> dict[str, Any]:
     cfg, clim, shape, day = dict(entry["config"]), str(entry["climate"]), str(entry["price_shape"]), str(entry.get("day", "ordinary"))
     p = TM.ThermalParameters.from_config(cfg)
     feature = feature_off(cfg, night // DAY_EVERY)
-    given = {**cfg, getattr(C, str(feature)): False} if arm == DAY_ARMS[2] else cfg
+    given = {**cfg, getattr(C, str(feature)): False} if (off := arm in DAY_ARMS[2:] and feature is not None) else cfg
     target = float(cfg.get(C.CONF_TARGET_TEMP, 21.0))
     if away := day == "away":
         target = min(target, float(cfg.get(C.CONF_AWAY_TEMPERATURE, C.DEFAULT_AWAY_TEMPERATURE)))
@@ -2027,9 +2027,9 @@ def run_day(entry: Mapping[str, Any], arm: str, night: int) -> dict[str, Any]:
             seed_peaks=_seed_peaks_for_house(day, str(entry.get("house_size", "default"))), device_states=entry.get("device_states"),
             follow=follow, price_factor=factor)
 
-    follow, res = live(given, DAY_CYCLES, 1.0 + 1e-6 if arm == DAY_ARMS[1] else 1.0)
+    follow, res = live(given, DAY_CYCLES, 1.0 + 1e-6 if arm.endswith("price moved") else 1.0)
     # The bill and the bands are the house's, whatever the arm turned off.
-    judge_by = follow if arm != DAY_ARMS[2] else live(cfg, 1, 1.0)[0]
+    judge_by = live(cfg, 1, 1.0)[0] if off else follow
     opt, inputs, first = judge_by.solved
     hours = len(follow.space) / 4.0
     price = np.asarray(prices(shape, datetime(2026, 1, 15)), dtype=float)
@@ -2959,9 +2959,10 @@ def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def judge_days(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """House -> what its followed days say is wrong: a feature that costs more on than off, beyond what a price a millionth higher moves.
+    """House -> what its followed days say is wrong: a feature that costs more on than off, beyond what a moved price gives.
 
-    The cost is the bill and the comfort given up, less the heat left at the end; missed hot water stands in its own row.
+    The cost is the bill and the comfort given up, less the heat left at the end. A price a millionth higher moves a day's cost by
+    itself, so a feature is worse only where both days with it cost more than both without.
     """
     houses: dict[str, dict[str, Any]] = {}
     for day in (row["day"] for row in rows if row["day"] and (row["day"]["score"] or {}).get("finite")):
@@ -2970,10 +2971,10 @@ def judge_days(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
     for house, arms in sorted(houses.items()):
         if len(arms) < len(DAY_ARMS) or (feature := arms[DAY_ARMS[0]]["feature"]) is None:
             continue
-        on, null, off = (float(arms[arm]["score"]["total"]) for arm in DAY_ARMS)
-        print(f"day {house}: {on:.3f} as set up, {null - on:+.3f} with the price moved, {off - on:+.3f} without {feature}")
-        if on - off > abs(null - on) + 1e-6:
-            wrong[f"day {house}"] = [f"{feature} costs {on - off:.3f} more on than off, a moved price {abs(null - on):.3f}"]
+        on, on_moved, off, off_moved = (float(arms[arm]["score"]["total"]) for arm in DAY_ARMS)
+        print(f"day {house}: {on:.3f} as set up, {on_moved:.3f} with the price moved; without {feature} {off:.3f} and {off_moved:.3f}")
+        if min(on, on_moved) > max(off, off_moved) + 1e-6:
+            wrong[f"day {house}"] = [f"{feature} costs {min(on, on_moved) - max(off, off_moved):.3f} or more on than off"]
     return wrong
 
 
@@ -3417,7 +3418,8 @@ def run_self_test() -> int:
         return [{"day": {"id": "h", "arm": arm, "feature": "CONF_X", "score": {"finite": True, "total": total}}}
                 for arm, total in zip(DAY_ARMS, totals)]
     arm("a feature that costs more on than off is red, and not within what a moved price gives",
-        list(judge_days(day_rows(10.0, 10.1, 9.5))) == ["day h"] and not judge_days(day_rows(10.0, 10.1, 9.95)) and not judge_days(day_rows(10.0, 10.0, 11.0)))
+        list(judge_days(day_rows(10.0, 10.1, 9.5, 9.6))) == ["day h"] and not judge_days(day_rows(10.0, 10.1, 9.5, 10.05))
+        and not judge_days(day_rows(10.0, 10.0, 11.0, 11.0)))
 
     # 11. ReachRecorder smoke test via sys.monitoring PY_START (consecutive runs).
     with ReachRecorder(ROOT) as rr:

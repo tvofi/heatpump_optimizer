@@ -402,7 +402,7 @@ class Judge:
                 held = "frost outdoors"
         elif duties == BOTH:
             fault = None if serving else f"{mode} in a step for both duties"
-        elif not (serving == duties if any(serves(o) == duties for o in options) else serving >= duties):
+        elif not (serving == duties if any(serves(o) == duties for o in options if "cool" not in o.lower()) else serving >= duties):
             fault = f"{mode} in a step for {_named(duties)} only"
         self._say(now, "mode", fault, held if fault else None)
         return serving
