@@ -13,8 +13,8 @@ This module is the insurance policy, three parts:
   accuracy tracker's summary and whether inputs were healthy when it was
   taken. Serialising by any other path would create a second format that
   drifts from the first — the plan forbids it.
-* **A drift alarm.** ``temperature_bias`` out of its band for five
-  consecutive days raises a repair issue: the model is now reliably wrong
+* **A drift alarm.** A day's own error (``drift.DriftDays``) out of its band
+  for five consecutive days raises a repair issue: the model is now reliably wrong
   in one direction, which accuracy noise never is.
 * **Restore.** A service call rolls the learners back to the newest
   snapshot that was taken with healthy inputs and in-band accuracy.
@@ -31,13 +31,13 @@ import json
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
 
 from .const import finite_float
-from .drift import stored_instant, utc_elapsed_seconds
+from .drift import opens_day, stored_instant, utc_elapsed_seconds
 from .store_schema import admitted
 
 _LOGGER = logging.getLogger(__name__)
@@ -130,26 +130,28 @@ class SnapshotRing:
 
     # -- the drift alarm --------------------------------------------------------
 
+    def opens(self, now: datetime) -> bool:
+        """Whether ``now`` is on a day the watch has not counted."""
+        return opens_day(now.date().isoformat(), self._last_day)
+
     def observe_bias(
         self, now: datetime, bias: float | None, healthy: bool
     ) -> bool:
         """Fold one day's bias; True when the alarm state changed.
 
-        Counted once per calendar day: the alarm is about *days* of
-        one-sided error, and counting every 30-minute tick would trip it
-        in an afternoon.
+        ``bias`` is the closed day's own (``DriftDays.closed_day_error``),
+        read at the first tick of the next. Counted once per calendar day: the
+        alarm is about *days* of one-sided error, and counting every 30-minute
+        tick would trip it in an afternoon. A day without a bias neither
+        counts nor ends the streak: nothing was measured.
         """
-        day = now.date().isoformat()
-        if day == self._last_day:
+        if not self.opens(now):
             return False
-        self._last_day = day
+        self._last_day = now.date().isoformat()
 
-        out_of_band = (
-            bias is not None
-            and np.isfinite(bias)
-            and abs(float(bias)) > BIAS_BAND_C
-        )
-        if not out_of_band:
+        if bias is None or not np.isfinite(bias):
+            return False
+        if abs(float(bias)) <= BIAS_BAND_C:
             self._bias_days = 0
             self._streak_started = ""
             self._drift_inputs_healthy = True
@@ -160,7 +162,8 @@ class SnapshotRing:
 
         if self._bias_days == 0:
             self._drift_inputs_healthy = True
-            self._streak_started = day
+            # ``bias`` is the day before's: the day that closed.
+            self._streak_started = (now.date() - timedelta(days=1)).isoformat()
         self._bias_days += 1
         if not healthy:
             self._drift_inputs_healthy = False

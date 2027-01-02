@@ -26,7 +26,7 @@ from .const import (
     HISTORY_LENGTH,
     LEAD_BUCKETS,
 )
-from .drift import REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
+from .drift import DRIFT_LEADS_H, REFERENCE_PRIOR_COV, STAT_CAP_FACTOR
 from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
@@ -225,6 +225,10 @@ _ACCURACY: dict[str, Domain | str] = {
     # R9-UX-6: the plan's day-ahead promise per local date (plan_promise).
     "promises/~": _DAY, "promises/*/start": _AT, "promises/*/step_minutes": Domain("real", _POS),
     "promises/*/room/#": _R, "promises/*/cost/#": _R,
+    # The drift watch's (lead hours, summed error, settled promises) rows per local date.
+    "drift_days/~": _DAY, "drift_days/*/#/0": Domain("choice", choices=DRIFT_LEADS_H, whole="a row without its three cells is dropped"),
+    "drift_days/*/#/1": _R._replace(whole="a row without its three cells is dropped"),
+    "drift_days/*/#/2": Domain("int", 1, whole="a row without its three cells is dropped"),
     # The metered running draw beside the space level asked (draw_range).
     "draw/samples/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
     "draw/samples/#/1": _Z._replace(whole=_DRAW_ROW),
@@ -245,7 +249,7 @@ _ACCURACY: dict[str, Domain | str] = {
     "draw/overdraws": _COUNT,
     # An unreadable latch reads disengaged (``from_dict``: ``is True``) and
     # costs only itself; the samples stay.
-    "draw/engaged": _FLAG,
+    "draw/engaged": _FLAG, "draw/top_borne": _FLAG,
     # R10-DRAW-MAP-EVIDENCE: the steady-run map rows, one comma-separated
     # string per column, empty where one row's only cell is unread; a record
     # without them reads empty (draw_range._stored_map).

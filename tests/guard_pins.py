@@ -3381,7 +3381,7 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._rollback_done_for_alarm = rollback_done
     c._inputs_unhealthy = lambda: state["reason"]
     c._learner_snapshot_payloads = lambda: {}
-    c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
+    c._accuracy = SimpleNamespace(summary=lambda: {}, drift=SimpleNamespace(closed_day_error=lambda _today: state["bias"]))
     c._async_save_snapshots = save
     with mock.patch.object(coordinator_mod.issues.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
          mock.patch.object(coordinator_mod.issues.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
@@ -3492,7 +3492,7 @@ def _lrn_solar(irr=400.0, residual=0.4, dt_h=0.5, capacity=None, x=None, preset=
 
 def _lrn_pin_2e4d4a89():
     """D3-wave-2e4d4a89570a1b24: 150 W/m2 (the minimum) is folded; 149 W/m2 is not (null)."""
-    return _lrn_solar(irr=150.0) == (1.0, 1.0, 0.0147, 0.16) and _lrn_solar(irr=149.0)[0] == 0.0
+    return _lrn_solar(irr=150.0) == (1.0, 1.0, 0.735, 8.0) and _lrn_solar(irr=149.0)[0] == 0.0
 
 
 def _lrn_pin_89a3d25e():
@@ -3504,7 +3504,7 @@ def _lrn_pin_89a3d25e():
 def _lrn_pin_96fe4cec():
     """D3-wave-96fe4cecaa16f997: a zero modelled gain or a non-finite residual folds nothing; residual 0 folds (null)."""
     return (_lrn_solar(x=0.0)[0] == 0.0 and _lrn_solar(residual=float("nan"))[0] == 0.0
-            and _lrn_solar(residual=float("inf"))[0] == 0.0 and _lrn_solar(residual=0.0) == (1.0, 1.0, 0.0392, 0.0))
+            and _lrn_solar(residual=float("inf"))[0] == 0.0 and _lrn_solar(residual=0.0) == (1.0, 1.0, 1.96, 0.0))
 
 
 def _lrn_pin_1a24365a():

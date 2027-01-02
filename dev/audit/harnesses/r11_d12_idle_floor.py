@@ -64,7 +64,7 @@ def run(surface: str, idle_kw: float, metered: bool) -> tuple:
             frozen=False, distorted=False, defrost=False, command=command,
             span=dr.Span(i * HALF_HOUR_S, (i + 1) * HALF_HOUR_S, **extra),
         )
-    booked = dr.space_draw_kw(draw, idle_kw if metered else None, (1.0, 0.0), shared=False, space_served=True)
+    booked = dr.space_draw_kw(draw, idle_kw if metered else None, (1.0, 0.0), PARAMS, shared=False, space_served=True)
     return draw.idle_kw(), booked, len(draw.samples), len(draw._evidence())
 
 

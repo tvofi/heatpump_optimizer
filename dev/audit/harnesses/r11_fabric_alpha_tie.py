@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Is `fabric_learning.fold_buffer_cooling`'s CMP_BOUND survivor at the alpha choice equivalent? (R11-ARCH-fabric-learner)
+"""Is `fabric_learning.StandbyDecay.fold`'s CMP_BOUND survivor at the alpha choice equivalent? (R11-ARCH-fabric-learner)
 
 Written by the R11-ARCH-fabric-learner fixer for the survivor_triage verdict on
-`fold_buffer_cooling CMP_BOUND` (`if observed < rate` -> `<=`). The two arms
+`StandbyDecay.fold CMP_BOUND` (`if observed < rate` -> `<=`). The two arms
 differ only at the tie observed == rate, where the new rate is
 ``(1 - alpha) * rate + alpha * rate`` for one alpha or the other. It equals `rate`
 in exact arithmetic, so the choice can move only the rounding.
@@ -30,16 +30,24 @@ import math
 import random
 
 from heatpump_optimizer import fabric_learning as f
+from heatpump_optimizer.const import DEFAULT_TANK_ROOM_TEMP
 
 CASES = 20000
 BOUNDS = (0.0, 1e9)
 LONGEST_H = 3.0
 
-SRC = inspect.getsource(f.fold_buffer_cooling)
+SRC = inspect.getsource(f.StandbyDecay)
 assert SRC.count("if observed < rate") == 1, "mutation site not found exactly once"
 NS = dict(vars(f))
 exec(compile(SRC.replace("if observed < rate", "if observed <= rate"), "mutant", "exec"), NS)
-MUT = NS["fold_buffer_cooling"]
+
+
+def _folder(cls):
+    return lambda rate, prev, cur, dt: cls(f.BUFFER_COOLING_MIN_SAMPLE_HOURS, f.BUFFER_COOLING_MIN_DELTA).fold(
+        rate, prev, cur, dt, BOUNDS, DEFAULT_TANK_ROOM_TEMP)
+
+
+HEAD, MUT = _folder(f.StandbyDecay), _folder(NS["StandbyDecay"])
 
 
 def main() -> None:
@@ -47,22 +55,22 @@ def main() -> None:
     ties = tie_diff = ctl = ctl_diff = 0
     max_ulps = 0
     for _ in range(CASES):
-        prev = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA + 1.0, 90.0)
-        cur = rng.uniform(f.DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA, prev)
+        prev = rng.uniform(DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA + 1.0, 90.0)
+        cur = rng.uniform(DEFAULT_TANK_ROOM_TEMP + f.BUFFER_COOLING_MIN_DELTA, prev)
         dt = rng.uniform(f.BUFFER_COOLING_MIN_SAMPLE_HOURS, LONGEST_H)
-        first = f.fold_buffer_cooling(1.0, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
+        first = HEAD(1.0, prev, cur, dt)
         if first is None:
             continue
         obs = first[0]
-        head = f.fold_buffer_cooling(obs, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
-        mut = MUT(obs, prev, cur, dt, BOUNDS, longest_h=LONGEST_H)
+        head = HEAD(obs, prev, cur, dt)
+        mut = MUT(obs, prev, cur, dt)
         ties += 1
         if head != mut:
             tie_diff += 1
             max_ulps = max(max_ulps, round(abs(head[1] - mut[1]) / math.ulp(head[1])))
         for rate in (math.nextafter(obs, math.inf), math.nextafter(obs, -math.inf)):
             ctl += 1
-            if f.fold_buffer_cooling(rate, prev, cur, dt, BOUNDS, longest_h=LONGEST_H) != MUT(rate, prev, cur, dt, BOUNDS, longest_h=LONGEST_H):
+            if HEAD(rate, prev, cur, dt) != MUT(rate, prev, cur, dt):
                 ctl_diff += 1
     print(f"ties={ties} tie_differing={tie_diff} one_ulp_nonties={ctl}")
     print(f"RESULT tie_max_ulps={max_ulps}")

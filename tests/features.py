@@ -2434,12 +2434,13 @@ R.check(
     _r10do_still == _r10do_heating,
     "slab all-space/heating=%.4f/%.4f" % (_r10do_still, _r10do_heating),
 )
+_r10do_p = ThermalParameters(min_electrical_power=0.5)
 R.check(
     "#2499: a resistive element sharing the meter gives no space draw; a pump "
     "not serving rooms gives 0 kW",
-    _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), shared=True, space_served=True) is None
-    and _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), shared=False, space_served=False) == 0.0
-    and _r10do_draw.space_draw_kw(None, 3.0, (2.0, 1.0), shared=False, space_served=True) == 2.0,
+    _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), _r10do_p, shared=True, space_served=True) is None
+    and _r10do_draw.space_draw_kw(None, 3.0, (3.0, 0.0), _r10do_p, shared=False, space_served=False) == 0.0
+    and _r10do_draw.space_draw_kw(None, 3.0, (2.0, 1.0), _r10do_p, shared=False, space_served=True) == 2.0,
 )
 
 # The replay window's two bounds. A gap of exactly the learners' sample window
@@ -2470,15 +2471,15 @@ R.check(
 _r10do_idle = _r10do_draw.DrawRange()
 _r10do_idle.idle.extend([0.4] * _r10do_draw.MIN_IDLE)
 R.check(
-    "#2499: a draw at the running floor is standby, not heat",
-    _r10do_draw.running_kw(None, _r10do_draw.RUNNING_FLOOR_KW) == 0.0
-    and _r10do_draw.running_kw(None, 0.3) == 0.3,
+    "#2499: a draw under the running threshold is standby, not heat",
+    _r10do_draw.running_kw(None, 0.24, _r10do_p) == 0.0
+    and _r10do_draw.running_kw(None, 0.3, _r10do_p) == 0.3,
 )
 R.check(
     "#2499: a learned idle draw above the fixed floor raises it to "
     "IDLE_MARGIN times the idle draw",
-    _r10do_draw.running_kw(_r10do_idle, 0.4) == 0.0
-    and _r10do_draw.running_kw(_r10do_idle, 0.6) == 0.6,
+    _r10do_draw.running_kw(_r10do_idle, 0.4, _r10do_p) == 0.0
+    and _r10do_draw.running_kw(_r10do_idle, 0.6, _r10do_p) == 0.6,
     "idle_kw=%s" % _r10do_idle.idle_kw(),
 )
 
@@ -22515,14 +22516,16 @@ def _drift_run(unhealthy_day=None):
     c = _t2_coord()
     c._snapshots_loaded = True  # the store gate; loading is its own check
     learners_of(c)._apply_house_scale(1.0)
-    c._accuracy.temperature_bias = lambda: 0.05
+    c._accuracy.temperature_bias = lambda: 0.05  # the snapshot's tag
+    c._accuracy.drift.closed_day_error = lambda today: 0.05
     base = datetime(2026, 3, 1, 3, 0, tzinfo=UTC)
     real_now = _dt_mod.now
     try:
-        _dt_mod.now = lambda: base
-        _asyncio.run(c._async_watch_learning_drift())  # day 0: weekly take
+        for clean in (base - timedelta(days=1), base):  # the weekly take, then day 0 opens in band
+            _dt_mod.now = lambda clean=clean: clean
+            _asyncio.run(c._async_watch_learning_drift())
         learners_of(c)._apply_house_scale(1.4)
-        c._accuracy.temperature_bias = lambda: 0.9
+        c._accuracy.drift.closed_day_error = lambda today: 0.9
         for d in range(1, 6):
             if d == unhealthy_day:
                 c._inputs_unhealthy = lambda: "stale:indoor_temp_entity"
@@ -22551,7 +22554,7 @@ R.check(
 )
 R.check(
     "the rollback leaves the accuracy tracker alone — it is evidence",
-    _cd._accuracy.temperature_bias() == 0.9,
+    _cd._accuracy.drift.closed_day_error(NOW.date()) == 0.9,
     "restoring the tracker made the rollback erase its own justification "
     "and repeat until a drifted snapshot laundered itself in",
 )
@@ -22648,7 +22651,7 @@ R.check(
 _cg3 = _t2_coord()
 _cg3._snapshots_loaded = True
 _cg3._snapshot_ring.take(NOW, {}, {"temperature_bias": 0.1}, True)
-_cg3._accuracy.temperature_bias = lambda: 0.9
+_cg3._accuracy.drift.closed_day_error = lambda today: 0.9
 _ring_saves = []
 
 
@@ -93296,7 +93299,9 @@ _cpd_ahead = _cpd_band([3.0] * 12, now_s=_CP_NOW - 3600.0)
 _cpd_agree = _cpd_band([4.5] * 12)
 _cpd_above = _cpd_band([6.0] * 12)
 _cpd_echo = _cpd_band([3.0] * 12, cap=_CPD_ECHO)
-_cpd_lowmin = _cpd_band([3.0] * 12, lo=3.5)
+_cpd_low = _cp_store([3.0] * 12, _CP_NOW)
+_cpd_low.top_borne = True  # runs asked for more have shown it (D2-s4-04)
+_cpd_lowmin = _cp_dr.solve_band(_cpd_low, _cp_params(3.5, 5.0), _CPD_CAP, _CP_NOW)
 _cpd_edge = _cpd_band([4.25] * 12)
 _cpd_rows = lambda b: (b.source, b.reason, b.max_kw, b.min_kw)  # noqa: E731
 R.check(
@@ -100338,6 +100343,7 @@ _mf_set = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 _mf_low_top = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
 for _k in range(12):
     _mf_low_top.observe_ceiling(1.0, -_k * 1800.0)
+_mf_low_top.top_borne = True  # runs asked for more have shown it (D2-s4-04)
 _mf_row = lambda b: (b.min_source, b.min_reason, b.min_kw, b.learned_min_kw)  # noqa: E731
 R.check(
     "metered floor, application: a learned 1.1 under clamped levels books 1.1 (metered, "

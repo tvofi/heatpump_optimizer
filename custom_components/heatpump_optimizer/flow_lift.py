@@ -32,6 +32,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 from __future__ import annotations
 
 import copy
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -257,6 +258,9 @@ class CouplingShare:
     _anchor: tuple[float, float] | None = field(default=None, repr=False)
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
+    #: The closed interval's ``coupling_sample`` arguments until the sample is
+    #: taken off the loop (:meth:`async_settle`); not persisted.
+    due: tuple[Any, ...] | None = None
 
     def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
@@ -275,6 +279,12 @@ class CouplingShare:
         """Fold one sample, clipped to [0, 1] (the median of clipped is the clipped median)."""
         if sample is not None and np.isfinite(sample):
             self.samples = (self.samples + [float(np.clip(sample, 0.0, 1.0))])[-CHARGE_OFFSET_WINDOW:]
+
+    async def async_settle(self, run: Callable[..., Awaitable[float | None]]) -> None:
+        """Fold the sample that is due, whose model step ``run`` takes off the event loop (P10)."""
+        due, self.due = self.due, None
+        if due is not None:
+            self.observe_share(await run(coupling_sample, *due))
 
     def phi(self) -> float | None:
         """The windowed median in [0, 1], or None until enough samples."""
@@ -441,12 +451,13 @@ class FlowCurveBias:
     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
                       state: ThermalState, power_kw: float | None, heat_kw: float | None,
                       detector: ExternalHeatState) -> None:
-        """One space-dominant interval's coupling-share sample (``coupling_sample``); none while the
+        """Note one space-dominant interval's ``coupling_sample`` as due, at this instant's state; none while the
         external-heat detector heats, or without the wood tank's rate, a draw or the pump's heat."""
-        rate = self.coupling.rate
+        rate, self.coupling.due = self.coupling.rate, None
         if rate is None or dhw_share > share_limit or power_kw is None or heat_kw is None or detector.heating():
             return
-        self.coupling.observe_share(coupling_sample(plant[0], plant[1], state, power_kw, heat_kw, rate))
+        if tanks_coupled(plant[0]):
+            self.coupling.due = (*plant, copy.copy(state), power_kw, heat_kw, rate)
 
     # -- persistence --------------------------------------------------------
 

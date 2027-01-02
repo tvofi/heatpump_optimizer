@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:ceiling_contradicted GUARD_OFF bf318ae6",
+  "killed_by": "tests/features_model.py",
+  "old": "    if _near_floor(draw, median, cfg_min_kw) and not draw.top_borne:",
+  "reason": "GUARD_OFF (`if False:`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}
