@@ -34,6 +34,14 @@ Note to the builder's topic with points 1 to 6: not found on origin; the send wa
 - No setting is added and nothing is stored: by the diff.
 - By reading, no test covers 1 to 11: the table works on hand-made evidence, and the part with a real coordinator has one house with one zone and one tank. The test script was not run.
 
+## Sibling places (by reading)
+- Of point 1: notifier.py:167-173 takes plan_stale from the payload, so the event for a stale plan is not sent while updates fail; after the six hours of probe outage the payload still said not stale. Should: the same measure as the page. Right already: the entities turn unavailable (entity.py:558, :577, :617), and the hand-over at a reload works its age out again (coordinator.py:719-727).
+- Of point 4: sensor.py:1283 and :1425 publish the same figure as an attribute in every mode. The card does not read it.
+- Of point 8: the card's comfort control shows and writes the weekday figure (www/heatpump-optimizer-card.js:17988, :17889); whether it says so at a weekend was not read.
+- Of point 9: the sensor for the free power publishes the same figure (sensor.py:2508).
+- Of point 11: sysid.py:1606 adds hours on the wall clock to find the night; the age of a plan is right, it goes by UTC (coordinator.py:731-742).
+- Of the first reviewer's point on the configured lowest: no other place in the Python code compares a room with it. Of point 6: no other place asks the first setting alone.
+
 ## Followed and found right
 - After a restart the plan, both reasons, your_choice, plan_cold and plan_dhw are Cannot tell until the first plan (probe restart).
 - The page before the first cycle, open at the first reviewer: by reading, runtime_data is set only after the first refresh has succeeded (__init__.py:316-323), so the page says the integration is not running.
@@ -44,4 +52,4 @@ Note to the builder's topic with points 1 to 6: not found on origin; the send wa
 - No home was walked through a whole day: single moments were run, with a dead price source, dead set-points, a restart, a reload and a change of mode. A sensor dying in the middle of a day, a boost or an own plan, and the first day after the update from v12.0.0 were not run.
 - A failed update from other causes than the price: by reading the same path, not run. A zone's own thermometer dying: not tried. Points 1 to 11 in Norwegian, Danish, German and Finnish: not read.
 - Changes to tests/entities.py, tests/doc_claims.py and the budgets, and the newer base handoff-wip/r13-assistant-removal-wip at 56c7f9fb1bb0, which this head does not hold.
-Left: the eight homes hour by hour, the first day after the update, and the sibling places, which were not searched: who else compares a room with the configured lowest, or reads the hot water need in a mode without a plan.
+Left: seven of the eight homes hour by hour, a boost or an own plan in the middle of a day, and the first day after the update from v12.0.0 with its stored data.
