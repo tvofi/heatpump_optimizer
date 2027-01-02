@@ -681,9 +681,9 @@ def _duty_of(key: str, state: Any) -> str | None:
 
 
 def _left(key: str, entity: str, data: Any, detecting: Any) -> str | None:
-    """The plant state a change's ``data`` ends, or ``None``; a stove's only while ``detecting``."""
-    was, now = (standing(key, entity, data.get(state)) for state in ("old_state", "new_state"))
-    return None if was == now or was == REASON_EXTERNAL_HEAT and not detecting() else was
+    """The plant state that stood before a change's ``data``, or ``None``; a stove's only while ``detecting``."""
+    was = standing(key, entity, data.get("old_state"))
+    return None if was == REASON_EXTERNAL_HEAT and not detecting() else was
 
 
 def standing(key: str, entity: str, state: Any) -> str | None:
@@ -720,11 +720,11 @@ def watch_plant(
     The per-cycle read supplies a signal's *level*: Home Assistant fires no
     event when a value is rewritten unchanged. These events supply what came
     and went between two reads, a defrost's minutes inside an interval of
-    thirty above all. Each change that ends a state marks how long it stood
+    thirty above all. Each change marks how long the state before it stood
     (``learning_freeze.Stood``); a defrost's also feeds the duty window
-    (``defrost``, ``DefrostWindow.observe``), and every word of the slot that
-    names the pump's duty goes to ``duty`` (``ModeDwell.hear``):
-    a rest, a defrost or a charge between two reads is then seen, and no gap.
+    (``defrost``, ``DefrostWindow.observe``). Every word of the slot that names
+    the pump's duty goes to ``duty`` (``ModeDwell.hear``): a rest, a defrost or
+    a charge between two reads is then seen, and no gap.
     ``detecting``: whether the household lets the stove's flag count. Not
     freshness-guarded: a change that has just arrived is current.
     """

@@ -16598,6 +16598,7 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
 
 R.section("R13-LEARNER-LAWS: one running threshold, one floor, one standby decay, a day counted once, drift by lead")
 import asyncio as _ll_aio  # noqa: E402
+from unittest import mock as _ll_mock  # noqa: E402
 from dataclasses import replace as _ll_replace  # noqa: E402
 from copy import copy as _ll_copy  # noqa: E402
 from datetime import datetime as _ll_dt, timedelta as _ll_td, timezone as _ll_tz  # noqa: E402
@@ -16810,17 +16811,67 @@ R.check("D2-s4-02: three falls after the first make one observation, over their 
         [[i for i, _ in s] for s in _ll_seen] == [[7], [], [0, 1], [8], []]
         and abs(_ll_seen[0][0][1] + _ll_np.log(28.0 / 29.5) / 3.0 * 25.0) < 1e-3, f"{_ll_seen}")
 
-# D2-s4-73: a constant surplus has no slope.
-_ll_ap = _ll_t2(solar_aperture_learning_enabled=True)
-_ll_apl, _ll_aps = _ll_learners(_ll_ap), _ll_copy(_ll_ap._current_state)
-_ll_rng = _ll_np.random.default_rng(5)
-_ll_scales = []
-for _ in range(40):
-    _ll_aps.solar_radiation = float(_ll_rng.uniform(200.0, 800.0))
-    _ll_apl._fold_aperture(_ll_aps, -1.0 * 0.5 / _ll_ap._thermal_params.room_thermal_mass, 0.5)
-    _ll_scales.append(_ll_apl.solar_aperture["scale"])
-R.check("D2-s4-73: a constant -1 kW surplus leaves the sun's scale at 1", max(abs(s - 1.0) for s in _ll_scales) < 1e-9,
-        f"{_ll_scales[-1]}")
+# D2-s4-73: a constant surplus has no slope, and a step of the scale teaches none.
+
+
+def _ll_aperture(true, surplus_kw=0.0, step_c=0.0, samples=200, seed=5):
+    """The scale after each sunny half hour in a house whose sun is ``true`` times the entered one, the learned scale published as
+    the coordinator does, its room read in steps of ``step_c``."""
+    c = _ll_t2(solar_aperture_learning_enabled=True)
+    learner, state, rng, out = _ll_learners(c), _ll_copy(c._current_state), _ll_np.random.default_rng(seed), []
+    capacity = c._thermal_params.room_thermal_mass
+    for _ in range(samples):
+        c._thermal_params.solar_aperture_scale = scale = learner.solar_aperture["scale"]
+        state.solar_radiation = float(rng.uniform(150.0, 800.0))
+        gain = c._thermal_model.compute_solar_gain(state.solar_radiation) / scale
+        rise, start = ((true - scale) * gain + surplus_kw) * 0.5 / capacity, rng.uniform(20.0, 22.0)
+        if step_c:
+            rise = step_c * (round((start + rise) / step_c) - round(start / step_c))
+        learner._fold_aperture(state, rise, 0.5)
+        out.append(learner.solar_aperture["scale"])
+    return _ll_np.array(out)
+
+
+_ll_suns = {(true, kw): float(_ll_np.max(_ll_np.abs(_ll_aperture(true, kw)[29:] - true))) for true in (0.6, 0.8, 1.0, 1.4) for kw in (-1.0, 0.0, 1.0)}
+R.check("D2-s4-73: from the 30th sample to the 200th the sun's scale is the true one, with 1 kW of constant surplus either way or none",
+        max(_ll_suns.values()) < 1e-6 and _ll_aperture(0.6)[28] == 1.0, f"{_ll_suns}")
+_ll_noisy = {(true, kw): [round(float(_ll_np.sqrt(_ll_np.mean((_ll_np.array([_ll_aperture(true, kw, 0.1, 100, seed)[[29, 99]] for seed in range(12)]) - true)[:, k] ** 2))), 2)
+             for k in (0, 1)] for true, kw in ((1.0, 0.0), (0.6, 0.0), (1.0, -1.0))}
+R.check("D2-s4-73: with a room read in 0.1 C steps a right model keeps its scale, and the error of 12 houses falls with the samples: "
+        "under 0.3 at the 30th and 0.2 at the 100th, a house losing 1 kW more included",
+        _ll_noisy[(1.0, 0.0)] == [0.0, 0.0] and all(a < 0.3 and b < 0.2 for a, b in _ll_noisy.values()), f"{_ll_noisy}")
+_ll_line = {"n": 30.0, "k": 30.0, "mx": 2.0, "my": 1.0, "cov": 0.1, "var": 0.5, "vy": 0.3, "scale": 1.0}
+# By hand: fit 0.2, level 0.6; noise (0.3 - 0.2 * 0.1) / (held - 2), held 30, and 1 / (1 / 99 + (0.02 - 1 / 99) * 0.98 ** 300) = 98.77 of 200.
+_ll_slopes = []
+for _ll_k, _ll_hold in ((30.0, 30.0), (200.0, 1.0 / (1.0 / 99.0 + (0.02 - 1.0 / 99.0) * 0.98 ** 300))):
+    _ll_noise = 0.28 / (_ll_hold - 2.0)
+    _ll_origin = _ll_noise / (0.36 - _ll_noise * 9.0 + _ll_noise)
+    _ll_slopes.append(abs(_ll_fab._aperture_slope({**_ll_line, "k": _ll_k})
+                          - (0.1 + _ll_origin * 2.0) / (0.5 + _ll_origin * 4.0 + _ll_noise / 0.09)))
+_ll_slopes += [_ll_fab._aperture_slope({**_ll_line, "vy": 0.0}) - 0.2, _ll_fab._aperture_slope({**_ll_line, "my": 0.4, "vy": 0.1 * (0.1 / 0.5)}) - 0.2]
+R.check("D2-s4-73: the level counts by how far it stands out of its noise, over 30 samples and 200; without noise the plain fit stands",
+        max(map(abs, _ll_slopes)) < 1e-9, f"{_ll_slopes}")
+_ll_wild = [dict(_ll_line, k=29.0, my=my, cov=cov, vy=vy) for my, cov, vy in ((6.0, 2.0, 8.0), (-6.0, -2.0, 8.0))]
+_ll_seed_var = 1e-6 * 30.0 / 29.0
+while (_ll_left := _ll_seed_var + (1.0 / 30.0) * (0.0 - _ll_seed_var)) != 1e-6:
+    _ll_seed_var = float(_ll_np.nextafter(_ll_seed_var, 1.0 if _ll_left < 1e-6 else 0.0))
+_ll_wild += [dict(_ll_line, k=29.0, var=v, scale=0.9) for v in (_ll_seed_var, 2e-6)]
+for _ll_m in _ll_wild:
+    _ll_fab.fold_aperture(_ll_m, 2.0, _ll_m["my"])
+R.check("D2-s4-73: a wild slope stops at the scale's bounds, and a sun that did not vary teaches none",
+        [m["scale"] for m in _ll_wild[:3]] == [2.0, 0.3, 0.9] and _ll_wild[3]["scale"] != 0.9, f"{[m['scale'] for m in _ll_wild]}")
+_ll_apl = _ll_learners(_ll_t2(solar_aperture_learning_enabled=True))
+_ll_code = __import__("heatpump_optimizer.thermal_learning", fromlist=["x"])
+_ll_old_sun = {"n": 80.0, "mx": 1.1, "my": -0.4, "cov": 0.2, "var": 0.3, "scale": 0.7}
+_ll_read = []
+for _ll_record in (_ll_old_sun, {**_ll_old_sun, "k": 60.0, "vy": 0.5}):
+    _ll_apl.solar_aperture = _ll_fab.fresh_solar_aperture()
+    with _ll_mock.patch.object(_ll_code, "_gives_way", lambda *_a: False):
+        _ll_code._restore_solar_aperture(_ll_apl, {"solar_aperture": _ll_record})
+    _ll_read.append(dict(_ll_apl.solar_aperture))
+R.check("D2-s4-73: a record of the released version keeps its scale and count, and its moments start again; a new one reads back whole",
+        _ll_read[0] == {**_ll_fab.fresh_solar_aperture(), "n": 80.0, "scale": 0.7} and _ll_read[1] == {**_ll_old_sun, "k": 60.0, "vy": 0.5},
+        f"{_ll_read}")
 
 # D2-s4-75: a released draw is taught whoever is home when it is released.
 
@@ -17247,9 +17298,9 @@ def _le_at(minutes):
     return _LA_T0 + _la_td(minutes=minutes)
 
 
-def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0):
+def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0, heard=()):
     """A meter after reads every ``every`` minutes; the mode left its duty and came back at the minutes ``excursions`` and named
-    hot water over ``charge``; ``back``: the clock ran that many minutes ahead before the first of them."""
+    hot water over ``charge``. ``back``: the clock ran that many minutes ahead before the first of them. ``heard``: (minute, duty) words between two reads."""
     m, changed, closed = _la_he.HeatEnergyMeter(), -600, []
     for t in range(0, until + 1, every):
         if back and t == 0:
@@ -17258,6 +17309,8 @@ def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charg
                 m.observe_counters(_le_at(back + early), None if counter is None else counter(0) + early / 100.0, None, configured=counter is not None,
                                    cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
         changed = max([changed, *(x for x in (*excursions, *charge) if 0 < x <= t)])
+        for minute, duty in (word for word in heard if t - every < word[0] < t):
+            m.dwell.hear(_le_at(minute), duty, _le_at(minute))
         if t in silent:
             m.observe_mode(_le_at(t), None, False, None)
         else:
@@ -17295,15 +17348,17 @@ R.check("D12-s3-01: a charge under an idle plan is booked as hot water; null con
         [_la_he.dhw_share(a) for a in _le_idle] == [1.0, 0.0], f"{_le_idle}")
 
 
-def _le_late(ends, late, every=5):
-    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``."""
+def _le_late(ends, late, every=5, heard=False):
+    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``,
+    ``heard``: the mode's words tell of it."""
     heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)  # noqa: E731
-    return _le_meter((ends,) if ends else (), every, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+    words = ((ends - 4, _la_he.DHW), (ends - 0.1, _la_he.SPACE)) if heard and ends else ()
+    return _le_meter((ends - 0.1,) if ends else (), every, heard=words, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
 
 
-_le_spans = {(x, late): _le_late(x, late) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15)}
-R.check("D12-s3-72: a counter that reports late taints the span its heat falls in; null control, without the charge every span has its figure",
-        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, _), spans in _le_spans.items()),
+_le_spans = {(x, late, heard): _le_late(x, late, heard=heard) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15) for heard in (False, True)}
+R.check("D12-s3-72: a charge between two reads taints the span its heat falls in, heard or not and however late the counter; null control, without the charge every span has its figure",
+        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, *_), spans in _le_spans.items()),
         f"{[(case, spans) for case, spans in _le_spans.items() if (spans.count(None) == 1) is not bool(case[0])]}")
 
 _le_back = [_le_by(excursions=range(13, 300, 30), back=back).by for back in (0, 525600)]
@@ -17411,6 +17466,20 @@ R.check("D7-s2-03: a state a read found since the sample opened refuses it, and 
                       "90 s of a half hour": False, "100 s of a half hour": True, "100 s of four hours": False, "five times 3 min of four hours": True,
                       "a minute of it in the sample": False, "a defrost of 20 s": True, "no known beginning": True,
                       "a defrost in every interval": True, "a defrost 29 minutes ago": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")
+
+
+def _le_told(*spans):
+    """Whether a fault told as ``spans``, minutes each, refuses the half hour around them."""
+    marks = _la_lf.Stood()
+    marks.observe(_le_at(0), ())
+    for began, ended in spans:
+        marks.saw("pump_fault", _le_at(began), _le_at(ended))
+    return "pump_fault" in marks.since(_le_at(0), _le_at(30))
+
+
+_le_tellings = [_le_told((5, 15), (15, 15.3)), _le_told((15, 15.4), (15, 15.7), (15, 16)), _le_told((15, 15.3))]
+R.check("a fault that changes its code counts from its first code on, and one minute told three times over as its attributes change is one minute; null control, the last code alone",
+        _le_tellings == [True, False, False], f"{_le_tellings}")
 
 
 def _le_set_back(why):
@@ -17671,11 +17740,14 @@ def _le_replaced(*meters):
 
 
 _LE_INSTALLS = {(_LE_P,): ["hce"], (_LE_P, _LE_E): ["hce", ""], (_LE_P, _LE_C): ["he", "hce"], (_LE_P, _LE_Q, _LE_E): ["c", "hce", ""], (_LE_P, _LE_Q, _LE_C): ["", "he", "c"],
-                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
+                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_K, _LE_E, _LE_C): ["he", "", "hce"], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
 _le_installs = {meters: _le_replaced(*meters) for meters in _LE_INSTALLS}
 R.check("D2-s4-74: a replaced meter voids what this install learns on it: a heat meter the heat loss and the COP together, whose errors on it cancel, the power meter the heat loss "
-        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it; null controls, the electricity counter without a "
+        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it or a counter's; null controls, the electricity counter without a "
         "heat counter and the return sensor without a flow meter void nothing", _le_installs == _LE_INSTALLS, f"{_le_installs}")
+_le_own = {k: {"accuracy/draw", "defrost", "freq_map"} & set(_la_fab.swapped_learners({**_le_ids, k: "sensor.old"}, {**_le_ids, k: "sensor.new"})) for k in (_LE_P, _LE_Q)}
+R.check("... and a replaced power meter the draw record, the defrost derate and the compressor's kW per Hz, whatever reads the heat; null control, a heat meter none of them",
+        _le_own == {_LE_P: {"accuracy/draw", "defrost", "freq_map"}, _LE_Q: set()}, f"{_le_own}")
 
 
 def _le_asks():

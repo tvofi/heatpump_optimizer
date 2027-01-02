@@ -267,10 +267,11 @@ class Stood:
         self._at: datetime | None = None
 
     def saw(self, why: str, began: datetime | None, ended: datetime) -> None:
-        """``why`` has stopped standing at ``ended``; an unknown beginning (``None``) is the last read's."""
+        """``why`` stood up to ``ended``, where it stopped or changed its word; an unknown beginning (``None``) is the last read's."""
         if why == REASON_DEFROSTING:
             self._seen[why] = ended
-        self._passed.setdefault(why, []).append((began or self._at or ended, ended))
+        spans, began = self._passed.setdefault(why, []), began or self._at or ended
+        spans.append((max(began, spans[-1][1], key=utc_instant) if spans else began, ended))
 
     def observe(self, now: datetime, standing: Iterable[str]) -> None:
         """Close the interval ending at this cycle's read, ``standing`` being what it found.

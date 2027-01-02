@@ -196,6 +196,8 @@ class Segment(NamedTuple):
     #: :data:`SPACE`, :data:`DHW` or :data:`NO_HEAT` when observed, :data:`UNSEEN`
     #: over an unseen excursion, else ``None``.
     duty: str | None
+    #: Words told of it and no read fell in it.
+    unread: bool = False
 
 
 @dataclass
@@ -226,6 +228,7 @@ class ModeDwell:
             if duty is not None and self.segments[-1].duty == duty and changed_at is not None and _after(changed_at, seen):
                 self.segments.append(Segment(seen, UNSEEN))
         self.hear(at, duty, changed_at)
+        self.segments[:-1] = [seg._replace(unread=True) if previous is not None and _after(seg.start, previous) else seg for seg in self.segments[:-1]]
 
     def hear(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
         """Fold one word, a read's or a state change's (``pump_signals.watch_plant``), standing since ``changed_at``."""
@@ -258,11 +261,12 @@ class ModeDwell:
                 dhw += _hours(hi, lo)
         return (space, dhw) if space + dhw > 0.0 else None
 
-    def unseen_within(self, since: datetime, until: datetime) -> bool:
-        """Whether an unseen excursion's stretch overlaps the window."""
+    def unseen_within(self, since: datetime, until: datetime, metered: bool = False) -> bool:
+        """Whether an unseen excursion's stretch overlaps the window; ``metered``, or a charge no read fell in, whose
+        minutes do not say what part of a counter's step it took."""
         for i, seg in enumerate(self.segments):
             end = self.segments[i + 1].start if i + 1 < len(self.segments) else until
-            if seg.duty == UNSEEN and _after(until, seg.start) and _after(end, since):
+            if (seg.duty == UNSEEN or metered and seg.duty == DHW and seg.unread) and _after(until, seg.start) and _after(end, since):
                 return True
         return False
 
@@ -768,7 +772,7 @@ class HeatEnergyMeter:
         if heat_kwh > last:
             # A counter that reports late shows in one step the heat made since its last one. The share below keeps to
             # this read's own window: a counter stands still over a pump at rest too, which made no heat to split.
-            self._unseen |= self.dwell.unseen_within(self._late_from(at) or last_at, at)
+            self._unseen |= self.dwell.unseen_within(self._late_from(at) or last_at, at, metered=True)
         shares = self.dwell.shares(last_at, at)  # observed over a window of positive length
         if shares is None:
             self._dhw_kwh = None

@@ -53,6 +53,10 @@ from .const import (
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
+    SOLAR_APERTURE_ALPHA,
+    SOLAR_APERTURE_MAX,
+    SOLAR_APERTURE_MIN,
+    SOLAR_APERTURE_MIN_SAMPLES,
     finite_float,
 )
 from .drift import utc_elapsed_seconds
@@ -345,6 +349,51 @@ class StandbyDecay:
         return pooled[:2] if full else None
 
 
+# How far entered apertures stand from true ones, as a share: what a slope from
+# a noisy room sensor is weighed against.
+SOLAR_APERTURE_SPREAD = 0.3
+
+
+def fresh_solar_aperture() -> dict[str, float]:
+    """``n`` samples ever, ``k`` of them in the moments: the means of the entered gain ``mx`` and
+    of the surplus over it ``my``, kW, their variances ``var`` and ``vy`` and covariance ``cov``."""
+    return {"n": 0.0, "k": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "vy": 0.0, "scale": 1.0}
+
+
+def fold_aperture(m: dict[str, float], gain_kw: float, surplus_kw: float) -> None:
+    """One sunny sample into the moments ``m``, and the scale they give (D2-s4-73).
+
+    The moments are plain averages until they hold ``1 / SOLAR_APERTURE_ALPHA`` samples and
+    decay after that: from a zero origin a constant surplus reads as a slope."""
+    m["n"], m["k"] = m["n"] + 1.0, m["k"] + 1.0
+    a = max(SOLAR_APERTURE_ALPHA, 1.0 / m["k"])
+    dx, dy = gain_kw - m["mx"], surplus_kw - m["my"]
+    m["mx"] += a * dx
+    m["my"] += a * dy
+    m["cov"] += a * (dx * (surplus_kw - m["my"]) - m["cov"])
+    m["var"] += a * (dx * (gain_kw - m["mx"]) - m["var"])
+    m["vy"] += a * (dy * (surplus_kw - m["my"]) - m["vy"])
+    if m["k"] >= SOLAR_APERTURE_MIN_SAMPLES and m["var"] > 1e-6:
+        m["scale"] = float(np.clip(1.0 + _aperture_slope(m), SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))
+
+
+def _aperture_slope(m: Mapping[str, float]) -> float:
+    """The surplus per kW of entered gain: the true aperture over the entered one, less 1.
+
+    A fitted line with its own level tells a constant surplus from the sun, but a noisy room
+    sensor moves it far; one through the origin is steady, but books the surplus as sun. So the
+    level counts by how far it stands out of its own sampling noise, and the slope is drawn to 0
+    as if apertures were entered within ``SOLAR_APERTURE_SPREAD``. Without noise it is the plain fit."""
+    steady = SOLAR_APERTURE_ALPHA / (2.0 - SOLAR_APERTURE_ALPHA)
+    past = m["k"] - 1.0 / SOLAR_APERTURE_ALPHA
+    held = min(m["k"], 1.0 / (steady + (SOLAR_APERTURE_ALPHA - steady) * (1.0 - SOLAR_APERTURE_ALPHA) ** (2.0 * past)))
+    fit = m["cov"] / m["var"]
+    noise = max(m["vy"] - fit * m["cov"], 0.0) / (held - 2.0)  # of a mean of ``held`` samples, kW2
+    level = max((m["my"] - fit * m["mx"]) ** 2 - noise * (1.0 + m["mx"] ** 2 / m["var"]), 0.0)
+    origin = noise / (level + noise) if noise > 0.0 else 0.0
+    return (m["cov"] + origin * m["mx"] * m["my"]) / (m["var"] + origin * m["mx"] ** 2 + noise / SOLAR_APERTURE_SPREAD ** 2)
+
+
 def _internal_gains_ceiling(params: ThermalParameters) -> float:
     """Upper clip bound on learned internal gains from the configured baseline."""
     return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)
@@ -402,8 +451,9 @@ def fold_house_heat_loss(
 
 
 def loss_trust(samples: int, dt_h: float, settled: float = INTERNAL_GAINS_MIN_UA_CONFIDENCE) -> float:
-    """How far from its value one sample may pull a loss correction: wide until it has travelled ``settled`` of its
-    way, then by the sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
+    """How far from its value one sample may pull a loss correction: wide until it has travelled ``settled`` of its way.
+
+    Then by the sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
     if house_loss_confidence(samples) < settled:
         return LEARNER_TRUST_REGION
     return min(LEARNER_TRUST_REGION, LOSS_TRUST_PER_H * dt_h)
@@ -619,6 +669,7 @@ LEARNERS: dict[str, Learner] = {
         CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
         CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, HEAT)),
     "room_band": Learner(ROOM_BAND_KEYS, (CONF_INDOOR_TEMP_ENTITY,), "accuracy"),
+    "frequency": Learner(("freq_map",), (CONF_POWER_ENTITY,)),
     "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,), "accuracy"),
     "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,), "accuracy"),
 }
@@ -641,16 +692,17 @@ def learner_entities(config: Any) -> dict[str, str]:
 def _meters_read(ids: Mapping[str, Any]) -> dict[str, tuple[str, ...]]:
     """The sensors ``HEAT`` and ``PUMP_COP`` rest on in the install that names ``ids``.
 
-    A heat meter's replay reads no draw and no COP; without one the heat is the draw times the COP, so an error in the COP's
-    sensor cancels in the heat loss and the two go together. The electricity counter is read beside a heat counter alone.
+    A heat meter that reads power replays no draw and no COP. A heat counter's loss moves with what the COP is learned on, and
+    without a meter the heat is the draw times the COP: an error in the COP cancels in the heat loss there and the two go
+    together. The electricity counter is read beside a heat counter alone.
     """
     cap = probe_install(ids)
     if cap.heat_counter:
-        metered: tuple[str, ...] = (CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY)
-    else:
-        metered = FLOW_HEAT_KEYS if cap.flow_heat else (CONF_THERMAL_POWER_ENTITY,) if cap.measured_heat else ()
+        over = CONF_COP_ENTITY if cap.cop_sensor else CONF_ENERGY_ENTITY
+        return {HEAT: (CONF_HEAT_ENERGY_ENTITY, over), PUMP_COP: (over,) if cap.cop_sensor else (CONF_HEAT_ENERGY_ENTITY, over)}
+    metered = FLOW_HEAT_KEYS if cap.flow_heat else (CONF_THERMAL_POWER_ENTITY,) if cap.measured_heat else ()
     return {HEAT: metered or (CONF_POWER_ENTITY, CONF_COP_ENTITY),
-            PUMP_COP: (CONF_COP_ENTITY,) if cap.cop_sensor else metered if cap.heat_counter else (*metered, CONF_POWER_ENTITY)}
+            PUMP_COP: (CONF_COP_ENTITY,) if cap.cop_sensor else (*metered, CONF_POWER_ENTITY)}
 
 
 def sensor_changed(was: Any, now: str) -> bool:

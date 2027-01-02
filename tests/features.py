@@ -23733,8 +23733,8 @@ _random.seed(11)
 for _ in range(SOLAR_APERTURE_MIN_SAMPLES * 6):
     _irr = _random.uniform(200.0, 800.0)
     _st36.solar_radiation = _irr
-    _x = _c36._thermal_model.compute_solar_gain(_irr)
-    _scale_now = learners_of(_c36).solar_aperture["scale"]
+    _c36._thermal_params.solar_aperture_scale = _scale_now = learners_of(_c36).solar_aperture["scale"]
+    _x = _c36._thermal_model.compute_solar_gain(_irr) / _scale_now
     _res = ((1.5 - _scale_now) * _x + _random.gauss(0.0, 0.05)) * 0.5 / _cap36
     learners_of(_c36)._fold_aperture(_st36, _res, 0.5)
 R.check(
