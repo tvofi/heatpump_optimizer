@@ -1,36 +1,42 @@
-INCOMPLETE
+Fix done: fc2b9c5826e3a16818600dc91b0724d2dd68744d
 
-R13-HELP-PAGE: step 1 of 4, with the review findings on it repaired. Code: refs/heads/handoff-wip/r13-help-page at 643491dcc44e5e6e5fe68ae3ac912c37fa74631f.
-Merged (not rebased): handoff-wip/r13-assistant-removal at 0b422d248b, then main at 33fe6194.
+R13-HELP-PAGE, step 1 of 4, as a first pull request: handoff-wip/r13-help-page. BODY.md and TITLE.txt are beside this file.
+It stands on R13-ASSISTANT-REMOVAL (0b422d248b, merged in) and on main c28f5f7ed9. Remaining steps, on branches over it:
+step 2 at handoff-wip/r13-help-page-2, step 3 at -3, step 4's first half at -4 (STATE.md has the heads).
 
-## Repaired (failing checks first, in tests/features_surface.py: 14 failed before, 1457 pass now)
-- Floor and wanted temperature in force come from the plan's own steps (away, holiday, economy, weekend, mould guard, clock change): A1, B8, note on the page clock, B11.
-- Stale only in a solving mode (A2); age and staleness measured when asked; a failed update is said first and nothing is Fine then (B1); not Fine before the first plan (B7).
-- Every pump-control setting asked (A3, B6); next hot-water start from the pump's own set-point, silent where none is known (A4); fault text reaches an administrator (point 6).
-- A shortfall with no known cause names none (A5, B3); a blocked pump mode is named on any symptom (A7); no program codes or holes in sentences, six languages (A8, A15); names of settings and switches (A9, A10).
-- A plan under its lowest is said so, and no limit is no longer claimed absent (A11); lower floor judged too (B2); no house sensor not called silent (A12); dead room thermometers named, numbers kept (A13); no shower minutes under 40 C (A14); no need from a mode with no plan (B4).
-- Heat-pump-only meter (B9), after a reload "not read" (B10), 2 of 96 steps not Fine, set-up power sensor not advised, translation differences, the comment's owner.
-- tests/config_flow_steps.py passes (1448): help_page named in the nightly resubmit and in the pages without a registry row (D2).
-- probe.py and mine.py were run at this head's code (last refactors after; surface checks re-run). mine.py case dst2 no longer runs: it calls the private _lowest_point with its old signature; the probe.py clock_change case covers the day.
+## Two things for the lead at the merge
+1. tests/structure.py has no breach and exits 2: class_excess_loc 13910 to 13879, max_class_loc 5421 to 5384 and
+   module_excess_loc 16549 to 16544 are better than recorded and want `python3 tests/structure.py --record`. The brief says
+   no re-recording, so it was not run. prepr refuses on this alone, and on the next point.
+2. The contribution-licence box in BODY.md is unticked: certifying it is not this seat's.
 
-## Open findings
-- B5 in part: with zone groups no sensor is judged against the house's lowest, but a group's own lowest is not judged, and the sensors row counts only the configured input sensors.
-- While updates fail, the reason, water and plan rows still show the old values as Shown; the choice row repeats "not read" four times.
-- Sibling of B1, not changed: notifier.py takes plan_stale from the payload.
-- C1 (cold alarm and page judge two floors): needs message-path on main; carried to it. C2, C3: step 3 and 4. C4: not done. C5: help_page.paths unchanged as the one owner.
-- D1: coordinator._reading_ok stays moved to plan_start.reading_ok; message-path's side follows at the later merge.
+## What the order asked
+1. Paid, with no raise and no re-record. Tries: the page handed one snapshot of the house (help_page.source_of) instead of the
+   coordinator, coord_footprint 2111 to 2062, dS -0.0283 to +0.0056; mixing_valve.published_view owns what the valve publishes,
+   class_excess_loc and module_excess_loc under their budgets. The two rows had failed partly because the budget merge
+   counted the removal's gain twice: 13920 and 16556 stood below what either parent measured (13930, 16588).
+2. B5: each zone group's own lowest in force, also away and at night; group thermometers are named and counted. While updates
+   fail no row shows an old value. C4: the pump's windows carry their fields' names in six languages.
+3. Steps 2 and 3 are written, checked and pinned. Step 4: what the actions refused. Not built, each with its reason:
+   - the commands row: it notes every write, and the write door (R13-SEAM-WRITE-DOOR) rewrites those places; carry C3 says to
+     build it after the door's second pull request and leave the note in the door;
+   - the versions row and the card tab: the approved design (section 7) gives the tab a design note of its own, with
+     R13-CARD-HOUSE, and the versions row ships with it. There is no such note yet;
+   - the known weakness tied to the season, or accepted (design section 7): not decided here, the text is as approved.
+4. viewer.py decides who sees what. An answer's language is one of the six shipped, else Home Assistant's own.
+5. Closures recorded (34 scripts), config_flow golden claimed with its direction, every new site pinned, the gate, prepr, body.
 
-## Roster carry of 2 January (handoff/audit-r13-roster 9336ab8f8b)
-- Smaller points: fixed here (weekend, pump meter, reload sensors, clock change, comment owner).
-- Two floors for one reading, and FIRST-HOUR reading help_page.paths without an after edge: carried to message-path and to the roster's owner; this seat writes no roster.
-- A sentence above the sensor list that nothing steers the pump: not in this change (step 1 has no such list); carried to the input-ranking group.
-
-## Not built
-Step 2 (9 rows and the report, setup history), step 3 (prices, forecast, notices), step 4 (commands, refusals), versions row, card tab, the design's two carries, the AI box. No kind-of-house null control for the plan was run; coordinator.py is unchanged by this seat.
+## Found on the way
+- The plan's limits kept per step at the solve cost about 4850 Python calls a cycle on the event loop (tests/cycle_lane.py);
+  they are now worked out when the page asks, 63 calls over the base.
+- tests/help_checks.py is the design's own script. The removal left the script-run budget of 78 two above the count, which
+  failed tests/entities.py on its branch; with this script the count is 78 and the check passes. No budget moved.
+- README said `troubleshoot` answers optionally; it always does.
 
 ## Checks
-- structure.py FAILS two rows: class_excess_loc 13926 > 13920, module_excess_loc 16588 > 16556. The recorded figures are the merge driver's sum of both sides; the removal base measures and records 13930 and 16588, main 13936 and 16625. NOT re-recorded: a command that did so was stopped by the session's permission check, and a raise is not the seat's to take. Needs the lead's or owner's ruling, or a payment.
-- Architecture score against the removal base: dS -0.0283 WORSENS, inadmissible (coord_footprint 2070->2111). Not paid.
-- closure.py no-copies passes. doc_claims.py exit 0.
-- entities.py: against the base, 3 new failures, all closure classification of help_checks.py, help_page.py, plan_start.py, store_probes.py.
-- NOT run: closures recording, mutation pins, scoped gate, golden/env drift (tests/golden/config_flow.json moves and needs its claim), comment ratchet, prepr.
+- Full gate at 9c6994eeeb (MODE: FULL): every script passed but structure.py (above). After it: closures, and main c28f5f7ed9.
+- Again at fc2b9c5826: env_drift --all (57 scenarios, no unclaimed drift), features_surface, config_flow_steps,
+  features_cycle, guard_pins, cycle_lane, doc_claims, setup_check, help_checks pass. entities.py: 1 of 3529, main's own
+  (dev/governance/dimensions/D16.md is over its token cap at c28f5f7ed9). The rest of the gate was not run again.
+- The red history of the commits was not read here. The finder's probe.py and mine.py were not run again at this head: they
+  call functions whose arguments changed. Their cases are in tests/help_checks.py by number.

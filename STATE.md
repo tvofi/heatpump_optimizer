@@ -1,8 +1,11 @@
-Step 1 (handoff-wip/r13-help-page 9c6994eeeb333f515bb7581503936c5daffa7f18): done; the full gate and prepr are running, then it is frozen.
-Step 2 (handoff-wip/r13-help-page-2 b3f625937c0775d31d1ca06613bef2ba94ef61fd): nine rows, the report, the set-up check's record. Pinned 60 of 60.
-Step 3 (handoff-wip/r13-help-page-3 58e89580f440b0e161f58edf522c8facbd01b07b): prices, forecast, notices (link_log.py, issues.up_now). Pinned 17 of 17.
-Step 4, first half (handoff-wip/r13-help-page-4 331b036aee3730b978d2500206f394d6b8888774): what the actions refused (refusals.py). Pinned 10 of 10.
-Next: the whole suites at the top of steps 2 to 4; their closures beyond tests/help_checks.py.
-Waits: the commands row for the write door's second pull request (carry C3); the versions row and the card tab for a design note of their own (design section 7).
-Ruled out: keeping each step's limits at the solve (4850 calls a cycle on the event loop); the set-up record in setup_history.py
-  (it loads the recorder, and the page loads at start); tank_memory from plan_start (layer).
+Step 1: frozen at fc2b9c5826e3a16818600dc91b0724d2dd68744d (handoff-wip/r13-help-page).
+Step 2: 24f7d562a8aff70f0131dd661e9c647a9fbf3944 (handoff-wip/r13-help-page-2): nine rows, the report, the set-up check's record.
+Step 3: 2639e81047daacc8b406b6484712434348962590 (handoff-wip/r13-help-page-3): prices, forecast, notices.
+Step 4, first half: cf17a1c7c452fbdf4fa4bd8979c7ff2a976e1c62 (handoff-wip/r13-help-page-4): what the actions refused.
+Each: no structure breach, score NULL, sites pinned, help_checks and mypy pass. At the top also config_flow_steps, doc_claims,
+  features_cycle, guard_pins, finite_boundary, boost_duration, manual_plan, debug_collect.
+Next: after step 1 merges, merge main into 2, 3, 4; record features.py, entities.py, doc_claims.py and env_drift.py closures; gate
+  and a body for each. Then the commands row in the write door, and a design note for the card tab with the versions row.
+Ruled out: each step's limits at the solve (event loop cost); the set-up record in setup_history.py (it loads the recorder, and
+  the page loads at start); tank_memory from plan_start (layer); tests/features_surface.py as the home of the checks (two
+  minutes a mutant).

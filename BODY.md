@@ -20,7 +20,7 @@ Docs: README (services table), docs/configuration.md, docs/setup.md, docs/archit
 
 ## Head
 
-@HEAD@
+fc2b9c5826e3a16818600dc91b0724d2dd68744d
 
 ## Mutation proof
 
@@ -36,11 +36,12 @@ Three breaks, each with the checks of `tests/help_checks.py` that go red:
   answers per entry, as a member where no user is named", "an action answers as to an administrator only where one
   called it".
 
-@PINS@
+`mutation_table.py --scope changed --pin-killed` against the removal's head: every new site is pinned to a check that
+kills it, two type-checking guards are triaged as equivalent, and `--max 0` passes.
 
 ## Null control
 
-`env_drift.py --all` against main 33fe6194ce: 57 scenarios, no unclaimed drift. Every plan and payload is
+`env_drift.py --all` against main c28f5f7ed9: 57 scenarios, no unclaimed drift. Every plan and payload is
 byte-identical with the plan's start recorded, over the kinds of house, zones, tanks, valve modes and hot water the
 fixtures cover. Only `config_flow` moves, float-free and claimed: one menu entry and one page without fields are added,
 beside the removal's own.
@@ -49,15 +50,22 @@ The reviewers' cases are in `tests/help_checks.py` under their numbers (A1 to A1
 
 ## Figures
 
-- Architecture score against the removal's head 0b422d248b: IMPROVES, coord_footprint 2070 to 2062, from
-  `python3 tools/audit/archscore/score.py --diff 0b422d248b`.
+- Architecture score: dS +0.0056 IMPROVES, coord_footprint 2073 to 2065, from
+  `python3 tools/audit/archscore/score.py --diff origin/main`.
 
 ## Red checks
 
-- `tests/structure.py` finds no breach and exits 2: three rows are better than recorded (class_excess_loc,
+- `tests/structure.py` (also prepr's `merged structure`) finds no breach and exits 2: three rows are better than recorded (class_excess_loc,
   max_class_loc, module_excess_loc) and wait for `python3 tests/structure.py --record`. This seat's brief rules a
   re-record out, so it is left for the merge.
-@RED@
+- The gate ran in full at 9c6994eeeb (`MODE: FULL`, because the removal below this changes `tests/run.sh`): 1 of its
+  scripts failed, `tests/structure.py`, for the reason above. After it come closures and the merge of main c28f5f7ed9;
+  at this head env_drift, features_surface, config_flow_steps, features_cycle, guard_pins, cycle_lane, doc_claims,
+  setup_check and help_checks were run again and pass. The rest of the gate was not, but for entities.
+- `tests/entities.py` at this head: 1 of 3529, "the template arm turns the acceptance red on a template that fails its
+  own contract". It is main's: dev/governance/dimensions/D16.md stands 8 tokens over its cap at c28f5f7ed9, so
+  `policy_lint.mjs` answers 1 there too. This change touches no policy file. At 9c6994eeeb the script passed.
+- The red history of the branch's commits was not read here.
 
 ## Forward-carry
 
@@ -65,7 +73,7 @@ The reviewers' cases are in `tests/help_checks.py` under their numbers (A1 to A1
   Carry: R13-MESSAGE-PATH
 - No sensor list says that nothing steers the pump; the answer is `help_page.paths`. Carry: R13-INPUT-RANKING
 - The sentence about running short of hot water leaves with the repair. Carry: R13-HOT-WATER-STEP
-- Steps 2 to 4. Carry: R13-HELP-PAGE
+- Steps 2 to 4, in dev/programme/rosters/wave-r13-groups.json. Carry: R13-HELP-PAGE
 
 ## Friction
 
