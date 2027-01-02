@@ -1,15 +1,12 @@
 # Live review of R13-SEAM-FEEDS: state
 
-Head read: e560bb5d763e4faf1253950aa9862ebdb3f6e777. Base: c30f79a4c5.
-
-## Done
-- Every changed line of the package read once, with callers and readers.
-- Probes: pA.py (reload, silent weather entity), pA2.py (what pump and valve are sent), pA3.py (the same through an options save). rig2.py is their shared rig.
+Head read: c2e4dd36ed1af036a7c4f733990edfe2d1ebce13. Base: c30f79a4c5. Findings: FOUND.tsv. What is left: the last line of RESULT.md.
 
 ## How to run a probe
-HPO_TREE=<a checkout of the head or the base> python3 pA.py
+HPO_TREE=<a checkout of the head or the base> python3 pA.py (rig2.py is the shared rig)
+- pA, pA2, pA3, pV: options save and restart, what pump and valve are sent. pR: a start with silent weather. pF: odd states of the weather entity.
+- pW: weather dead to hour 70. pS: state beside plan. pT: two entries, and a reload in an outage. pX: clock changes.
+- pP, pP2, pQ: prices. pD: the detectors, base against head.
 
 ## Next
-- Prices: tomorrow, an hour, a day missing, late, other units, clock changes.
-- The weather service dead for two days. The detectors after a restart. The notices' begin and end.
-- The finders' harnesses at both ends, own mutants.
+- At the frozen head: the delta since c2e4dd36ed, then the last line of RESULT.md from the front.
