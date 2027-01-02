@@ -105681,5 +105681,67 @@ R.check(
     repr(list(_bh_not.EVENT_DATA)),
 )
 
+# Survivor-killing boundary checks (from scan_mutants.py over all added sites).
+_bh_dt0_led = _bh_ledger.MonthlyLedger()
+_bh_dt0_hiv = _bh_ps.electric_heat_interval(
+    _bh_ps.PumpElectricHeat(backup_heater=True), latched=False, immersion_element=False,
+    config={_bh_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"},
+    actual_kw=None, threshold_kw=2.3, hours=0.0, outdoor_c=6.0,
+)
+_bh_dt0_led.observe_spot_and_settle_savings(
+    _bh_dt(2026, 2, 9, 0), 1.0, {"when": _bh_dt(2026, 2, 9, 0), "baseline_kw": 2.0, "power": 1.5}, 0.0, 0.0, heater=_bh_dt0_hiv
+)
+_bh_src_led = _bh_ledger.MonthlyLedger()
+_bh_ledger.record_heater_interval(
+    _bh_src_led, _bh_dt(2026, 2, 9, 0),
+    _bh_ps.ElectricHeaterInterval(True, True, False, "backup_heater", None, False, False), 1.0,
+)
+_bh_zero_src_led = _bh_ledger.MonthlyLedger()
+_bh_zero_src_led.months["2026-02"] = {"lines": {}, "meta": {"heater_hours:backup_heater": {"sum": 0.0, "count": 1}}}
+_bh_no_unmet_led = _bh_ledger.MonthlyLedger()
+_bh_no_unmet_led.months["2026-02"] = {"lines": {}, "meta": {"heater_hours:backup_heater": {"sum": 1.0, "count": 1}}}
+_bh_edge_led = _bh_ledger.MonthlyLedger()
+_bh_edge_led.observe_spot_and_settle_savings(
+    _bh_dt(2026, 2, 9, 0), 1.0, {"baseline_kw": 2.0, "power": 1.0}, 1.0, 1.0,
+    heater=_bh_ps.ElectricHeaterInterval(True, True, False, None, None, False, False),
+)
+_bh_edge_led.observe_spot_and_settle_savings(
+    _bh_dt(2026, 2, 9, 1), 1.0, {"baseline_kw": 2.0, "power": 1.0}, 3.0, 1.0,
+    heater=_bh_ps.ElectricHeaterInterval(True, True, True, "backup_heater", None, True, False),
+)
+_bh_edge_row = _bh_edge_led.savings_months(_bh_dt(2026, 3, 2), heater_configured=True)[0]
+_, _bh_boost_noread = _bh_run_month(hours=4, heater_hours=(), backup_cfg=False, booster_cfg=True, booster_val=None)
+_, _bh_boost_nometer = _bh_run_month(hours=4, heater_hours=(1,), backup_cfg=False, booster_cfg=True, booster_val=True, actual_kw=None, heater_kw=None)
+_, _bh_imm_run = _bh_run_month(hours=4, heater_hours=(1,), backup_cfg=False, immersion_cfg=True, heater_kw=4.3)
+_bh_imm_only_hiv = _bh_ps.electric_heat_interval(
+    _bh_ps.PumpElectricHeat(), latched=True, immersion_element=True,
+    config={}, actual_kw=1.0, threshold_kw=2.3, hours=1.0,
+)
+_bh_on_meter_vals = (
+    _bh_ps.heater_on_meter_flag({_bh_const.CONF_HEATER_ON_POWER_METER: _bh_const.HEATER_ON_METER_YES}),
+    _bh_ps.heater_on_meter_flag({_bh_const.CONF_HEATER_ON_POWER_METER: _bh_const.HEATER_ON_METER_NO}),
+    _bh_ps.heater_on_meter_flag({}),
+)
+R.check(
+    "R13-BACKUP-HEATER boundaries: dt=0, active=False with source, zero meta, exact 1 kWh calibration, null basis, booster no_reading/no_meter, immersion sources, heater_on_meter_flag",
+    not any(k.startswith("heater_") for k in _bh_dt0_led.months["2026-02"]["meta"])
+    and not any(k.startswith("heater_") for k in _bh_src_led.months.get("2026-02", {}).get("meta", {}))
+    and _bh_ledger.electric_heater_summary(_bh_zero_src_led, "2026-02", configured=True)["sources"] == {}
+    and _bh_ledger.electric_heater_summary(_bh_no_unmet_led, "2026-02", configured=True)["status"] == "measured"
+    and _bh_edge_row["calibration_basis"] == "heater_free"
+    and _bh_edge_row["meter_calibration"] == 1.0
+    and _bh_null_row["calibration_basis"] == "meter"
+    and _bh_nometer_flag["electric_heater"]["sources"] == {"backup_heater": 1.0}
+    and _bh_boost_noread["electric_heater"]["status"] == "no_reading"
+    and _bh_boost_nometer["electric_heater"]["sources"] == {"dhw_booster": 1.0}
+    and _bh_imm_run["electric_heater"]["sources"] == {"immersion": 1.0}
+    and _bh_imm_run["electric_heater"]["kwh"] == 2.0
+    and _bh_imm_only_hiv.source == _bh_payload.LINE_IMMERSION
+    and _bh_imm_only_hiv.carve_out is None
+    and _bh_ps._heater_source(_bh_ps.PumpElectricHeat(), (_bh_payload.LINE_BACKUP_HEATER, 1.0)) == _bh_payload.LINE_BACKUP_HEATER
+    and _bh_on_meter_vals == (True, False, None),
+    repr((_bh_edge_row, _bh_null_row, _bh_boost_noread, _bh_boost_nometer, _bh_imm_run, _bh_imm_only_hiv, _bh_on_meter_vals)),
+)
+
 sys.exit(R.close("FEATURE CHECKS"))
 

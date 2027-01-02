@@ -318,12 +318,9 @@ def heater_configured(config: Mapping[str, Any], immersion_element: bool) -> boo
 
 def heater_on_meter_flag(config: Mapping[str, Any]) -> bool | None:
     """Whether the user declared the electric heater on the pump power meter."""
-    raw = str(config.get(CONF_HEATER_ON_POWER_METER))
-    if raw == HEATER_ON_METER_YES:
-        return True
-    if raw == HEATER_ON_METER_NO:
-        return False
-    return None
+    return {HEATER_ON_METER_YES: True, HEATER_ON_METER_NO: False}.get(
+        str(config.get(CONF_HEATER_ON_POWER_METER))
+    )
 
 
 def _heater_source(heat: PumpElectricHeat, carve_out: tuple[str, float] | None) -> str:
