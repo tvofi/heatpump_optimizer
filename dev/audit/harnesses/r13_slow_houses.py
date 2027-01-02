@@ -81,6 +81,13 @@ def _second_source(built: dict[str, Any]) -> None:
                      "source_cost": np.full(steps, 1.2)}
 
 
+def _with_clamped_pump(built: dict[str, Any]) -> None:
+    """A pump that runs at one level or not at all: every install with a power switch and no frequency entity."""
+    built["optimizer"].config = replace(built["optimizer"].config, clamp_planned_levels=True)
+
+
+#: Two choices of the setup are left out, as the solver has the same house for another: a slab shunt is not modelled ("one tank"),
+#: and a tank in tank differs from a uniform store by its form's defaults alone.
 #: kind: its litres, its configuration, its edit, and the floors and hot water it is made with.
 _KINDS: dict[str, tuple[tuple[int, ...], dict[str, Any], Any, dict[str, bool]]] = {
     "one tank": ((10, 20, 35, 60, 100, 200, 750), _VALVE, None, {}),
@@ -90,7 +97,6 @@ _KINDS: dict[str, tuple[tuple[int, ...], dict[str, Any], Any, dict[str, bool]]] 
     "two tanks, one zone": ((35, 100), _WOOD, None, {"two_zone": False}),
     "two tanks, hot water": ((35, 100), _WOOD, None, {"dhw": True}),
     "joined tanks": ((35, 100, 200, 750), _JOINED, None, {}),
-    "slab shunt": ((35,), {**_VALVE, "topology_layout": "slab_shunt"}, None, {}),
     "upper valved, slab direct": ((10, 35), {**_VALVE, "topology_layout": "valve_upper_direct_slab"}, None, {}),
     "valve set by the plan": (
         (35,), {**_VALVE, "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve_write"}, None, {}),
@@ -103,10 +109,12 @@ _KINDS: dict[str, tuple[tuple[int, ...], dict[str, Any], Any, dict[str, bool]]] 
     "wood coil": ((35, 100), {**_WOOD, "dhw_wood_coil_enabled": True}, None, {"dhw": True}),
     "combi store, layered": ((300,), {**_VALVE, "dhw_enabled": True, "combi_store": "layered"}, None, {"dhw": True}),
     "combi store, uniform": ((300,), {**_VALVE, "dhw_enabled": True, "combi_store": "uniform"}, None, {"dhw": True}),
-    "combi store, tank in tank": ((300,), {**_VALVE, "dhw_enabled": True, "combi_store": "tank_in_tank"}, None, {"dhw": True}),
     "combi store, layered, one zone": (
         (300,), {**_VALVE, "dhw_enabled": True, "combi_store": "layered"}, None, {"two_zone": False, "dhw": True}),
-    "pump on or off only": ((35,), {**_VALVE, "compressor_modulation": "on_off"}, None, {}),
+    "pump on or off only": ((35,), _VALVE, _with_clamped_pump, {}),
+    "pump on or off only, hot water": ((35,), _VALVE, _with_clamped_pump, {"dhw": True}),
+    "pump on or off only, two tanks": ((100,), _WOOD, _with_clamped_pump, {}),
+    "pump on or off only, two tanks, hot water": ((35, 100), _WOOD, _with_clamped_pump, {"dhw": True}),
     "four-way valve, two tanks": ((100,), {**_WOOD, "topology_layout": "two_tank_4way"}, None, {}),
 }
 

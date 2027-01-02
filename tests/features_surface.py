@@ -15847,6 +15847,10 @@ _vh_counts = {name: (seen, {k: _vh_budgets.get(name, {}).get(k) for k in seen}) 
 _vh_off = {name: f"{seen} against {held}" for name, (seen, held) in _vh_counts.items() if seen != held}
 R.check("a gradient of each kind of house walks exactly the sub-steps tests/work_budgets.json holds, which may only fall; "
         "less than it: write the lower count there", _vh_off == {} and set(_vh_budgets) == set(_vh.HOUSES), f"{_vh_off}")
+_vh_told = {name: (house["optimizer"].model.params, house["optimizer"].config, house["state"])
+            for name, house in ((name, _vh.built(name)) for name in _vh.HOUSES)}
+_vh_twice = [(one, other) for k, one in enumerate(_vh_told) for other in list(_vh_told)[:k] if _vh_told[one] == _vh_told[other]]
+R.check("no two kinds in the list are the same house under two names", _vh_twice == [], f"{_vh_twice}")
 _vh_unsaid = [name for name, held in _vh_budgets.items() if held["pi4_s"] > 60.0
               and not (held.get("gradients") and held.get("us_per_sub_step") and held.get("largest_part") and held.get("next_step"))]
 R.check("each kind of house whose plan takes over 60 s on a Raspberry Pi 4 says what takes the time and what would lower it next",

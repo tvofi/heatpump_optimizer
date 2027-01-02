@@ -210,13 +210,6 @@
    "gradients": 894,
    "us_per_sub_step": 460
   },
-  "slab shunt, 35 l": {
-   "sub_steps": 864,
-   "sub_step_rows": 46584,
-   "pi4_s": 51,
-   "gradients": 925,
-   "us_per_sub_step": 148
-  },
   "upper valved, slab direct, 10 l": {
    "sub_steps": 2976,
    "sub_step_rows": 160456,
@@ -358,26 +351,12 @@
    "gradients": 774,
    "us_per_sub_step": 274
   },
-  "combi store, tank in tank, 300 l": {
-   "sub_steps": 192,
-   "sub_step_rows": 10352,
-   "pi4_s": 14,
-   "gradients": 774,
-   "us_per_sub_step": 249
-  },
   "combi store, layered, one zone, 300 l": {
    "sub_steps": 192,
    "sub_step_rows": 10352,
    "pi4_s": 4,
    "gradients": 165,
    "us_per_sub_step": 243
-  },
-  "pump on or off only, 35 l": {
-   "sub_steps": 864,
-   "sub_step_rows": 46584,
-   "pi4_s": 48,
-   "gradients": 925,
-   "us_per_sub_step": 140
   },
   "four-way valve, two tanks, 100 l": {
    "sub_steps": 408,
@@ -387,6 +366,51 @@
    "us_per_sub_step": 324,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
    "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+  },
+  "pump on or off only, 35 l": {
+   "sub_steps": 864,
+   "sub_step_rows": 46584,
+   "pi4_s": 62,
+   "gradients": 1024,
+   "us_per_sub_step": 141,
+   "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+  },
+  "pump on or off only, hot water, 35 l": {
+   "sub_steps": 864,
+   "sub_step_rows": 46584,
+   "pi4_s": 80,
+   "gradients": 1023,
+   "us_per_sub_step": 142,
+   "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+  },
+  "pump on or off only, two tanks, 100 l": {
+   "sub_steps": 408,
+   "sub_step_rows": 20944,
+   "pi4_s": 107,
+   "gradients": 1788,
+   "us_per_sub_step": 340,
+   "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+  },
+  "pump on or off only, two tanks, hot water, 35 l": {
+   "sub_steps": 936,
+   "sub_step_rows": 47304,
+   "pi4_s": 206,
+   "gradients": 1364,
+   "us_per_sub_step": 290,
+   "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+  },
+  "pump on or off only, two tanks, hot water, 100 l": {
+   "sub_steps": 408,
+   "sub_step_rows": 20944,
+   "pi4_s": 75,
+   "gradients": 1083,
+   "us_per_sub_step": 316,
+   "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
   }
  }
 }
