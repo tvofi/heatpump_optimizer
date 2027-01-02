@@ -18148,6 +18148,29 @@ _ek_others = {n: _ek_loaded(n) for n in (0, 1, "none")}
 R.check("so do a zone group's loss ratio and the sun's aperture; the scalars and the hot-water rate are checked with the count rule",
         _ek_others[0] == (1.0, 1.0) and _ek_others[1] == (1.3, 1.4), f"{_ek_others}")
 
+
+
+def _ek_replay_sent(**entry):
+    """What a loss learner's replay is sent beyond the house meter: nothing, or ``(source, room heat, the tank's probe)``."""
+    coord, sent, real = _oy_coord("ek-replay", **entry), [], _rs_coord_mod._await_off_loop
+    learned, at = learners_of(coord), _NlDatetime(2026, 2, 1, 12, 0, tzinfo=_NL_UTC)
+    learned._store_admitted = lambda *_a: True
+    coord._current_state.buffer_tank_temperature = 41.5
+
+    async def off_loop(_hass, fn, *args, **kwargs):
+        sent.append(args[9:])
+        return fn(*args, **kwargs)
+    _rs_coord_mod._await_off_loop = off_loop
+    try:
+        _nl_aio.run(learned._replay_interval(LEARNERS_CODE.FabricInterval(_oe_State(outdoor_temperature=-5.0), at, at + timedelta(minutes=15), 0.25, 1.5), "House", None))
+    finally:
+        _rs_coord_mod._await_off_loop = real
+    return sent
+
+
+_ek_sent = {name: _ek_replay_sent(**entry) for name, entry in (("probed", {}), ("no probe", {"buffer_tank_temp_entity": None}), ("no valve", {"mixing_valve_mode": "none"}))}
+R.check("a loss learner's replay is sent the tank's probe where the emitters are unmeasured; null: without the probe or the valve it is sent nothing new",
+        _ek_sent == {"probed": [(None, None, 41.5)], "no probe": [()], "no valve": [()]}, f"{_ek_sent}")
 R.section("R13-EMITTER-KNOWN: whose loop the return sensor sits in")
 _EK_BOTH = ("upper_slab_temperature", "slab_temperature")
 _ek_loops = {(up, low, answer): _oe_em.read_fields(_oe_replace(_ek_house(up, low), floor_return_loop=answer))

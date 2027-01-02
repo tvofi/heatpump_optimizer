@@ -1465,7 +1465,7 @@ class ThermalLearning:
         return await self._ports.replay(label, lambda: (
             self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),
             interval.dt_h, interval.start.hour + interval.start.minute / 60.0, heat_kw, self.flow_bias.house_heat_kw,
-            None, room_kw, _probed_tank_c(self, interval)))
+            *((None, room_kw, tank_c) if (tank_c := _probed_tank_c(self, interval)) is not None else (None, room_kw) if room_kw is not None else ())))
 
     async def _closed_interval(self) -> FabricInterval | None:
         """``_close_interval``, the new baseline's unmeasured zones the model's: a lower floor without a sensor, or zone groups.
