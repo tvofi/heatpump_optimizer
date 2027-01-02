@@ -11,3 +11,4 @@
 1798889373 HB alive
 1798889381 INBOX acked through 1
 1798889520 CKPT pass in its own module; suites next snapshot 0fd7557499f0
+1798889800 CKPT hung cycle and boost built; waits on freq-split repair before last runs snapshot 88b4dfb737c8
