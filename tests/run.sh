@@ -629,6 +629,8 @@ lane_units() {
   run "$PYTHON" tests/entities.py
   # R12-OWNER-ASSISTANT-GUIDE: the set-up check and the first set-up's answers, without a solve.
   run "$PYTHON" tests/setup_check.py
+  # ADR-R13-009: the help page's rows, texts and answers, over evidence and one solved plan.
+  run "$PYTHON" tests/help_checks.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
   # at the start, and never-ran at the accounting.
