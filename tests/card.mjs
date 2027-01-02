@@ -21264,21 +21264,17 @@ print(json.dumps({
   // The editor at a width it was not opened at: what a gesture stores is in authored units.
   vm.runInContext('setLanguage("de")', ctx);
   const press = (el) => (el._listeners.click || []).forEach((f) => f({ stopPropagation() {}, preventDefault() {} }));
-  const box = (c) => c.layoutEditor.boxes.find((b) => b.place === "heat_pump");
+  const box = (c) => c.layoutEditor.boxes.find((b) => b.place === "buffer_tank");
   const moves = [];
   for (const redraw of ["_render", "refresh"]) {
     canvas = 340;
     const c = open("setup", houses.full.de);
     press(c.shadowRoot.querySelector(".layout-edit-toggle"));
     c.layoutEditor.tidy();
-    const columns = () => JSON.stringify(Object.values(c.layoutEditor.edit.positions).map((at) => at[0]));
-    const tidied = columns();
     canvas = 1300;
     if (redraw === "refresh") c.layoutEditor.refresh();
     else c._render();
     const wide = svgWidth(c);
-    c.layoutEditor.tidy();
-    const same = columns() === tidied;
     const at = (x, y) => ({ clientX: (x * 900) / wide, clientY: (y * 900) / wide, target: { dataset: {} },
       preventDefault() {}, stopPropagation() {} });
     const from = { ...box(c) };
@@ -21287,15 +21283,24 @@ print(json.dumps({
     c.layoutEditor.onUp(at(from.x + 100, from.y + 10));
     const dragged = box(c).x - from.x;
     const before = box(c).x;
-    const el = c.shadowRoot.querySelector('.setup-box[data-place="heat_pump"]');
+    const el = c.shadowRoot.querySelector('.setup-box[data-place="buffer_tank"]');
     c.layoutEditor.onKeyDown({ key: "ArrowRight", target: el, preventDefault() {}, stopPropagation() {} });
     const stepped = box(c).x - before;
-    moves.push({ redraw, wide, dragged, stepped, same });
+    moves.push({ redraw, wide, dragged, stepped });
   }
   check("R13: in a wider column a drag moves a box as far as the pointer went",
     moves.every((m) => m.wide > 720 && Math.abs(m.dragged - 40) < 3), JSON.stringify(moves));
   check("R13: in a wider column an arrow key moves a box one step", moves.every((m) => m.stepped > 0 && m.stepped < 30), JSON.stringify(moves));
-  check("R13: Tidy stores the same places whatever width the boxes are drawn at", moves.every((m) => m.same), JSON.stringify(moves));
+  // Six boxes and pipes whose best order differs between 200 and 320 units of width.
+  const places = ["heat_pump", "buffer_tank", "mixing_valve", "upper_zone", "lower_zone", "dhw_tank"];
+  const ed = { edges: [[0, 1], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]].map((e) => e.map((i) => places[i])) };
+  const drawnAt = (w) => places.map((place, i) => ({ place, col: [0, 1, 2, 2, 2, 1][i], w, h: 100 }));
+  const tidier = Object.create(fn("LayoutEditor").prototype);
+  Object.assign(tidier, { boxes: drawnAt(320), openEdit: () => ed, refresh() {} });
+  tidier.tidy();
+  const stored = JSON.stringify(ed.positions);
+  check("R13: Tidy stores the same places whatever width the boxes are drawn at",
+    stored === JSON.stringify(fn("layoutArrange")(drawnAt(200), ed.edges)) && stored !== JSON.stringify(fn("layoutArrange")(drawnAt(320), ed.edges)), stored);
   vm.runInContext('setLanguage("en")', ctx);
   if (realClient) Object.defineProperty(Node.prototype, "clientWidth", realClient);
   else delete Node.prototype.clientWidth;
