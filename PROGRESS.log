@@ -81,3 +81,4 @@
 1798855731 INBOX acked through 9
 1798855976 HB alive
 1798856083 CKPT second reader's points 2, 3 and the floor return of 4 repaired; the whole scoped list runs at 5a3ab74799 snapshot 47af4af73ea3
+1798856088 HB waits for done-par
