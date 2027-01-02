@@ -28886,11 +28886,11 @@ R.check(
 )
 _g_coord._last_optimization = _g_dt.now() - timedelta(days=1)
 _g_coord._mode = "boost"
+boost_mod.adopt_plan(_g_coord, _g_coord._current_action, "boost")  # Boost's own, as its cycle adopts it
 _asyncio.run(_g_cycle(_g_coord))
 R.check(
     "fixed-rule modes carry no horizon and ignore staleness",
-    _g_pub == ["scheduled_update", "scheduled_update"],
-    f"published {_g_pub}",
+    _g_pub == ["scheduled_update", "scheduled_update"], f"published {_g_pub}",
 )
 
 # --- a rollback must not un-remember billed peaks --------------------------------
