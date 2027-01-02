@@ -1,3 +1,4 @@
 1798883495 INIT r13-replay-home
 1798883663 HB alive
 1798883783 HB both faults reproduced at 08c114 and closed at 632f6d; suites and mutants running
+1798883795 HB waits for done-mut
