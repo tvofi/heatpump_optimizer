@@ -14120,6 +14120,39 @@ R.check("one room wanted cooler: the ceilings taken lie in its bounds and on a t
         _rv_sun.ceilings is not None and _rv_sun.gain > _ra.MARGIN * abs(_rv_plain[1]) and (_rv_sun.ceilings >= _rv_low).all() and (_rv_sun.ceilings <= _rv_high).all()
         and np.array_equal(_rv_sun.ceilings % _ra.SETPOINT_STEP_K, np.zeros_like(_rv_sun.ceilings)) and (_rv_sun.ceilings.argmin(axis=1) == 0).all(), str(_rv_sun))
 
+
+class _RvToy:
+    """A day whose figures are told: the first plan costs 100, the one beside ceilings ``beside``, and its heat without them ``bare``."""
+
+    def __init__(self, beside, bare=200.0, high=23.0):
+        self.ceilings = _ra.Ceilings(np.full((1, 1), np.inf), np.full((1, 1), 21.5), np.full((1, 1), high), np.ones(1, dtype=bool))
+        self.beside, self.bare = beside, bare
+
+    def pump(self, start, setpoints, whole):
+        return (np.zeros(1), 100.0) if np.isinf(setpoints).all() else (np.ones(1), self.beside)
+
+    def scores(self, heat, setpoints):
+        return np.full(len(setpoints), self.bare) if np.isinf(setpoints).all() else (setpoints[:, 0, 0] - 99.0) ** 2
+
+    def warmest(self, heat):
+        return np.full((1, 1), 22.0)
+
+    def played(self, heat, setpoints, moved=None):
+        return (self.beside if heat[0] else 100.0), np.zeros(1)
+
+
+def _rv_toy(*told, **kw):
+    return _ra.choose(_RvToy(*told, **kw), np.zeros(1), None, False)
+
+
+_rv_taken = {beside: _rv_toy(beside).ceilings is not None for beside in (99.2, 99.0, 98.5)}
+R.check("a gain is taken over a hundredth of the plan's objective: not at it, not under it", _rv_taken == {99.2: False, 99.0: False, 98.5: True}, str(_rv_taken))
+_rv_top = _rv_toy(90.0, high=21.7).ceilings
+R.check("a ceiling rounded up to a thermostat's step stops at the room's maximum", _rv_top is not None and _rv_top.tolist() == [[21.7]], str(_rv_top))
+_rv_bare = [(c.ceilings is None, float(c.heat[0]), round(c.gain, 9)) for c in (_rv_toy(90.5), _rv_toy(90.5, 91.0), _rv_toy(100.0, 100.0))]
+R.check("heat that does as well without its ceilings takes the first plan's place, and what they gain is counted from there; heat that only equals it does not",
+        _rv_bare == [(False, 1.0, 9.5), (True, 1.0, 0.5), (True, 0.0, 0.0)], str(_rv_bare))
+
 # A thick slab in a long frost: heat taken out of it today is missed on every later day. Priced as electricity it looks spare.
 _rv_frost = [_rv_plant.WEATHERS["frost, flat price"]] * 6
 _rv_today, _rv_law = _rv_bill("thick slab, sun", _rv_frost)
@@ -14176,9 +14209,9 @@ R.check("a later run of the day starts from the last one's heat and ceilings, mo
         _rv_whole is False and _rv_heat.tolist() == [*range(12, 24), *[23] * 12] and _rv_ceil[:, 0].tolist() == [24.0, 46.0], f"{_rv_whole} {_rv_heat} {_rv_ceil}")
 R.check("the first run of the next day searches whole again", _rv_asked(_rv_steps, 18.0)[3] is True)
 R.check("a last run without ceilings gives its heat alone", _rv_asked(replace(_rv_steps, ceilings=None), 6.0)[2] is None)
-_rv_long = _ra.RoomPlan(_rv_in.start_time, 0.5, np.arange(60.0), None, 0.0, None)
-_rv_wrapped = _rv_long.moved_on(_rv_in.start_time + timedelta(hours=6), 60)[0].tolist()
-R.check("past the end of the last run stands the same clock time a day before", _rv_wrapped == [*range(12, 60), *range(12, 24)], str(_rv_wrapped))
+_rv_wrapped = [_ra.RoomPlan(_rv_in.start_time, 0.5, np.arange(float(n)), None, 0.0, None).moved_on(_rv_in.start_time + timedelta(hours=6), n)[0].tolist() for n in (48, 60)]
+R.check("past the end of the last run stands the same clock time a day before",
+        _rv_wrapped == [[*range(12, 48), *range(12)], [*range(12, 60), *range(12, 24)]], str(_rv_wrapped))
 
 _rv_bounds = _rv_asked()[0].ceilings
 R.check("a ceiling is at least the warmest its person wants, and half the band, and at most the room's maximum",

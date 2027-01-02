@@ -162,7 +162,9 @@ custom_components/heatpump_optimizer/
 ├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline, and its reaping
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
+├── room_alloc.py         # One temperature ceiling a room and block of the day, its judge, and the run behind the live plan; shown in diagnostics, acted on by nothing
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
+├── room_law.py           # How open a thermostat is, and what closed rooms do to the water and the pump's heat in a house without a throttling valve
 ├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h, at unload and when Home Assistant stops
 ├── fault_log.py          # The pump's fault record: each fault's code, start and end, its store, the diagnostics view
 ├── rooms.py              # The room thermometer list: its reading record, mean and spread

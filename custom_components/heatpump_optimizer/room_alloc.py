@@ -35,6 +35,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from . import mixing_valve, slot_drivers, solve_gate
+from .drift import utc_elapsed_seconds
 from .emitters import nzone_start_uas
 from .optimizer import HeatPumpOptimizer, SolveInputs
 from .room_law import BAND_K, RoomLaw, Thermostat, command_shift
@@ -110,8 +111,7 @@ def _least_cost_ceilings(day: Day, heat: np.ndarray, start: np.ndarray) -> np.nd
         costs = day.scores(heat, setpoints + probes)
         return float(costs[0]), (costs[1:] - costs[0]) / _CEILING_PROBE_K
 
-    begun = np.clip(start, low, high)[at]
-    best = minimize(slope, begun, jac=True, method="L-BFGS-B", bounds=list(zip(low[at], high[at])), options=_DESCENT).x
+    best = minimize(slope, start[at], jac=True, method="L-BFGS-B", bounds=list(zip(low[at], high[at])), options=_DESCENT).x
     out = found.copy()
     out[at] = np.minimum(np.ceil(best / SETPOINT_STEP_K - 1e-9) * SETPOINT_STEP_K, high[at])
     return out
@@ -171,7 +171,7 @@ class RoomPlan:
     def moved_on(self, start: Any, steps: int) -> tuple[np.ndarray, np.ndarray | None]:
         """Its heat and ceilings for a horizon of ``steps`` from ``start``: past its own end, the same clock time a day before, or its last step where it has none."""
         day, last = round(24.0 / self.step_hours), len(self.heat) - 1
-        at = np.arange(steps) + round((start - self.start).total_seconds() / 3600.0 / self.step_hours)
+        at = np.arange(steps) + round(utc_elapsed_seconds(start, self.start) / 3600.0 / self.step_hours)
         at -= day * np.maximum(0, -((last - at) // day))
         at = np.where(at < 0, last, at)
         return self.heat[at], None if self.ceilings is None else self.ceilings[at]
