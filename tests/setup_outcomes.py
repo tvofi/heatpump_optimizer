@@ -1192,6 +1192,7 @@ def _run_coordinator_cycles(
     marks: list[tuple[float, int, int]] = []
     letgo_s = 0.0
     letgo_calls = 0
+    spans: list[tuple[int, int]] = []  # the solves of each cycle, in ``seen``
     ec_diff: list[str] = []
     asked: set[str] = set()
     d = None
@@ -1255,6 +1256,7 @@ def _run_coordinator_cycles(
                 d = await coord._async_update_data()
                 await clock.settle()
                 judge.plan(d)
+                spans.append((n_s, len(seen)))
                 await _minutes(begin, 30, judged=True)
                 marks.append((
                     round(time.process_time() - t, 3),
@@ -1331,10 +1333,12 @@ def _run_coordinator_cycles(
     owner_score: dict[str, Any] | None = None
     plant_check: dict[str, Any] | None = None
     if solves and hass is not None:
-        # A cycle may end on a what-if solve (the price tiles): the plan is the solve whose powers were published.
+        # A cycle may end on a what-if solve (the price tiles): the plan is its first solve whose powers were published. An idle
+        # what-if has the same powers.
         drawn = list(((d or {}).get("horizon") or {}).get("space_power") or ())
-        made = [(solve, answer) for solve in solves if list((answer := _plan_of(solve[3])).power_schedule) == drawn]
-        planned, r = made[-1] if made else (solves[-1], _plan_of(solves[-1][3]))
+        made = [(solve, answer) for begin, end in reversed(spans) for solve in seen[begin:end]
+                if solve[0] == "optimize_in_process" and list((answer := _plan_of(solve[3])).power_schedule) == drawn]
+        planned, r = made[0] if made else (solves[-1], _plan_of(solves[-1][3]))
         pw = np.asarray(r.power_schedule, dtype=float)
         dhw_raw = getattr(r, "dhw_power_schedule", None)
         dq = np.asarray(dhw_raw, dtype=float) if dhw_raw is not None and len(dhw_raw) else np.zeros_like(pw)
