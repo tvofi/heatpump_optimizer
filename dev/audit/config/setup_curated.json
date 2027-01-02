@@ -593,7 +593,7 @@
       "tier": "realistic:common",
       "description": "No-valve on/off compressor with controlled pump duty cycle and return setpoint",
       "climate": "winter_cold",
-      "price_shape": "winter_typical",
+      "price_shape": "winter_extreme",
       "day": "ordinary",
       "house_size": "default",
       "stress_axes": [],

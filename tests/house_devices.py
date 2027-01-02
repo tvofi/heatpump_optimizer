@@ -282,7 +282,8 @@ class Judge:
         runs, minutes = plan["heat_pump_on"], width.total_seconds() / 60.0
         return {
             "k": k, "begin": self._stamps[k], "left": self._stamps[k] + width - now, "begins": now - self._stamps[k] < MINUTE,
-            "duties": frozenset(d for d, kw in ((SPACE, space), (DHW, dhw)) if kw > DRAWS_KW),
+            # A step the plan calls off draws for nothing, whatever crumb of power it has.
+            "duties": frozenset(d for d, kw in ((SPACE, space), (DHW, dhw)) if kw > DRAWS_KW and runs[k]),
             "space": space, "dhw": dhw, "kw": space + dhw, "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
             "shorter_leg": minutes * min(space, dhw) / (space + dhw) if space + dhw > 0 else 0.0,
             "room": float(plan["setpoint"][k]), "displace": float(plan["displace"][k]),
