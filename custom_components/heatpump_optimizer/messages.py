@@ -103,6 +103,15 @@ EXPLAINS: Final[Mapping[str, tuple[str, ...]]] = {
 #: How long the cause of a ``look`` message stands before it is told: a failed price read, a sensor away for a cycle and a
 #: plan that dips under a floor for one end by themselves. What must be acted on now is told at once.
 STEADY: Final = timedelta(hours=1)
+#: The urgent notices that one reading raises, by prefix, and how long theirs stands; the others have a clock of their own.
+GLIMPSED: Final[Mapping[str, timedelta]] = {"pump_mode_cooling": timedelta(minutes=10)}
+
+
+def stands_for(key: str) -> timedelta:
+    """How long the cause of ``key`` stands before it is told."""
+    if row_of(key).urgency == "act_now":
+        return next((wait for prefix, wait in GLIMPSED.items() if key.startswith(prefix)), timedelta(0))
+    return STEADY
 
 #: A message told again while its cause is measured to stand, by id: how long after each telling, the last one for all
 #: that follow. The first message can be lost, to a network that starts after the same power cut or to an automation
@@ -117,23 +126,17 @@ def again_after(key: str, times: int) -> timedelta | None:
     return None if waits is None else waits[min(times, len(waits)) - 1]
 
 
-def told_now(key: str, fresh: bool) -> bool:
-    """Whether an occurrence not yet told is told now: the urgent at once, a look once it is no longer ``fresh``."""
-    urgency = row_of(key).urgency
-    return urgency == "act_now" or urgency == "look" and not fresh
-
-
 def due(
     standing: Mapping[str, str], sent: Mapping[str, str], late: Container[str] = (), fresh: Container[str] = (),
 ) -> list[list[str]]:
     """What to send now, trouble first: each ``act_now`` by itself, and what else is new as one message a group.
 
     ``standing`` and ``sent`` map a message's id to the key of its occurrence; ``late`` are ids to tell again, ``fresh`` those
-    whose cause has not stood for ``STEADY``.
+    whose cause has not stood for its :func:`stands_for`.
     """
     explained = {below for above in standing for below in EXPLAINS.get(above, ())}
     new = [k for k, occurrence in standing.items()
-           if k not in explained and (k in late or sent.get(k) != occurrence and told_now(k, k in fresh))]
+           if row_of(k).urgency != "log" and k not in explained and (k in late or sent.get(k) != occurrence and k not in fresh)]
     urgent = [[k] for k in new if row_of(k).urgency == "act_now"]
     groups: dict[str, list[str]] = {}
     for k in new:

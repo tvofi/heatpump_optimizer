@@ -17165,6 +17165,13 @@ async def _mp_steady():
         burst = h.told()
         h.say("price_feed_stale"), h.say("price_x")
         out["stands"] = [burst, *[await h.cycle(0.5, input_problems=stale) for _ in range(4)]]
+        h = await home("mp_mode").start()
+        h.say("pump_mode_cooling", heard=True)
+        glimpse = h.told()
+        h.say("pump_mode_cooling", False)
+        glimpse += await h.cycle(0.5)
+        h.say("pump_mode_cooling", heard=True)
+        out["mode"] = [glimpse, h.told(), await h.cycle(0.1), await h.cycle(0.1)]
         h = await home("mp_owed").start()
         h.say("price_feed_stale")
         for _ in range(3):
@@ -17237,6 +17244,8 @@ _mp_wait = _mp_aio.run(_mp_steady())
 R.check("a read that fails every other cycle is no message (live review of b5d3054f28, M3)", _mp_wait["flap"] == [], f"{_mp_wait['flap']}")
 R.check("what only asks for a look is told once it has stood an hour, what is new then one message a group; the urgent at once",
         _mp_wait["stands"] == [["pump_fault_hold"], [], [], ["price_feed_stale", "input_stale:x"], []], f"{_mp_wait['stands']}")
+R.check("a pump that reads cooling for a moment is no message; one that does for ten minutes is",
+        _mp_wait["mode"] == [[], [], [], ["pump_mode_cooling"]], f"{_mp_wait['mode']}")
 R.check("one owed to a reader has stood already", _mp_wait["owed"] == ["price_feed_stale"], f"{_mp_wait['owed']}")
 _mp_edge = _mp_aio.run(_mp_edges())
 R.check("a notice and an event that end inside the run are told again when they come back",
