@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/freq_control.py:<module> CONST a0d061ab",
+  "killed_by": "tests/features_actuation.py",
+  "old": "FREQ_KEPT_STEPS = 2",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`FREQ_KEPT_STEPS = 4`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:lead_kw RETURN_DEL 2c956bd7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return kw, max(kw, inp.params.max_electrical_power if room is None else room), pump or step, step or pump",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

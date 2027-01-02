@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.due CLAMP_DROP c0537505",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return None if kept is None or limit is None else min(kept, limit)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return None if kept is None or limit is None else (kept)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
