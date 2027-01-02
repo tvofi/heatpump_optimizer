@@ -1,0 +1,167 @@
+diff --git a/custom_components/heatpump_optimizer/circulation.py b/custom_components/heatpump_optimizer/circulation.py
+index 92abee465e..dca123139e 100644
+--- a/custom_components/heatpump_optimizer/circulation.py
++++ b/custom_components/heatpump_optimizer/circulation.py
+@@ -136,9 +136,9 @@ async def command(
+         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
+         told.note(float(on), now, reading)
+         commanded(entry)[entity_id] = told
+-        off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
++        off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0, True)
+     else:
+-        told.unsent()
++        told.unsent(raised=True)
+     return sent
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/mixing_valve.py b/custom_components/heatpump_optimizer/mixing_valve.py
+index 20a3226663..11b82766d6 100644
+--- a/custom_components/heatpump_optimizer/mixing_valve.py
++++ b/custom_components/heatpump_optimizer/mixing_valve.py
+@@ -259,7 +259,7 @@ class ValveTarget:
+             return Sent.HELD
+         self.problem = await send(target_c)
+         if self.problem is not None:
+-            self.standing.unsent()
++            self.standing.unsent(raised=True)
+             return Sent.OWED
+         self.standing.note(target_c, now, reading_c)
+         return Sent.LANDED
+diff --git a/custom_components/heatpump_optimizer/number_restore.py b/custom_components/heatpump_optimizer/number_restore.py
+index 9fdd14758e..aeac7dd226 100644
+--- a/custom_components/heatpump_optimizer/number_restore.py
++++ b/custom_components/heatpump_optimizer/number_restore.py
+@@ -119,7 +119,7 @@ async def command_valve(
+     if sent:
+         off_restore.watch_change(
+             hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
+-            lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
++            lambda: valve.half_step_k(setpoint_grid(hass, entity_id)), entity_id.startswith("climate."))
+         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
+     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
+ 
+diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
+index 9282905120..b94315356e 100644
+--- a/custom_components/heatpump_optimizer/off_restore.py
++++ b/custom_components/heatpump_optimizer/off_restore.py
+@@ -653,7 +653,7 @@ def _watch_hold(
+ 
+ def watch_change(
+     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str,
+-    standing: Callable[[], Standing | None], shown: Callable[[Any], float | None], tolerance: Callable[[], float],
++    standing: Callable[[], Standing | None], shown: Callable[[Any], float | None], tolerance: Callable[[], float], by_hand: bool,
+ ) -> None:
+     """Keep ``standing``'s marks of what happened to its entity: gone away, left by a person, or kept for a while.
+ 
+@@ -669,9 +669,8 @@ def watch_change(
+     def _changed(event: Any) -> None:
+         old, new = (event.data.get(key) for key in ("old_state", "new_state"))
+         if (held := standing()) is not None:
+-            if getattr(new, "state", None) in (None, "unavailable", "unknown"):
+-                held.gone = True
+-            held.saw(shown(old), shown(new), by_person(new), tolerance(), dt_util.utcnow().timestamp())
++            held.saw(shown(old), shown(new), tolerance(), dt_util.utcnow().timestamp(), person=by_person(new), by_hand=by_hand,
++                     away=getattr(new, "state", None) in (None, "unavailable", "unknown"))
+     unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
+     watched.add(entity_id)
+ 
+diff --git a/custom_components/heatpump_optimizer/write_record.py b/custom_components/heatpump_optimizer/write_record.py
+index c051aad536..4c16f12238 100644
+--- a/custom_components/heatpump_optimizer/write_record.py
++++ b/custom_components/heatpump_optimizer/write_record.py
+@@ -50,6 +50,11 @@ def by_person(state: Any) -> bool:
+     return context is not None and context.user_id is not None
+ 
+ 
++def _near(value: float | None, tolerance: float, *ours: float | None) -> bool:
++    """Whether ``value`` shows one of ``ours``."""
++    return value is not None and any(v is not None and abs(value - v) <= tolerance for v in ours)
++
++
+ @dataclass
+ class Standing:
+     """The value one entity was last sent, and whether it still shows it.
+@@ -64,8 +69,12 @@ class Standing:
+     misses: int = 0
+     #: What the entity read ahead of the first write of ``written``, in the same unit.
+     before: float | None = None
+-    #: The entity went away since the last write, as a device that restarts does (``off_restore.watch_change``).
++    #: The value written ahead of ``written``: its call may land last.
++    earlier: float | None = None
++    #: The entity is away, or shows the first value since, as a device that restarts does (``off_restore.watch_change``).
+     gone: bool = False
++    #: A call of another value raised since the last write, and may have arrived all the same.
++    raised: bool = False
+     #: The entity still showed ``written`` once its grace was over, so it had heard it.
+     kept: bool = False
+     #: Somebody set the value the entity shows instead: theirs until the next new value.
+@@ -76,14 +85,18 @@ class Standing:
+     def note(self, value: float, now: float, before: float | None = None) -> None:
+         """``value`` landed on an entity that read ``before``."""
+         if value != self.written:
+-            self.misses, self.before = 0, before
++            self.misses, self.before, self.earlier = 0, before, self.written
+         else:
+             self.resent.append(now)
+-        self.written, self.written_at, self.theirs, self.gone, self.kept = value, now, False, False, False
++        self.written, self.written_at, self.theirs, self.gone, self.kept, self.raised = value, now, False, False, False, False
++
++    def unsent(self, raised: bool = False) -> None:
++        """The write :meth:`resend` asked for did not land, so the entity did not miss it: still due.
+ 
+-    def unsent(self) -> None:
+-        """The write :meth:`resend` asked for did not land, so the entity did not miss it: still due."""
++        One that ``raised`` may have arrived, so what the entity shows next may be ours."""
+         self.misses = 0 if self.misses < 2 else self.misses
++        if raised:
++            self.raised, self.theirs = True, False
+ 
+     def lost(self, reading: float | None, tolerance: float, now: float) -> bool:
+         """Whether the standing value is to be sent again: once after the grace, then every
+@@ -101,13 +114,30 @@ class Standing:
+         self.misses += 1
+         return self.misses < 2
+ 
+-    def saw(self, before: float | None, after: float | None, person: bool, tolerance: float, now: float) -> None:
+-        """The entity went from showing ``before`` to ``after``, None for no value, by a signed-in ``person`` or not."""
+-        if after == before:
+-            return
+-        self.theirs = self.theirs or (person and after is not None)
+-        if before is not None and self.written is not None and abs(before - self.written) <= tolerance:
++    def saw(
++        self, before: float | None, after: float | None, tolerance: float, now: float,
++        *, away: bool, person: bool, by_hand: bool,
++    ) -> None:
++        """The entity went from showing ``before`` to ``after``, None for no value, or ``away``; by a signed-in ``person`` or not.
++
++        Judged here and not at the next step, which reads only the last of several changes: a value set by hand ahead of an
++        outage stays theirs through it, and one set after the device came back is no loss.
++        """
++        if after != before and _near(before, tolerance, self.written):
+             self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
++        if away:
++            self.gone = True
++        elif after is not None and after != before:
++            if _near(after, tolerance, self.written):
++                self.gone = self.theirs = False
++                return
++            self.gone = self.gone and before is None  # the first value after an outage is the device's, the next one somebody's
++            self.theirs = self.theirs or person or not self._dropped(after, tolerance, by_hand)
++
++    def _dropped(self, value: float | None, tolerance: float, by_hand: bool) -> bool:
++        """Whether the device shows ``value`` because it dropped ours: from before it or still on its way then, or after an outage."""
++        return self.gone or self.raised or (
++            _near(value, tolerance, self.before, self.earlier) and not (by_hand and self.kept))
+ 
+     def resend(self, state: Any, reading: float | None, tolerance: float, now: float, *, by_hand: bool) -> bool:
+         """:meth:`lost`, at most :data:`RESENDS_PER_DAY` a day, and never over somebody's own change.
+@@ -120,8 +150,7 @@ class Standing:
+             self.resent.popleft()
+         if not self.lost(reading, tolerance, now):
+             return False
+-        back = reading is not None and self.before is not None and abs(reading - self.before) <= tolerance
+-        self.theirs = self.theirs or by_person(state) or not (self.gone or (back and not (by_hand and self.kept)))
++        self.theirs = self.theirs or by_person(state) or not self._dropped(reading, tolerance, by_hand)
+         if self.theirs:
+             self.misses = 0
+             return False
