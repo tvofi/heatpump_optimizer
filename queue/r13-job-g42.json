@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g42",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-SEAM-STEP-PASS-joined",
+  "pr": null,
+  "head": "d8cb414b84bde148b48dd60f5c19b8a7ff3d11c7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g42.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-step-pass-joined"
+  ],
+  "created_at": "2027-01-02T15:30:32Z"
+}
