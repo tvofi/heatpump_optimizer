@@ -923,3 +923,12 @@ history_pending  # the comfort slider ends at 26 (was 24), the settings page's m
 # the figure "Δ = 0.00 kg/s". Every state's <style> loses their two rules
 # (.pv-laddomat, .pv-bal-delta) and nothing else in the state moves.
 
+
+# R13-ASSISTANT-REMOVAL: the setup view loses the "AI setup assistant" section and its
+# style block; the states that draw the setup view move by removed nodes only.
+setup_single_buffer  # the assistant section under the setup view is removed
+setup_two_tank  # the assistant section under the setup view is removed
+setup_coil  # the assistant section under the setup view is removed
+layout_editing_dragged  # the assistant section under the setup view is removed
+layout_editing_tidy  # the assistant section under the setup view is removed
+picker_open_filtered  # the assistant section under the setup view is removed

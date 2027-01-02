@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_extract_path RETURN_DEL 21117068",
-  "killed_by": "tests/assistant.py",
-  "old": "    return cur",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
-}
