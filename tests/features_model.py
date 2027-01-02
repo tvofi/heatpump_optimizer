@@ -17076,4 +17076,39 @@ _oz_tm.ThermalModel(_oz_tm.ThermalParameters(dhw_enabled=True)).simulate_traject
     _oz_tm.ThermalState(), np.zeros(4), np.zeros(4), _oz_tm.WeatherSeries(outdoor_temps=np.zeros(4).view(_OzWeather)))
 R.check("a trajectory with hot water copies no weather series", _OzWeather.copies == 0, f"{_OzWeather.copies}")
 
+from profiles import house as _ls_house, prices as _ls_prices, solve_inputs as _ls_inputs, weather as _ls_weather  # noqa: E402
+
+R.section("#5254: a second source with a limit does not hide the pump's hours from the search")
+# Under the curve the source's heat goes to the floors first. The pump's heat into a tank colder than the returning water
+# then earns nothing until the tank has passed it, and a start that leaves the pump off has no slope to follow.
+# Two floors on a mixing valve, a 3 kW source at 1.1 a kWh, a shoulder day, each house started 0.005 K apart.
+
+
+def _ls_paid(nudge, litres, hot, pump_kw, window, losses, masses):
+    """What a day's plan pays for electricity and fuel, the pump's heating kWh, and the objective it ends at."""
+    p = _tr_tm.ThermalParameters.from_config(_ls_house(
+        two_zone=True, dhw=hot, dhw_enabled=hot, two_zone_mode="on", mixing_valve_mode="manual", buffer_tank_volume=litres, heat_pump_max_power=pump_kw[1],
+        heat_pump_min_power=pump_kw[0], window_area=window, upper_floor_heat_loss=losses[0], lower_floor_heat_loss=losses[1],
+        upper_floor_thermal_mass=masses[0], lower_floor_thermal_mass=masses[1]))
+    p.dhw_enabled = hot
+    begin, at = datetime(2026, 1, 15), 21.0 + 0.005 * nudge
+    price, (out, wind, rain, sun) = np.asarray(_ls_prices("shoulder", begin), float), _ls_weather("shoulder", begin)
+    config = _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=19.0, max_temp=23.0, comfort_temp_day=21.0)
+    res = _tr_opt.HeatPumpOptimizer(_tr_tm.ThermalModel(p), config).optimize(
+        inputs=_ls_inputs(
+            initial_state=_tr_tm.ThermalState(room_temperature=at, slab_temperature=at + 1.0, outdoor_temperature=float(out[0]), upper_floor_temperature=at,
+                                   lower_floor_temperature=at, dhw_temperature=50.0, buffer_tank_temperature=40.0),
+            prices=price, outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun, start_time=begin,
+            second_source=_tr_vs.SecondSource(capacity_kw=np.full(96, 3.0), design_spread_k=5.0), source_cost=np.full(96, 1.1)))
+    power = np.asarray(res.power_schedule) + (np.asarray(res.dhw_power_schedule) if hot else 0.0)
+    return float(power @ price[:96]) / 4 + 1.1 * float(np.sum(res.source_kw_schedule)) / 4, float(np.sum(res.power_schedule)) / 4, res.objective_value
+
+
+_ls_space = [_ls_paid(k, 150.0, False, (1.0, 7.6), 21.3, (0.068, 0.111), (3.6, 2.75)) for k in (0, 1)]
+R.check("heating alone: the plan from either start runs the pump and pays under 56, where a plan all but without it pays 62",
+        all(paid < 56.0 and kwh > 3.0 for paid, kwh, _ in _ls_space), repr(_ls_space))
+_ls_hot = [_ls_paid(k, 500.0, True, (1.1, 6.9), 11.4, (0.1, 0.119), (2.88, 6.84)) for k in (0, 1)]
+R.check("with hot water, where the search has its own path, either start's plan ends under 90, where the search without the easing ends at 94",
+        all(total < 90.0 for _, _, total in _ls_hot), repr(_ls_hot))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
