@@ -20,13 +20,16 @@ Closes #5246
 
 ## What changes for a house
 
-- **An entity you replace or clear in the options gets its own value back** as the new options take effect. It no longer stays at the plan's value, and its value no longer goes to the entity that took its place (#5238, #5244). Two entities that trade slots each keep their own.
+- **An entity you replace or clear in the options gets its own value back** as the new options take effect. It no longer stays at the plan's value, and its value no longer goes to the entity that took its place (#5238, #5244). Two entities that trade slots each keep their own. One that was renamed is followed to its new name, by the id the entity registry keeps for it. Where the registry keeps none, by the value it shows.
 - **One entity that does not answer holds back no other.** The mode, the hot-water set-point, the silent switch and each night register are holds of their own. The one that is away is tried again each cycle in Off, and every five minutes while the integration is disabled (#5239, #5240, #5246).
 - **A hold that a pump fault kept back is given back once the fault clears**, also after a reload into another duty mode and at a removal (#5243).
 - **When the watchdog stands frequency control down, the register gets its value from before control back** (#5241). The watchdog rests while a pump fault holds the optimizer (#5245).
 - **A pump switched off for an idle step is switched on when its mode is turned to cooling** (#5242). With both channels blocked it stays off.
 - **An entity that is gone for good ends with a repair notice** after seven days. It names the entity and the value to set by hand. The notice clears when the entity is commanded again or given back.
 - **A set-point that arrived by a call that raised is not taken for a person's edit**, so Off gives the person's own value back.
+- **A hot-water set-point changed in the options is what Off gives the tank**, also before the next pass.
+- **A replaced valve, frequency or circulation pump entity is commanded at once.** Before, the new one waited for the old one to take its value back, which a deleted one never does.
+- **A disinfection switch whose ON raised, or read back late, is switched off again when the cycle ends.** Before, where the call had arrived all the same, it stayed on.
 - **An update from v12.0.0 keeps what was held.** The old record is read once, as one hold per entity.
 
 ## Head
@@ -70,8 +73,12 @@ The finders' harnesses, before at `9ee7ed67e6` and after at the head:
 2. **An entity now in the hot-water slot goes back to the configured everyday set-point**, not to what it read, as before (D16-s3-03).
 3. **Where the device still refuses at a removal**, the log names the entity and its value, as before. A disable tries again every five minutes.
 4. **The first exit after an update may send one write more than it needs.** The old record could be older than the pump, so its last value is not trusted.
-5. **The disinfection switch keeps a record of its own.** It gives up its claim where the ON raised, also where it arrived. Main does the same, and no finding of this group names it. Carry: dismissed: as main
-6. **A mode or set-point whose call raises is still tried once a minute.** The release no longer waits for that retry, so a longer wait would only delay the recovery. Carry: dismissed: as main
+5. **An on/off entity without a registry entry cannot be told from a new one in its place.** With the old name gone and the new one showing the value last written, it is taken for the same. A new circulation pump put there while it is off is then switched on at Off.
+6. **A pump in cooling still gets the compressor frequency and its night hours from the plan**, as before. That is no hold, so it is not this group's. Carry: R13-SEAM-STEP-PASS
+7. **The disinfection switch keeps a record of its own**, saved before its ON, and is not in the table. It is a lease of one cycle that only ever goes off, and its module also bounds its tries.
+8. **The arbiter's slots have no bound on their retry.** A mode or set-point whose call raises is tried once a minute, as before. The release no longer waits for that retry, so a bound here would only leave the pump longer on the wrong duty once it answers again. Carry: dismissed: as main
+9. **The notice of an entity that was not set back goes at a restart** of Home Assistant, as its text says. One that stayed would keep asking for a device that is gone for good.
+10. **The value last told is kept by the writer and by the hold.** The writer's ends with its control and answers whether to send. The hold's outlives an unload and answers what to give back. One store is saved per landed write for it. Carry: dismissed: two questions, two lifetimes
 
 The edits of `coordinator.py` are one last commit of their own. The commit before it still calls a function that it removes, so the two belong together.
 
