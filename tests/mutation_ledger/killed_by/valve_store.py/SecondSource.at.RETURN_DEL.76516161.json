@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:SecondSource.at RETURN_DEL 76516161",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return SourceStep(cap, self.hold_temp_c, self.design_spread_k, self.eased)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

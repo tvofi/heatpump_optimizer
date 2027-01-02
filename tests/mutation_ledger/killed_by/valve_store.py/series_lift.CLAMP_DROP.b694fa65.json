@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CLAMP_DROP b694fa65",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        stores = [np.maximum(st, -src if source.eased else np.minimum(0.0, q - src)) for (q, *_), st, src in zip(prep, stores, sources)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`stores = [(st) for (q, *_), st, src in zip(prep, stores, sources)]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}
