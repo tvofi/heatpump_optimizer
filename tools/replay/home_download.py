@@ -22,8 +22,10 @@ from __future__ import annotations
 import gzip
 import json
 import sys
+from bisect import bisect_right
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
+from operator import itemgetter
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -163,11 +165,26 @@ def _states(doc: dict, entity_id: str | None) -> Iterator[tuple[datetime, Simple
 
 
 def power_kw(doc: dict) -> list[tuple[datetime, float | None]]:
-    """The heat pump's recorded meter in kW, by its own unit; ``None`` where it read nothing."""
-    from heatpump_optimizer.inputs import state_power_kw
+    """The heat pump's recorded meter in kW, by its own unit; ``None`` where it read nothing.
 
-    return [(at, state_power_kw(state))
-            for at, state in _states(doc, config_of(doc).get("heat_pump_power_entity"))]
+    A reading ends where the integration would call it stale: while Home Assistant is off
+    the recorder writes no row, and the last one must not stand until it is back. A meter
+    that reports on change alone has no such age, here as there."""
+    from heatpump_optimizer import const
+    from heatpump_optimizer.inputs import max_age_for, state_power_kw
+
+    key, config = const.CONF_POWER_ENTITY, config_of(doc)
+    rows = doc["states"].get(config.get(key), ())
+    limit = max_age_for(key, config.get(const.CONF_STALENESS_SCALE) or 1.0,
+                        on_change=not any(row[3] for row in rows))
+    out: list[tuple[datetime, float | None]] = []
+    for (at, state), row, later in zip(_states(doc, config.get(key)), rows, [*rows[1:], None]):
+        out.append((at, state_power_kw(state)))
+        if limit is not None:
+            ends = datetime.fromisoformat(row[3] or row[0]) + timedelta(minutes=limit)
+            if later is None or ends < datetime.fromisoformat(later[0]):
+                out.append((ends, None))
+    return out
 
 
 def _series_price(doc: dict, entity: str) -> list[tuple[datetime, float | None]]:
@@ -205,32 +222,54 @@ def price_per_kwh(doc: dict) -> list[tuple[datetime, float | None]]:
 UNPRICED_SHARE = 0.01
 
 
+def _bought(doc: dict, bounds: list[datetime]) -> list[tuple[datetime, float | None, float | None, float]]:
+    """``(from, kWh, price, grid fee paid)`` of each stretch between the first bound and the
+    last in which nothing changes and no bound falls; the kWh ``None`` where the meter read nothing."""
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+
+    power, price, config = power_kw(doc), price_per_kwh(doc), config_of(doc)
+    fees, zone = GridFeeSchedule.from_config(config), ZoneInfo(doc.get("time_zone") or "UTC")
+    fee_rows = [(at, _number(state.state)) for at, state in _states(doc, config.get("grid_fee_entity"))]
+    marks = sorted({at for at, _v in power + price + fee_rows if bounds[0] < at < bounds[-1]} | set(bounds))
+    out = []
+    for begin, stop in zip(marks, marks[1:]):
+        kw, fee = _in_force(power, begin), None
+        kwh = None if kw is None else kw * (stop - begin).total_seconds() / 3600.0
+        if kwh:
+            fee = fees.interval_fee(begin.astimezone(zone), stop, _in_force(fee_rows, begin))
+        out.append((begin, kwh, _in_force(price, begin), (kwh or 0.0) * (fee or 0.0)))
+    return out
+
+
 def metered(doc: dict, start: datetime, end: datetime) -> tuple[float | None, float | None]:
     """``(kWh, money)`` the recorded meter and price give over ``[start, end)``, the grid
     fee in the money; either is ``None`` where it was not recorded, never zero. Time
     the meter read nothing counts as neither. Energy bought while the price read nothing
     (a restart) costs what the rest did, up to ``UNPRICED_SHARE`` of it; past that the
     cost is not known."""
-    from heatpump_optimizer.grid_fee import GridFeeSchedule
-
-    power, price = power_kw(doc), price_per_kwh(doc)
-    if not any(kw is not None for _at, kw in power):
+    if not any(kw is not None for _at, kw in power_kw(doc)):
         return None, None
-    fees, config = GridFeeSchedule.from_config(config_of(doc)), config_of(doc)
-    fee_rows = [(at, _number(state.state)) for at, state in _states(doc, config.get("grid_fee_entity"))]
-    zone = ZoneInfo(doc.get("time_zone") or "UTC")
-    marks = sorted({at for at, _v in power + price + fee_rows if start < at < end} | {start, end})
-    energy = priced = spot = fees_paid = 0.0
-    for begin, stop in zip(marks, marks[1:]):
-        kwh = (_in_force(power, begin) or 0.0) * (stop - begin).total_seconds() / 3600.0
-        if kwh:
-            fee = fees.interval_fee(begin.astimezone(zone), stop, _in_force(fee_rows, begin))
-            energy, fees_paid = energy + kwh, fees_paid + kwh * (fee or 0.0)
-            if (paid := _in_force(price, begin)) is not None:
-                priced, spot = priced + kwh, spot + kwh * paid
-    if not any(value is not None for _at, value in price) or priced < (1.0 - UNPRICED_SHARE) * energy:
+    read = [(kwh, paid, fee) for _at, kwh, paid, fee in _bought(doc, [start, end]) if kwh is not None]
+    energy = sum(kwh for kwh, _paid, _fee in read)
+    known = [(kwh, paid) for kwh, paid, _fee in read if paid is not None]
+    priced = sum(kwh for kwh, _paid in known)
+    if not known or priced < (1.0 - UNPRICED_SHARE) * energy:
         return energy, None
-    return energy, fees_paid + (spot * energy / priced if priced else 0.0)
+    spot = sum(kwh * paid for kwh, paid in known)
+    return energy, sum(fee for *_read, fee in read) + (spot * energy / priced if priced else 0.0)
+
+
+def metered_spans(doc: dict, bounds: list[datetime]) -> list[tuple[float | None, float | None]]:
+    """``(kWh, money)`` between each two neighbours of ``bounds``, for a comparison that must
+    not count a span it only half knows: both ``None`` where the meter read nothing for any
+    part of it, the money also where some of its energy has no price."""
+    spans: list[list] = [[] for _ in bounds[1:]]
+    for begin, *stretch in _bought(doc, bounds) if spans else ():
+        spans[bisect_right(bounds, begin) - 1].append(stretch)
+    return [(None, None) if any(kwh is None for kwh, _paid, _fee in span) else (
+        sum(kwh for kwh, _paid, _fee in span),
+        None if any(kwh and paid is None for kwh, paid, _fee in span)
+        else sum(kwh * (paid or 0.0) + fee for kwh, paid, fee in span)) for span in spans]
 
 
 def _number(raw: object) -> float | None:
@@ -240,12 +279,8 @@ def _number(raw: object) -> float | None:
 
 
 def _in_force(series: list[tuple[datetime, float | None]], at: datetime) -> float | None:
-    found = None
-    for when, value in series:
-        if when > at:
-            break
-        found = value
-    return found
+    before = bisect_right(series, at, key=itemgetter(0))
+    return series[before - 1][1] if before else None
 
 
 def issued_prices(bundle: dict) -> list[list]:
@@ -328,6 +363,17 @@ def gate_checks() -> list[tuple[str, bool, str]]:
             start, start + timedelta(hours=2))
         return kwh, None if money is None else round(money, 6)
 
+    def silent(polled: bool) -> tuple[tuple, list]:
+        """2 kW reported each minute for an hour, no row for two, then 1 kW for one: whole, and by the hour."""
+        hours = [start + timedelta(hours=n) for n in range(5)]
+        told = (start + timedelta(minutes=30)).isoformat() if polled else None
+        one = {"entry": {"data": {"heat_pump_power_entity": "sensor.power"}},
+               "price_series_entity": "sensor.price", "states": {
+            "sensor.power": [[start.isoformat(), "2", {"unit_of_measurement": "kW"}, told],
+                             [hours[3].isoformat(), "1", None, hours[4].isoformat() if polled else None]],
+            "sensor.price": [[start.isoformat(), "1", {"unit_of_measurement": "SEK/kWh"}, None]]}}
+        return metered(one, hours[0], hours[4]), metered_spans(one, hours)
+
     def issued(hour: int, minute: int, *prices: float | None, fee: float = 0.0) -> dict:
         count = [0.0] * len(prices)
         return issued_forecasts.encode_row(
@@ -379,6 +425,10 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("home download: a restart's moment without a price costs what the rest did; an hour without one "
          "leaves the cost unknown, never nought",
          [gap(0.6), gap(60)] == [(4.0, 4.0), (4.0, None)], f"{gap(0.6)} {gap(60)}"),
+        ("home download: a polled meter's reading ends half an hour after its last report, so two hours with "
+         "no row are not metered and their spans not judged; a meter that reports on change holds",
+         silent(True) == ((3.0, 3.0), [(2.0, 2.0), (None, None), (None, None), (1.0, 1.0)])
+         and silent(False) == ((7.0, 7.0), [(2.0, 2.0)] * 3 + [(1.0, 1.0)]), f"{silent(True)} {silent(False)}"),
         ("home download: a home that fetches its own prices is priced on the sensor the replay half names, "
          "one with no price recorded has no cost, and one with no meter has neither",
          figures(price_source="tibber", grid_fee_mode="none") == (4.0, 3.2)
