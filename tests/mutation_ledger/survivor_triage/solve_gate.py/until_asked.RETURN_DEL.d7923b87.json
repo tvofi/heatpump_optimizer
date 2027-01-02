@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/solve_gate.py:until_asked RETURN_DEL d7923b87",
   "old": "        return None",
-  "reason": "Equivalent (RETURN_DEL, `pass`). Nothing follows the handler but the `finally`, so the function ends with None either way; the line says so to a reader and the type checker. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "reason": "Equivalent (RETURN_DEL, `pass`). Nothing follows the handler but the `finally`, so the function ends with None either way; the line says so to a reader and the type checker. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
   "verdict": "equivalent"
 }

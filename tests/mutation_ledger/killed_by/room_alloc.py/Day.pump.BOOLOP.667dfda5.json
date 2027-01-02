@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:Day.pump BOOLOP 667dfda5",
-  "killed_by": "tests/features_plan.py",
-  "old": "        few = {\"few_starts\": True} if not whole and hasattr(self.h, \"few_starts\") else {}",
-  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): BOOLOP (`few = {\"few_starts\": True} if not whole or hasattr(self.h, \"few_starts\") else {}`) took it from rc=0 failed=0 to rc=1 failed=0."
-}

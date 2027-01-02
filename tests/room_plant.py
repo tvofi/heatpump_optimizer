@@ -1,9 +1,9 @@
 """Four rooms, one pump and their thermostats, in a model of its own: the house ``room_alloc.choose`` is tried in.
 
 The plant of the approved design (``design/r13-nzone-room-law``, ``spike.py``), for houses without a valve, by the
-hour. It shares no line with the product's physics, so the judge is tried against a house it does not know from
-itself. :class:`PlantDay` is a ``room_alloc.Day``: its pump search and costs are the plant's, and the choice of ceilings and the
-judge are the product's.
+hour. It shares no line with the product's physics, so the judge meets a house it does not know from itself.
+:class:`PlantDay` stands in for a ``room_alloc.Day``. Its pump search and costs are the plant's; the choice of ceilings
+and the judge are the product's.
 
 ``lived`` runs a house for several days, planned anew every ``every`` hours from where it really stands: by a plan that knows no
 thermostat (``law=None``, today's code), or by the product's ``choose``. Heat left at a day's end is counted once, at the last.

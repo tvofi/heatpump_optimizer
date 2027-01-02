@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_law.py:openings CMP_BOUND 9673b4ae",
   "old": "        enough = sum_circuits(parts * _opened(setpoints + middle * ours[:, None], air)) >= 1.0",
-  "reason": "Equivalent (CMP_BOUND, `enough = sum_circuits(parts * _opened(setpoints + middle * ours[:, None], air)) > 1.0`). The halvings close in on the lift at which the flow is exactly enough; which side a tie falls on moves the result by the last halving, a thousandth of a kelvin. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "reason": "Equivalent (CMP_BOUND, `enough = sum_circuits(parts * _opened(setpoints + middle * ours[:, None], air)) > 1.0`). The halvings close in on the lift at which the flow is exactly enough; which side a tie falls on moves the result by the last halving, a thousandth of a kelvin. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
   "verdict": "equivalent"
 }

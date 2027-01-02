@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_law.py:command_shift CLAMP_DROP 872b5d17",
   "old": "    shift = np.where(total > _SHUT, circuit_supply(heat_kw, np.maximum(total, _SHUT), sum_circuits(passing * node)), hottest) - every",
-  "reason": "Equivalent (CLAMP_DROP, `shift = np.where(total > _SHUT, circuit_supply(heat_kw, (total), sum_circuits(passing * node)), hottest) - every`). The clamp keeps a division by 0 quiet: where the open conductance is 0 the `np.where` around it takes the hottest water. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "reason": "Equivalent (CLAMP_DROP, `shift = np.where(total > _SHUT, circuit_supply(heat_kw, (total), sum_circuits(passing * node)), hottest) - every`). The clamp keeps a division by 0 quiet: where the open conductance is 0 the `np.where` around it takes the hottest water. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
   "verdict": "equivalent"
 }

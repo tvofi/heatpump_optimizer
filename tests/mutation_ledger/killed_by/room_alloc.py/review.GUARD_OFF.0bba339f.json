@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_alloc.py:review GUARD_OFF 0bba339f",
-  "killed_by": "tests/features_cycle.py",
+  "killed_by": "tests/features_plan.py",
   "old": "        if not gate.trailing and gate.what_if is not None and gate.what_if.expired():",
-  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_cycle.py, its header and the R13-NZONE-ROOM-LAW section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

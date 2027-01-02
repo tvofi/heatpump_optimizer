@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_alloc.py:choose CMP_BOUND 8e5d6c02",
   "old": "    if gain > margin:",
-  "reason": "Equivalent (CMP_BOUND, `if gain >= margin:`). The guard is a shortcut that spares the price of a kelvin: each candidate is asked the same gain again below, where a gain of exactly the margin is refused. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py, features_cycle.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
+  "reason": "Equivalent (CMP_BOUND, `if gain >= margin:`). The guard is a shortcut that spares the price of a kelvin: each candidate is asked the same gain again below, where a gain of exactly the margin is refused. Measured: the R13-NZONE-ROOM-LAW sections of tests/features_model.py and features_plan.py and tests/physics_metamorphic.py are green under the mutant.",
   "verdict": "equivalent"
 }

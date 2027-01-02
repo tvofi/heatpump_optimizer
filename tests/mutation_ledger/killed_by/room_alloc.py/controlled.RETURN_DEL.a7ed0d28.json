@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_alloc.py:controlled RETURN_DEL a7ed0d28",
-  "killed_by": "tests/features_cycle.py",
+  "killed_by": "tests/features_plan.py",
   "old": "    return slot is not None and slot.control_mode == \"climate\" and len(group.rooms) == 1 == len(slot.climate_entities)",
-  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_cycle.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=0."
 }

@@ -11,8 +11,8 @@ thermostat where it was found. Then, with that heat held, the ceilings that cost
 pump solved again beside them: the *candidate*. The last run's ceilings, moved on, give a second one.
 
 THE JUDGE takes a candidate only if it gains ``MARGIN`` of the plan's objective
-twice: by the objective itself, and again with the heat left at the day's end at what it is worth
-to the day after (:func:`worth`), not at the price of electricity. In a house short of heat it is worth far more.
+twice. First by the objective itself, which prices the heat left at the day's end as electricity. Then with that heat
+at what it is worth to the day after (:func:`worth`): far more, in a house short of heat.
 
 WHEN. After the live plan is published, once a block of the day, in the worker
 process (:func:`review`). Another solve's or a person's ask ends the run, and it is tried again next cycle.
@@ -134,8 +134,8 @@ def choose(day: Day, start: np.ndarray, last: np.ndarray | None, whole: bool) ->
     """The first plan, or the best candidate the judge takes. ``start`` is the heat plan in hand, ``last`` the ceilings
     that ran with it, ``whole`` asks for the pump's whole search instead of one from the plan in hand.
 
-    A candidate's heat that does better than the first plan with no ceiling beside it was only missed by the first search: it
-    takes the first plan's place, or rooms that are alike would be given ceilings that never close anything."""
+    A candidate's heat may do better than the first plan with no ceiling beside it: then the first search only missed it.
+    It takes the first plan's place, or rooms that are alike would be given ceilings that never close anything."""
     found = day.ceilings.found
     first, cost = day.pump(start, found, whole)
     candidates = []
@@ -204,8 +204,9 @@ class Day:
         self.ceilings = self._bounds(said, ours)
 
     def _bounds(self, said: list[float], ours: np.ndarray) -> Ceilings:
-        """A ceiling takes surplus and never heat a room still asks for: at least the warmest a person wants there on any day, away left
-        out, and half the thermostat's band, where it stands fully open; at most the room's maximum. Heat the pump cannot turn down needs every emitter: the maximum."""
+        """A ceiling takes surplus and never heat a room still asks for. So it is at least the warmest a person wants there on any day,
+        away left out, plus half the thermostat's band, where it stands fully open. At most it is the room's maximum, and that
+        at least in a block with heat the pump cannot turn down, which needs every emitter."""
         count = int(self.block[-1]) + 1
         own = zone_configs(replace(self.opt.config, zone_bands=()))
         high = np.array([one.max_temp for one in own])
@@ -221,16 +222,15 @@ class Day:
 
     def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
         """The heat plan that costs least under ``setpoints``, ``[blocks, K]``, searched from ``start``, and its objective."""
-        # ``few_starts`` is R13-QUICK-SOLVE's: the plan in hand beside the one best usual start. Without it every solve is whole.
-        few = {"few_starts": True} if not whole and hasattr(self.h, "few_starts") else {}
-        if self.hot_water is None:
-            plan = self.opt._optimize_space_only(self.under(setpoints, extra_starts=(start,), **few))
+        h = self.under(setpoints, extra_starts=(start,) if whole else None)
+        if whole and self.hot_water is None:
+            plan = self.opt._optimize_space_only(h)
             heat, objective, status = np.asarray(plan.power_schedule, dtype=float), plan.objective_value, plan.status
-        else:
-            h = self.under(setpoints, extra_starts=(start,) if whole else None)
+        else:  # the space plan beside a hot-water plan that stands, none being one of zeros; warm-started, it searches from ``start`` alone
+            hot_water = np.zeros(h.n_steps) if self.hot_water is None else self.hot_water
             _, one, batch, _ = self.opt._solve_objectives(h)
             heat, status, objective = self.opt._solve_space(
-                self.hot_water, None if whole else start, h, self.opt.model.params.max_electrical_power, start, start, one, batch)
+                hot_water, None if whole else start, h, self.opt.model.params.max_electrical_power, start, start, one, batch)
         if status.startswith("failed"):
             raise RuntimeError(f"the room plan's pump solve {status}")
         return heat, objective
