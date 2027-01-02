@@ -31,6 +31,15 @@
 7. **The fuse advisor reads a held tank as a house without hot water.** `_maybe_run_fuse_advisor` asks with the record the solve ran on and skips only what the pump's mode blocks ("a suppressed channel is not evidence
    about the house's demand"). A held tank is a suppressed channel without such a mode, so the advice on a smaller main fuse comes from a horizon with the hot water taken out. The day the boiler stops, the pump makes it
    again under that fuse. Wanted: a held tank skips the advisor as a blocked mode does, or it asks with the tank given back; a row in section 6.
-8. **Section 4 measures a rule the prototype does not have.** The driven tank remembers every charge between two readings; `cycle_fields` is told only whether one runs now, and outside control that is the first step of the
-   plan before. Section 7 hands the gap to R13-SEAM-STEP-PASS, which has no branch. `duty_switch.note_charge` runs on every pass already: one flag on its record, raised there and cleared when the solve has read it, keeps
-   the fact in this group, and the hand-back's test can be written in commit 2.
+8. **The one fall of a dead boiler is once only if a charge is remembered, and the prototype does not remember it.** The driven tank of section 4 keeps every charge between two readings; `cycle_fields` is told
+   only whether one runs now, and outside control that is the first step of the plan before. Minute by minute, a boiler dead from day 2, `fall_after` on half-hour readings, charges of 9 kW (6 kW) of heat placed in either
+   quarter after a reading, 28 days, 4 draws:
+
+   | what the rule is told | hand-backs | K h under 45 C in use windows, a day |
+   |---|---|---|
+   | a charge since the reading before | 1 (1) | 0.90 (1.16) |
+   | the plan's first step at the reading before | 30 (19) | 1.84 (1.81) |
+   | whether one runs at the reading | 17 (21) | 1.41 (1.92) |
+
+   So the dead boiler is trusted again almost every day. The open points name this and give it to R13-SEAM-STEP-PASS, which has no branch. `duty_switch.note_charge` runs on every pass already: one flag on its record,
+   raised there and cleared when the solve has read it, keeps the fact in this group, and its test goes into commit 2.
