@@ -37,3 +37,4 @@
 1798773259 CKPT RESULT published snapshot b93452196cc3
 1798773268 DONE finished
 1798891873 INIT r13-ci-time
+1798891878 HB waits for done-fetch
