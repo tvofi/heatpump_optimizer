@@ -131,10 +131,8 @@ def commanded(config: Mapping[str, Any]) -> bool:
     return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)
 
 
-def _restorer(config: Any) -> off_restore.Restorer | None:
-    entity_id = config.heat_curve_displace_entity
-    if not entity_id:
-        return None
+def _restorer(config: EntryConfig) -> off_restore.Restorer:
+    entity_id = config.heat_curve_displace_entity or ""
     if config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT:
         return off_restore.Restorer(entity_id, write_setpoint, baseline_of=_baseline_reading,
                                     restored=_persistent_restored)
@@ -172,34 +170,36 @@ def _persistent_restored(entry: HeatPumpOptimizerConfigEntry, entity_id: str, va
     _record_write(state, value, dt_util.utcnow(), state.get("written"))
 
 
-off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint, cooling=True, stale=True)
+off_restore.register_consumer(CONSUMER, _restorer)
 
 
-def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
-    """The MQTT arm's restore: displace 0 on whichever ECL110 topics are configured.
+#: Between the two topics of one hold: "+" is a wildcard, which no topic published to may contain.
+_AND = " + "
+
+
+def _mqtt_restorer(config: EntryConfig) -> off_restore.Restorer:
+    """The MQTT arm's restore: displace 0 on the ECL110 topics it was published to.
 
     Owner ruling (mandate 6715477401, 2026-11-11): no actuator arm leaves the
     pump displaced once the optimizer lets go. A topic holds its last publish
-    -- retained when the user enabled retain -- so the off and unload restore
-    publishes the neutral there, through the one restore hook the entity arm
-    uses. The legacy body's ``heat_pump_on`` is True: the optimizer stops
-    holding supply off, it does not command it off.
+    -- retained when the user enabled retain -- so the restore publishes the
+    neutral there. The legacy body's ``heat_pump_on`` is True: the optimizer
+    stops holding supply off, it does not command it off.
     """
-    set_topic, command_topic = config.ecl110_displace_set_topic, config.ecl110_command_topic
-    if not set_topic and not command_topic:
-        return None
-
-    async def write_neutral(hass: Any, _topic: str, value: float) -> None:
+    async def write_neutral(hass: Any, topics: str, value: float) -> None:
+        set_topic, _, command_topic = topics.partition(_AND)
         displace_int = int(value)
         payload = ecl110_legacy_payload("off_restore", True, displace_int, {"mode": "off"})
         if not await publish_ecl110_topics(hass, set_topic, command_topic, config.ecl110_mqtt_qos,
                                            config.ecl110_mqtt_retain, displace_int, payload):
             raise RuntimeError("an ECL110 topic refused the neutral displace")
 
-    return off_restore.Restorer(set_topic or command_topic, write_neutral, neutral=0.0, is_entity=False)
+    set_topic, command_topic = config.ecl110_displace_set_topic or "", config.ecl110_command_topic or ""
+    return off_restore.Restorer(f"{set_topic}{_AND}{command_topic}" if command_topic else set_topic, write_neutral,
+                                neutral=0.0, is_entity=False)
 
 
-off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True, stale=True)
+off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer)
 
 
 def ecl110_legacy_payload(
@@ -469,6 +469,7 @@ async def write_displace(
             return False
     held.written, held.written_at = target, now
     held.writes.append(now)
+    await off_restore.landed(entry, CONSUMER, target)
     return True
 
 
@@ -600,8 +601,8 @@ async def write_persistent(
         state_for(entry).send_failed = reading is None or reading.value is None
         return False
     armed = await off_restore.async_armed_entry(hass, entry, CONSUMER)
-    if armed is not None and armed["entity_id"] != entity_id:
-        armed = None  # the arm restores the recorded entity first (rule R)
+    if armed is not None and (armed.entity_id != entity_id or armed.fixed):
+        armed = None  # the arm gives the recorded entity back first, and lets the offset kind's 0 go
     state = await off_restore.async_consumer_state(hass, entry, CONSUMER)
     if state.get("entity_id") != entity_id:  # another entity: only the day's count carries over
         kept: dict[str, Any] = {key: state[key] for key in ("day", "count") if key in state}
@@ -609,7 +610,7 @@ async def write_persistent(
         state.update(kept, entity_id=entity_id)
     step = setpoint_step(hass, entity_id)
     now = dt_util.utcnow()
-    baseline = reading.value if armed is None else armed["value"]
+    baseline = reading.value if armed is None else armed.before
     # "in grace" needs no exit of its own: the dwell, 15 min at least, holds
     # every write inside the 90 s grace.
     seen = "ours" if armed is None else classify(state, reading.value, step / 2.0, now)
@@ -673,6 +674,7 @@ async def _write_persistent_target(
         if not await _saved_ahead(hass, entry, state, prior, still):
             return False
         if sent := await _send(hass, entry, entity_id, target):
+            await off_restore.landed(entry, CONSUMER, target)
             return True
         if sent is Sent.HELD:  # never called: no dwell or day's write spent (D16-s1-77)
             await _take_back(hass, entry, state, prior)

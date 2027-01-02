@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:_names RETURN_DEL d1b21a36",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return \" and \".join(sorted({\"the disinfection switch\" if k == \"disinfection\" else HOLDS[k].name if k in HOLDS else k for k in keys}))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

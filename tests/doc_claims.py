@@ -522,9 +522,9 @@ def check_initial_setup_menu() -> None:
     )
     menu = dict(second.get("menu_options") or {})
     R.check(
-        "async_step_finish_setup still shows a menu with these four options "
+        "async_step_finish_setup still shows a menu with these three options "
         "(anchor)",
-        set(menu) == {"quick_setup", "assistant_setup", "temperature", "finish_now"},
+        set(menu) == {"quick_setup", "temperature", "finish_now"},
         repr(menu),
     )
     unnamed = [
@@ -5064,6 +5064,8 @@ STATELESS_EXEMPT: tuple[tuple[str, str, str], ...] = (
     ("README.md", "Home Assistant 2025.6.0 and Python", "the minimum Home Assistant release, stated at installation"),
     ("README.md", "at version 2.2.0", "the fork's attribution names the upstream release it began from, as NOTICE does"),
     ("README.md", "Versions 2.3.0 onward", "the fork's attribution names which releases are this fork's own work"),
+    ("docs/configuration.md", "Before you install v12.0.0 or an earlier release again",
+     "what a person does before going back to a release that cannot read today's record of what the pump goes back to"),
 )
 
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:Hold.as_row BOOLOP 3ec1db18",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            (\"owed_since\", self.owed_since and self.owed_since.isoformat()), (\"registry_id\", self.registry_id)) if v is not None}}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`(\"owed_since\", self.owed_since or self.owed_since.isoformat()), (\"registry_id\", self.registry_id)) if v is not None}}`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

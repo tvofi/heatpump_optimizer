@@ -23,7 +23,7 @@ Static rule (custom_components/heatpump_optimizer):
        - ``mode-off``      ``off_restore.async_mode_change``
        - ``unload``        ``off_restore.async_unload``
        - ``setup-grace``   ``off_restore.async_setup``
-       - ``expire``        ``off_restore.async_expire``
+       - ``remove``        ``off_restore.async_let_go``
        - ``forget``        ``off_restore.async_forget``
   3. hold-release: when ``fault_hold`` holds/consults actuator writes
      (``holding`` / ``consult`` / ``hold``), ``fault_hold.release`` must be
@@ -49,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from service_calls import domain_node, door_names, sender  # noqa: E402
 
 READ_ONLY_DOMAINS = frozenset({"weather", "ai_task", "recorder", "persistent_notification"})
-EXIT_FUNCS = ("async_mode_change", "async_unload", "async_setup", "async_expire", "async_forget")
+EXIT_FUNCS = ("async_mode_change", "async_unload", "async_setup", "async_let_go", "async_forget")
 HOLD_TRIGGERS = frozenset({"holding", "consult", "hold"})
 REGISTER_FUNCS = frozenset({"register_consumer", "register_release"})
 
@@ -358,7 +358,7 @@ async def async_unload(hass, entry, config, *, final=False):
     pass
 async def async_setup(hass, entry, config):
     pass
-async def async_expire(hass, entry):
+async def async_let_go(hass, entry):
     pass
 async def async_forget(hass, entry_id):
     pass
@@ -397,7 +397,7 @@ async def async_setup_entry(hass, entry):
 async def async_unload_entry(hass, entry):
     await off_restore.async_unload(hass, entry, {}, final=False)
 async def async_remove_entry(hass, entry):
-    await off_restore.async_expire(hass, entry)
+    await off_restore.async_let_go(hass, entry)
     await off_restore.async_forget(hass, entry.entry_id)
 """,
 }

@@ -29,7 +29,7 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
-from weakref import WeakKeyDictionary, WeakSet
+from weakref import WeakKeyDictionary
 
 from homeassistant.util import dt as dt_util
 
@@ -62,9 +62,6 @@ class FaultLatch:
 
 
 _STATES: WeakKeyDictionary[Any, FaultLatch] = WeakKeyDictionary()
-#: Entries whose unload dropped a holding latch: the unload's restore runs
-#: again after :func:`release`, and its baseline row is still owed.
-_RELEASED_HOLDING: WeakSet[Any] = WeakSet()
 
 
 def _latch(entry: HeatPumpOptimizerConfigEntry) -> FaultLatch:
@@ -82,20 +79,29 @@ def holding(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any, *, off:
     latch = _latch(entry)
     if released:
         return False
-    _RELEASED_HOLDING.discard(entry)  # set up again: the latch reads afresh
     cfg = EntryConfig.from_mapping(config)
     if off or not cfg.fault_hold or not cfg.heat_pump_fault_entity:
         latch.since = None
         return _move(latch, hass, False)
     now = dt_util.as_utc(now or dt_util.now())
+    latch.since, latch.entity = _since(latch.since, hass, config, now)
+    latch.hass = hass
+    return _move(latch, hass, _long_enough(latch.since, now))
+
+
+def _since(since: datetime | None, hass: Any, config: Any, now: datetime) -> tuple[datetime | None, str | None]:
+    """Since when the alarm reads on, given when it did at the last read, and the alarm's entity."""
     reading = InputReader(hass, config).read_bool(CONF_HEAT_PUMP_FAULT_ENTITY, max_age_minutes=UNBOUNDED)
     if reading.flag is False and reading.ok:
-        latch.since = None
-    elif reading.flag and reading.ok and latch.since is None:
+        since = None
+    elif reading.flag and reading.ok and since is None:
         changed = getattr(hass.states.get(reading.entity_id), "last_changed", None)
-        latch.since = min(dt_util.as_utc(changed), now) if changed is not None else now
-    latch.entity, latch.hass = reading.entity_id, hass
-    return _move(latch, hass, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())
+        since = min(dt_util.as_utc(changed), now) if changed is not None else now
+    return since, reading.entity_id
+
+
+def _long_enough(since: datetime | None, now: datetime) -> bool:
+    return since is not None and utc_elapsed_seconds(now, since) >= FAULT_HOLD_AFTER.total_seconds()
 
 
 def _move(latch: FaultLatch, hass: Any, on: bool) -> bool:
@@ -146,22 +152,19 @@ def gate(entry: HeatPumpOptimizerConfigEntry, held_state: Any, inp: Any, value: 
 
 
 def release(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> bool:
-    """Unload: whether the entry was holding; drop its latch and, if last, the repair.
-
-    A holding latch is remembered (:func:`unload_holds`) until the entry's
-    next consult, so the unload's second restore leaves the row owed too.
-    """
+    """Unload: whether the entry was holding; drop its latch and, if last, the repair."""
     latch = _STATES.pop(entry, None)
     was = latch is not None and latch.holding
     if was:
-        _RELEASED_HOLDING.add(entry)
         _clear(hass)
     return was
 
 
-def unload_holds(entry: HeatPumpOptimizerConfigEntry) -> bool:
-    """Whether an unload's restore leaves the baseline row owed: the latch holds, or held at release."""
-    return held(entry) or entry in _RELEASED_HOLDING
+def stands(entry: HeatPumpOptimizerConfigEntry, hass: Any, config: Any) -> bool:
+    """Whether a fault holds the pump now: the latch, or with none (the entry is unloaded, or its first pass is still to
+    come) the alarm as it reads now (D16-s3-71). Moves nothing."""
+    cfg, now = EntryConfig.from_mapping(config), dt_util.utcnow()
+    return held(entry) or cfg.fault_hold and bool(cfg.heat_pump_fault_entity) and _long_enough(_since(None, hass, config, now)[0], now)
 
 
 def diagnostics_view(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Any]:
