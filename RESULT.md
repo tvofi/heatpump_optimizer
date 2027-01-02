@@ -1,4 +1,48 @@
-INCOMPLETE - second reader of R13-SEAM-ENTITIES from the home's side (c-seam-entities), head 7318f3cec6
+INCOMPLETE
+Second reader of R13-SEAM-ENTITIES, from the home's side. Read at 7318f3cec6 against main 33fe6194ce: the nine findings, the decision record, the whole product diff, the README and docs changes, and the new checks in tests/features_surface.py. Cut short: the walk through eight homes was only begun, and I have run or mutated no test.
+The branch has since moved to 59ff7fc910, unread by me; product files changed in between: custom_components/heatpump_optimizer/binary_sensor.py custom_components/heatpump_optimizer/entity.py (none if nothing is listed).
 
-Read so far: the nine findings of the roster row, the decision record, the whole production diff and the new surface tests. No probe run yet, no finding proven yet.
-Being settled: what current_action, recommended power and setpoint say while the plan is too old; the card's valve row; blueprints on sensors that now go unavailable; the options reload.
+## Findings, by weight
+1. MEDIUM. In Auto and Economy, once the solves have failed for longer than the limit, five places still state the old plan's step as what runs now.
+   - Who meets it: a house whose solver keeps failing for longer than three intervals (at least 90 min), for instance a slow computer whose solver process hangs again and again.
+   - Events: the last good solve plans heating; every later solve fails; plan_stale turns true.
+   - Path: adopt_action is the one writer of the running step (coordinator.py 3213). It is reached from a finished solve (4126), the fixed modes (3840, 4122), an experiment (7914) and a boost (boost.py 732), so a failed solve brings no new step. Past the limit _apply_action gives the pump back and returns (5255-5275: "stop actuating, as with no plan, and the pump's own curve holds comfort until a solve succeeds"). The payload still carries the step (5638).
+   - What happens: Optimal Setpoint (sensor.py 574, 582), Recommended Power (597), Heat Pump Action with its power, setpoint and heat_pump_on (877, 882), active_now on both Plan sensors (1474) and the climate's hvac_action (climate.py 179) read that step and never ask plan_stale. They go on stating it for as long as the solves fail, while the card says the pump runs on its own curve.
+   - What should: while a plan mode has let its plan go (_plan_let_go, coordinator.py 2540) they state no step, with the reason new_plan. In Comfort, Boost and Off the running step is live and stays. The README text of this change promises it: "Every sensor that tells you something of the plan is then unavailable".
+   - Proven by the path above. Sibling of #5141, whose eight sensors did not include these; not among the first review's eleven. Not sent to the builder.
+   - Main has it too: the same give-back in _apply_action, and current_action read on 6 lines of sensor.py and 2 of climate.py (here 7 and 2). #5141 found that no plan sensor there asks plan_stale.
+   - A run on one home (hot-water tank, room and outdoor thermometer, a cheap first hour, every solve after 06:00 made to fail) wrote the lines below. The script that wrote this file copied them in; I had not read them yet. They show the fault if a line in auto with stale True repeats the action, power and setpoint of the 06:00 line.
+     new: 06:00 solved | stale False fails 0 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'heating now', 's:plan_dhw_heating': 'heating now', 's:cost_predicted': 35.3, 'c:heat_pump_optimizer': 'heating'} | active_now True
+     new: +60 min auto, solves fail | stale False fails 2 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'heating now', 's:plan_dhw_heating': 'heating now', 's:cost_predicted': 35.3, 'c:heat_pump_optimizer': 'heating'} | active_now True
+     new: +120 min auto, solves fail | stale True fails 4 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'no plan', 's:plan_dhw_heating': 'no plan', 's:cost_predicted': 'unavailable', 'c:heat_pump_optimizer': 'heating'} | active_now True
+     new: +300 min auto, solves fail | stale True fails 6 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'no plan', 's:plan_dhw_heating': 'no plan', 's:cost_predicted': 'unavailable', 'c:heat_pump_optimizer': 'heating'} | active_now True
+     new: then comfort | stale True fails 6 | action {'mode': 'comfort', 'power': 3.5, 'heat_pump_on': True} | {'s:heat_pump_action': 'comfort', 's:recommended_power': 3.5, 's:optimal_setpoint': 21.0, 's:plan_space_heating': 'no plan', 's:plan_dhw_heating': 'no plan', 's:cost_predicted': 'unavailable', 'c:heat_pump_optimizer': 'heating'} | active_now True
+     new: then off | stale True fails 6 | action {'mode': 'off', 'power': 0.0, 'heat_pump_on': False} | {'s:heat_pump_action': 'off', 's:recommended_power': 0.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'no plan', 's:plan_dhw_heating': 'no plan', 's:cost_predicted': 'unavailable', 'c:heat_pump_optimizer': 'off'} | active_now False
+     main: 06:00 solved | stale False fails 0 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'heating now', 's:plan_dhw_heating': 'heating now', 's:cost_predicted': 35.3, 'c:heat_pump_optimizer': 'heating'} | active_now True
+     main: +120 min auto, solves fail | stale True fails 4 | action {'mode': 'eco', 'power': 1.0, 'heat_pump_on': True} | {'s:heat_pump_action': 'eco', 's:recommended_power': 5.0, 's:optimal_setpoint': 17.0, 's:plan_space_heating': 'heating now', 's:plan_dhw_heating': 'heating now', 's:cost_predicted': 35.3, 'c:heat_pump_optimizer': 'heating'} | active_now True
+2. LIGHT. With only the heat curve's state topic set, Heat-Curve Effective Displace reads 0.0 before the controller has reported anything.
+   - Who meets it: a house that only listens to the controller, from every start until its first message, and for as long as it stays silent.
+   - Path: the state starts at 0.0 (thermal_model.py 2038); the payload publishes it without asking whether a message came (coordinator.py 5559); published_effective_displace passes it on as soon as any heat-curve topic is set (entity.py 605-612). No store file names the value, so none restores it by name.
+   - What should: no value until the first report. docs/heat-curve.md now says the sensor shows "what the controller reports".
+   - By path, not run. On main this house saw no value, so the 0.0 is new for it; with a command topic main shows it too, by reading.
+3. LIGHT, text. "Every sensor" in the same README sentence is wider than what was built: the new check lets optimization_status, optimizer_active, learning_model_status and the climate go on following the old plan, as "the last solve's own outcome". The README should name them. By reading.
+
+## The nine findings at this head (by reading; "fails without" is my reading of the new test, not a run)
+- #5125 closed: Observed COP's modelled figure takes the outdoor temperature as Estimated COP does; fails without.
+- #5126 closed: a hot-water plan without a period reads "no schedule"; fails without.
+- #5127 closed: cheap now also means below the dearest step (optimizer.py 2226-2228); fails without. It is the only place that gives the tag, so hot water has no sibling. On a day that is flat but for one dear step, all the other steps are still called cheap.
+- #5128 closed: set-up turns on what an added input opens, and respects a person's own off and "new entities off"; fails without.
+- #5129 closed: the state topic alone shows the effective displace; fails without. What is left is finding 2.
+- #5130 closed: every unavailable entity names its reason in every sample house, and Input Problem lists them; fails without.
+- #5141 closed for the plan's own payload keys, not for the running step (finding 1). The check cannot see that: it takes the plan's keys from the difference between a payload with and without the solve's result, and current_action is the same in both. A second check expects active_now True with plan_stale True in a plan mode, so it holds the fault in place.
+- #5400 closed in the card by the published verdict and limit; its test is unread.
+- #5401 half: the valve's one reason is built and checked; the warm-start half is not built (the judge: it "does not hold as titled").
+- The roster row has no carry.
+
+## Followed and found right, by reading
+- The card's offer to turn on the valve sensor appears for the same valve modes as the sensor's own gate (card 15007, mixing_valve.py 61, sensor.py 331).
+- An input added in Options reloads the entry (__init__.py 385-410), so set-up meets it. The second reload about half a minute later ends a first solve still running, which then starts over; the README names that reload.
+- A reload keeps the last plan if it is set up again within one interval, and works out its age and verdict anew (__init__.py 152, coordinator.py 718-727).
+- The wood notification sends nothing while its sensor is unavailable, and nothing when it comes back.
+
+Left: the walk through the eight homes, with the restart, the missing sensor and the first day after v12.0.0; a run of finding 2; whether the frequency advisor's figure and the recommended_power attribute at sensor.py 1684 also state the old step; Input Problem's reasons right after set-up; a publish between a reload and the first solve; an empty payload, which has_plan takes for a plan; the card's what-if page, its Price now and its old-plan text in Off; four of the five blueprints (the car-charging one by its name rests on the power headroom, part of which is now dropped); the card's tests, the changes in tests/entities.py, features.py and features_actuation.py, and the harness r13_entity_gate.py.
