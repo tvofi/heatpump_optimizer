@@ -519,20 +519,18 @@ def flow_self_test() -> int:
                                    "GIT_AUTHOR_DATE": t})
 
         ROSTER = roster_lib.ROSTERS_DIR + "/wave-r1-groups.json"
-        CRIT = roster_lib.CRITICAL_PATH_NAME
 
         def ros(a="fixing") -> str:
             return json.dumps({"groups": [
                 {"group": "R1-A", "lane": "IN", "size": "M",
                  "resume": {"stage": a}},
-                {"group": "R1-B", "lane": "F", "size": "S",
-                 "resume": {"stage": "not-started"}},
                 {"group": "R1-C", "lane": "IN", "size": "L",
-                 "resume": {"stage": "fixing"}}]})
+                 "resume": {"stage": "fixing"}},
+                {"group": "R1-B", "lane": "F", "size": "S",
+                 "resume": {"stage": "not-started"}}]})
 
         T = lambda h, m=0: f"2026-10-01T{h:02d}:{m:02d}:00Z"
-        crit = json.dumps({"critical": ["R1-C"]})
-        m0 = mk("", {ROSTER: ros(), CRIT: crit}, "root", T(0))
+        m0 = mk("", {ROSTER: ros()}, "root", T(0))
         rb = mk(m0, {ROSTER: ros("done")}, "roster: R1-A done", T(1))
         m1 = mk(f"{m0} {rb}", {ROSTER: ros("done")},
                 "Merge pull request #7 from o/fix/audit-r1-roster", T(1, 15))
@@ -554,8 +552,7 @@ def flow_self_test() -> int:
                       roster=roster, roster_unavailable="",
                       roster_ref="refs/remotes/origin/roster",
                       roster_path=ROSTER, prefix="", record_prefix="record/",
-                      critical=roster_lib.critical_path_groups(
-                          R, "refs/remotes/origin/roster"))
+                      critical=roster_lib.critical_set(roster))
         a, b = rs.when(T(0)), rs.when(T(5))
 
         # The bus refs do not exist yet: the yield rows are UNAVAILABLE, never
@@ -728,36 +725,17 @@ def flow_self_test() -> int:
                    r["closed"][0] is None and bool(r["closed"][1]),
                    r["closed"])
 
-        # B3: the critical-path source. A ref that publishes no file puts no
-        # group on the critical path (a measurement); a file that is there and
-        # cannot be read is UNAVAILABLE, or lane A reads 0 and lane B absorbs
-        # its groups.
-        nc = mk("", {ROSTER: ros("done")}, "roster only", T(0))
-        bc = mk("", {ROSTER: ros("done"), CRIT: "{not json"}, "broken", T(0))
-        g("update-ref", "refs/remotes/origin/roster-nocrit", nc)
-        g("update-ref", "refs/remotes/origin/roster-badcrit", bc)
-        crit_nc, why_nc = critical_read(R, "refs/remotes/origin/roster-nocrit",
-                                        roster)
-        check("flow: a ref publishing no critical path reads (set, '')",
-              (crit_nc, why_nc), (set(), ""))
-        crit_bc, why_bc = critical_read(R, "refs/remotes/origin/roster-badcrit",
-                                        roster)
-        check_true("flow: an unreadable critical path is UNAVAILABLE with its "
-                   "reason", crit_bc is None and "not JSON" in why_bc, why_bc)
-        # `critical_of` is the lossy accessor (the reviewer's harness and any
-        # caller that only needs the membership test): a file source has no
-        # reason to carry, so it reads the computed chain as a plain set. The
-        # fixture's open groups have no after-edges, so the chain is its first
-        # open group.
-        check("flow: critical_of reads a file source's computed chain",
-              critical_of(R, None, json.loads(ros())), {"r1-a"})
-        b_nc = board(replace(ctx, roster_ref="refs/remotes/origin/roster-nocrit",
-                             critical=crit_nc, critical_unavailable=why_nc), until)
-        b_bc = board(replace(ctx, roster_ref="refs/remotes/origin/roster-badcrit",
-                             critical=crit_bc, critical_unavailable=why_bc), until)
-        check("flow: no published critical path puts every open group in B",
-              b_nc["wip"], ({"A": 0, "B": 1, "C": 0, "F": 1}, ""),
-              )
+        # B3: the critical path is the roster's own open chain (#5439). With no
+        # after-edge that is the first open group; an after-graph that cannot be
+        # walked is UNAVAILABLE, or lane A reads 0 and lane B absorbs its groups.
+        check("flow: critical_of reads the roster's computed chain",
+              critical_of(json.loads(ros())), {"r1-a"})
+        broken = {"groups": [{"group": "R1-A", "after": ["R1-NONE"]}]}
+        crit_bc, why_bc = critical_read(broken)
+        check_true("flow: an unwalkable after-graph is UNAVAILABLE with its "
+                   "reason", crit_bc is None and "names no group" in why_bc, why_bc)
+        b_bc = board(replace(ctx, critical=crit_bc, critical_unavailable=why_bc),
+                     until)
         check("flow: WIP refuses to answer without a readable critical set, "
               "never guesses lane A 0", flow_wip(roster, None), None)
         check_true("flow: an unreadable critical path makes the WIP row "
@@ -817,22 +795,6 @@ def flow_self_test() -> int:
                    "UNAVAILABLE, never a zero with an empty reason",
                    r["closed"][0] is None and "cannot read" in r["closed"][1],
                    r["closed"])
-        cg = mk("", {ROSTER: ros("done"), CRIT: crit + " " * 7}, "crit gone",
-                T(0))
-        g("update-ref", "refs/remotes/origin/roster-critgone", cg)
-        check_true("flow: fixture -- the critical-path blob was loose and is "
-                   "dropped", drop(g("rev-parse", f"{cg}:{CRIT}")))
-        crit_cg, why_cg = critical_read(R, "refs/remotes/origin/roster-critgone",
-                                        roster)
-        check_true("flow: a critical-path blob git cannot read is UNAVAILABLE "
-                   "with git's reason", crit_cg is None and "cannot read" in why_cg,
-                   (crit_cg, why_cg))
-        b_cg = board(replace(ctx, roster_ref="refs/remotes/origin/roster-critgone",
-                             critical=crit_cg, critical_unavailable=why_cg), until)
-        check_true("flow: ...and the WIP row is UNAVAILABLE, never A 0",
-                   b_cg["wip"][0] is None
-                   and "UNAVAILABLE" in render_board(b_cg).split("### WIP")[1],
-                   b_cg["wip"])
         # The probe's third answer, consumed. A tree git cannot read fails the
         # first-parent `log -- path` before `state()` is reached, so no fixture
         # drives `blob_at`'s None into it; the stub does, and pins that the
@@ -1197,34 +1159,25 @@ def flow_wip(roster: dict | None, critical: set | None) -> dict | None:
     return out
 
 
-def critical_read(repo: Path, roster_ref: str | None,
-                  roster: dict | None) -> tuple[set | None, str]:
-    """The critical-path set and, when it cannot be read, the reason.
+def critical_read(roster: dict | None) -> tuple[set | None, str]:
+    """The roster's critical-path set and, when it has none to give, the reason.
 
-    `(set, "")` when the source answered -- `set()` is the measurement "the
-    ref publishes no critical path, so no group is on it". `(None, why)` when
-    a file is there and cannot be read: a board must print that, because lane
-    A would otherwise read 0 and lane B absorb the groups that belong to it
-    (#2883). A roster that is already UNAVAILABLE is None with no reason of
-    its own; the roster carries the reason.
+    `(set, "")` when the after-graph answered. `(None, why)` when it cannot be
+    walked: a board must print that, because lane A would otherwise read 0 and
+    lane B absorb the groups that belong to it (#2883). A roster that is
+    already UNAVAILABLE is None with no reason of its own; the roster carries it.
     """
     if roster is None:
         return None, ""
-    if roster_ref:
-        return roster_lib.critical_path_read(str(repo), roster_ref)
-    return {roster_lib.norm_group(g) for g in roster_lib.critical_path(roster)}, ""
+    try:
+        return roster_lib.critical_set(roster), ""
+    except ValueError as e:
+        return None, f"critical path: {e}"
 
 
-def critical_of(repo: Path, roster_ref: str | None, roster: dict | None) -> set | None:
-    """The critical-path set alone, or None.
-
-    The lossy accessor of `critical_read`, for callers that only need the
-    membership test. It keeps the reviewed head's contract exactly -- None is
-    both "unreadable" and "no file", and an empty set reads as None too --
-    so the control that distinguishes them is the board's, which reads
-    `critical_read`.
-    """
-    return critical_read(repo, roster_ref, roster)[0] or None
+def critical_of(roster: dict | None) -> set | None:
+    """The critical-path set alone: None when unreadable and when empty."""
+    return critical_read(roster)[0] or None
 
 
 # ------------------------------------------- the merge bottleneck (proposal 2)
@@ -1712,7 +1665,7 @@ def flow_main(argv: list[str]) -> int:
             except roster_lib.RosterNotFound:
                 roster_path = None
 
-    critical, critical_why = critical_read(repo, roster_ref, roster)
+    critical, critical_why = critical_read(roster)
     ctx = FlowCtx(repo=repo, tree=a.tree, remote=a.remote, roster=roster,
                   roster_unavailable=why, roster_ref=roster_ref,
                   roster_path=roster_path, prefix=a.prefix,

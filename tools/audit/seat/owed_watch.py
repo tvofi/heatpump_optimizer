@@ -12,7 +12,7 @@ and every owed-by-grace arm; orchestrator_tick.py imports the first two and its 
 and the beat's `cp-owed` row (beat_jobs.py) runs `cp-owed` here.
 
 THE WATCHED SET is computed, never hand-kept: every open roster group `roster_lib.is_outside` is
-true for, plus every group `roster_lib.critical_path_read` publishes at the roster ref, and the
+true for, plus every group on `roster_lib.critical_set` of the roster at the roster ref, and the
 open pull requests mapped to them (`group_for_branch`, else `group_for_pr`). An unreadable
 critical-path file is UNREADABLE, never an empty set.
 
@@ -313,9 +313,10 @@ def read_world(repo: str, checkout: str, fired_path: str, roster_ref, run=sh):
         roster = roster_lib.show_roster(checkout, ref)
     except (roster_lib.RosterNotFound, ValueError) as e:
         raise Unreadable(f"roster at {ref}: {e}")
-    cp, why = roster_lib.critical_path_read(checkout, ref)
-    if cp is None:
-        raise Unreadable(f"critical path: {why}")
+    try:
+        cp = roster_lib.critical_set(roster)
+    except ValueError as e:
+        raise Unreadable(f"critical path: {e}")
     groups = {}
     for gid, g in roster_lib.open_groups(roster).items():
         tags = [t for t, on in (("HOTFIX", roster_lib.is_hotfix(g)), ("CP", roster_lib.norm_group(gid) in cp),
@@ -615,9 +616,6 @@ def read_world_checks() -> "dict[str, bool]":
             {"group": "R11-OFF", "resume": {"stage": "not-started"}},
             {"group": "R11-SHUT", "source": "outside", "resume": {"stage": "done"}}]}
         commit("main", f"{roster_lib.ROSTERS_DIR}/wave-r11-groups.json", json.dumps(roster), 1_000)
-        (o / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps({"critical": ["R11-CPG"]}))
-        g("add", "-A")
-        g("commit", "-qm", "cp")
         h11 = commit("work11", "x", "11", 2_000)
         h12 = commit("work12", "x", "12", 3_000)
         v12 = commit("verdict/12", "VERDICT.md", f"Fix review: merge {h12}\n", 4_000)
@@ -692,13 +690,14 @@ def read_world_checks() -> "dict[str, bool]":
         except Unreadable as e:
             res["read_world: an unreadable roster ref is Unreadable"] = str(e).startswith("roster at refs/heads/nope")
         g("checkout", "-q", "main", cwd=c)
-        (c / roster_lib.CRITICAL_PATH_NAME).write_text("not json")
+        roster["groups"][0]["after"] = ["R11-NONE"]
+        (c / roster_lib.ROSTERS_DIR / "wave-r11-groups.json").write_text(json.dumps(roster))
         g("commit", "-qam", "bad", cwd=c)
         try:
             read_world("o/r", str(c), str(led), "HEAD", fake((0, "[]")))
-            res["read_world: an unreadable critical-path file is Unreadable, never an empty set"] = False
+            res["read_world: an after-graph with no critical path is Unreadable, never an empty set"] = False
         except Unreadable as e:
-            res["read_world: an unreadable critical-path file is Unreadable, never an empty set"] = "critical path" in str(e)
+            res["read_world: an after-graph with no critical path is Unreadable, never an empty set"] = "critical path" in str(e)
     return res
 
 

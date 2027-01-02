@@ -196,7 +196,6 @@ LIVING_EXEMPTIONS: dict = {
     "dev/programme/RULINGS.md": "owner rulings kept live across rounds",
     "dev/programme/register/": "live programme register across rounds",
     "dev/programme/delivery/": "per-PR delivery records across rounds",
-    "dev/programme/rosters/critical-path.json": "live critical-path config across rounds",
 }
 _ROUND_TAG_RE = re.compile(r"(?<![0-9a-zA-Z])(?:round|r)[-_]?(\d+)(?![0-9a-zA-Z])", re.I)
 
@@ -974,7 +973,6 @@ def self_test() -> int:
         for live in ("dev/programme/HANDOVER.md", "dev/programme/RULINGS.md",
                      "dev/programme/register/audit.md", "dev/programme/register/r10-audit.md",
                      "dev/programme/delivery/1.md", "dev/programme/delivery/r10.md",
-                     "dev/programme/rosters/critical-path.json",
                      "dev/programme/triage/issue-5012.md",
                      "dev/programme/carries/carry-1774.json"):
             fp = seat / live

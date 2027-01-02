@@ -230,7 +230,7 @@ def live_metrics(checkout: Path, roster_ref: str | None, train_log: Path | None,
         path = roster_lib.roster_path(str(checkout), ref)
     except (roster_lib.RosterNotFound, ValueError) as e:
         roster, path, why = None, None, f"roster unreadable: {e}"
-    crit, cwhy = mt.critical_read(checkout, ref, roster)
+    crit, cwhy = mt.critical_read(roster)
     ctx = mt.FlowCtx(repo=checkout, tree="origin/main", remote="origin", roster=roster,
                      roster_unavailable=why, roster_ref=ref, roster_path=path, prefix="",
                      record_prefix="record/", critical=crit, critical_unavailable=cwhy)

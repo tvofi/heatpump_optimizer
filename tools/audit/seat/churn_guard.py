@@ -344,9 +344,10 @@ def read_world(repo: str, checkout: str, roster_ref, cache: dict, now: float, ru
         roster = roster_lib.show_roster(checkout, ref)
     except (roster_lib.RosterNotFound, ValueError) as e:
         raise Unreadable(f"roster at {ref}: {e}")
-    crit, why = roster_lib.critical_path_read(checkout, ref)
-    if crit is None:
-        raise Unreadable(f"critical path: {why}")
+    try:
+        crit = roster_lib.critical_set(roster)
+    except ValueError as e:
+        raise Unreadable(f"critical path: {e}")
     have = {ln.split()[1] for ln in git("ls-remote verdict", "ls-remote", "origin", "refs/heads/verdict/*").splitlines()
             if len(ln.split()) == 2}
     specs = [f"+refs/heads/main:{TMP_REF}/main"]

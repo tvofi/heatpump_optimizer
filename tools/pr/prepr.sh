@@ -4459,7 +4459,7 @@ STUB
   # (8) The derived default is gate_priority.py's own: a listed group gets
   # priority with no env and no marker, an unlisted or unresolvable branch
   # stays FIFO, and every unreadable input is 0. Its self-test is hermetic --
-  # a throwaway roster and critical-path set -- so republishing the live set
+  # a throwaway roster -- so a roster edit
   # cannot redden this row. This is the copy that answers on every pull
   # request: `tools/pr/` is INERT, so the suite never selects it.
   out=$(python3 tools/pr/gate_priority.py --self-test 2>&1); r=$?
@@ -4894,7 +4894,6 @@ exit $rc'*) r=0 ;; *) r=1 ;; esac
       {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
       {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
       {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}}]}' > dev/programme/rosters/wave-r10-groups.json
-    printf '%s\n' '{"at": "2026-10-20T00:00:00Z", "critical": ["R10-CRIT"]}' > dev/programme/rosters/critical-path.json
     git add -A; git commit -q -m roster
     git branch handoff/audit-r10-roster
     git remote add origin "$HC"; git fetch -q origin ) >/dev/null 2>&1
@@ -5124,8 +5123,7 @@ else
 # deserves one. This step supplies the integer from tools/pr/gate_priority.py,
 # whose precedence is (1) $HPO_GATE_PRIORITY, (2) .gate-priority in the
 # worktree, (3) the default DERIVED from this branch's group in the round
-# roster and the critical-path set the orchestrator publishes at the roster
-# ref. Every unreadable answer is 0 -- FIFO -- never a crash and never a stuck
+# roster and that roster's open critical path. Every unreadable answer is 0 -- FIFO -- never a crash and never a stuck
 # queue. It is exported before the slot-take so that take and every nested
 # leased step (run.sh, derive_closures.sh) carry the same priority.
 HPO_GATE_PRIORITY=$(python3 tools/pr/gate_priority.py --branch "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" 2>/dev/null)

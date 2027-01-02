@@ -19,7 +19,7 @@ integer wins; a channel that yields none is skipped, never fatal.
 3. The derived default: the group this branch answers for in the round roster
    (``roster_lib.group_for_branch``, which matches ``resume.branch``) maps
    through ``roster_lib.dispatch_rank``: a hotfix -> 2; an accepted outside
-   group or one named in the round's critical-path set, one rank unordered
+   group or one on the roster's open critical path, one rank unordered
    between them (owner rulings tvofi 2026-11-07, triage P420, and
    2026-11-08) -> 1; otherwise 0. The lease's three bands
    (``gate_lock.PRIORITY_MAX`` is 2) are exactly those ranks.
@@ -27,18 +27,13 @@ integer wins; a channel that yields none is skipped, never fatal.
 THE FETCH IS AT CALL TIME. The roster ref is refreshed before it is read, so a
 stale local mirror cannot decide a group is off the critical path. Every
 failure -- no origin, a failed fetch or read, no roster, a branch that maps to
-no group, a malformed critical-path file -- is 0: fail to FIFO, never to a
+no group -- is 0: fail to FIFO, never to a
 crash and never to a stuck queue.
 
-THE CRITICAL-PATH FILE lives beside the roster on the roster ref:
-
-    dev/programme/rosters/critical-path.json
-    {"at": "<iso8601>", "critical": ["R10-GROUP", ...]}
-
-``at`` records when the set was published and is not read. ``critical`` is the
-list of roster group ids, matched after ``roster_lib.norm_group`` (lowercase,
-``_`` as ``-``). The orchestrator republishes the file at each wave edge; an
-absent or malformed file means no group is critical.
+THE CRITICAL PATH is derived from the roster just read:
+``roster_lib.critical_set``, the longest chain of open after-edges. Nothing
+publishes it, so no file of an earlier round can answer (#5439). An after-graph
+that cannot be walked drops the chain's 1 and nothing else.
 """
 from __future__ import annotations
 
@@ -114,9 +109,10 @@ def _rank(branch: str, *, repo: str, ref: str | None, fetch: bool) -> int | None
         group = roster_lib.group_for_branch(roster, branch)
         if group is None:
             return None
-        critical = roster_lib.critical_path_groups(repo, roster_ref)
-        if critical is None:
-            critical = set()
+        try:
+            critical = roster_lib.critical_set(roster)
+        except ValueError:
+            critical = set()  # a broken after-graph costs the chain's 1 alone
         return roster_lib.dispatch_rank(roster, group, critical)
     except Exception:  # noqa: BLE001 -- a pre-pr helper must never crash a run
         return None
@@ -124,9 +120,8 @@ def _rank(branch: str, *, repo: str, ref: str | None, fetch: bool) -> int | None
 
 def derived_priority(branch: str, *, repo: str = ".", ref: str | None = None,
                      fetch: bool = True) -> int:
-    """2 for a hotfix group, 1 for an outside group or one in the
-    critical-path set at the roster ref (a missing or malformed set drops only
-    the critical path's 1; an outside group still answers 1).
+    """2 for a hotfix group, 1 for an outside group or one on the roster's
+    open critical path.
 
     0 for every other answer, including every failure. ``ref`` overrides the
     live roster ref (the self-test's fixture); ``fetch=False`` reads the local
@@ -180,8 +175,7 @@ def priority_for_branch(branch: str, *, repo: str = ".", ref: str | None = None,
 def _self_test() -> int:
     """Hermetic fixtures: a throwaway repository and refs it builds itself.
 
-    The live roster branch is NOT read, so republishing the critical-path set
-    cannot turn this red. The fetch-failure arm runs against the throwaway
+    The live roster branch is NOT read, so a roster edit cannot turn this red. The fetch-failure arm runs against the throwaway
     repository's missing ``origin`` -- the exact shape a box with no network
     presents, and the arm that proves the failure answer is 0, not a crash.
     """
@@ -212,26 +206,26 @@ def _self_test() -> int:
             return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                                   capture_output=True, text=True, check=True).stdout.strip()
 
-        roster = {"groups": [
-            {"group": "R10-CRIT", "resume": {"branch": "handoff/r10-crit"}},
-            {"group": "R10-OTHER", "resume": {"branch": "handoff/r10-other"}},
-            {"group": "R10-OUT", "source": "outside", "resume": {"branch": "handoff/r10-out"}},
-            {"group": "R10-HOT", "hotfix": True, "resume": {"branch": "handoff/r10-hot"}},
-            {"group": "R10-OUTCRIT", "source": "outside", "resume": {"branch": "handoff/r10-outcrit"}},
-        ]}
-        (rosters / "wave-r10-groups.json").write_text(json.dumps(roster))
-        no_set = commit("roster only")
+        def put(groups: list) -> str:
+            (rosters / "wave-r10-groups.json").write_text(json.dumps({"groups": groups}))
+            return commit("a roster")
 
-        (repo / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps(
-            {"at": "2026-10-20T00:00:00Z", "critical": ["R10-CRIT", "R10-OUTCRIT"]}))
-        good = commit("the critical-path set")
+        def grp(name: str, *after: str, stage: str = "not-started", **kw) -> dict:
+            return {"group": name, "after": list(after),
+                    "resume": {"branch": f"handoff/{name.lower()}", "stage": stage}, **kw}
 
-        (repo / roster_lib.CRITICAL_PATH_NAME).write_text('{"critical": "R10-CRIT"}')
-        malformed = commit("a malformed set")
-
-        (repo / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps(
-            {"at": "2026-10-20T00:00:00Z", "critical": ["R10-CRIT", "R10-OUTCRIT"]}))
-        live = commit("republished")
+        # The chain is CRIT -> CRIT2 -> OUTCRIT; OTHER, first in the roster, has no edge.
+        groups = [grp("R10-OTHER"), grp("R10-CRIT"), grp("R10-CRIT2", "R10-CRIT"),
+                  grp("R10-OUT", source="outside"), grp("R10-HOT", hotfix=True),
+                  grp("R10-OUTCRIT", "R10-CRIT2", source="outside")]
+        # A set published in an earlier round, left beside the roster: not read (#5439).
+        (rosters / "critical-path.json").write_text('{"critical": ["R10-OTHER"]}')
+        live = put(groups)
+        # CRIT merged: its edge is closed, and the chain starts at CRIT2.
+        merged = put([grp("R10-OTHER"), grp("R10-CRIT", stage="done")] + groups[2:])
+        cycle = put([grp("R10-CRIT", "R10-CRIT2")] + groups[2:])
+        no_edges = put([grp("R10-A"), grp("R10-B")])
+        (rosters / "wave-r10-groups.json").write_text(json.dumps({"groups": groups}))
 
         for name, sha in (("main", live), ("handoff/audit-r10-roster", live)):
             subprocess.run(["git", "-C", str(repo), "update-ref",
@@ -241,26 +235,27 @@ def _self_test() -> int:
             return derived_priority(branch, repo=str(repo), ref=at or live,
                                     fetch=kw.get("fetch", False))
 
-        check("a listed group gets priority with no env and no marker",
-              derived("handoff/r10-crit") == 1, derived("handoff/r10-crit"))
+        check("a group on the open after-edge chain gets priority with no env and no marker",
+              [derived(b) for b in ("handoff/r10-crit", "handoff/r10-crit2")] == [1, 1],
+              [derived(b) for b in ("handoff/r10-crit", "handoff/r10-crit2")])
+        check("a merged group's edge is closed: the chain is re-read from the roster",
+              [derived(b, at=merged) for b in ("handoff/r10-crit", "handoff/r10-crit2")] == [0, 1],
+              [derived(b, at=merged) for b in ("handoff/r10-crit", "handoff/r10-crit2")])
         check("a hotfix outranks an outside group, which shares the critical path's band "
               "(owner rulings 2026-11-07, 2026-11-08)",
               derived("handoff/r10-hot") == 2 and derived("handoff/r10-out") == 1
               and derived("handoff/r10-out") == derived("handoff/r10-crit")
               and derived("handoff/r10-outcrit") == 1,
               [derived(b) for b in ("handoff/r10-out", "handoff/r10-hot", "handoff/r10-outcrit")])
-        check("an outside group needs no critical-path set; a malformed set drops only the critical 1",
-              derived("handoff/r10-out", at=no_set) == 1 and derived("handoff/r10-hot", at=malformed) == 2
-              and derived("handoff/r10-crit", at=malformed) == 0)
-        # Null control: a roster with no outside group and no hotfix orders as at the base.
-        plain = {"groups": [g for g in roster["groups"] if g["group"] in ("R10-CRIT", "R10-OTHER")]}
-        (rosters / "wave-r10-groups.json").write_text(json.dumps(plain))
-        (repo / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps({"critical": ["R10-CRIT"]}))
-        plain_sha = commit("no outside group, no hotfix")
-        check("null control: with no outside group and no hotfix, the derived priority is the base's 1 / 0",
-              [derived(b, at=plain_sha) for b in ("handoff/r10-crit", "handoff/r10-other", "fix/none")] == [1, 0, 0],
-              [derived(b, at=plain_sha) for b in ("handoff/r10-crit", "handoff/r10-other", "fix/none")])
-        (rosters / "wave-r10-groups.json").write_text(json.dumps(roster))
+        check("an after-graph that cannot be walked drops only the chain's 1",
+              [derived(b, at=cycle) for b in ("handoff/r10-out", "handoff/r10-hot", "handoff/r10-crit2")]
+              == [1, 2, 0],
+              [derived(b, at=cycle) for b in ("handoff/r10-out", "handoff/r10-hot", "handoff/r10-crit2")])
+        # One definition with every other reader, roster_lib.critical_path: with no
+        # open edge the longest chain is the first open group alone.
+        check("with no after-edge the chain is the first open group",
+              [derived(b, at=no_edges) for b in ("handoff/r10-a", "handoff/r10-b", "fix/none")] == [1, 0, 0],
+              [derived(b, at=no_edges) for b in ("handoff/r10-a", "handoff/r10-b", "fix/none")])
         check("is_hotfix: true for the hotfix group only; an outside, a critical and an unmapped branch are not",
               [is_hotfix(b, repo=str(repo), ref=live, fetch=False) for b in
                ("handoff/r10-hot", "handoff/r10-out", "handoff/r10-crit", "handoff/r10-other", "fix/none")]
@@ -281,13 +276,13 @@ def _self_test() -> int:
         check("--hotfix prints 1 for the hotfix group's branch, 0 for an outside, a critical and an unmapped one",
               [cli(b) for b in hot_out_crit_none] == [(0, "1\n"), (0, "0\n"), (0, "0\n"), (0, "0\n")],
               [cli(b) for b in hot_out_crit_none])
-        # --ref is the roster the CLI reads: plain_sha holds no hotfix group, while the
+        # --ref is the roster the CLI reads: no_edges holds no hotfix group, while the
         # local roster ref (what ref=None with --no-fetch reads) holds R10-HOT as one, so
         # a CLI that dropped --ref would print 1 here. Control: the local ref answers 1.
         check("--hotfix reads the roster at --ref, not the local roster ref",
-              cli("handoff/r10-hot", at=plain_sha) == (0, "0\n")
+              cli("handoff/r10-hot", at=no_edges) == (0, "0\n")
               and is_hotfix("handoff/r10-hot", repo=str(repo), ref=None, fetch=False),
-              (cli("handoff/r10-hot", at=plain_sha),
+              (cli("handoff/r10-hot", at=no_edges),
                is_hotfix("handoff/r10-hot", repo=str(repo), ref=None, fetch=False)))
 
         # The except arm: a roster read that raises (not a failed fetch, which returns
@@ -315,17 +310,12 @@ def _self_test() -> int:
               and derived_priority("handoff/r10-hot", repo=str(repo)) == 0
               and is_hotfix("handoff/r10-hot", repo=str(repo), fetch=False),
               (is_hotfix("handoff/r10-hot", repo=str(repo)), derived_priority("handoff/r10-hot", repo=str(repo))))
-        check("a group that resolves but is not listed stays normal (null control)",
+        check("a group off the chain stays normal (null control)",
               derived("handoff/r10-other") == 0, derived("handoff/r10-other"))
         check("a branch that maps to no group stays normal",
               derived("fix/no-such-group") == 0, derived("fix/no-such-group"))
         check("the branch's last segment answers for the group without resume.branch",
               derived("fix/r10-crit") == 1, derived("fix/r10-crit"))
-        check("an unreadable set is normal, not a crash",
-              derived("handoff/r10-crit", at=no_set) == 0, derived("handoff/r10-crit", at=no_set))
-        check("a malformed set is normal, not a crash",
-              derived("handoff/r10-crit", at=malformed) == 0,
-              derived("handoff/r10-crit", at=malformed))
         check("a failed fetch is normal, not a crash",
               derived_priority("handoff/r10-crit", repo=str(repo), fetch=True) == 0,
               derived_priority("handoff/r10-crit", repo=str(repo), fetch=True))

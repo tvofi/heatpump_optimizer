@@ -593,8 +593,7 @@ def self_test_reader(cg) -> "dict[str, bool]":
                   {"group": "G-E", "after": ["G-A"], "resume": {"stage": "done"}}]
         # A bare `merge` is git's own text merge, no driver: x/hot.py still holds its sharer.
         (o / ".gitattributes").write_text("x/shared.json merge=ledgermerge\nx/hot.py merge\n")
-        (o / roster_lib.CRITICAL_PATH_NAME).parent.mkdir(parents=True)
-        (o / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps({"critical": ["G-A"]}))
+        (o / roster_lib.ROSTERS_DIR).mkdir(parents=True)
         base = commit(f"{roster_lib.ROSTERS_DIR}/wave-r11-groups.json", json.dumps({"groups": groups}), NOW - 90 * H)
         g("checkout", "-qb", "fix/g-a")
         a1 = commit("a.txt", "1", NOW - 50 * H)
@@ -630,7 +629,8 @@ def self_test_reader(cg) -> "dict[str, bool]":
         g("rm", "-rqf", ".")
         commit("README", "no roster here", NOW - 90 * H)
         g("checkout", "-q", "-b", "badcrit", "main")
-        commit(roster_lib.CRITICAL_PATH_NAME, "not json", NOW - 90 * H)
+        commit(f"{roster_lib.ROSTERS_DIR}/wave-r11-groups.json",
+               json.dumps({"groups": [{"group": "G-A", "after": ["G-NONE"]}]}), NOW - 90 * H)
         g("checkout", "-q", "main")
         throwaway_git_clone(o, co, "-q")
         pulls = [{"number": n, "created_at": "2026-01-15T00:00:00Z", "draft": False, "head": {"sha": h, "ref": r}}
@@ -670,7 +670,7 @@ def self_test_reader(cg) -> "dict[str, bool]":
             [c[3] for c in w[13]["commits"]] == [False, True, True] and set(w[13]["failed"]) == {c_lo}
             and c_old not in cache)
         res["reader: cp from the critical path, a dependent counted, a done one not"] = (
-            a["cp"] == 1 and a["cp_dependents"] == 0 and a["other_dependents"] == 1 and w[12]["cp"] == 0)
+            a["cp"] == 1 and a["cp_dependents"] == 1 and a["other_dependents"] == 0 and w[12]["cp"] == 0)
         res["reader: a shared hot file holds its sharer, one under a merge= driver holds nobody"] = (
             a["held"] == 1 and w[12]["held"] == 1 and w[13]["held"] == 0)
         res["reader: the red set is owed-reds' output"] = world["reds"] == ["tests / fast (3.14)", "gate"]
@@ -710,7 +710,7 @@ def self_test_reader(cg) -> "dict[str, bool]":
                      lines.append)
         lv = [ln for ln in lines if ln.startswith("LEVEL ")]
         res["scan: a readable pass levels and emits #11's stale merge verdict (LV), #12 and #13 silent, memory written"] = (
-            rc == 0 and len(lv) == 1 and lv[0].startswith(f"LEVEL CHURN-CP #11 {a3[:8]} ep=1 score=35 HEAD-CHURN LV ")
+            rc == 0 and len(lv) == 1 and lv[0].startswith(f"LEVEL CHURN-CP #11 {a3[:8]} ep=1 score=42 HEAD-CHURN LV ")
             and lines[1:] == [lv[0][len("LEVEL "):]] and mem.exists())
         written = json.loads(mem.read_text()) if mem.exists() else {}
         res["scan: the memory, under a directory it creates, holds #11 flagged at ep 1 and the check cache, keys sorted"] = (

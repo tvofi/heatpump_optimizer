@@ -9,8 +9,8 @@ which roster a tool reads (`roster_path`). The wave recurrence and the
 critical path follow `dev/audit/rounds/round9/fixplan/gen.py` (its depth map and
 `longest_chain()`). The open-group rule is this module's own: a group is OPEN
 while `resume.stage not in CLOSED_STAGES`. An after-edge stops constraining once
-its group's stage is in RELEASING_STAGES (`gates`). `roster_path`,
-`show_roster` and `critical_path_groups` shell out (to git); nothing touches
+its group's stage is in RELEASING_STAGES (`gates`). `roster_path` and
+`show_roster` shell out (to git); nothing touches
 the network, and the roster reaches a tool as a parsed dict.
 
 Roster shape (dev/audit/rounds/round9/fixplan/gen.py writes it):
@@ -1056,6 +1056,16 @@ def critical_path(roster: dict) -> list:
     return max(best.values(), key=lambda x: x[0])[1]
 
 
+def critical_set(roster: dict) -> set:
+    """`critical_path` as `norm_group` ids, the set `dispatch_rank` reads.
+    Derived from the roster in hand: nothing publishes it (#5439). An
+    after-graph that cannot be walked raises ValueError."""
+    try:
+        return {norm_group(g) for g in critical_path(roster)}
+    except KeyError as e:  # depth_of: an edge to a group the roster lacks
+        raise ValueError(f"after-edge names no group: {e}") from e
+
+
 def waves_of(roster: dict) -> dict:
     """wave number -> [group ids], roster order within a wave."""
     depth = depth_of(roster)
@@ -1478,73 +1488,6 @@ def group_for_pr(roster: dict, pr) -> str | None:
         except (TypeError, ValueError):
             continue
     return None
-
-
-# ------------------------------------------------------- the critical-path set
-#
-# Which groups a wave must drain first is the orchestrator's policy, re-cut at
-# each wave edge and published beside the roster so a caller reads it without
-# the out-of-tree plan. The schema is two keys and nothing else:
-#
-#     {"at": "<iso8601>", "critical": ["R10-GROUP", ...]}
-#
-# `at` records when the set was published and is not read; `critical` is the
-# list of roster group ids. A ref that publishes no file means no group is
-# critical: a measurement, `set()`. A file that is there and cannot be read
-# (git's own failure, invalid JSON, a non-object, a `critical` that is not a
-# list of strings) is UNAVAILABLE with its reason, never a zero and never "all
-# are" (#2883). `critical_path_groups` keeps the lossy None for callers whose
-# contract is to fail toward "nothing critical"; `critical_path_read` is the
-# reason-bearing form a board that must print the difference reads.
-CRITICAL_PATH_NAME = f"{ROSTERS_DIR}/critical-path.json"
-
-
-def critical_path_read(repo: str, ref: str) -> tuple[set[str] | None, str]:
-    """`(set, "")` when `ref` answered; `(None, why)` when it could not be read.
-
-    Read at `ref` (`git show`), so a caller needs no checkout of the roster
-    branch. An unresolvable REF and a file that will not parse are both
-    unreadable; only a ref that resolves and carries no
-    `CRITICAL_PATH_NAME` at all is the measurement "none published".
-    """
-    if _git(repo, "rev-parse", "--verify", "--quiet",
-            f"{ref}^{{commit}}").returncode:
-        return None, f"cannot read {ref}: not a resolvable commit"
-    there, why = blob_at(repo, ref, CRITICAL_PATH_NAME)
-    if there is None:
-        return None, why
-    if not there:
-        return set(), ""
-    r = _git(repo, "show", f"{ref}:{CRITICAL_PATH_NAME}")
-    if r.returncode:
-        return None, (f"cannot read {CRITICAL_PATH_NAME} at {ref}: "
-                      f"{(r.stderr or r.stdout).strip()[:140]}")
-    try:
-        data = json.loads(r.stdout)
-    except ValueError as e:
-        return None, f"{CRITICAL_PATH_NAME} at {ref} is not JSON: {e}"
-    if not isinstance(data, dict):
-        return None, (f"{CRITICAL_PATH_NAME} at {ref} is not a JSON object "
-                      f"({type(data).__name__})")
-    ids = data.get("critical")
-    if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
-        return None, (f"{CRITICAL_PATH_NAME} at {ref} carries no `critical` "
-                      "list of ids")
-    return {norm_group(i) for i in ids}, ""
-
-
-def critical_path_groups(repo: str, ref: str) -> set[str] | None:
-    """The normalized group ids `CRITICAL_PATH_NAME` lists at `ref`, or None.
-
-    The lossy convenience form of `critical_path_read`: None covers every
-    outcome a caller must treat as "nothing is critical". Those are: the file
-    absent at this ref, git unreadable, invalid JSON, a non-object, or a
-    `critical` that is not a list of strings. `gate_priority.py`'s pre-pr helper is that
-    caller: it must never crash a run. A reader that has to *print* the
-    difference reads `critical_path_read`.
-    """
-    groups, _ = critical_path_read(repo, ref)
-    return groups or None
 
 
 # ------------------------------------------------------------- the writer lease
@@ -2087,8 +2030,6 @@ def _self_test() -> int:
         check("no roster on disk refuses loudly", "--roster-path" in why, why)
         put(9, "R9-A")
         put(10, "R10-A")
-        # The critical-path set: read at a ref and normalized; None for every
-        # failure shape, so a caller fails to FIFO rather than crashing.
         check("a group id normalizes case and underscore", norm_group("R10_A") == "r10-a")
         # Phase branches (handoff/<group>-pN) answer for their group (carry 5).
         rg = {"groups": [{"group": "R10-PH", "resume": {"branch": "handoff/other"}},
@@ -2234,15 +2175,16 @@ def _self_test() -> int:
         check("group_for_branch: -p2 never answers a longer id by prefix",
               group_for_branch({"groups": [{"group": "R10-PH-1"}]},
                                "handoff/r10-ph-p2") is None)
-        check("no critical-path file at a ref is None",
-              critical_path_groups(str(repo), "HEAD") is None)
-        check("critical_path_read: a ref publishing no file is (set(), ''), a "
-              "measurement not a failure",
-              critical_path_read(str(repo), "HEAD") == (set(), ""),
-              critical_path_read(str(repo), "HEAD"))
-        check("critical_path_read: an unresolvable ref is UNAVAILABLE",
-              critical_path_read(str(repo), "refs/heads/nope")[0] is None
-              and bool(critical_path_read(str(repo), "refs/heads/nope")[1]))
+        chain = {"groups": [{"group": "C_1", "after": []}, {"group": "C-2", "after": ["C_1"]},
+                            {"group": "C-3", "after": []}]}
+        check("critical_set: the open after-edge chain, normalized",
+              critical_set(chain) == {"c-1", "c-2"}, critical_set(chain))
+        try:
+            why = critical_set({"groups": [{"group": "X", "after": ["NOPE"]}]})
+        except ValueError as e:
+            why = str(e)
+        check("critical_set: an after-edge naming no group raises, never an empty set",
+              "after-edge names no group" in why, why)
         check("roster_shape: an absent groups key is an empty roster",
               roster_shape({}) == "", roster_shape({}))
         check("roster_shape: a list is not a roster",
@@ -2250,28 +2192,6 @@ def _self_test() -> int:
         check("roster_shape: an entry without a string group is not a roster",
               "groups[0]" in roster_shape({"groups": [{"lane": "IN"}]}),
               roster_shape({"groups": [{"lane": "IN"}]}))
-        (repo / CRITICAL_PATH_NAME).write_text(
-            json.dumps({"at": "2026-10-20T00:00:00Z", "critical": ["R10_A", "R10-B"]}),
-            encoding="utf-8")
-        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
-        subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "critical"],
-                       check=True)
-        check("the critical-path set reads at a ref, normalized",
-              critical_path_groups(str(repo), "HEAD") == {"r10-a", "r10-b"},
-              critical_path_groups(str(repo), "HEAD"))
-        for bad in ('{"critical": "R10-A"}', '{"critical": [1]}', "not json"):
-            (repo / CRITICAL_PATH_NAME).write_text(bad, encoding="utf-8")
-            subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
-            subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "bad"],
-                           check=True)
-            check(f"a malformed critical-path file is None: {bad}",
-                  critical_path_groups(str(repo), "HEAD") is None,
-                  critical_path_groups(str(repo), "HEAD"))
-            check(f"critical_path_read: a malformed file is UNAVAILABLE, not "
-                  f"empty: {bad}",
-                  critical_path_read(str(repo), "HEAD")[0] is None
-                  and bool(critical_path_read(str(repo), "HEAD")[1]),
-                  critical_path_read(str(repo), "HEAD"))
         check("two rosters at a ref: the newest",
               roster_path(str(repo), "HEAD")
               == f"{ROSTERS_DIR}/wave-r10-groups.json")
@@ -2338,18 +2258,20 @@ def _self_test() -> int:
             p.unlink(missing_ok=True)
             return had
 
-        def commit_crit(at: str) -> str:
-            (repo / CRITICAL_PATH_NAME).write_text(
+        sample = f"{ROSTERS_DIR}/sample.json"
+
+        def commit_sample(at: str) -> str:
+            (repo / sample).write_text(
                 json.dumps({"at": at, "critical": ["R10-A"]}), encoding="utf-8")
             subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", at],
                            check=True)
             return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                                   capture_output=True, text=True).stdout.strip()
-        intact = commit_crit("2026-10-28T00:00:00Z")
+        intact = commit_sample("2026-10-28T00:00:00Z")
         check("blob_at: a file present is (True, '')",
-              blob_at(str(repo), intact, CRITICAL_PATH_NAME) == (True, ""),
-              blob_at(str(repo), intact, CRITICAL_PATH_NAME))
+              blob_at(str(repo), intact, sample) == (True, ""),
+              blob_at(str(repo), intact, sample))
         check("blob_at: an absent path is (False, ''), a measurement",
               blob_at(str(repo), intact, f"{ROSTERS_DIR}/nope.json") == (False, ""),
               blob_at(str(repo), intact, f"{ROSTERS_DIR}/nope.json"))
@@ -2359,34 +2281,27 @@ def _self_test() -> int:
         got = blob_at(str(repo), intact, ROSTERS_DIR)
         check("blob_at: a directory is not a file, and says so",
               got[0] is None and "tree" in got[1], got)
-        blob_gone = commit_crit("2026-10-28T01:00:00Z")
-        check("fixture: the critical-path blob was loose and is dropped",
+        blob_gone = commit_sample("2026-10-28T01:00:00Z")
+        check("fixture: the sample blob was loose and is dropped",
               drop(subprocess.run(["git", "-C", str(repo), "rev-parse",
-                                   f"{blob_gone}:{CRITICAL_PATH_NAME}"],
+                                   f"{blob_gone}:{sample}"],
                                   capture_output=True, text=True).stdout.strip()))
         check("blob_at: an unreadable blob is still present -- its entry is "
               "read, not its bytes",
-              blob_at(str(repo), blob_gone, CRITICAL_PATH_NAME) == (True, ""),
-              blob_at(str(repo), blob_gone, CRITICAL_PATH_NAME))
-        got = critical_path_read(str(repo), blob_gone)
-        check("critical_path_read: an unreadable blob is UNAVAILABLE with "
-              "git's reason, never set()",
-              got[0] is None and "cannot read" in got[1], got)
-        tree_gone = commit_crit("2026-10-28T02:00:00Z")
+              blob_at(str(repo), blob_gone, sample) == (True, ""),
+              blob_at(str(repo), blob_gone, sample))
+        tree_gone = commit_sample("2026-10-28T02:00:00Z")
         check("fixture: the rosters tree was loose and is dropped",
               drop(subprocess.run(["git", "-C", str(repo), "rev-parse",
                                    f"{tree_gone}:{ROSTERS_DIR}"],
                                   capture_output=True, text=True).stdout.strip()))
-        got = blob_at(str(repo), tree_gone, CRITICAL_PATH_NAME)
+        got = blob_at(str(repo), tree_gone, sample)
         check("blob_at: an unreadable tree on the way is (None, why), never "
               "absent", got[0] is None and "cannot read" in got[1], got)
         got = blob_at(str(repo), tree_gone, "zz/nope.json")
         check("blob_at: a path outside the unreadable tree is still absent "
               "(null control)", got == (False, ""), got)
-        got = critical_path_read(str(repo), tree_gone)
-        check("critical_path_read: an unreadable tree is UNAVAILABLE, never "
-              "set()", got[0] is None and "cannot read" in got[1], got)
-        why = refuses(lambda: roster_path(str(repo), tree_gone, CRITICAL_PATH_NAME))
+        why = refuses(lambda: roster_path(str(repo), tree_gone, sample))
         check("an override behind an unreadable tree refuses with git's read, "
               "not 'is not a file'",
               "cannot read" in why and "is not a file" not in why, why)

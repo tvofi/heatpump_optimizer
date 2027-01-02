@@ -1933,7 +1933,8 @@ def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> 
         h0[n] = before[0] if before else chain[-1][0]
     try:
         rref = roster_lib.reader_ref(str(ROOT), None)
-        roster, crit = roster_lib.show_roster(str(ROOT), rref), roster_lib.critical_path_groups(str(ROOT), rref) or set()
+        roster = roster_lib.show_roster(str(ROOT), rref)
+        crit = roster_lib.critical_set(roster)
     except Exception:
         roster, crit = {"groups": []}, set()
     tier = {}
@@ -2942,8 +2943,8 @@ class Train:
         if self.cp_read is None:
             self.cp_read = ({}, set())  # first: a read that raises is not retried per entry
             ref = roster_lib.reader_ref(str(ROOT), None)
-            self.cp_read = (roster_lib.show_roster(str(ROOT), ref),
-                            roster_lib.critical_path_groups(str(ROOT), ref) or set())
+            roster = roster_lib.show_roster(str(ROOT), ref)
+            self.cp_read = (roster, roster_lib.critical_set(roster))
         roster, crit = self.cp_read
         gid = roster_lib.group_for_branch(roster, item.get("branch") or "")
         if not gid and item.get("pr") is not None:
@@ -6964,7 +6965,7 @@ def _self_test() -> int:
                 raise OSError("roster unreadable")
             return {"groups": [{"group": "R10-A", "branch": "fix/a"}, {"group": "R10-B", "branch": "fix/b"}]}
         m.show_roster = show
-        m.critical_path_groups = lambda root, ref: {"r10-a"}
+        m.critical_set = lambda roster: {"r10-a"}
         m.group_for_branch = lambda roster, br: next(
             (g["group"] for g in roster.get("groups", ()) if g["branch"] == br), None)
         m.norm_group = lambda gid: gid.lower()

@@ -1650,7 +1650,7 @@ def flow_metrics(repo: str, ref: str, path: str, roster: dict, plan: dict,
                  train_log: str | None) -> dict:
     """`merge_throughput.bottleneck_metrics` over the roster this page drew,
     WIP against the plan's own slot cap."""
-    crit, cwhy = mt.critical_read(Path(repo), ref, roster)
+    crit, cwhy = mt.critical_read(roster)
     ctx = mt.FlowCtx(repo=Path(repo), tree="origin/main", remote="origin", roster=roster,
                      roster_unavailable="", roster_ref=ref, roster_path=path, prefix="",
                      record_prefix="record/", critical=crit, critical_unavailable=cwhy)

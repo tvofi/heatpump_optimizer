@@ -1125,7 +1125,7 @@ def _self_test(lines: set) -> int:
     with tempfile.TemporaryDirectory() as _rd:
         _rdir = Path(_rd) / "dev" / "programme" / "rosters"
         _rdir.mkdir(parents=True)
-        for _n in ("wave-r9-groups.json", "wave-r10-groups.json", "critical-path.json"):
+        for _n in ("wave-r9-groups.json", "wave-r10-groups.json", "not-a-roster.json"):
             (_rdir / _n).write_text("{}")
         _r10 = roster_round_at(Path(_rd))
         (_rdir / "wave-r10-groups.json").unlink()

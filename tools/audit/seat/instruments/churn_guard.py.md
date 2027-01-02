@@ -6,7 +6,7 @@
   list, one fetch of each `refs/pull/<n>/head`, each existing `verdict/<n>` and
   main into `refs/churn/`, the failed check-runs of each main merge in the window
   (cached by sha once every run completed), `merge_train.py owed-reds`, and the
-  round roster and `critical-path.json` through `roster_lib`; no host path. It
+  round roster through `roster_lib` (cp is its open critical path); no host path. It
   counts, per pull request, from `max(created_at, now - 72 h)`: B72 (3 blocked
   verdicts), B24 (2 of one class in 24 h), H72 (15 pushes, commits within
   `PUSH_GAP_S` = 600 s one push), RR (3 main merges red on an owed `tests / ` or
