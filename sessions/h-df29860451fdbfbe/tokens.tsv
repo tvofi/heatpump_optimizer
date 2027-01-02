@@ -1,0 +1,3 @@
+t	seat_class	tokens	input_tokens	output_tokens	cache_creation_input_tokens	cache_read_input_tokens	session	agent	group	role	dimension	model	seat	telemetry
+2027-01-01T23:59:52.396Z	cloud	82547189	338	193398	706387	81647066	h-df29860451fdbfbe	-	-	-	-	claude-opus-5-6	-	recorded
+2027-01-02T03:41:24.319Z	cloud	15562463	122	52183	183245	15326913	h-df29860451fdbfbe	-	-	-	-	claude-opus-5-6	-	recorded
