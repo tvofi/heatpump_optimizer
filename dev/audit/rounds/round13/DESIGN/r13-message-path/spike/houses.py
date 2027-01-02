@@ -3,6 +3,9 @@
 Two-node houses, 10 min steps, 150 winter days, pumps that just hold 21 C at a stated outdoor temperature (after the sim.py of the first design review).
 usage: houses.py <arm> [cold_watch constant=value ...]; arms: see ARMS
 """
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import sys, numpy as np
 from datetime import datetime, timedelta
 import cold_watch as cw

@@ -4,6 +4,9 @@ The house is heated to the floor the solve holds (``OptimizationConfig.get_temp_
 alarm is given the payload's ``min_temperature`` (the rule before), or ``away.delivered_floors_c`` (the rule now).
 usage: floors.py <tree of the repair of delivered_floors_c> <arm> ...; no arm: all
 """
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import sys
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone

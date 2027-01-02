@@ -5,6 +5,9 @@ dear hours only while the room is over the floor, and never preheats before a ra
 usage: years.py <arm> <floor memory h> <clock back to zero in Off windows 0|1> <Off window's end h> [every n-th house for cold_watch.step()]
 arm = calm|air|night|trip|raise|away|awaylow|quietoff|coarse|all|dead ; awaylow: 10 days at 15 and back to 21
 """
+import os
+for _pin in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pin, "1")
 import sys, time, numpy as np
 arm=sys.argv[1]; rng=np.random.default_rng(13); DT=1/6; N=int(365*24/DT)
 H={'light':(.15,3,.0,0),'leaky':(.35,12,0,0),'tight':(.12,4,0,0),'default':(.15,10,0,0),'slab':(.15,10,8,.8),'heavy slab':(.10,18,14,.8)}
