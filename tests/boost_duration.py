@@ -1097,6 +1097,35 @@ def _wish_edges() -> None:
     R.check("#4481: a stored boost held to its own two hours is stored as held, one inside them as it was",
             written == {1: (NOW + H).isoformat(), 6: (NOW + 2 * H).isoformat()}, f"{written}")
 
+    from heatpump_optimizer import coordinator as coord_mod, solve_gate  # noqa: PLC0415
+    applied = {}
+    for name, (released, owes, void, base) in {"a plan in hand": (False, False, False, True), "none yet": (False, False, False, False), "owed": (False, True, False, True),
+                                               "let go": (False, True, True, True), "unloading": (True, False, False, True)}.items():
+        c, did = _WCoord(), []
+        c._entry_released, c._refresh_task, c.data = released, None, {}
+
+        async def asked(did=did):
+            did.append("cycle")
+
+        async def actuated(did=did):
+            did.append("actuated")
+
+        async def shown(_c, did=did):
+            did.append("shown")
+        c.async_request_refresh, c._actuate_plan, c.adopt_action = asked, actuated, lambda _a: None
+        if base:
+            boost_mod.adopt_plan(c, {"power": 1.0})
+        solve_gate.gate_for(c)
+        boost_mod.held_for(c).owes_plan, boost_mod.held_for(c).void = owes, void
+        real, coord_mod._publish_uncycled = coord_mod._publish_uncycled, shown
+        try:
+            _run(coord_mod.HeatPumpOptimizerCoordinator.async_apply_held(c))
+        finally:
+            coord_mod._publish_uncycled = real
+        applied[name] = did
+    R.check("a press is laid on the plan in hand at once, and on one let go; where a plan is owed, or none is there, a cycle is asked for",
+            applied == {"a plan in hand": ["actuated", "shown"], "none yet": ["cycle"], "owed": ["cycle"], "let go": ["actuated", "shown"], "unloading": ["cycle"]}, f"{applied}")
+
 
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
