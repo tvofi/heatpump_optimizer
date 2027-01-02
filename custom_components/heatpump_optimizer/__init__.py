@@ -478,7 +478,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
     await restore_mod.async_forget(hass, entry.entry_id)
     await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
-    (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
     faultless = (await _async_lazy(hass, "setting_rules")).standing({})
     issues_mod = await _async_lazy(hass, "issues")
     issues_mod.sync_setting_faults(hass, entry.entry_id, faultless)
