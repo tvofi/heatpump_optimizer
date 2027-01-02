@@ -1360,6 +1360,10 @@ CONFIDENCE_MARGIN_CAP_C: Final = 0.8
 CONF_MOLD_GUARD_ENABLED: Final = "mold_guard_enabled"
 DEFAULT_MOLD_GUARD_ENABLED: Final = False
 CONF_INDOOR_HUMIDITY_ENTITY: Final = "indoor_humidity_entity"
+#: The temperature read where the humidity is read; unset, the room temperature the plan starts from.
+CONF_INDOOR_HUMIDITY_TEMP_ENTITY: Final = "indoor_humidity_temp_entity"
+#: The most the pump may be planned to draw, set by another automation (``power_limit``).
+CONF_POWER_LIMIT_ENTITY: Final = "power_limit_entity"
 #: Temperature factor of the worst thermal bridge: surface temperature =
 #: T_out + fRsi (T_room − T_out). 0.75 is the Swedish BBR guidance value.
 CONF_THERMAL_BRIDGE_FRSI: Final = "thermal_bridge_frsi"
@@ -1995,6 +1999,9 @@ INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
 INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_ENTITY] = 120.0
+INPUT_MAX_AGE_MINUTES[CONF_INDOOR_HUMIDITY_TEMP_ENTITY] = 120.0
+# A power limit its source stops writing ends: a polled one soon, one written on change or renewed by hand after six hours.
+INPUT_MAX_AGE_MINUTES[CONF_POWER_LIMIT_ENTITY] = 30.0
 
 # The hybrid second heat source's keys (#4001); hybrid_source.py says what each means.
 CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
@@ -2065,8 +2072,9 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
         CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY,
         CONF_GRID_FEE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY,
     ), math.inf),
-    # Room humidity and room-source surfaces: the quiet-store bound.
-    **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),
+    CONF_POWER_LIMIT_ENTITY: 360.0,
+    # Room humidity, the temperature beside it and room-source surfaces: the quiet-store bound.
+    **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_INDOOR_HUMIDITY_TEMP_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),
 }
 
 # Physical windows, degC, for every temperature key ``InputReader.read``
@@ -2091,7 +2099,7 @@ FLOOR_WATER_RANGE_C: Final = (-20.0, 60.0)
 FLUE_RANGE_C: Final = (-70.0, 1000.0)
 SURFACE_RANGE_C: Final = (-20.0, 300.0)
 INPUT_PLAUSIBLE_RANGE_C: Final = {
-    CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
+    CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_INDOOR_HUMIDITY_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
     CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,  # an outdoor buffer's air is outdoor air
     CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C, CONF_DHW_INLET_ENTITY: DHW_INLET_RANGE_C,

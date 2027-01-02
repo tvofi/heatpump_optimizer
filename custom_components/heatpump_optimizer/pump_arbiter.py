@@ -364,6 +364,7 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    fuse_kw: float | None = None  # what the main fuse leaves the pump (``boost.FuseRoom``); None without a guard
     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
 
@@ -561,7 +562,8 @@ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool, rec: Any = None)
     if (kw := _experiment_kw(inp)) is not None:
         return kw
     if boosted:
-        return finite_float(_band_kw(inp)[1])
+        top = finite_float(_band_kw(inp)[1])
+        return top if top is None or inp.fuse_kw is None else min(top, inp.fuse_kw)
     return _step_kw(inp.plan, now, rec, EntryConfig.from_mapping(inp.config))
 
 
@@ -849,7 +851,7 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     planned, top = _step_kw(inp.plan, now, rec, cfg), _band_kw(inp)[1]
     return bool(
         not defrost_interval(inp.defrosting) and _experiment_kw(inp) is None
-        and not boosts.active(boost.CHANNEL_SPACE, now)
+        and not boosts.running(boost.CHANNEL_SPACE, now)
         and planned is not None and top is not None and planned < float(top)
     )
 
@@ -1043,7 +1045,7 @@ def _silent_target(coord: Any, inp: ArbiterInputs, now: datetime) -> bool | None
     if inp.mode == MODE_BOOST:
         return False
     held = boost.held_for(coord)
-    if held.active(boost.CHANNEL_SPACE, now) or held.active(boost.CHANNEL_DHW, now):
+    if held.running(boost.CHANNEL_SPACE, now) or held.running(boost.CHANNEL_DHW, now):
         return False
     return quiet_windows.inside_silent(spec, cfg.quiet_off_windows, now)
 
@@ -1154,7 +1156,7 @@ def _idle_row(coord: Any, inp: ArbiterInputs, now: datetime, row: PumpCommand) -
 def _boost_live(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
     """A space boost (``coord`` may be ``None``) or the global boost mode is live."""
     return inp.mode == MODE_BOOST or (
-        coord is not None and boost.held_for(coord).active(boost.CHANNEL_SPACE, now))
+        coord is not None and boost.held_for(coord).running(boost.CHANNEL_SPACE, now))
 
 
 def _hold_floor_c(inp: ArbiterInputs) -> float | None:
@@ -1315,8 +1317,8 @@ def _planned_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
     result = None if inp.plan_stale else inp.plan
     # A held cycle's duty stands in for the plan's step, stale plan or not.
     duty = inp.cycle_duty or (None if result is None else step_duty(result, now))
-    space = held.active(boost.CHANNEL_SPACE, now)
-    dhw = held.active(boost.CHANNEL_DHW, now)
+    space = held.running(boost.CHANNEL_SPACE, now)
+    dhw = held.running(boost.CHANNEL_DHW, now)
     if not (space or dhw):
         return duty
     space = space or duty in ("space", "both")
@@ -1547,7 +1549,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         plan_control=inp.mode in SOLVING_MODES and duty_mode(inp.config) == DUTY_CONTROL,
         defrosting=bool(defrost_interval(inp.defrosting)) or _lit(inp, CONF_HEAT_PUMP_DEFROST_ENTITY),
         disinfecting=bool(inp.disinfecting),
-        boost_held=any(boosts.active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)),
+        boost_held=any(boosts.running(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)),
         electric_heat=_lit(inp, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY),
         fault=_lit(inp, CONF_HEAT_PUMP_FAULT_ENTITY),
         frost_held=held.frost_holding,
@@ -1816,7 +1818,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     """
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
-    override = any((_disinfection_step(inp), held.active(boost.CHANNEL_DHW, now), held.active(boost.CHANNEL_SPACE, now)))
+    override = any((_disinfection_step(inp), held.running(boost.CHANNEL_DHW, now), held.running(boost.CHANNEL_SPACE, now)))
     step = inp.plan.timestamps[i] if i is not None and i < len(dhw) and dhw[i] > 0.0 else None
     top = _dhw_target(inp) if step else _observed(inp, "dhw_setpoint") or _dhw_target(inp)  # asked for none, the pump keeps its own
     hold_at = (plan_step_start(now) if i is None else inp.plan.timestamps[i]) if override else None
@@ -1865,7 +1867,7 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
     held = boost.held_for(coord)
     i = plan_step_index(inp.plan, now)
     if (i is None or inp.mode not in SOLVING_MODES or inp.disinfecting
-            or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
+            or any(held.running(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
         duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
@@ -1935,7 +1937,7 @@ def step_supply(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool | None:
         return True
     if not _plan_speaks(inp):
         return None
-    if boosts.full_block(now) or boosts.active(boost.CHANNEL_SPACE, now) or boosts.active(boost.CHANNEL_DHW, now):
+    if boosts.full_block(now) or boosts.running(boost.CHANNEL_SPACE, now) or boosts.running(boost.CHANNEL_DHW, now):
         return not boosts.full_block(now)
     i = _covering_step(inp, now)
     return None if i is None else plan_step_runs(inp.plan, i)

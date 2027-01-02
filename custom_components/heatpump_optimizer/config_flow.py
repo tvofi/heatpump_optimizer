@@ -261,6 +261,7 @@ from .const import (
     CONF_MAIN_FUSE_PHASES,
     DEFAULT_MAIN_FUSE_PHASES,
     CONF_FUSE_GUARD_ENABLED,
+    CONF_POWER_LIMIT_ENTITY,
     DEFAULT_FUSE_GUARD_ENABLED,
     CONF_PEAK_GUARD_ENABLED,
     DEFAULT_PEAK_GUARD_ENABLED,
@@ -323,7 +324,7 @@ from .const import (
     CONF_NO_COOLING_CIRCUIT, DEFAULT_NO_COOLING_CIRCUIT, PUMP_DUTY_MODES,
     CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES, DEFAULT_MODE_LEG_MIN_MINUTES,
     CONF_SPACE_HYSTERESIS_ENTITY, CONF_DHW_HYSTERESIS_ENTITY, CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED,
-    CONF_INDOOR_HUMIDITY_ENTITY, CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI,
+    CONF_INDOOR_HUMIDITY_ENTITY, CONF_INDOOR_HUMIDITY_TEMP_ENTITY, CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI,
     CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN,
     CONF_PV_ENABLED, CONF_PV_PEAK_KW, CONF_PV_EFFICIENCY, CONF_PV_EXPORT_PRICE,
     CONF_PV_EXPORT_PRICE_ENTITY, CONF_PV_PRODUCTION_ENTITY, CONF_PV_FORECAST_ENTITIES,
@@ -346,7 +347,7 @@ from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
-from .inputs import live_price_errors, newly_read, number_reading
+from .inputs import has_power_unit, live_price_errors, newly_read, number_reading
 from . import (
     comfort_band,
     device_prefill,
@@ -1590,6 +1591,15 @@ def _rs_when(slot: str, pred: Callable[[str | None], bool], tag: str) -> Callabl
     return _gate
 
 
+def _thermometer() -> selector.EntitySelector:
+    return _entity_of("sensor", "temperature")
+
+
+def _figure_entity() -> selector.EntitySelector:
+    """A figure a sensor measures or a person's automation writes."""
+    return _entity_of(["sensor", "number", "input_number"])
+
+
 def _flag_entity() -> selector.EntitySelector:
     return selector.EntitySelector(selector.EntitySelectorConfig(filter=[{"domain": list(setup_slots.FLAG_DOMAINS)}]))
 
@@ -1663,8 +1673,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities", CONF_SPACE_SETPOINT_POWER_FEEDBACK, DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, selector.BooleanSelector(), when=_water_space_setpoint, group="indoor"),
     # The controller's limits on that set-point where it publishes them (a Smart Home Interface's
     # inputs 10104 and 10103), and the upper one typed by hand: space writes stay inside (flow_limit).
-    _F("entities", CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, _STORED, _entity_of('sensor', 'temperature'), when=_water_space_setpoint, group="indoor"),
-    _F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, _STORED, _entity_of('sensor', 'temperature'), when=_water_space_setpoint, group="indoor"),
+    _F("entities", CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, _STORED, _thermometer(), when=_water_space_setpoint, group="indoor"),
+    _F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY, _STORED, _thermometer(), when=_water_space_setpoint, group="indoor"),
     _F("entities", CONF_SPACE_SETPOINT_HIGH_LIMIT_C, _STORED, _WATER_LIMIT_C, when=_water_space_setpoint, group="indoor"),
     # -- entities_metering
     _F("entities_metering", CONF_SOLAR_RADIATION_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_SOLAR_RADIATION_ENTITY])), group="solar"),
@@ -1702,7 +1712,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
       for key in (CONF_MODE_LEG_HEAT_MIN_MINUTES, CONF_MODE_LEG_DHW_MIN_MINUTES)),
     # The pump's own start hysteresis per duty: one picker each, a number or a sensor.
     *(
-        _F("entities_pump", key, _STORED, _entity_of(['sensor', 'number', 'input_number']))
+        _F("entities_pump", key, _STORED, _figure_entity())
         for key in (CONF_SPACE_HYSTERESIS_ENTITY, CONF_DHW_HYSTERESIS_ENTITY)
     ),
     _F("entities_pump", CONF_HEAT_PUMP_DEFROST_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DEFROST_ENTITY]))),
@@ -1745,6 +1755,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="holiday"),
     _F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),
     _F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),
+    _F("comfort", CONF_INDOOR_HUMIDITY_TEMP_ENTITY, _STORED, _thermometer(), group="mold"),
     _F("comfort", CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI, _number(0.3, 0.98, 0.01), group="mold"),
     _F("comfort", CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN, _number(0.0, 5.0, 0.1, '°C'), group="mold"),
     # -- hot_water
@@ -1774,7 +1785,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("hot_water_tank", CONF_DHW_COOLING_RATE, DEFAULT_DHW_COOLING_RATE, _number(0.05, 3.0, 0.05, '°C/h'), group="tank"),
     _F("hot_water_tank", CONF_DHW_INLET_TEMP, DEFAULT_DHW_INLET_TEMP, _number(2, 25, 0.5, '°C'), group="inlet"),
     _F("hot_water_tank", CONF_DHW_INLET_SEASONAL_AMPLITUDE, DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, _number(0, 8, 0.5, '°C'), group="inlet"),
-    _F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="inlet"),
+    _F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _thermometer(), group="inlet"),
     _F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery"),
     _F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="heavy_days"),
     _F("hot_water_tank", CONF_DHW_FREE_DISINFECTION_ENABLED, DEFAULT_DHW_FREE_DISINFECTION_ENABLED, selector.BooleanSelector(), group="disinfection"),
@@ -1797,7 +1808,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
     _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room"),
-    _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),
+    _F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _thermometer(), group="plant_room"),
     _F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi"),
@@ -1910,6 +1921,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("grid_connection", CONF_MAIN_FUSE_A, DEFAULT_MAIN_FUSE_A, _number(0, 125, 1, 'A')),
     _F("grid_connection", CONF_MAIN_FUSE_PHASES, DEFAULT_MAIN_FUSE_PHASES, _number(1, 3, 1, slider=True)),
     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
+    _F("grid_connection", CONF_POWER_LIMIT_ENTITY, _STORED, _figure_entity()),
     _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
     _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
     _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
@@ -3820,7 +3832,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         problem = dhw_spec_problem(submit.get(CONF_SILENT_MODE_WINDOWS, ""))
         if problem == DHW_ERROR_TOO_SHORT:
             problem = "silent_mode_window_too_short"
-        return {CONF_SILENT_MODE_WINDOWS: problem} if problem else _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
+        errors = {} if has_power_unit(self.hass, submit.get(CONF_POWER_LIMIT_ENTITY)) else {CONF_POWER_LIMIT_ENTITY: "power_limit_no_unit"}
+        return {**errors, CONF_SILENT_MODE_WINDOWS: problem} if problem else errors or _silent_floor_errors(submit, _current, CONF_SILENT_MODE_FRACTION)
 
     # Transfer fees and contract shadow price.
     async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)

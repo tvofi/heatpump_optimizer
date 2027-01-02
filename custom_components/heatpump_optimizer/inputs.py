@@ -61,6 +61,8 @@ from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_INDOOR_HUMIDITY_TEMP_ENTITY,
+    CONF_POWER_LIMIT_ENTITY,
     CONF_POWER_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     CONF_PV_FORECAST_ENTITIES,
@@ -361,6 +363,7 @@ QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
+    CONF_INDOOR_HUMIDITY_TEMP_ENTITY, CONF_POWER_LIMIT_ENTITY,
 })
 
 
@@ -387,6 +390,12 @@ def source_polls(owner: Any, entity_id: str, state: Any) -> bool:
     return entity_id in known
 
 
+#: Keys a person's own automation writes, and the domains it writes them in. Writing a helper's value again is how
+#: it is renewed, which :func:`source_polls` would read as a source that polls.
+HELPER_WRITTEN_KEYS: frozenset[str] = frozenset({CONF_POWER_LIMIT_ENTITY})
+HELPER_DOMAINS: frozenset[str] = frozenset({"input_number", "number"})
+
+
 def age_limit_for(
     owner: Any, key: str, entity_id: str, state: Any, scale: float = 1.0
 ) -> float | None:
@@ -397,7 +406,7 @@ def age_limit_for(
     :data:`~.const.INPUT_ON_CHANGE_MAX_AGE_MINUTES`, because its age measures
     how still the value is rather than whether the source is alive.
     """
-    on_change = not source_polls(owner, entity_id, state)
+    on_change = key in HELPER_WRITTEN_KEYS and entity_id.split(".")[0] in HELPER_DOMAINS or not source_polls(owner, entity_id, state)
     return max_age_for(key, scale, on_change=on_change)
 
 
@@ -416,6 +425,12 @@ def normalize_power_kw(value: float, unit: Any) -> float | None:
     if factor is None:
         return None
     return value * factor
+
+
+def has_power_unit(hass: Any, entity_id: str | None) -> bool:
+    """Whether ``entity_id`` declares a unit in :data:`~.const.POWER_UNIT_TO_KW`; an entity not chosen, or not loaded yet, is not refused."""
+    state = hass.states.get(entity_id) if entity_id else None
+    return state is None or str(state_unit(state)).strip() in POWER_UNIT_TO_KW
 
 
 def normalize_flow_kg_s(value: float, unit: Any) -> float | None:
@@ -1577,7 +1592,7 @@ def record_secondary(reader: InputReader, config: EntryConfig, *, live_fee: bool
     """
     for key, enabled in (
         (CONF_DHW_INLET_ENTITY, True), (CONF_BUFFER_ROOM_TEMP_ENTITY, True), (CONF_INDOOR_HUMIDITY_ENTITY, True),
-        (CONF_GRID_FEE_ENTITY, live_fee), (CONF_HYBRID_SOURCE_COST_ENTITY, hybrid), (CONF_PV_EXPORT_PRICE_ENTITY, config.pv_enabled),
+        (CONF_INDOOR_HUMIDITY_TEMP_ENTITY, True), (CONF_POWER_LIMIT_ENTITY, True), (CONF_GRID_FEE_ENTITY, live_fee), (CONF_HYBRID_SOURCE_COST_ENTITY, hybrid), (CONF_PV_EXPORT_PRICE_ENTITY, config.pv_enabled),
     ):
         if enabled:
             reader.read(key)
