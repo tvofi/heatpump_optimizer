@@ -68,6 +68,8 @@ class Work:
     def __init__(self, budget: float | None = None) -> None:
         self.budget, self.spent = budget, 0.0
         self.dropped: dict[str, int] = {}
+        #: Parts an error took: a start, a descent, a commit of runs.
+        self.lost = 0
         #: What one whole arm of this solve cost: the estimate for the next.
         self.arm = 0.0
         #: Each multi-start's ends: a descent's score and the sum of its plan.

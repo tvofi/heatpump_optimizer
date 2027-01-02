@@ -14022,13 +14022,13 @@ from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan  #
 from profiles import house as _qs_house, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
 
 _QS_T0 = datetime(2026, 1, 15, 0, 0)
-def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, **how):
+def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, priced=None, **how):
     """One solve of a light house with radiators on a winter day, its target ``warmer``; the plan and the starts of each search."""
     cfg = {**_qs_house(two_zone=two_zone, dhw=hot), **(config or {})}
     params = _qs_opt.ThermalParameters.from_config(cfg)
     params.dhw_enabled, params.slab_thermal_mass = hot, 0.5
     opt = _qs_opt.HeatPumpOptimizer(_qs_opt.ThermalModel(params), _qs_opt.OptimizationConfig(
-        horizon_hours=24, time_step_minutes=15, target_temp=21.0 + warmer, min_temp=19.0, max_temp=24.0))
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0 + warmer, min_temp=19.0, max_temp=24.0, **(priced or {})))
     start, searches, real = _QS_T0 + timedelta(hours=later_h), [], _qs_opt._multi_start_minimize
     out, wind, rain, sun = _qs_weather("winter_mild", start)
 
@@ -14080,6 +14080,30 @@ R.check("a quick solve that failed is not sure, nothing asked or not", _qs_broke
         f"{_qs_broke.status} {_qs_broke.sure}")
 R.check("a quick solve whose budget dropped two parts is not sure, nothing asked or not", len(_qs_cut.work_dropped) == 2 and _qs_cut.sure is False,
         f"{_qs_cut.work_dropped} {_qs_cut.sure}")
+
+def _qs_broken(owner, name, first_only, priced=None):
+    """The sure sign of the cooler quick answer, asked and not, with ``owner.name`` raising, and how often it raised."""
+    real, out, raised = getattr(owner, name), [], []
+    for asked in (True, False):
+        left = [1]
+
+        def broken(*a, **k):
+            if first_only and not left:
+                return real(*a, **k)
+            left.clear()
+            raised.append(asked)
+            raise RuntimeError("planted")
+
+        with mock.patch.object(owner, name, broken):
+            plan = _qs_solve(-1.5, plan=_qs_hand, quick=True, asked=asked, priced=priced)[0]
+        out.append((plan.status, plan.sure))
+    return out, len(raised)
+
+
+for _qs_part, _qs_got in (("one descent", _qs_broken(_qs_opt._Descents, "run", True)),
+                          ("the commit of runs", _qs_broken(_qs_opt, "_best_runs", False, priced={"cycling_cost": 0.5}))):  # a start with a price, so runs are committed
+    R.check(f"a quick solve that lost {_qs_part} to an error is not sure, asked or not",
+            _qs_got[1] == 2 and [x[1] for x in _qs_got[0]] == [False, False] and not any(x[0].startswith("failed") for x in _qs_got[0]), str(_qs_got))
 
 _qs_arms = []
 with mock.patch.object(_qs_opt.HeatPumpOptimizer, "_with_hold_schedule", side_effect=AssertionError("a hold schedule was tried")):

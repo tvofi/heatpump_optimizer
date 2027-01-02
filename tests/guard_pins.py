@@ -20199,7 +20199,7 @@ def _r13_quick_solve_pins() -> dict:
         return plan.objective_value, targets, list(calls)
 
     def judged(status="optimal", dropped=(), moved=True, source=None, asked=True):
-        meter = SimpleNamespace(dropped=dropped, searches=())
+        meter = SimpleNamespace(dropped=dropped, lost=0, searches=())
         made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
         return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source, asked)
 

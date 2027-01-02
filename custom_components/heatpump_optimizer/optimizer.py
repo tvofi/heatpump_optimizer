@@ -766,6 +766,7 @@ def _commit_runs(
                    key=lambda c: c[0])[1:]
     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
+        work.current().lost += 1
         return first, scope
 
 
@@ -1665,6 +1666,7 @@ def _multi_start_minimize(
     shared_memos: tuple[dict[bytes, Any], dict[bytes, Any]] | None = ({}, {}) if len(bounds) >= 64 else None
     score_batch = _batch_scorer(batch_objective, bounds, args) if shared_memos is not None else None
     starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates, score_batch)
+    work.current().lost += len(candidates) - len(starts)
     taken, cap = work.current().descents(len(starts), len(starts[0]))
     starts = starts[:taken]
     kept: dict[int, _Descents] = {}  # by start: one that runs again takes the place of its first run
@@ -1688,6 +1690,7 @@ def _multi_start_minimize(
     finally:
         if shared_memos is not None:
             shared_memos[0].clear(); shared_memos[1].clear()
+    work.current().lost += len(outcomes) - len(ended)
     if not ended:
         raise last_error or ValueError("all starting points failed")
     ended.sort(key=lambda end: end[0])
@@ -3102,7 +3105,7 @@ class SolveInputs:
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
     plan: PlanInHand | None = None  #: the plan that runs, as it was made
     quick: bool = False  #: answer from ``plan`` and one usual start, and say whether that is sure (``OptimizationResult.sure``)
-    asked: bool = True  #: the caller changed something ``plan`` was solved under; a quick answer to nothing that neither failed nor dropped a part is sure
+    asked: bool = True  #: the caller changed something ``plan`` was solved under; a quick answer to nothing that neither failed nor lost a part is sure
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
@@ -4992,13 +4995,13 @@ class HeatPumpOptimizer:
     def _sure(
         self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work, source: SecondSource | None, asked: bool,
     ) -> bool:
-        """Whether the quick answer ``result`` can be shown: never one that failed or dropped a part; of nothing ``asked``, else yes.
+        """Whether the quick answer ``result`` can be shown: never one that failed, or that a budget or an error took a part of; of nothing ``asked``, else yes.
         Of something asked, as ``plan_in_hand.sure`` says, and never beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
         tells a wrong choice: 0.9 K off with a tank of 750 l, 8.9 a day with 60 l."""
         params, heating = self.model.params, np.asarray(result.power_schedule)
         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
         coldest = np.min(room_tracks(result, params), axis=0)[1:]
-        return not (_failed(result.status) or meter.dropped) and (not asked or source is None and sure(in_hand, heating, coldest, short_k, meter.searches))
+        return not (_failed(result.status) or meter.dropped or meter.lost) and (not asked or source is None and sure(in_hand, heating, coldest, short_k, meter.searches))
 
     def _tighten_buffer_caps(
         self,
