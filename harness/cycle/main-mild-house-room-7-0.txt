@@ -1,0 +1,11 @@
+[main] mild house room 7 0
+mild house room : 7 days, room 19.4..21.4, room heat bought 16.0 kWh/day, hot water 3.5; cycles without a plan 0
+   booked as heat kept -27.0 kWh; the integration's own start states rose -20.5; the plant -19.9   (-0.9 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 17.18 kWh/day, a real one in this house 17.05; error of the thermostat's bill -9.45 a day
+   paid 14.54 a day at 0.75 per kWh, COP 3.02; kept beyond the thermostat house -22.4 kWh
+   planned   books   -27.0 kWh: saving wrong by -9.61 a day, -288 a month
+   measured  books   -20.5 kWh: saving wrong by -9.39 a day, -282 a month
+   idle      books   -27.0 kWh: saving wrong by -9.61 a day, -288 a month
+   whole row: paid 101.81, saving 132.48, of it heat left in the house -6.68, comfort 1.07
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

@@ -1,0 +1,17 @@
+5 days, 4 houses each; SEK off the truth per house
+one zone, winter_mild, plain             bill   170 true     0 | today    -64    -73    -72    -55 | carried     -0     -0     -0     -0
+one zone, winter_mild, shift             bill    88 true    82 | today    -41    -41    -35    -44 | carried    +16     +9    +11    +21
+one zone, shoulder, plain                bill    63 true     0 | today    -17    -19    -18    -15 | carried     +0     +0     +0     +0
+one zone, shoulder, shift                bill    28 true    35 | today    -29    -25    -21    -35 | carried     -1     -2     -2     +1
+two floors, winter_mild, plain           bill   195 true     0 | today    -35    -48    -50    -45 | carried     -0     +0     -0     +0
+two floors, winter_mild, shift           bill   134 true    61 | today    -25    -26    -24    -34 | carried    +25    +15    +15    +13
+two floors, shoulder, plain              bill    74 true     0 | today    -15    -21    -22    -21 | carried     +0     +0     +0     +0
+two floors, shoulder, shift              bill    45 true    29 | today    -21    -23    -22    -27 | carried     +9     +4     +3     +3
+one zone, valve, winter_mild, plain      bill   152 true     0 | today    -55    -43    -50    -42 | carried     +0     +2     +1     +1
+one zone, valve, winter_mild, shift      bill    82 true    69 | today    -31    -16    -18    -30 | carried    +15    +22    +19    +19
+one zone, valve, shoulder, plain         bill    61 true     0 | today    -15    -17    -18    -16 | carried     +0     +0     -0     +1
+one zone, valve, shoulder, shift         bill    25 true    36 | today    -25    -23    -20    -34 | carried     +2     -0     -1     +1
+two floors, valve, winter_mild, plain    bill   183 true     0 | today    -37    -47    -50    -40 | carried     +1     +0     +0     +0
+two floors, valve, winter_mild, shift    bill   112 true    71 | today    -22    -18    -18    -25 | carried    +21    +19    +19    +22
+two floors, valve, shoulder, plain       bill    72 true     0 | today    -20    -24    -25    -19 | carried     +1     -0     +1     +1
+two floors, valve, shoulder, shift       bill    37 true    36 | today    -26    -24    -23    -25 | carried     +9     +7     +6     +7

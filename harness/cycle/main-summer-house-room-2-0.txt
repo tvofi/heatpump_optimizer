@@ -1,0 +1,11 @@
+[main] summer house room 2 0
+summer house room : 2 days, room 21.0..23.3, room heat bought 0.0 kWh/day, hot water 2.5; cycles without a plan 0
+   booked as heat kept +70.7 kWh; the integration's own start states rose +27.9; the plant +27.9   (+21.4 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 76 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 0.01 kWh/day, a real one in this house 0.00; error of the thermostat's bill +0.00 a day
+   paid 0.97 a day at 0.38 per kWh, COP 4.55; kept beyond the thermostat house +0.0 kWh
+   planned   books   +70.7 kWh: saving wrong by +2.96 a day, +89 a month
+   measured  books   +27.9 kWh: saving wrong by +1.17 a day, +35 a month
+   idle      books    -0.6 kWh: saving wrong by -0.02 a day, -1 a month
+   whole row: paid 1.94, saving 7.69, of it heat left in the house 5.91, comfort -0.07
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

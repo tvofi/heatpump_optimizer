@@ -1,0 +1,20 @@
+every 24 h: house                  season  run by night real loss     bill    truth |    today      off |  carried      off
+1z no tank             winter  plain  19.5  x1.00        872.4      0.0 |    -76.0    -76.0 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x1.15        968.5      0.0 |    -55.2    -55.2 |      0.1     +0.1
+1z no tank             winter  shift  19.5  x1.00        623.3    250.8 |    173.6    -77.2 |    252.7     +1.9
+1z no tank             winter  shift  19.5  x1.15        731.8    236.8 |    154.6    -82.3 |    242.6     +5.8
+every 168 h: house                  season  run by night real loss     bill    truth |    today      off |  carried      off
+1z no tank             winter  plain  19.5  x1.00        872.4      0.0 |    -76.0    -76.0 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x1.15        968.5      0.0 |    -55.2    -55.2 |      0.1     +0.1
+1z no tank             winter  shift  19.5  x1.00        623.3    250.8 |    173.6    -77.2 |    251.1     +0.4
+1z no tank             winter  shift  19.5  x1.15        731.8    236.8 |    154.6    -82.3 |    238.2     +1.4
+cycle 0.25 h: house                  season  run by night real loss     bill    truth |    today      off |  carried      off
+1z no tank             winter  plain  19.5  x1.00        870.9      0.0 |    -76.1    -76.1 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x1.15        967.6      0.0 |    -55.7    -55.7 |      0.0     +0.0
+1z no tank             winter  shift  19.5  x1.00        619.1    253.4 |    176.2    -77.3 |    253.4     +0.0
+1z no tank             winter  shift  19.5  x1.15        729.4    238.2 |    155.2    -83.0 |    238.9     +0.7
+cycle 1 h: house                  season  run by night real loss     bill    truth |    today      off |  carried      off
+1z no tank             winter  plain  19.5  x1.00        877.8      0.0 |    -78.5    -78.5 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x1.15        972.3      0.0 |    -56.3    -56.3 |      0.1     +0.1
+1z no tank             winter  shift  19.5  x1.00        632.5    246.9 |    167.3    -79.6 |    246.9     +0.0
+1z no tank             winter  shift  19.5  x1.15        740.2    232.2 |    149.7    -82.5 |    232.9     +0.7

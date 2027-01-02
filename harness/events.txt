@@ -1,0 +1,15 @@
+## away
+1z no tank             winter  plain  19.5  x1.00       1391.8      0.0 |    -20.7    -20.7 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x0.87       1235.8      0.0 |    -37.5    -37.5 |     -0.1     -0.1
+1z no tank             winter  shift  19.5  x1.00       1226.7    166.0 |    145.2    -20.8 |    166.1     +0.0
+1z no tank             winter  shift  19.5  x0.87       1059.5    177.0 |    161.7    -15.2 |    176.2     -0.7
+## boost
+1z no tank             winter  plain  19.5  x1.00       1561.7     -0.1 |   -119.0   -118.9 |     -0.1     +0.0
+1z no tank             winter  plain  19.5  x0.87       1383.6     -0.0 |   -131.8   -131.7 |     -0.1     -0.1
+1z no tank             winter  shift  19.5  x1.00       1189.8    372.6 |    253.5   -119.2 |    372.6     +0.0
+1z no tank             winter  shift  19.5  x0.87        995.2    388.9 |    306.4    -82.5 |    387.4     -1.5
+## pause
+1z no tank             winter  plain  19.5  x1.00       1425.6      0.0 |   -112.3   -112.3 |      0.0     +0.0
+1z no tank             winter  plain  19.5  x0.87       1259.9      0.0 |   -121.2   -121.2 |     -0.0     -0.0
+1z no tank             winter  shift  19.5  x1.00       1110.6    329.3 |    217.4   -111.9 |    329.3     +0.0
+1z no tank             winter  shift  19.5  x0.87        925.1    348.0 |    271.9    -76.2 |    346.9     -1.2
