@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._simulate_against._as_recorded RETURN_DEL 9fc1788c",
-  "killed_by": "tests/features_cycle.py",
-  "old": "            return whatif.Ask(base.config, base.params, base.inputs.state, base.horizon, base.inputs.start_time, base.readings, result, part, base)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}
