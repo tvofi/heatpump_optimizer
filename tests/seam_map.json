@@ -238,6 +238,7 @@
   "coordinator._note_cop_watch": "core",
   "coordinator._note_solve_failure": "core",
   "coordinator._observe_heat_energy": "core",
+  "coordinator._await_first_plan": "core",
   "coordinator._async_start_learned": "learning",
   "coordinator._observe_hybrid_interval": "learning",
   "coordinator._plan_let_go": "core",
