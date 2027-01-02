@@ -7,7 +7,7 @@ Houses A to I are the note's own. Money is SEK a day. "Pi s" is processor time s
 ## Revise
 
 1. **No "not sure yet"** (`architecture-unsound`; design.md:18, 20, 21). The page can only say "calculating", "first estimate" and "about the same". With a second heat source and a 35 l tank the quick plan does not move, so the page says "about the same" at 18.1 °C for the 130 to 320 Pi s the whole solve takes; then the truth is 31 more a day at 19.9 °C (warmer), 22 more at 19.7 (the wish), 26 less at 16.0 (much cooler). **Fix:** one field in the answer, set in `whatif.py`, when a setting differs and neither cost (3 %) nor coldest room (0.1 °C) moved, or when a raised lowest temperature did not lift the coldest room. The page then shows no new figure: today's cost and coldest room stay, marked "now", with "Not sure yet. The quick calculation found no change; the full one takes about N s." "About the same" only from the full one. If that is cut off or fails: "Not worked out", and a way to ask again. The same at the ready positions.
-2. **Not one money, and the first one is wrong** (`architecture-unsound`; design.md:18, 23, 67, 68, 95). After every slider the page shows the first estimate that line 68 keeps away from the ready positions because it is wrong. The Plan tab keeps a slider with a third figure, `monthly_steady_cost_delta`, built on `reference_day`, which line 69 finds unfit. **Fix:** one figure everywhere, the second day, solved **quick** and shown with the first answer; the whole one replaces it. The first estimate goes. I ran what line 67 leaves to the fixer, and the quick second day is the best of all (table below): worst error 2.3 a day against 20.2 for the first estimate, for 0.2 to 0.6 s of processor time against 1.2 to 4.4 for the whole one. One owner for it in `whatif.py`; the Plan tab's slider shows the same figure, or the note says why not and until when.
+2. **Not one money, and the first one is wrong** (`architecture-unsound`; design.md:18, 23, 67, 68, 95). After every slider the page shows the first estimate that line 68 keeps away from the ready positions because it is wrong. The Plan tab keeps a slider with a third figure, `monthly_steady_cost_delta`, built on `reference_day`, which line 69 finds unfit. **Fix:** one figure everywhere, the second day, solved **quick** and shown with the first answer; the whole one replaces it. The first estimate goes. I ran what line 67 leaves to the fixer, and the quick second day is the best of them (table below): over six houses its worst error is 2.6 a day, against 20.2 for the first estimate and 7.3 for the whole second day, for 0.2 to 0.6 s of processor time against 1.2 to 4.4 for the whole one. One owner for it in `whatif.py`; the Plan tab's slider shows the same figure, or the note says why not and until when.
 3. **Houses where the money never comes** (`class-open`; design.md:11, 23, 67). Every quarter of an hour the moment ends and all starts over. The second day solved whole, for the tried setting and for `now`, beside the scheduled solve, takes 1161 Pi s with a second source and 35 l, 1501 with joined tanks, 1785 with two tanks and 10 l. A quarter has 900. There a ready position never shows a cost, against the brief's "cost and coldest room always together". The note names neither these houses nor `now`'s own second day. **Fix:** follows from point 2; the note then gives, per kind of house, the time from letting go to figures: alone, during a scheduled solve, and after two sliders in a row.
 4. **The setup matrix is missing** (`class-open`; design.md:80-81; `designer.md` step 5). A row each, with what the page says, for: Off, Comfort, Boost; no room sensor; a manual plan in force; a second heat source; a dead hot-water probe; solar power; cooling; a mold limit above the asked lowest; zone groups with their own temperatures; a stopped worker. Measured in A: in Off, Comfort and Boost the answer is the one of automatic to the cent (+2.26 a day, 19.63 °C) and nothing in it says that the pump follows no plan in those modes (`coordinator.py` 3182-3189, 3829); without a room sensor the same answer, from an assumed 21.0 °C, unsaid. Worker killed during an ask: after 0.3 s the page gets an English sentence as its error, in a card with six languages. **Fix:** the rows, and reasons as keys in the answer, not sentences.
 5. **No drawn views** (`harness`; design.md:83-87; `design-review.md` step 4). A new page needs previews before approval: light and dark, desktop and phone. The note has none and plans none. Wanted: at rest, calculating, not sure, waiting for a scheduled solve, no plan, Off, without hot water, two pumps; the phone also at 320 px, with the ready positions.
@@ -24,7 +24,7 @@ Houses A to I are the note's own. Money is SEK a day. "Pi s" is processor time s
 
 **One money figure, and is it `monthly_settled_cost_delta`?** No to both. That figure has the same fault: in B +20.68 and -16.91 where the lasting figures are +2.38 and -6.07; in G +3.59 for a setting that saves 1.06. Over the note's 50 asks its worst error is 41 % of the day, the first estimate's 23, the whole second day's 13. "Off by at most 2.7 a day" compares quick with whole, not with what the setting lastingly costs. **The builder of R13-QUICK-SOLVE should not tell the page to show it.** The better figure is the quick second day.
 
-Warmest and coolest ready position, from a settled house (truth: the same days lived on):
+Warmest and coolest ready position, from a settled house (truth: the same days lived on, itself wandering by up to 9 % of the day in C and H):
 
 | house | lasting | first estimate | `monthly_settled` kind | second day, whole | second day, quick |
 |---|---|---|---|---|---|
@@ -33,7 +33,8 @@ Warmest and coolest ready position, from a settled house (truth: the same days l
 | C light, dear | -0.74 -1.87 | +11.58 -5.20 | +11.28 -4.73 | +3.42 -7.07 | -0.29 -3.15 |
 | D two zones | +6.85 -6.66 | +13.88 -16.16 | +13.89 -16.70 | +5.75 -13.91 | +5.30 -6.58 |
 | G two zones, spring | +1.53 -1.06 | +1.59 +0.63 | +2.24 +2.86 | +1.53 -1.29 | +1.53 -1.29 |
-| worst error | | 20.2 | 23.8 | 7.3 | 2.3 |
+| H water, flat price | +3.14 -1.91 | +5.87 -4.91 | +6.91 -5.18 | +3.75 -1.71 | +3.57 -4.53 |
+| worst error | | 20.2 | 23.8 | 7.3 | 2.6 |
 
 What today's what-if answers as `monthly_steady_cost_delta` for the same two positions, a day: B +1.38 -0.77, D +1.47 -1.46, A +0.54 -0.14, against +2.38 -6.07, +7.28 -9.72, +3.10 -3.45. It misses most of what a lower lowest temperature saves. Not tested for the day slider.
 
@@ -56,7 +57,7 @@ What today's what-if answers as `monthly_steady_cost_delta` for the same two pos
 ## Checked and right
 
 - A restated setting: quick 0.00 in A, B, C, D, F, G, at 0, 7 and 14 minutes into the same step.
-- Never opened: what the solver is handed is the same byte for byte in all nine houses with and without the page's patch.
+- Never opened: what the solver is handed is the same byte for byte in all nine houses with and without the page's patch, and so is the plan that comes out in A, D and G.
 - No prices and no plan come back as `no_prices` and `no_plan`. A scheduled solve ends the page's whole solve, which answers `superseded`.
 - The note's first-day numbers for the saving (41.53, 13.89) and for B's first estimate (17.12, -20.78) come out the same here.
 
