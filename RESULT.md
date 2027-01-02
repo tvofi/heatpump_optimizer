@@ -3,8 +3,8 @@ INCOMPLETE
 # Delta review of D16-s2-01 (#5209), stopped: the change moves to v12.1
 
 The reading "merge" of b1d616ff9c is withdrawn. There is a blocker in code at 38e8ece3d670dcb26a6155bd89bf3eff0a321a4c and at the
-joined head 6b117bc4d6bab2d1e49d14c79e00610ed807afd7. The patch here is a draft: it closes the blocker's cells and opens three wrong
-minutes in the finder's harness, cause not looked into.
+joined head 6b117bc4d6bab2d1e49d14c79e00610ed807afd7. The patch here is a draft and not fit to build in as it stands: it closes the
+blocker's cells, fails two of the three new #5209 checks and opens three wrong minutes in the finder's harness.
 
 ## The blocker
 
@@ -62,8 +62,14 @@ RESULT gap_kwh=0.11 kWh
 RESULT null_wrong_minutes=0 min
 ```
 
-I told the coordinator and the fixer that the patch works before this run ended; that was too early. Not run with the patch: the #5209
-checks, the random houses, any whole suite, mutants.
+The fixer's seat ran the three new #5209 checks of tests/features_actuation.py on the patched tree: two fail, the null control among
+them. Where the pump takes its mode at once, the frequency goes out one minute later at each change of duty (minute 15 to 16, and at the
+end of a kept leg 18 to 19, 29 to 30, 10 to 11, 20 to 21): the step tick asks before the arbiter's pass has changed the select, so the
+slot still shows the old mode. My "takes the mode at once" cell does not show this; why not is open. The harness's three minutes may be
+the same lateness; I have not traced them.
+
+I told the coordinator and the fixer that the patch works, and that a pump taking its mode at once sees no change, before these runs
+were in. Both statements were wrong. Not run with the patch: the random houses, any whole suite, mutants.
 
 ## Taken on the head's product since b1d616ff9c
 
@@ -77,4 +83,4 @@ checks, the random houses, any whole suite, mutants.
   disinfection on a select that offers only the combined mode is let through.
 - I built every probe named here; the finder's harness is the finder's.
 
-Left: the cause of the three wrong minutes; a check with a select that ignores the mode and then takes it; random houses whose pump refuses or lags; the #5209 checks, the finder's harness and the whole suites on a new head.
+Left: a repair that reads the shown mode without the minute's lateness (for instance only once the arbiter's pass of that step has run, or its mode write was refused or is overdue); the cause of the harness's three minutes; a check with a select that ignores the mode and then takes it; random houses whose pump refuses or lags; the #5209 checks, the finder's harness and the whole suites on a new head.
