@@ -4269,7 +4269,7 @@
     "branch": "handoff-wip/r12-design-r12-owner-setup-tests-comms",
     "commit": "3aa34f9a3c34a382e7d6282549916ff4cd053dc8",
     "last_step": null,
-    "next_step": "built 1ade50c94c74; first review queued",
+    "next_step": "first review: two of six planted faults found, five points; repair started",
     "pr": 4967,
     "note": "added 2026-12-26 on the owner's order; design queued now, build after batch D2 lands"
    },
@@ -4652,7 +4652,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design reaches -33 % with two small parts; being built",
+    "next_step": "parts 1 and 2 in review (430714481c99, 9405a4779625); part 3 being built",
     "note": "seeded at the round 13 switch; prepared at r13/tandem/spec13/ci-time.md",
     "pr": 5074
    }
@@ -5080,7 +5080,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "two checks missing; repair at Antigravity",
+    "next_step": "review: one check missing; back at Antigravity",
     "note": "seeded at the round 13 switch; prepared at design/r13-one-date-v3",
     "pr": null
    }
@@ -5282,7 +5282,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "step 1 review asked for four changes; repair running as fix-r13-help-page-e, then a delta review",
+    "next_step": "repaired 9c94995739ce; delta review queued, one budget row to rule",
     "note": "seeded at the round 13 switch; prepared at design/r13-help-page-v2 | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/solve_pipeline.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js']; hot_files [] -> ['config_flow.py', 'strings.json', 'coordinator.py', 'heatpump-optimizer-card.js'] | set-size M -> L | set-field class ui -> production",
     "pr": null
    }
@@ -5725,7 +5725,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 758ead2decd7 over the solve record; final review once that one is repaired",
+    "next_step": "being joined with the approved solve record, then the final review",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/duty_ledger.py', 'custom_components/heatpump_optimizer/heat_energy.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/strings.json']; hot_files [] -> ['optimizer.py', 'strings.json'] | set-size M -> L | set-field class solver -> production | set-field kind feature -> defect",
     "pr": null
    }
@@ -6166,7 +6166,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired a984a235195c; delta review queued",
+    "next_step": "approved a984a235195c; being joined behind the write door",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6546,7 +6546,8 @@
    "carry": [
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): In read_bundle of tools/audit/regret_oracle.py. (M9-3) The real cost is never read on an install older than the window, since the energy counter is a running total; the comparison then examines 0 install-days. Its perturbation is owed: a dated counter in the bundle, or M9-1 cured and used as the source. At main 3080188d92: with M9-1 cured the metered cost is read from options, but an install whose energy counter is older than the window gets NO-READ (regret_oracle.py:386), so it is still not compared. Owner to cut: R13-GOV-INSTRUMENTS.",
     "Moved from R12-CLASS-CLOSE-GOV (built, on main at 5420958c86): Issue #3758. What is left, read at main 9fdad610b6 on 31 December, nothing under custom_components changed since: No round-12 issue holds this class. The check is on main (tests/class_ratchet.py, 52 seams recorded, each of its six plants moves the count by one), but it is a ceiling, not zero. Repaired: 6 of 9 sweep instances (#3841, #3845, #3875, #4097). Still true: debug_ingest.py passes a bundle with an empty replay (stages_ok 20/20); dbg_bundle_gen.py never calls observe_bias (0 calls in 96 cycles); debug_replay.py reads pass with 0 cycles on an empty window. Those three are S; taking the 52 seams down is M. D15-s1-03 and D15-s2-03 have no recorded fix. Owner to cut: R13-GOV-INSTRUMENTS.",
-    "Night findings of 2 January for this group (R13-REPLAY-HOME). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- An input without a row goes unnamed, an assumed state is lost, and a downgrade loses rows. Source: probe/pre-t-par-c-replay-home@3b45ecb3ad1 RESULT.md."
+    "Night findings of 2 January for this group (R13-REPLAY-HOME). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- An input without a row goes unnamed, an assumed state is lost, and a downgrade loses rows. Source: probe/pre-t-par-c-replay-home@3b45ecb3ad1 RESULT.md.",
+    "`tests/replay/install-away.json` does not repeat itself: two runs of one commit give slightly different plans from the same point on (for example cost 25.46 against 25.47), before batch C (5a14f8bb5e69) as well as with it (ebf28fd3ce20). A fixed hash seed does not cure it. The synthetic day does repeat. So this recording cannot show that two commits plan alike. Find the cause (a wall clock or a time limit inside the solve is the first suspect) or say in the tool that it does not repeat. Control: one commit, two runs, equal output apart from solve time."
    ],
    "architect_note": "One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run.",
    "brief": "One way to read a home's download, and a replay that behaves as Home Assistant does: the task double returns a task, rows are delivered between cycles, one id map, units and options of the install, nothing dropped without a name. It is the proof other groups use, so it goes first. Structured settings are re-serialised from their parsed value, never passed as text (privacy). E13-BUNDLE closes with one local run."
@@ -6738,7 +6739,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved fb3ac70633e6; opens in the next product batch",
+    "next_step": "pull request 5825, approved, merges on a green gate",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6793,7 +6794,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 6eecee9d5dbf; final review running",
+    "next_step": "reviewed: two small points and a join; repair queued, then the last delta",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -6857,7 +6858,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired e33cc307cab8; fresh review running",
+    "next_step": "text repaired 11dc3065021f; text delta running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7108,7 +7109,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 393ba9020ca8; delta review queued, then into the chain",
+    "next_step": "approved 393ba9020ca8; lands with the chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SEAM-SPEED): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7202,7 +7203,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built a792550547a6 on the old solve record; joins it at the repaired head, then its final review (judgement for the reviewer: single-zone houses 0.04 to 0.13 K colder under a 20 h off order)",
+    "next_step": "being joined with the approved solve record, then the final review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-HOT-WATER-STEP, R13-BLUEPRINTS, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7345,7 +7346,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 2 8c7c8e091283; design review queued",
+    "next_step": "design approved 8c7c8e091283; build started on solve-record-d, handoff-wip/r13-seam-objective",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-HOT-WATER-STEP, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7465,7 +7466,7 @@
     "branch": "handoff-wip/r13-hotfix-freq-split",
     "commit": null,
     "last_step": "",
-    "next_step": "repaired 98087544f159 on main 463533c559bf; review running",
+    "next_step": "third review: the kept frequency needs the running step cap; repair started",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7531,7 +7532,7 @@
     "branch": "handoff-wip/r13-write-door",
     "commit": null,
     "last_step": "",
-    "next_step": "delta review: two points, one cause, repair tried by the reviewer; being taken over",
+    "next_step": "approved f7e3aeeec1d9; joined with the release bundle and the loop cost, then its pull request",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7685,7 +7686,8 @@
    "design": "adr",
    "carry": [
     "Night findings of 2 January for this group (R13-SEAM-HOLD-LEDGER). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A renamed entity stays on the plan value after a hold, worse than v12.0.0. Source: probe/pre-t-par-c-hold-ledger@92fcb448bff RESULT.md, probe/pre-t-par-x5-control@6a5f35dbe41 RESULT.md.\n- A rename of the space set-point or circulation pump, an options change of the hot-water set-point then Off, and the not-returned notice over a restart fail too. Source: probe/pre-t-par-c-hold-ledger@92fcb448bff RESULT.md.\n- A pump in cooling is still written the compressor frequency (coordinator.py 7727) and its night hours (pump_arbiter._write_night_schedule), though configuration.md says it is left alone; found by reading. Source: probe/pre-t-par-b-text-docs-1@2705ce0cff4 RESULT.md, probe/pre-t-par-b-text-docs-2@cb968bffa43 RESULT.md.\n- The disinfection switch and the arbiter slot bound have no owner, and the last told value is kept twice. Source: probe/pre-t-par-x5-control@6a5f35dbe41 RESULT.md.\n- After the valve, circulation-pump or frequency entity is renamed or replaced and the options name the new one, the new device is never commanded (0 calls in 185 minutes, on main too), because off_restore.py must first restore the old entity and refuses since it is gone. Source: probe/pre-t-review2-r13-write-door@b36b981fc9 RESULT.md.\n- A disinfection switch whose ON raised or read back late, but did arrive, stays on for good, on main too (disinfection.py _claim_on). Source: probe/pre-t-review2-r13-write-door@b36b981fc9 RESULT.md.",
-    "From the final review of R13-SEAM-WRITE-DOOR (probe/pre-t-review-r13-write-door-final): a frequency number that was away and comes back with another value is not told again: 422 of 480 minutes wrong, the same on base and head. And: one device that never answers (valve, curve, topic, pump) stops the power switch for good, on both trees, 180 of 480 minutes wrong."
+    "From the final review of R13-SEAM-WRITE-DOOR (probe/pre-t-review-r13-write-door-final): a frequency number that was away and comes back with another value is not told again: 422 of 480 minutes wrong, the same on base and head. And: one device that never answers (valve, curve, topic, pump) stops the power switch for good, on both trees, 180 of 480 minutes wrong.",
+    "From the write door review at f7e3aeeec1d9 (refs/heads/probe/pre-t-review-r13-write-door-delta-2, harness d5.py, 27 rows, base and hold ledger the same): the program switched off behind a power-switch call that never answers hands nothing back until a restart, and a crash before the next save loses the choice, so the program starts in Auto. One hung call also ends the retry within the minute until a restart. Wanted: the hand-back has a time limit of its own, and the choice Off is stored when it is made. Null control: calls that answer, same commands at the same minutes."
    ],
    "architect_note": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04).",
    "brief": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04)."
@@ -7814,7 +7816,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design sent back, round 2 running; #5170 built alone at Antigravity on handoff-wip/r13-wood-advice-agy",
+    "next_step": "design round 2 ea37d07963c8 in review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-HOT-WATER-STEP, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8168,7 +8170,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: two blocking findings; repair on handoff-wip/r13-honest-saving-2",
+    "next_step": "approved 27852e18712c; pins, a one-line cure and one join with main, then the pull request",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8300,7 +8302,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design round 2 5c97037d8dc6; design review queued",
+    "next_step": "design round 3 e98edfe96291; design review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-NZONE-FULL-MODEL, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8510,7 +8512,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "code approved in substance; one false sentence and the join with main left",
+    "next_step": "text and join done f5163930b9d8; last delta queued; 117 pins at Antigravity",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8937,7 +8939,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes 6b587fdfbd2d; repair running as fix-r13-message-path-d",
+    "next_step": "repaired 04b1515cfc18; delta review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-SEAM-NOTICES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9058,7 +9060,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 3a8484509544; first review queued",
+    "next_step": "review: two small points; repair queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-TEXT-comments-tests, R13-ONE-ZONE-EXPERIMENT-SIZE, R13-SEAM-STEP-KERNEL, R13-FIX-LOOP-READING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10202,7 +10204,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "reviewed: merge 49ab26463b3e; joins the next product batch",
+    "next_step": "pull request 5825, approved, merges on a green gate",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-HONEST-SAVING, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-FIX-STORE-SAVE, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-ALL-WELL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10285,7 +10287,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "build running at Antigravity as a trial on handoff-wip/r13-input-ranking-agy; Opus final review here",
+    "next_step": "built at Antigravity 64be378105c6, two reds and cut runs; sent back, then the Opus review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SETUP-BOX-SPACE, R13-NZONE-FULL-MODEL, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-COP-LEARNER, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-MESSAGE-PATH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-BACKUP-HEATER, R13-ALL-WELL, R13-SEAM-ENTITIES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10444,7 +10446,7 @@
     "branch": "handoff-wip/r13-nzone-publish",
     "commit": null,
     "last_step": "",
-    "next_step": "pins and join with main at Antigravity",
+    "next_step": "pins and join done 29bf5b4a4d4c; Opus review queued",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11309,7 +11311,7 @@
     "branch": "handoff-wip/r13-ha-rules",
     "commit": null,
     "last_step": "",
-    "next_step": "five findings of the live review being repaired by job fix-r13-ha-rules-c",
+    "next_step": "one point left, eight harnesses; at Antigravity (G15)",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
@@ -12480,7 +12482,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the fixer, after R13-MESSAGE-PATH",
+    "next_step": "build queued at Antigravity (G14)",
     "note": "prepared from the night findings of 2 January",
     "pr": null
    },
@@ -12534,7 +12536,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design review said revise; round 2 running as design-r13-saving-house-2",
+    "next_step": "design round 2 revise (airing, the bound); round 3 queued",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-PINS, R13-SEAM-OBJECTIVE, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-QUICK-SOLVE, R13-NZONE-ACTUATION, R13-ONE-FACT-ONE-OWNER): a released fault with its own design; no open group may take it without widening its box",
     "pr": null
    },
@@ -12586,7 +12588,7 @@
     "branch": "",
     "commit": "8e8e37da242ca624f510ee9381482187c02f72ae",
     "last_step": "",
-    "next_step": "approved at 729488a8b6c9; pull request being opened",
+    "next_step": "merged with #5823 at 8e8e37da242c",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-FIX-TWO-FLOOR-VALVE, R13-EMITTER-KNOWN): a released fault with a builder already at work and no group",
     "pr": 5823
    }
