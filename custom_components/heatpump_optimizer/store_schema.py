@@ -31,7 +31,7 @@ from .duty_ledger import STORED_VERDICTS, WRITE_REASONS
 from .plan_step import PLAN_STEP_MINUTES
 from .pump_mode import MODE_DHW, MODE_HEAT, MODE_HEAT_DHW
 from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
-from .fabric_learning import SENSOR_LEARNERS
+from .fabric_learning import LEARNER_SENSORS
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES
 from .price_model import (
@@ -304,9 +304,6 @@ _ARMED = "an entity without its baseline value, or a value without its entity, i
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
 _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
-#: The sensors learned evidence is fitted on.
-_LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
-
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
 
@@ -315,8 +312,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
-        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
-        "lower_floor_loss_ratio": _LOSS_RATIO,
+        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX, whole=_RATIO),
+        "lower_floor_loss_ratio": _LOSS_RATIO._replace(whole=_RATIO),
         "lower_floor_loss_anchor": Domain("real", _POS, null=True, unread=(
             "re-derived from the configured lower loss on save, null for one zone; "
             "the load reads it to re-anchor the ratio")),
@@ -324,7 +321,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
         # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
-        "heat_loss_zone_entities/~": Domain("choice", choices=_LEARNER_SENSORS),
+        "heat_loss_zone_entities/~": Domain("choice", choices=LEARNER_SENSORS),
         "heat_loss_zone_entities/*": _SENSOR_ID,
         # The zone groups' own learned splits, each map keyed by group id: the
         # lower floor's fields above, once per group.
@@ -433,7 +430,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "accuracy": {
         **{f"accuracy/{k}": d for k, d in _ACCURACY.items()},
         "dhw_accuracy": "accuracy/accuracy",
-        "learner_entities/~": Domain("choice", choices=_LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
+        "learner_entities/~": Domain("choice", choices=LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
         "defrost/version": Domain("int", DEFROST_STORE_VERSION, DEFROST_STORE_VERSION),
         "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX, whole=_BUCKET_CELLS),
         "defrost/duty/#/#": Domain("real", 0.0, 1.0, whole=_BUCKET_CELLS),
@@ -534,10 +531,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "dhw_profile": {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
-        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
-        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
+        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO),
+        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO,
                                      unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
-        "cooling_tank_volume": Domain("real", _POS,
+        "cooling_tank_volume": Domain("real", _POS, whole=_RATIO,
                                       unread="compared with the tank volume in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,

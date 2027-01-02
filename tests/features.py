@@ -23250,8 +23250,9 @@ _rs_moved = sorted(
     if _rs_payload_after.get(k) != _rs_payload_before.get(k)
 )
 R.check(
-    "#1936: and moves nothing else the thermal store carries",
-    _rs_moved == ["house_heat_loss_scale", "updated_at"],
+    "#1936: and moves nothing else the thermal store carries; its count is then one, not none",
+    _rs_moved == ["house_heat_loss_samples", "house_heat_loss_scale", "updated_at"]
+    and _rs_payload_after["house_heat_loss_samples"] == 1,
     f"moved {_rs_moved}",
 )
 _rs_after_adv = _rs_advice(_rs_c)
@@ -34614,16 +34615,16 @@ R.section("R4 D7-03 (#944) — the defrost flag freezes the shared learner gate"
 # thermal learner consults has to read ``PumpSignals.defrosting`` itself. The
 # frost-band exclusion inside ``_learn_measured_cop`` cannot stand in for it —
 # defrosts happen below 0 °C too, where that band does not reach — and the
-# other three learners never had any guard at all. A defrost reverses the
-# cycle: the interval's delivered heat is negative while the learners replay
-# the commanded power as if it had flowed, so the residual is one-directional
-# and persists to disk.
+# other three learners never had any guard at all. What reads the pump at the
+# instant is refused; what replays the interval is not (#5347).
+from heatpump_optimizer import learning_freeze as _df_lf  # noqa: E402
+
 _df_gate = _t2_coord()
 _df_gate._pump_signals = PumpSignals(defrosting=True)
 R.check(
-    "a defrosting pump freezes the shared learner gate",
-    _df_gate._learning_frozen() == "defrosting",
-    f"got {_df_gate._learning_frozen()!r}: the interval's heat went backwards",
+    "a defrosting pump freezes what reads it at the instant",
+    _df_gate._learning_frozen(sample=_df_lf.Sample.STORE) == "defrosting",
+    f"got {_df_gate._learning_frozen(sample=_df_lf.Sample.STORE)!r}: the interval's heat went backwards",
 )
 R.check(
     "a false or absent defrost flag freezes nothing",
@@ -34655,13 +34656,12 @@ _df_house = _vent_coord()
 _df_house._pump_signals = PumpSignals(defrosting=True)
 _feed_residual(_df_house, -0.5, 2, _T4)
 R.check(
-    "a defrost interval teaches the heat-loss learner nothing",
-    learners_of(_df_house).house_heat_loss_scale == 1.0
-    and learners_of(_df_house).house_heat_loss_samples == 0
-    and _df_house._learner_freezes.last == "defrosting",
+    "a defrost interval teaches the heat-loss learner as a clean one does",
+    learners_of(_df_house).house_heat_loss_scale == learners_of(_df_clean).house_heat_loss_scale
+    and learners_of(_df_house).house_heat_loss_samples == learners_of(_df_clean).house_heat_loss_samples,
     f"scale {learners_of(_df_house).house_heat_loss_scale:.4f}, "
-    f"{learners_of(_df_house).house_heat_loss_samples} samples: a defrost pulls heat back "
-    "out of the circuit, so folding it walks the persisted scale one way",
+    f"{learners_of(_df_house).house_heat_loss_samples} samples: the replayed model's own "
+    "derate carries what a defrost takes",
 )
 
 # Below the frost band the bespoke COP exclusion does not reach — which is why
@@ -34723,10 +34723,9 @@ R.check(
     "estimator lives on exactly these intervals",
 )
 R.check(
-    "while the accuracy record refuses the same interval, like any contaminant",
-    not _df_derate._accuracy.samples,
-    f"{len(_df_derate._accuracy.samples)} samples: a defrost interval's "
-    "temperature miss is the derate's to explain, not model error",
+    "and the accuracy record takes the same interval, as it takes one whose defrost ended",
+    len(_df_derate._accuracy.samples) == 1,
+    f"{len(_df_derate._accuracy.samples)} samples",
 )
 
 
@@ -52273,6 +52272,7 @@ def _f14_learn(c):
         c._energy_totals[key] = 1234.5
     c._operation_score = 77.0
     learners_of(c)._apply_house_scale(1.3)
+    learners_of(c).house_heat_loss_samples = 9
     c._price_learner.days_seen = {"2026-01-10", "2026-01-11"}
     c._comfort_learner.learned_weight = 7.5
 
@@ -56417,7 +56417,12 @@ R.check(
 )
 
 
-# -- `_on_defrost_event`: a transition is a report by definition ------------
+# -- `pump_signals.watch_plant`, the defrost slot: a transition is a report by definition ------------
+from heatpump_optimizer import learning_freeze as _t4_lf, pump_signals as _t4_ps  # noqa: E402
+
+_t4_key = FakeEntry(data={})
+
+
 class _T4DefrostState:
     """The one attribute the defrost listener reads off a state."""
 
@@ -56429,7 +56434,7 @@ class _T4DefrostEvent:
     """The one key the defrost listener reads off an event."""
 
     def __init__(self, new_state):
-        self.data = {"new_state": new_state}
+        self.data = {"entity_id": "binary_sensor.d", "new_state": new_state}
 
 
 def _t4_defrost(new_state):
@@ -56437,7 +56442,8 @@ def _t4_defrost(new_state):
     c = _t4_coord()
     dt_util.freeze(_T4_NOW)
     try:
-        c._t4_escaped = _t4_call(c._on_defrost_event, _T4DefrostEvent(new_state))
+        _t4_ps.watch_plant(_t4_key, _t4_lf.stood_of(c), None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now, c._defrost_window.observe, None, None)
+        c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(_t4_key), _T4DefrostEvent(new_state))
     finally:
         dt_util.freeze(None)
     return c
@@ -70746,10 +70752,10 @@ R.check(
 # with the experiment's freeze consult removed finds #1523's seam.
 # The consult is hold_reason's frozen argument (sysid.hold_reason, this PR's
 # move of the stand-down decision): the mutant passes None in its place.
-# R11-SEAM-learners: the consult asks the space-heat kind with the cycle's evidence.
+# R11-SEAM-learners: the consult asks the experiment's kind with the cycle's evidence.
 _P5_CONSULT = (
     "self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, "
-    "sample=learning_freeze.Sample.SPACE_HEAT,\n"
+    "sample=learning_freeze.Sample.EXPERIMENT,\n"
     "                                  evidence=self._learned.space_evidence(self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None)"
 )
 _p5_src_now = _p5_inspect.getsource(_p5_coord_mod)
@@ -78764,7 +78770,7 @@ if hasattr(learners_of(_cf_live), 'measured_cop'):
 _cf_store = _FakeLearnStore()
 learners_of(_cf_live).store = _cf_store
 _aio.run(learners_of(_cf_live).async_save())
-_cf_back = _cf_coord()
+_cf_back = _cf_metered()
 learners_of(_cf_back).store = _cf_store
 _aio.run(learners_of(_cf_back).async_load())
 R.check(
@@ -81329,7 +81335,7 @@ _asyncio.run(learners_of(_cu_old).async_load())
 _cu_new = _cu_coord(**_CU_METERED)
 _cu_fold(_cu_new, 6.0, False)
 _cu_new_payload = learners_of(_cu_new).payload()
-_cu_back = _cu_coord()
+_cu_back = _cu_coord(**_CU_METERED)
 
 
 async def _cu_new_load(_p=_cu_new_payload):
@@ -82071,10 +82077,10 @@ R.check(
     == (_DR_MIN, _dr_live_seen[1]),
 )
 R.check(
-    "S4 a declared on/off install whose plan writes the frequency still reads None",
+    "S4 a declared on/off install writes no frequency, so its range is the metered one (#5098)",
     _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off(
         {_MPF_SWITCH: "switch.hp", _MPF_FREQ: "number.hz", _MPF_FREQ_MODE: _MPF_FREQ_CONTROL}
-    ))) is None,
+    ))) == _dr.planned_range(_dr_live, _dr_params(), _dr_probe(_mpf_on_off({_MPF_SWITCH: "switch.hp"}))),
 )
 _dr_below_min = _dr_learner("live", cfg=(2.0, _DR_MAX))
 _dr_below_seen = _dr_below_min.observed()
@@ -88269,7 +88275,7 @@ _he_owned = _he_dwell((_he_t[0], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(h
                       (_he_t[1], _he_sig(_HE_DHW, changed=_he_t[0] - timedelta(hours=1), owned=True)))
 R.check(
     "a single-duty step the arbiter wrote (owned) counts as observed",
-    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True),
+    _he_owned.attribution((2.0, 0.0)) == _he.Attribution(0.0, 0.5, True, _he.SEEN),
     f"{_he_owned.attribution((2.0, 0.0))}",
 )
 _he_excursion = _he_dwell((_he_t[0], _he_sig(_HE_HEAT, changed=_he_t[0] - timedelta(hours=3))),
@@ -89570,8 +89576,8 @@ _he_span_heat = _he_span_split(_HE_HEAT, -180)
 R.check(
     "a span that switched to hot water 20 min in splits 20/40 at its close, not "
     "by the plan (null control: no change reads all space)",
-    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True)
-    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True),
+    _he_span_dhw is not None and _he_span_dhw.attribution == _he.Attribution(20 / 60, 40 / 60, True, _he.SEEN)
+    and _he_span_heat is not None and _he_span_heat.attribution == _he.Attribution(1.0, 0.0, True, _he.SEEN),
     f"switched {_he_span_dhw and _he_span_dhw.attribution}; held {_he_span_heat and _he_span_heat.attribution}",
 )
 
@@ -89716,7 +89722,7 @@ def _he_heartbeat(reasons):
     c = _t2_coord()
     c._snapshots_loaded = True
     feed = iter(reasons)
-    c._learning_frozen = lambda *keys, **_kw: next(feed)
+    c._inputs_unhealthy = lambda: next(feed)
     saves = []
 
     async def _save():
@@ -104213,12 +104219,12 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _LF_DHW  # noqa: E4
 _LF_K = _lf.Sample
 _LF_ALL = tuple(_LF_K)
 # The nine shared reasons in today's order, each alone, and the kinds each refuses:
-# every kind but the delivered ratio, ventilation only the room-air ones.
-_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.CEILING}
+# every kind but the delivered ratio, ventilation only the room-air ones, a defrost what reads the pump at the instant.
+_LF_ROOM = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.CEILING}
 _LF_SHARED = [
     (_lf.Facts(external_heat=True), "external_heat_source", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(signals="heat_pump_fault"), "heat_pump_fault", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
-    (_lf.Facts(defrosting=True), "defrosting", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
+    (_lf.Facts(defrosting=True), "defrosting", {_LF_K.METERED_SPACE_HEAT, _LF_K.EXPERIMENT, _LF_K.PUMP_READING, _LF_K.STORE, _LF_K.CEILING, _LF_K.COMFORT}),
     (_lf.Facts(unusable={"k": "stale"}), "stale:k", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
     (_lf.Facts(ventilation=True), "ventilation", _LF_ROOM),
     (_lf.Facts(boost="boost_space"), "boost_space", set(_LF_ALL) - {_LF_K.DELIVERED_RATIO}),
@@ -104255,7 +104261,7 @@ _LF_ADD = [
     (_lf.Facts(away=True), _lf.NO_EVIDENCE, "away", {_LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.TANK_DRAW}),
     (_lf.Facts(away_recovery=True), _lf.NO_EVIDENCE, "away_recovery", {_LF_K.COMFORT}),
     (_lf.Facts(), _lf.Evidence(unplanned_charge=True), "unplanned_charge",
-     {_LF_K.SPACE_HEAT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
+     {_LF_K.SPACE_HEAT, _LF_K.PUMP_READING, _LF_K.EXPERIMENT, _LF_K.METERED_SPACE_HEAT, _LF_K.STORE, _LF_K.DELIVERED_RATIO}),  # the whole meter vs a space ask, #3760
     (_lf.Facts(), _lf.Evidence(at_running_floor=True), "at_running_floor", {_LF_K.CEILING}),
     (_lf.Facts(), _lf.Evidence(charge_open=True), "charge_open", {_LF_K.TANK_DRAW}),
     (_lf.Facts(), _lf.Evidence(ask_ignored=True), "ask_ignored", {_LF_K.DELIVERED_RATIO}),

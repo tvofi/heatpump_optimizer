@@ -4968,11 +4968,11 @@ R.check(
     f"{_us}",
 )
 R.check(
-    "null controls: last_changed unmoved, the counter flat through the excursion, and a read not live "
-    "with no excursion each keep the whole-unit rule; a charge the mode read saw is subtracted by the "
-    "dwell shares of its own steps",
+    "null controls: last_changed unmoved, and a read not live with no excursion, each keep the whole-unit "
+    "rule; a charge the mode read saw is subtracted by the dwell shares of its own steps; a counter flat "
+    "through the excursion may step for it at the next read, so that span has no space figure (#5132)",
     _us[(False, 0.0)] == [_US_WHOLE] * 3
-    and _us[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
+    and _us[(True, 0.0, 0.0)][1] == (None, False, False, True, "b")
     and _us[(False, 0.0, 1.5, False)] == [_US_WHOLE] * 3
     and abs(_us[("seen",)][1][0] - (7.0 - 5.5 * 22 / 30 - 1.5 * 5 / 30)) < 1e-9
     and _us[("seen",)][1][1:] == (True, True, True, None)

@@ -312,7 +312,7 @@ class AccuracyTracker:
         self.lead_pending = keep
 
     def settle_room(
-        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, state: Any, dark: bool, away: bool,
+        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, state: Any, dark: bool, away: bool, passed: bool = False,
     ) -> None:
         """Close the interval ending at ``now``: what the drift watch must know of it
         (``DriftDays.follow``), then the room promises it matured.
@@ -321,10 +321,12 @@ class AccuracyTracker:
         without a room, scores nothing. The watch blames the learned loss, so it takes the house
         learner's own gates: no sun (``dark``, ``open_meteo.is_dark``), and a room
         ``HOUSE_LOSS_MIN_DELTA`` over outdoors (``state``). The plan decides the pump's heat
-        where it writes to the pump and the draw has not shown that it ignores what is asked."""
+        where it writes to the pump and the draw has not shown that it ignores what is asked.
+        ``passed``: ``frozen`` came and went between two reads (``learning_freeze.Stood``), so the pump
+        ran on the plan again at once and the promises made before it still stand."""
         writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"
         shows = dark and (room_c is None or room_c - state.outdoor_temperature >= HOUSE_LOSS_MIN_DELTA)
-        self.drift.follow(now, shows and not boosted and not off_plan(frozen), writes and ask_evidence(self.draw) != ASK_IGNORED, away)
+        self.drift.follow(now, shows and not boosted and (passed or not off_plan(frozen)), writes and ask_evidence(self.draw) != ASK_IGNORED, away)
         if room_c is not None and frozen is None:
             self.score_lead_predictions(now, float(room_c), window_hours=window_hours)
 

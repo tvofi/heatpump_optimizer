@@ -4179,6 +4179,10 @@ def _p2_registry(sources):
                  "circulation.py::_flow":
                      "compares the pump entity's last_changed with the one read a cycle earlier, equal or not; "
                      "no age is taken, and state_stamp moves with a re-reported 'off'",
+                 "pump_signals.py::_stood_since":
+                     "when the pump entered the duty a change names, the segment's "
+                     "start, as read_duty hands it at a read, and when a state that just "
+                     "ended began: how long it stood, where a re-report is no beginning",
                  "pump_signals.py::read_duty":
                      "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
                      "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
@@ -4768,6 +4772,26 @@ def _p2_registry(sources):
                  "ledger.py::build_savings_row":
                      "reads the row's own baseline_name and actual_name",
              }),
+        # ADR-R13-008: a stored value no sample taught is no evidence. A loader
+        # that compares a count with 0 itself may answer otherwise, as house
+        # loss and the zone ratios did.
+        dict(fact="value_ever_taught", finding="D2-s4-74",
+             match=_p2_match_node(
+                 (ast.Compare,), r"sample|count",
+                 lambda n: isinstance(n.ops[0], (ast.Eq, ast.NotEq)) and not isinstance(n.left, ast.BinOp)
+                 and any(getattr(c, "value", None) == 0 for c in n.comparators)),
+             owners=["fabric_learning.py::taught"],
+             dispositions={
+                 "flow_lift.py::FlowCurveBias.from_dict":
+                     "a loader of its own record, answering as the owner does; "
+                     "fabric_learning sits above it",
+                 "emitter_learning.py::_skip_unmetered_store":
+                     "what the learner says it waits for, not whether a stored value loads",
+                 "emitter_learning.py::EmitterLearner._update_reason":
+                     "what the learner says it waits for, not whether a stored value loads",
+                 "price_model.py::extend_price_series":
+                     "a count of known prices, no learned value",
+             }),
     ]
 
 
@@ -5154,6 +5178,7 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+_P2_PLANTS["value_ever_taught"] = "\n\ndef _p2_plant(stored):\n    return stored.get('cop_samples') == 0\n"
 _P2_PLANTS["dso_product_write"] = "\n\ndef _p2_plant(flow):\n    return flow.apply_catalog({})\n"
 #: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
 _P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
@@ -53318,7 +53343,7 @@ _R11_CL_NAME_RE = re.compile(
     r"|_track_curve_comfort|_record_accuracy|_interval_measured_heat_kw"
     r"|_closed_interval|track_comfort|measured_heat_kw"
     r"|_interval_space_power|span_heat|bridges_hot_water"
-    r"|slab_space_split|pending_unplanned_charge|unplanned_charge"
+    r"|slab_space_split|unplanned_charge"
     r"|_settle_|async_adopt_|(?:identify|identify_slab|step|book_measured|record_day|record_miss|attribute)$)"
 )
 _R11_CL_CALLS = frozenset({"learner_newton_step"})
@@ -53698,9 +53723,9 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, told.unplanned_charge)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', '_learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('evidence=replace(told, ', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_record'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._track_realised_peak'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -53835,7 +53860,6 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'HeatEnergyMeter.observe_counters'): ('non_parameter', 'counter reset/read boundary upstream of span_heat'),
     ('heat_energy.py', 'HeatEnergyMeter.observe_cycle'): ('non_parameter', 'cycle counter/tank snapshot recorder; feeds attribution and unplanned_charge'),
     ('heat_energy.py', 'HeatEnergyMeter.observe_mode'): ('non_parameter', 'mode state sampler; feeds ModeDwell'),
-    ('heat_energy.py', 'HeatEnergyMeter.pending_unplanned_charge'): ('guarded', ('unplanned_charge',), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('heat_energy.py', 'HeatEnergyMeter.restore_basis'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'HeatEnergyMeter.served_space_alone'): ('guarded', ('unplanned_charge', 'dhw <= 0.0'), 'features.py', 'served_space_alone'),
     ('heat_energy.py', 'HeatEnergyMeter.settle'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53863,6 +53887,14 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'store_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator.__init__'): ('non_parameter', "registers the plant listener with the meter's ModeDwell.hear; folds nothing"),
+    ('heat_energy.py', 'HeatEnergyMeter._late_from'): ('non_parameter', "reads the heat counter's last step; learns no parameter"),
+    ('heat_energy.py', 'HeatEnergyMeter._prune_dwell'): ('non_parameter', "drops duty history no reader asks for; learns no parameter"),
+    ('heat_energy.py', 'ModeDwell.hear'): ('non_parameter', "keeps one word of the pump's duty; the span and the interval judge it"),
+    ('learning_freeze.py', 'Stood.observe'): ('non_parameter', "keeps when a plant state stood; it refuses samples and folds none"),
+    ('pump_signals.py', '_duty_of'): ('non_parameter', 'pump duty reader; learns no parameter'),
+    ('pump_signals.py', 'watch_plant'): ('non_parameter', "registers the listener that marks plant states and hands the duty's words on"),
+    ('pump_signals.py', 'watch_plant._on_event'): ('non_parameter', "marks plant states and hands the duty's words on; folds nothing"),
     ('heat_energy.py', 'span_heat'): ('guarded', ('ran_hot_water', 'refusal'), 'features.py', 'span_heat'),
     ('heat_energy.py', 'unplanned_charge'): ('guarded', ('unplanned_charge_rise_k', 'a.observed'), 'features.py', 'unplanned_charge'),
     ('heat_energy.py', 'unplanned_charge_rise_k'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53900,7 +53932,6 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
-    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
     ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
     ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
     ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),
@@ -53945,7 +53976,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', 'ThermalLearning._fold_capacity'): ('guarded', ('p_max <= 0.1 or not (nameplate or heat_kw is not None)', 'heat_kw is None'), 'features.py', '_fold_capacity_envelope'),
     ('thermal_learning.py', 'ThermalLearning._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'not cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('thermal_learning.py', 'ThermalLearning._fold_gains'): ('guarded', ('_ports.frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
-    ('thermal_learning.py', 'ThermalLearning._fold_cop'): ('guarded', ('_ports.frozen', 'learning_freeze.space_heat', 'space_evidence'), 'features.py', '_fold_measured_cop'),
+    ('thermal_learning.py', 'ThermalLearning._fold_cop'): ('guarded', ('_ports.frozen', 'learning_freeze.cop_sample', 'space_evidence'), 'features.py', '_fold_measured_cop'),
     ('thermal_learning.py', 'ThermalLearning._fold_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('thermal_learning.py', 'ThermalLearning._anchors'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('thermal_learning.py', 'ThermalLearning._learn_cop'): ('routed', (('thermal_learning.py', 'ThermalLearning._fold_cop'),), 'gates on learns_cop and hands the interval to _fold_measured_cop'),
@@ -53968,7 +53999,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('thermal_learning.py', 'ThermalLearning._propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('thermal_learning.py', 'ThermalLearning.measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
     ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.attribution'),), "the freeze evidence is the meter's own answer for the interval"),
     ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_learning_ports'): ('non_parameter', 'wires what the learners read off the coordinator; writes nothing'),

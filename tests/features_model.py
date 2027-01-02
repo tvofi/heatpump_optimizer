@@ -3456,7 +3456,7 @@ from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa
 _HY_K = _hy_lf.Sample
 _HY_ALL = tuple(_HY_K)
 
-_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
+_HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.PUMP_READING, _HY_K.EXPERIMENT, _HY_K.METERED_SPACE_HEAT}
 _HY_ADD = [
     (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE | {_HY_K.STORE}),
     (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT, _HY_K.STORE}),
@@ -9903,6 +9903,7 @@ async def _sg_seeded(route, learns):
         c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
         learners_of(c).internal_gains_profile = [0.9] * 24
         learners_of(c)._apply_house_scale(1.3)
+        learners_of(c).house_heat_loss_samples = 1
         c._refresh_model_corrections()
         if route in ("rollback", "reset", "started"):
             await _sr_cm.async_arm_sysid(c)
@@ -9912,7 +9913,7 @@ async def _sg_seeded(route, learns):
                 await c.async_reset_heat_loss_learners()
             else:
                 c._apply_learner_payloads({"thermal_learning": {
-                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
+                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1, "house_heat_loss_samples": 1}})
             c._refresh_model_corrections()
         else:
             await learners_of(c).async_save()
@@ -10202,7 +10203,8 @@ def _la_facts(**facts):
 
 
 def _la_unplanned(on):
-    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "unplanned_charge", lambda self, split, capacity_kwh_per_c=None: on)
+    real = _la_he.HeatEnergyMeter.attribution
+    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "attribution", lambda self, split, cap=None: _la_he.Attribution(0.0, 1.0, False, _la_he.TANK) if on else real(self, split, cap))
 
 
 def _la_stale(key):
@@ -10396,6 +10398,7 @@ def _la_teach(c):
     d = c._dhw_learner
     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
     d.standby.apply(d.standby.rate * 1.4)
+    d.standby.samples = 60
 
 
 def _la_known(c):
@@ -10476,13 +10479,13 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
 _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
-R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [5, 5], f"{_la_proof}")
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [11, 11], f"{_la_proof}")
 _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
 _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
 R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
     _la_doc, _la_was, dict(_la_cm.learner_entities({}), **{_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.new"})) == {"house_heat_loss_scale": 1.3, "cop_scale": 1.2})
 _la_pre = _la_coord(entry_id="la_pre")
-_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4}
+_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4, "cooling_samples": 60}
 _la_pre._dhw_learner.apply_payload(_la_pre_doc)
 with _la_mock.patch("heatpump_optimizer.dhw_learning._LOGGER.warning") as _la_said:
     _la_pre._dhw_learner.apply_payload({**_la_pre_doc, "tank_entity": "sensor.tank"})
@@ -11278,11 +11281,11 @@ def _zk_restored(path, ratio, count):
 
 _zk_unreadable = [(None, 400), ("warm", 400), (float("nan"), 400), ([0.7], 400), (0.7, None), (0.7, float("nan")), (0.7, "many"), (0.7, -1), (0.7, 2**31 + 1)]
 _zk_damaged = {(path, str(bad)): _zk_restored(path, *bad) for path in ("store", "snapshot") for bad in _zk_unreadable}
-_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 0), (0.7, 2**31))]
+_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 1), (0.7, 2**31))]
 R.check("one group's unreadable ratio or count leaves that group unlearned; the next group keeps the loss it measured and the COP loads, from the store and from a snapshot; "
         "null control, a count at either end of what a fold writes loads",
         set(_zk_damaged.values()) == {((1.0, 0), (1.68, 400), 0.9)}
-        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (0, 2**31)], f"{_zk_damaged} {_zk_readable}")
+        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (1, 2**31)], f"{_zk_damaged} {_zk_readable}")
 _zk_heavier = _zk_reload(_zk_saved, _zk_groups(3, ua_share=[1.0, 2.0, 1.0]))
 _zk_total = lambda scale, shares, ratios: scale * 0.2 * sum(u * r for u, r in zip(shares, ratios)) / sum(shares)  # noqa: E731
 R.check("one group's configured loss doubled: at full evidence every group keeps the loss it measured",
@@ -11481,7 +11484,7 @@ def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor
                                        power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
             residual, folded = after - told.room_temperature, [profile]
             step = _sf_fl.fold_house_heat_loss_step(
-                moments, scale, profile, learner.params, at, residual, before - seen, 0.25, joint_enabled=True,
+                moments, scale, profile, learner.params, at, residual, before - seen, 0.25,
                 fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
                     folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
             if step is not None:
@@ -11604,7 +11607,7 @@ R.check("D14-s2-07: a charging lead over 75 K or under 0 is no sample, so the tw
 
 def _sf_gone(key):
     """The flow bias's parts still learned once ``key``'s entity is removed from the setup."""
-    was = {k: f"sensor.{k}" for k in _sf_fl.SENSOR_LEARNERS}
+    was = {k: f"sensor.{k}" for k in _sf_fl.LEARNER_SENSORS}
     old = _la_coord(entry_id="sf_gone", **was)
     _la_teach(old)
     doc = _sf_fl.without_swapped(learners_of(old).payload(), _sf_fl.learner_entities(was), _sf_fl.learner_entities({**was, key: None}))
@@ -11679,7 +11682,7 @@ def _sf_cycle(minutes, gap_min):
     try:
         with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                 _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
-                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a: seen.append(a)):
+                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a, **k: seen.append(a)):
             _la_aio.run(learners_of(c)._propagated_slab(st, prior_at))
             slab = len(seen) == 1
             _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)
@@ -15249,7 +15252,7 @@ R.section("R12-OWNER-CIRCULATION-PLANNING: what a standing space pump keeps from
 
 from heatpump_optimizer import learning_freeze as _sp_lf  # noqa: E402
 
-_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
+_SP_ROOM = {_sp_lf.Sample.ROOM_AIR, _sp_lf.Sample.SPACE_HEAT, _sp_lf.Sample.PUMP_READING, _sp_lf.Sample.EXPERIMENT, _sp_lf.Sample.METERED_SPACE_HEAT, _sp_lf.Sample.DELIVERED_RATIO,
             _sp_lf.Sample.COMFORT, _sp_lf.Sample.OCCUPANCY}
 _SP_TABLE = [(None, None, set()), ("still", "space_pump_still", _SP_ROOM), ("mixed", "space_pump_mixed", _SP_ROOM | {_sp_lf.Sample.STORE})]
 _sp_bad = [(fact, kind.value) for fact, want, kinds in _SP_TABLE for kind in _sp_lf.Sample
@@ -15259,7 +15262,7 @@ R.check("a pump that stood refuses every kind that reads heat reaching a room, t
 _sp_rank = {name: _sp_lf.reason(_sp_lf.Facts(space_pump="still", **facts), ("k",), kind) for name, facts, kind in (
     ("ahead of ventilation", {"ventilation": True}, _sp_lf.Sample.SPACE_HEAT), ("ahead of a boost", {"boost": "boost"}, _sp_lf.Sample.ROOM_AIR),
     ("ahead of away", {"away": True}, _sp_lf.Sample.COMFORT), ("after an unread input", {"unusable": {"k": "stale"}}, _sp_lf.Sample.SPACE_HEAT),
-    ("after a defrost", {"defrosting": True}, _sp_lf.Sample.SPACE_HEAT), ("the store answers its own", {"hybrid_source": True}, _sp_lf.Sample.STORE))}
+    ("after a defrost", {"defrosting": True}, _sp_lf.Sample.METERED_SPACE_HEAT), ("the store answers its own", {"hybrid_source": True}, _sp_lf.Sample.STORE))}
 R.check("the reason stands behind the inputs' own faults and ahead of an open window, which the heat-loss learner looks past",
         _sp_rank == {"ahead of ventilation": "space_pump_still", "ahead of a boost": "space_pump_still", "ahead of away": "space_pump_still",
                      "after an unread input": "stale:k", "after a defrost": "defrosting", "the store answers its own": "hybrid_source"}, f"{_sp_rank}")
@@ -17671,5 +17674,692 @@ R.check("D2-s4-02: a stepped fall counts at the highest plausible rate, over the
 _ll_least = [_ll_fab.StandbyDecay(0.25, 5.0).fold(0.3, 20.0 + end + 0.05, 20.0 + end, 0.5, (0.05, 3.0), 20.0) for end in (5.0, 4.9)]
 R.check("D2-s4-02: a fall ending at the least useful difference is read, one under it is not",
         _ll_least[0] is not None and _ll_least[1] is None, f"{_ll_least}")
+
+# --- R13-SEAM-LEARN-EVIDENCE: what an interval is evidence of, and for whom ----------------------------------
+R.section("R13-SEAM-LEARN-EVIDENCE: one answer per interval, marks between reads, one row per learner, the count rule")
+
+
+def _le_at(minutes):
+    return _LA_T0 + _la_td(minutes=minutes)
+
+
+def _le_meter(excursions=(), every=30, silent=(), until=300, counter=None, charge=(0, 0), back=0, heard=()):
+    """A meter after reads every ``every`` minutes; the mode left its duty and came back at the minutes ``excursions`` and named
+    hot water over ``charge``. ``back``: the clock ran that many minutes ahead before the first of them. ``heard``: (minute, duty) words between two reads."""
+    m, changed, closed = _la_he.HeatEnergyMeter(), -600, []
+    for t in range(0, until + 1, every):
+        if back and t == 0:
+            for early in (-60, -30):
+                m.observe_mode(_le_at(back + early), _la_he.MODE_HEAT, True, _le_at(changed))
+                m.observe_counters(_le_at(back + early), None if counter is None else counter(0) + early / 100.0, None, configured=counter is not None,
+                                   cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+        changed = max([changed, *(x for x in (*excursions, *charge) if 0 < x <= t)])
+        for minute, duty in (word for word in heard if t - every < word[0] < t):
+            m.dwell.hear(_le_at(minute), duty, _le_at(minute))
+        if t in silent:
+            m.observe_mode(_le_at(t), None, False, None)
+        else:
+            m.observe_mode(_le_at(t), _la_he.MODE_DHW if charge[0] <= t < charge[1] else _la_he.MODE_HEAT, True, _le_at(changed))
+        m.observe_counters(_le_at(t), None if counter is None else counter(t), None, configured=counter is not None,
+                           cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+        close = _la_he.close_span(m, {"house": True, "lower": True, "cop": True}, (1.0, 0.0), "s", _le_at(t), 3.0, "u", lambda *a: "iv", "b")
+        closed += [close.space_kw] if close.heat_kw is not None else []
+    return m, closed
+
+
+def _le_by(split=(1.0, 0.0), rise=None, ran=None, **reads):
+    m = _le_meter(**reads)[0]
+    m.ran, m.tank_c = ran, (None, None) if rise is None else (45.0, 45.0 + rise)
+    return m.attribution(split)
+
+
+_le_answers = {name: _le_by(**case).by for name, case in {
+    "read all through": {}, "left and came back": {"excursions": (283,)}, "a silent read": {"silent": (300,)},
+    "no reading at all": {"silent": range(0, 301, 30)},
+    "flaps at every read": {"excursions": range(13, 300, 30)}, "flaps for three hours": {"excursions": range(133, 300, 30)},
+    "flaps for longer": {"excursions": range(73, 300, 30)},
+    "the tank rose": {"silent": (300,), "rise": 2.0}, "the tank rose, the plan idle": {"split": (0.0, 0.0), "silent": (300,), "rise": 2.0, "ran": True},
+    "... and nothing ran": {"split": (0.0, 0.0), "silent": (300,), "rise": 2.0, "ran": False}, "... and no power reading": {"split": (0.0, 0.0), "silent": (300,), "rise": 2.0},
+    "a charge the plan asked": {"split": (0.0, 1.0), "silent": (300,), "rise": 2.0, "ran": True}, "a wobble": {"silent": (300,), "rise": 0.5},
+    "the sun, over a space plan": {"silent": (300,), "rise": 2.0, "ran": False}}.items()}
+R.check("each interval has one answer: seen, the tank's own rise, the plan alone, or missed by a reading that left its duty between two reads; "
+        "a silent reading is the plan's word, and so is one that has seen no interval for three hours",
+        _le_answers == {"read all through": "seen", "left and came back": "missed", "a silent read": "asked", "no reading at all": "asked",
+                        "flaps at every read": "asked", "flaps for three hours": "missed", "flaps for longer": "asked", "the tank rose": "tank",
+                        "the tank rose, the plan idle": "tank", "... and nothing ran": "asked", "... and no power reading": "asked",
+                        "a charge the plan asked": "asked", "a wobble": "asked", "the sun, over a space plan": "asked"}, f"{_le_answers}")
+_le_idle = [_le_by((0.0, 0.0), 2.0, ran, silent=(300,)) for ran in (True, False)]
+R.check("D12-s3-01: a charge under an idle plan is booked as hot water; null control, a tank the sun warmed books what it did",
+        [_la_he.dhw_share(a) for a in _le_idle] == [1.0, 0.0], f"{_le_idle}")
+
+
+def _le_late(ends, late, every=5, heard=False):
+    """The space figures of a 2 kW house whose counter shows its heat ``late`` minutes on; 4 minutes at 6 kW of hot water to the minute ``ends``,
+    ``heard``: the mode's words tell of it."""
+    heat = lambda t: 100.0 + 2.0 * t / 60.0 + (4.0 * min(4, max(0, t - ends + 4)) / 60.0 if ends else 0.0)  # noqa: E731
+    words = ((ends - 4, _la_he.DHW), (ends - 0.1, _la_he.SPACE)) if heard and ends else ()
+    return _le_meter((ends - 0.1,) if ends else (), every, heard=words, until=300, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+
+
+_le_spans = {(x, late, heard): _le_late(x, late, heard=heard) for x in (0, *range(110, 230, 5)) for late in (0, 10, 15) for heard in (False, True)}
+R.check("D12-s3-72: a charge between two reads taints the span its heat falls in, heard or not and however late the counter; null control, without the charge every span has its figure",
+        all((spans.count(None) == 1) is bool(x) and (x or len(spans) >= 3) for (x, *_), spans in _le_spans.items()),
+        f"{[(case, spans) for case, spans in _le_spans.items() if (spans.count(None) == 1) is not bool(case[0])]}")
+
+_le_back = [_le_by(excursions=range(13, 300, 30), back=back).by for back in (0, 525600)]
+R.check("a clock set back a year leaves a mode entity that flaps at every read as blind as it was", _le_back == ["asked", "asked"], f"{_le_back}")
+
+
+def _le_seen(late, back=0, begins=120, rest=0, every=5):
+    """The same house with 20 minutes of a 6 kW charge the mode names, 2 kW of space heat on either side, the pump at rest to ``rest``."""
+    heat = lambda t: 100.0 + 2.0 * max(0, t - rest - min(20, max(0, t - begins))) / 60.0 + 6.0 * min(20, max(0, t - begins)) / 60.0  # noqa: E731
+    return _le_meter((), every, charge=(begins, begins + 20), back=back, counter=lambda t: round(heat(t if not late else (max(0, t - late) // late) * late), 4))[1]
+
+
+_le_named = {(late, back): _le_seen(late, back) for late in (0, 10, 15) for back in (0, 525600)}
+_le_named.update({"after a clock step": _le_seen(0, 525600, 10), "after a long rest": _le_seen(0, 0, 200, 180)})
+R.check("a charge the mode names keeps every span its figure, however late the counter tells of it",
+        all(None not in spans and len(spans) >= (1 if name == "after a long rest" else 3) for name, spans in _le_named.items()), f"{_le_named}")
+
+
+def _le_rested(rest_h, charge_kw, every):
+    """Space heat read over ten hours, kWh: 2 kW, then a rest the mode entity does not show, then an hour's charge it names, and so on."""
+    part = rest_h + 3.0
+    made = lambda h: 2.0 * min(2.0, h) + charge_kw * max(0.0, h - 2.0 - rest_h)  # noqa: E731
+    heat = lambda t: 100.0 + (t / 60.0 // part) * made(part) + made(t / 60.0 % part)  # noqa: E731
+    m, kwh, changed = _la_he.HeatEnergyMeter(), 0.0, -600
+    for t in range(0, 601, every):
+        on_tank = t / 60.0 % part >= 2.0 + rest_h
+        changed = max(changed, int((t / 60.0 // part) * part * 60), int(((t / 60.0 // part) * part + 2.0 + rest_h) * 60) if on_tank else -600)
+        m.observe_mode(_le_at(t), _la_he.MODE_DHW if on_tank else _la_he.MODE_HEAT, True, _le_at(changed))
+        m.observe_counters(_le_at(t), round(heat(t), 6), None, configured=True, cadence_h=every / 60.0, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+        close = _la_he.close_span(m, {"house": True, "lower": True, "cop": True}, (1.0, 0.0), "s", _le_at(t), 3.0, "u", lambda *a: "iv", "b")
+        kwh += 0.0 if close.space_kw is None else close.space_kw * m.closed.hours
+    return kwh
+
+
+_le_rest_kwh = {(rest, every): (round(_le_rested(rest, 5.0, every), 3), round(_le_rested(rest, 0.001, every), 3)) for rest in (0.0, 0.5, 1.0) for every in (15, 30)}
+R.check("a counter that stands still because the pump rests reports nothing late: the charge after a rest gives the house none of its heat; null control, no rest",
+        all(abs(charged - without) < 0.01 and charged > 8.0 for charged, without in _le_rest_kwh.values()), f"{_le_rest_kwh}")
+
+_le_gap = _le_meter((13,), 30, until=180, counter=lambda t: 100.0 + 2.0 * (t // 90))[1]
+_le_gap_null = _le_meter((), 30, until=180, counter=lambda t: 100.0 + 2.0 * (t // 90))[1]
+R.check("a counter as late as the longest sample still taints its span; null control, no charge in the gap", (_le_gap[:1], _le_gap_null[:1]) == ([None], [2.0]), f"{_le_gap} {_le_gap_null}")
+_le_long = _le_meter(range(13, 2900, 60), 30, until=2880)[0]
+R.check("the duty's history stays as short as what its readers ask for", len(_le_long.dwell.segments) <= 12, f"{len(_le_long.dwell.segments)}")
+
+_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
+_le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
+R.check("an interval nobody saw teaches no learner of space heat and ends no experiment, which a charge nobody asked for does; null control, one the plan alone describes teaches them all",
+        _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set()
+        and _le_kinds(_la_lf.Facts(), _la_lf.Evidence(unplanned_charge=True)) == {*_LE_SPACE, _la_lf.Sample.EXPERIMENT})
+R.check("a COP sample on metered heat holds what a defrost cost, one on the draw alone reads the pump at the instant",
+        [_la_lf.cop_sample(metered) for metered in (True, False)] == [_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.PUMP_READING])
+_LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
+R.check("a defrost that stands refuses what reads the pump at the instant, metered heat with it; one just ended refuses the water, the draw and the "
+        "room, and leaves metered heat, which holds what it cost, and an experiment, which would never end in frost",
+        _le_kinds(_la_lf.Facts(defrosting=True)) == _LE_INSTANT | {_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.EXPERIMENT} and _le_kinds(_la_lf.Facts(defrosted=True)) == _LE_INSTANT)
+
+
+def _le_supply(**facts):
+    """Samples one closed half hour of steady space heat gives the heat curve's supply figure, its supply read at the cycle."""
+    c = _la_coord(entry_id="le_sup")
+    c._measured_power, learners_of(c).flow_bias.last_supply_c = 3.0, 38.0
+    before = learners_of(c).flow_bias.samples
+    with _la_facts(**facts), _la_mock.patch.object(_la_tl, "curve_supply_temp", lambda *_a: 40.0):
+        learners_of(c).fold_flow_lift((3.0, 0.0), _LA_T0)
+    return learners_of(c).flow_bias.samples - before
+
+
+from heatpump_optimizer import thermal_learning as _la_tl  # noqa: E402
+
+_le_sup = [_le_supply(**facts) for facts in ({}, {"defrosting": True}, {"defrosted": True}, {"ventilation": True}, {"room_source_releasing": True})]
+R.check("the supply read during a defrost or just after one is no figure of the heat curve; an open window refuses it as before and a stove that is accounted for "
+        "does not; null control, a clean half hour gives one", _le_sup == [1, 0, 0, 0, 1], f"{_le_sup}")
+
+
+def _le_stood(why, cycles, opened, saw=(), stands=(), every=30, lasts=5.0):
+    """Whether ``Stood`` gives ``why`` to a sample opened at ``opened``, asked at the last of ``cycles`` reads ``every`` minutes apart: ``why``
+    stood for ``lasts`` minutes before each minute of ``saw``, and at the reads in ``stands``."""
+    marks = _la_lf.Stood()
+    for i in range(cycles):
+        for at in (m for m in saw if (i - 1) * every < m <= i * every):
+            marks.saw(why, None if lasts is None else _le_at(at - lasts), _le_at(at))
+        marks.observe(_le_at(i * every), (why,) if i * every in stands else ())
+    return why in marks.since(_le_at(opened), _le_at((cycles - 1) * every))
+
+
+_le_marks = {name: _le_stood(*case) for name, case in {
+    "ended inside": ("pump_fault", 3, 30, (50,)), "ended before it opened": ("pump_fault", 3, 30, (20,)), "stood at its opening": ("pump_fault", 3, 30, (), (30,)),
+    "stood at the read before": ("pump_fault", 3, 30, (), (0,)), "stands now": ("pump_fault", 3, 30, (), (60,)),
+    "flaps three hours": ("pump_offline", 8, 180, range(25, 400, 30)), "flaps for longer": ("pump_offline", 9, 210, range(25, 400, 30)),
+    "flaps, and stood at the opening read": ("pump_offline", 10, 240, range(25, 400, 30), (240,)),
+    "flaps every second hour": ("pump_offline", 9, 210, (25, 145, 235)), "flapping that began over three hours after the last": ("pump_offline", 17, 450, (25, 206, 475)),
+    "flaps every third hour": ("pump_offline", 14, 360, (25, 205, 385)), "a fault every hour": ("pump_fault", 10, 240, (25, 85, 145, 205, 265)),
+    "a fault every second hour": ("pump_fault", 10, 240, (25, 145, 265)), "flaps, and a read found it inside the three hours": ("pump_offline", 9, 210, range(25, 400, 30), (90,)),
+    "90 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.5), "100 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.7),
+    "100 s of four hours": ("pump_offline", 9, 0, (20,), (), 30, 1.7), "five times 3 min of four hours": ("pump_offline", 9, 0, (20, 25, 30, 35, 40), (), 30, 3),
+    "a minute of it in the sample": ("pump_offline", 3, 30, (31,)), "a defrost of 20 s": ("defrosting", 2, 0, (20,), (), 30, 0.3), "no known beginning": ("pump_offline", 2, 0, (20,), (), 30, None),
+    "a defrost in every interval": ("defrosting", 12, 300, range(25, 400, 30)),
+    "a defrost 29 minutes ago": ("defrosting", 2, 0, (91,), (), 120), "a defrost 30 minutes ago": ("defrosting", 2, 0, (90,), (), 120),
+    "a defrost 31 minutes ago": ("defrosting", 2, 0, (89,), (), 120), "a fault 31 minutes ago": ("pump_fault", 2, 0, (89,), (), 120, 7)}.items()}
+R.check("D7-s2-03: a state a read found since the sample opened refuses it, and one that came and went for over a twentieth of it; one before it does not; a signal that keeps "
+        "flapping for three hours counts by its reads alone, a defrost counts however short, does not flap, and is looked for 30 minutes back",
+        _le_marks == {"ended inside": True, "ended before it opened": False, "stood at its opening": True, "stood at the read before": False, "stands now": True,
+                      "flaps three hours": True, "flaps for longer": False, "flaps, and stood at the opening read": True, "flaps every second hour": False, "flapping that began over three hours after the last": True,
+                      "flaps every third hour": False, "a fault every hour": False, "a fault every second hour": True, "flaps, and a read found it inside the three hours": True,
+                      "90 s of a half hour": False, "100 s of a half hour": True, "100 s of four hours": False, "five times 3 min of four hours": True,
+                      "a minute of it in the sample": False, "a defrost of 20 s": True, "no known beginning": True,
+                      "a defrost in every interval": True, "a defrost 29 minutes ago": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")
+
+
+def _le_told(*spans):
+    """Whether a fault told as ``spans``, minutes each, refuses the half hour around them."""
+    marks = _la_lf.Stood()
+    marks.observe(_le_at(0), ())
+    for began, ended in spans:
+        marks.saw("pump_fault", _le_at(began), _le_at(ended))
+    return "pump_fault" in marks.since(_le_at(0), _le_at(30))
+
+
+_le_tellings = [_le_told((5, 15), (15, 15.3)), _le_told((15, 15.4), (15, 15.7), (15, 16)), _le_told((15, 15.3))]
+R.check("a fault that changes its code counts from its first code on, and one minute told three times over as its attributes change is one minute; null control, the last code alone",
+        _le_tellings == [True, False, False], f"{_le_tellings}")
+
+
+def _le_set_back(why):
+    """Reads at which ``why`` refuses a half-hour sample, over six hours after the clock fell back a year from its one appearance."""
+    marks, year = _la_lf.Stood(), 525600
+    marks.observe(_le_at(year), ()), marks.saw(why, _le_at(year), _le_at(year + 5)), marks.observe(_le_at(year + 30), ())
+    held = []
+    for t in range(0, 361, 30):
+        marks.observe(_le_at(t), ())
+        held += [t] if why in marks.since(_le_at(t - 30), _le_at(t)) else []
+    return held
+
+
+R.check("a defrost the clock was set back from ages from the first read after: two reads refuse, not a year of them; what came and went before it is in no sample after",
+        {why: _le_set_back(why) for why in ("defrosting", "pump_fault")} == {"defrosting": [0, 30], "pump_fault": []}, f"{_le_set_back('defrosting')}")
+
+
+def _le_flapped_back():
+    """Reads over ten hours at which an online flag that flaps through every interval refuses, the clock set back a year after the first hour."""
+    marks, held = _la_lf.Stood(), []
+    for start, reads in ((525600, 3), (0, 20)):
+        for i in range(reads):
+            at = start + 30 * i
+            marks.observe(_le_at(at), ())
+            held += [i] if start == 0 and "pump_offline" in marks.since(_le_at(at - 30), _le_at(at)) else []
+            marks.saw("pump_offline", _le_at(at + 5), _le_at(at + 10))
+    return held
+
+
+R.check("... and a run of flapping the clock was set back from counts its three hours from there", _le_flapped_back() == list(range(1, 7)), f"{_le_flapped_back()}")
+
+
+_LE_SLOTS = {_la_c.CONF_HEAT_PUMP_DEFROST_ENTITY: "binary_sensor.d", _la_c.CONF_HEAT_PUMP_ONLINE_ENTITY: "binary_sensor.o", _la_c.CONF_HEAT_PUMP_FAULT_ENTITY: "sensor.f",
+             _la_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", _la_c.CONF_EXTERNAL_HEAT_ENTITY: "input_boolean.s", "external_heat_detection_enabled": True}
+
+
+def _le_heard(entity, old, new, **cfg):
+    """(the states a change of ``entity`` leaves marked, why a room and a store sample over it are refused, listeners left after a release)."""
+    c = _la_coord(entry_id="le", **{**_LE_SLOTS, **cfg})
+    c._external_heat.config = c._external_heat_config()
+    at = _le_at(20)
+    def state(raw):  # noqa: E306
+        if raw is not None:
+            raw = FakeState(raw, attributes={"options": ["Heat", "Cool"]})
+            raw.last_changed = _le_at(15)
+        return raw
+    _la_dt.freeze(at)
+    for entities, action in list(c.hass.state_listeners):
+        if entity in entities:
+            action(_la_ns(data={"entity_id": entity, "old_state": state(old), "new_state": state(new)}))
+    _la_dt.freeze(_le_at(30))
+    marks = _la_lf.stood_of(c)
+    asks = tuple(c._learning_frozen(sample=kind, since=_le_at(0)) for kind in (_la_lf.Sample.ROOM_AIR, _la_lf.Sample.STORE))
+    late = c._learning_frozen(since=_le_at(21))
+    _la_dt.freeze(None)
+    _la_ps.detach_plant(c.entry), _la_ps.detach_plant(c.entry)
+    return sorted(marks.since(_le_at(0), _le_at(30))), asks, late, sum(entity in entities for entities, _ in c.hass.state_listeners)
+
+
+_le_events = {(entity, old, new): _le_heard(entity, old, new) for entity, old, new in (
+    ("binary_sensor.d", "on", "off"), ("binary_sensor.o", "off", "on"), ("binary_sensor.o", "on", "off"), ("binary_sensor.o", "off", "unavailable"), ("sensor.f", "12", "0"), ("select.m", "Cool", "Heat"),
+    ("input_boolean.s", "on", "off"), ("binary_sensor.o", "unavailable", "on"), ("binary_sensor.o", None, "on"), ("select.m", "Heat", "unavailable"),
+    ("sensor.f", "0", "0"))}
+_le_events["sensor.flue", "85.0", "20.0"] = _le_heard("sensor.flue", "85.0", "20.0", **{_la_c.CONF_EXTERNAL_HEAT_ENTITY: "sensor.flue"})
+_LE_HEARD = {("binary_sensor.d", "on", "off"): (["defrosting"], (None, "defrosting")), ("binary_sensor.o", "off", "on"): (["pump_offline"], ("pump_offline",) * 2),
+             ("binary_sensor.o", "off", "unavailable"): (["pump_offline"], ("pump_offline",) * 2), ("sensor.f", "12", "0"): (["pump_fault"], ("pump_fault",) * 2),
+             ("select.m", "Cool", "Heat"): (["pump_cooling"], ("pump_cooling",) * 2), ("input_boolean.s", "on", "off"): (["external_heat_source"], ("external_heat_source",) * 2)}
+R.check("a defrost, an offline pump, a fault, cooling or a stove that came and went between two reads refuses the sample around it and none opened after it; "
+        "null control, an unavailable reading, a flue probe's number and a flag that never stood mark nothing",
+        all(got[:2] == _LE_HEARD.get(case, ([], (None, None))) and got[2] is None and got[3] == 0 for case, got in _le_events.items()), f"{_le_events}")
+_le_words = {(key, old, new): _le_heard("sensor.status", old, new, **{key: "sensor.status"})[:2] for key in (
+    _la_c.CONF_HEAT_PUMP_DEFROST_ENTITY, _la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, _la_c.CONF_HEAT_PUMP_FAULT_ENTITY)
+    for old, new in (("heating", "idle"), ("running", "standby"))}
+_le_worded = [_le_heard(*case)[0] for case in (("binary_sensor.o", "idle", "on"), ("binary_sensor.d", "heating", "off"))]
+R.check("a status sensor's activity words mark nothing, as the cycle's own read takes them; null control, in an entity that can only be a flag they do",
+        set(map(str, _le_words.values())) == {"([], (None, None))"} and _le_worded == [["pump_offline"], ["defrosting"]], f"{_le_words} {_le_worded}")
+_le_off = _le_heard("input_boolean.s", "on", "off", external_heat_detection_enabled=False)
+_le_none = _la_coord(entry_id="le_none")
+R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
+        _le_off[:2] == ([], (None, None)) and _le_none.entry not in _la_ps._PLANT_UNSUBS, f"{_le_off}")
+
+
+def _le_words_heard(words, heard=True, late=0, **slot):
+    """The answer of the half hour over which the slot that names the duty changed to ``words`` ((minute, state), ...), and its shares.
+    ``late``: the read was taken that many minutes before the last word was heard."""
+    (key, entity), first = next(iter(slot.items())), words[0][1]
+    c = _la_coord(entry_id="le_word", **slot)
+    m, state = _la_he.meter_of(c), None
+    def read(at, minutes, raw):  # noqa: E306
+        since = _le_at(minutes)
+        if key == _la_c.CONF_HEAT_PUMP_DUTY_ENTITY:
+            m.observe_mode(at, None, False, None, _la_ps.pump_mode.served_duty(raw), since)
+        else:
+            m.observe_mode(at, _la_ps.pump_mode.resolve(raw), True, since)
+        m.observe_counters(at, None, None, configured=False, cadence_h=0.5, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+    for at in (-30, 0):
+        read(_le_at(at), -600, first)
+    for minutes, raw in words[1:]:
+        was, state = state, FakeState(raw, attributes={"options": ["Heat", "DHW", "Cool"]})
+        state.last_changed = _le_at(minutes)
+        _la_dt.freeze(_le_at(minutes + 0.01))
+        for entities, action in list(c.hass.state_listeners) if heard else ():
+            if entity in entities:
+                action(_la_ns(data={"entity_id": entity, "old_state": was, "new_state": state}))
+    _la_dt.freeze(None)
+    read(_le_at(30 - late), words[-1][0], words[-1][1])
+    a = m.attribution((1.0, 0.0))
+    return a.by, round(_la_he.dhw_share(a), 2)
+
+
+_LE_DUTY, _LE_MODE = {_la_c.CONF_HEAT_PUMP_DUTY_ENTITY: "sensor.duty"}, {_la_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m"}
+_le_said = {name: _le_words_heard(*case, **slot) for name, slot, *case in (
+    ("a defrost", _LE_DUTY, ((0, "heating"), (10, "defrost"), (16, "heating"))), ("a rest", _LE_DUTY, ((0, "heating"), (10, "idle"), (25, "heating"))),
+    ("a defrost, then a rest", _LE_DUTY, ((0, "heating"), (10, "defrost"), (16, "idle"), (20, "standby"), (22, "heating"))), ("one duty, two words", _LE_DUTY, ((0, "heating"), (10, "space heating"))),
+    ("a charge", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating"))), ("silence", _LE_DUTY, ((0, "heating"), (10, "unavailable"), (11, "heating"))),
+    ("a charge nobody heard", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), False), ("a charge on the mode", _LE_MODE, ((0, "Heat"), (10, "DHW"), (20, "Heat"))),
+    ("the mode dropped out", _LE_MODE, ((0, "Heat"), (10, "unavailable"), (11, "Heat"))), ("the last word during the read", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), True, 10.005))}
+R.check("the words a pump's duty slot passes through between two reads are heard: a defrost, a rest or both are no gap, a charge is counted by its minutes, and a reading that "
+        "fell silent leaves the plan's word; null control, without the events a charge is missed",
+        _le_said == {"a defrost": ("seen", 0.0), "a rest": ("seen", 0.0), "a defrost, then a rest": ("seen", 0.0), "one duty, two words": ("seen", 0.0), "a charge": ("seen", 0.33), "silence": ("asked", 0.0), "a charge nobody heard": ("missed", 0.0),
+                     "a charge on the mode": ("seen", 0.33), "the mode dropped out": ("asked", 0.0), "the last word during the read": ("seen", 0.5)}, f"{_le_said}")
+
+_le_unsound = {name: _la_lf.sensors_unsound(_la_lf.Facts(**facts), ("k",)) for name, facts in {
+    "nothing": {}, "a defrost": {"defrosting": True, "defrosted": True}, "a boost": {"boost": "boost_space"}, "cooling": {"signals": "pump_cooling"}, "a stove": {"external_heat": True},
+    "offline": {"signals": "pump_offline"}, "a fault": {"signals": "pump_fault"}, "unread": {"unusable": {"k": "stale"}}, "another unread": {"unusable": {"j": "stale"}}}.items()}
+R.check("D15-s2-72: a defrost, a boost, cooling or a stove leaves a day's snapshot healthy; a fault, an offline pump or an unread sensor does not",
+        _le_unsound == {**dict.fromkeys(_le_unsound), "offline": "pump_offline", "a fault": "pump_fault", "unread": "stale:k"}, f"{_le_unsound}")
+
+def _le_cycles(key, entity, stands, clear, drawn="3.0"):
+    """What the delivered cycle's second read answers for a room and a store sample opened at the first, where ``entity`` stood; and its meter's ``ran``."""
+    c = _la_coord(entry_id="le_cyc", **{key: entity, "external_heat_detection_enabled": True})
+    try:
+        for i, raw in enumerate((stands, clear)):
+            _la_dt.freeze(_le_at(30 * i))
+            for name, value, unit in (("in", "21.0", "°C"), ("out", "-3.0", "°C"), ("kw", drawn, "kW"), ("buf", "40.0", "°C"), ("tank", "50.0", "°C"), ("sup", "40.0", "°C")):
+                c.hass.states.set(f"sensor.{name}", FakeState(value, last_updated=_le_at(30 * i), unit=unit))
+            c.hass.states.set(entity, FakeState(raw, last_updated=_le_at(30 * i), attributes={"options": ["Heat", "Cool"]}))
+            _la_aio.run(c._update_current_state())
+        return tuple(c._learning_frozen(sample=kind, since=_le_at(0)) for kind in (_la_lf.Sample.ROOM_AIR, _la_lf.Sample.STORE)), _la_he.meter_of(c).ran
+    finally:
+        _la_dt.freeze(None)
+
+
+_le_cyc = {name: _le_cycles(*case) for name, case in {
+    "offline": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "off", "on"), "defrost": (_la_c.CONF_HEAT_PUMP_DEFROST_ENTITY, "binary_sensor.d", "on", "off"),
+    "nothing": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on"), "at rest": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on", str(_la_cm.draw_range.RUNNING_FLOOR_KW)),
+    "no reading": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on", "unavailable")}.items()}
+R.check("a state the cycle's own read found standing refuses the sample opened there, without an event; the meter is told whether the pump drew more than its standby; "
+        "null control, a clean cycle refuses neither",
+        _le_cyc == {"offline": (("pump_offline",) * 2, True), "defrost": ((None, "defrosting"), True), "nothing": ((None, None), True), "at rest": ((None, None), False),
+                    "no reading": ((None, None), None)}, f"{_le_cyc}")
+
+
+def _le_told(by):
+    """(what the learners are told of an interval ``by`` says so, delivered ratios folded from it)."""
+    c, folds = _la_coord(entry_id="le_told"), []
+    c._defrost.observe = lambda *a: folds.append(a)
+    with _la_mock.patch.object(_la_he.HeatEnergyMeter, "attribution", lambda self, split, cap=None: _la_he.Attribution(1.0, 0.0, False, by)):
+        told = learners_of(c).space_evidence((3.0, 0.0))
+    c._settle_defrost(_la_acc.AccuracySample(when=_LA_T0, predicted_power_kw=4.0, actual_power_kw=2.4, outdoor_temp=2.0), _la_ns(observed=False), told)
+    return told.unplanned_charge, told.duty_missed, len(folds)
+
+
+_le_tells = {by: _le_told(by) for by in ("asked", "seen", "tank", "missed")}
+R.check("the learners are told which intervals were a charge nobody asked and which nobody saw, and neither is a defrost's shortfall; null control, one the plan alone describes is",
+        _le_tells == {"asked": (False, False, 1), "seen": (False, False, 1), "tank": (True, False, 0), "missed": (False, True, 0)}, f"{_le_tells}")
+
+
+def _le_rests(drawn, asked=0.0, idle=0.3):
+    """The space power the house replays over an interval the plan asked ``asked`` of, by a pump whose learned resting draw is ``idle``."""
+    c = _la_coord(entry_id="le_rest", heat_pump_min_power=1.0)
+    c._accuracy.draw.idle = [] if idle is None else [idle] * 20
+    c._current_action, c._measured_power = {"power": asked, "heat_pump_on": asked > 0.0}, drawn
+    return c._interval_space_power()
+
+
+_le_rest = [_le_rests(*case) for case in ((0.3,), (0.375,), (0.38,), (1.0, 0.0, 0.8), (0.3, 2.0), (0.3, 0.0, None), (1.5, 0.0, 1.5), (0.1,), (2.0, 2.0))]
+R.check("an idle interval at the pump's own learned resting draw heats nothing and teaches the house learner; null controls: a draw above it, a plan that asked, no resting "
+        "draw learned, a pump that runs by itself, and what was taken before",
+        _le_rest == [0.0, 0.0, None, None, None, None, None, 0.1, 2.0], f"{_le_rest}")
+
+
+def _le_watch(event, stands):
+    """Hours the drift watch counts the house on its plan after eight closed half hours, ``event`` inside the fifth or, ``stands``, at its end."""
+    c = _la_coord(entry_id="le_watch", **_LE_SLOTS)
+    try:
+        for i in range(9):
+            _la_dt.freeze(_le_at(30 * i))
+            c._pump_signals = _la_ps.PumpSignals(freeze_reason=event if stands and i == 5 else None)
+            if i == 5 and not stands and event:
+                _la_lf.stood_of(c).saw(event, _le_at(30 * i - 15), _le_at(30 * i - 10))
+            _la_lf.stood_of(c).observe(_le_at(30 * i), _la_ps.standing_now(c._pump_signals, False))
+            c._record_accuracy()
+        return (_le_at(240) - c._accuracy.drift.clean_since).total_seconds() / 3600.0
+    finally:
+        _la_dt.freeze(None)
+
+
+_le_watched = {(event, stands): _le_watch(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True), ("pump_fault", False))}
+R.check("a pump that dropped out between two reads and is back leaves the drift watch its promises; one a read finds gone does not; null control, neither",
+        _le_watched == {(None, False): 4.0, ("pump_offline", False): 4.0, ("pump_offline", True): 1.5, ("pump_fault", False): 4.0}, f"{_le_watched}")
+
+
+
+def _le_experiment(event, stands):
+    """Why a running experiment is held at a read, ``event`` having stood ten minutes before it or, ``stands``, at it."""
+    c, held = _la_coord(entry_id="le_exp", **_LE_SLOTS), []
+    c._pump_signals = _la_ps.PumpSignals(freeze_reason=event if stands else None)
+    marks = _la_lf.stood_of(c)
+    marks.observe(_le_at(0), ())
+    if event and not stands:
+        marks.saw(event, _le_at(15), _le_at(20))
+    marks.observe(_le_at(30), _la_ps.standing_now(c._pump_signals, False))
+    c._sysid = _la_ns(active=True, samples=[_la_ns(when=_le_at(0))], stand_down=lambda why: None)
+    _la_dt.freeze(_le_at(30))
+    with _la_mock.patch.object(_la_cm.sysid, "hold_reason", lambda _signals, why, *_a: held.append(why) or "held"):
+        _la_aio.run(c._run_system_identification(None))
+    _la_dt.freeze(None)
+    return held
+
+
+_le_exp = {(event, stands): _le_experiment(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True))}
+R.check("... nor does it end a running experiment, which one that a read finds does", _le_exp == {(None, False): [None], ("pump_offline", False): [None], ("pump_offline", True): ["pump_offline"]}, f"{_le_exp}")
+
+from heatpump_optimizer import zone_learning as _la_zl  # noqa: E402
+
+# One row per learner: every sensor a value was fitted on voids it, and only it.
+_LE_REPLAY = {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture"}
+_LE_COP = {"cop_scale", "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"}
+_LE_EMITTER = {"emitter_output", "emitter_evidence"}
+_LE_BAND = {"accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days"}
+_LE_ROWS = {
+    _la_c.CONF_INDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "vent_cusum", "internal_gains_profile", "solar_aperture", "curve_learner", *_LE_EMITTER, *_LE_BAND},
+    _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
+    _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", "curve_learner", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
+    _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
+    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
+    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
+    **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_HOUSE_RETURN_TEMP_ENTITY, _la_c.CONF_FLOOR_RETURN_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
+    _la_c.CONF_DHW_TEMP_ENTITY: {"flow_bias/charge_dhw", "dhw_accuracy"}, _la_c.CONF_WOOD_TANK_TOP_ENTITY: {"flow_bias/coupling"}, _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY: {"flow_bias/coupling"}}
+_LE_HEAT, _LE_FLOW_ENDS = _LE_EMITTER | _LE_REPLAY | {"flow_bias/coupling", "capacity_envelope"}, (_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+_le_ids = _la_fab.learner_entities({})
+_le_swaps = {k: set(_la_fab.swapped_learners(_le_ids, {**_le_ids, k: "sensor.new"})) for k in _le_ids}
+R.check("D2-s4-74: every sensor a learner is fitted on voids it when it is replaced or added, and nothing else; an added meter voids nothing, for nothing was learned on it, "
+        "and a removed one neither; null control, the same ids void nothing",
+        {k: v for k, v in _le_swaps.items() if v} == _LE_ROWS and _la_fab.swapped_learners(_le_ids, _le_ids) == ()
+        and not any(_la_fab.swapped_learners({**_le_ids, k: "sensor.old"}, _le_ids) for k in _la_fab._METERS), f"{({k: v ^ _LE_ROWS.get(k, set()) for k, v in _le_swaps.items() if v != _LE_ROWS.get(k, set())})}")
+_LE_P, _LE_Q, _LE_K, _LE_E, _LE_C, _LE_L = (_la_c.CONF_POWER_ENTITY, _la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY,
+                                            _la_c.CONF_FLOW_METER_ENTITY)
+
+
+def _le_replaced(*meters):
+    """Per slot of an install with ``meters``, what its replacement voids: h, what rests on the replayed heat; c, the COP; e, the capacity envelope."""
+    was = {**_le_ids, **dict.fromkeys(meters, "sensor.old")}
+    gone = {k: set(_la_fab.swapped_learners(was, {**was, k: "sensor.new"})) for k in meters}
+    return [("h" if _LE_HEAT - {"capacity_envelope"} <= void else "h?" if void & _LE_REPLAY else "") + ("c" if "cop_scale" in void else "") + ("e" if "capacity_envelope" in void else "")
+            for void in gone.values()]
+
+
+_LE_INSTALLS = {(_LE_P,): ["hce"], (_LE_P, _LE_E): ["hce", ""], (_LE_P, _LE_C): ["he", "hce"], (_LE_P, _LE_Q, _LE_E): ["c", "hce", ""], (_LE_P, _LE_Q, _LE_C): ["", "he", "c"],
+                (_LE_P, _LE_K, _LE_E, _LE_Q): ["", "hce", "hce", ""], (_LE_K, _LE_E, _LE_C): ["he", "", "hce"], (_LE_P, _LE_L, *_LE_FLOW_ENDS): ["c", "hce", "hce", "hce"], (_LE_P, *_LE_FLOW_ENDS): ["hce", "ce", ""]}
+_le_installs = {meters: _le_replaced(*meters) for meters in _LE_INSTALLS}
+R.check("D2-s4-74: a replaced meter voids what this install learns on it: a heat meter the heat loss and the COP together, whose errors on it cancel, the power meter the heat loss "
+        "only where no meter reads the heat, the COP's sensor the COP, and the heat loss where the heat is the draw times it or a counter's; null controls, the electricity counter without a "
+        "heat counter and the return sensor without a flow meter void nothing", _le_installs == _LE_INSTALLS, f"{_le_installs}")
+_le_own = {k: {"accuracy/draw", "defrost", "freq_map"} & set(_la_fab.swapped_learners({**_le_ids, k: "sensor.old"}, {**_le_ids, k: "sensor.new"})) for k in (_LE_P, _LE_Q)}
+R.check("... and a replaced power meter the draw record, the defrost derate and the compressor's kW per Hz, whatever reads the heat; null control, a heat meter none of them",
+        _le_own == {_LE_P: {"accuracy/draw", "defrost", "freq_map"}, _LE_Q: set()}, f"{_le_own}")
+
+
+def _le_asks():
+    """Per learner, the sensors its folds ask the freeze about that its row does not name."""
+    import ast
+    import inspect
+    folds = {"house": ("_replay_gate", "_async_learn_house"), "solar": ("_fold_aperture",), "curve": ("track_comfort",), "cop": ("_fold_cop",), "buffer": ("async_learn_buffer",),
+             "emitter": ("_async_learn_emitters",), "flow": ("fold_flow_lift",), "defrost": ("_record_accuracy",)}
+    shared = {_la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"flow"}, _la_c.CONF_DHW_TEMP_ENTITY: {"flow"}, _la_c.CONF_POWER_ENTITY: {"flow"}, _la_c.CONF_INDOOR_TEMP_ENTITY: {"defrost"}}
+    # the tank's leaves have rows of their own; the room is the accuracy record's
+    found, missing = 0, {}
+    defs = {n.name: n for mod in (_la_tl, _la_cm) for n in ast.walk(ast.parse(inspect.getsource(mod))) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    for row, names in folds.items():
+        for name in names:
+            for call in (c for c in ast.walk(defs[name]) if isinstance(c, ast.Call) and getattr(c.func, "attr", getattr(c.func, "id", "")) in ("frozen", "_learning_frozen", "admitted", "_store_admitted")):
+                for arg in (n.id for a in call.args for n in ast.walk(a) if isinstance(n, ast.Name) and n.id.startswith("CONF_")):
+                    sensor, found = getattr(_la_c, arg), found + 1
+                    if sensor not in (fitted := _la_fab.LEARNERS[row].fitted) and not (sensor in _la_fab._METERS and {_la_fab.HEAT, _la_fab.PUMP_COP} & set(fitted)) and row not in shared.get(sensor, ()):
+                        missing.setdefault(row, set()).add(arg)
+    return found, missing
+
+
+_le_asked = _le_asks()
+R.check("... and a learner's row names every sensor its own folds ask about", _le_asked[0] >= 15 and _le_asked[1] == {}, f"{_le_asked}")
+
+
+def _le_meter_swap(slot, **cfg):
+    """(house loss, COP scale, lower ratio) after a start with another sensor in ``slot``, all learned at 0.8 on the old one."""
+    old = _la_coord(entry_id="le_swap", **cfg)
+    L = learners_of(old)
+    L._apply_house_scale(0.8), L._apply_cop_scale(0.8), L._apply_split("lower floor", _la_zl.Split(0.8, 60))
+    L.house_heat_loss_samples = L.cop_samples = 60
+    _la_aio.run(L.async_save())
+    new = _la_coord(entry_id="le_swap", **{**cfg, **({slot: "sensor.other"} if slot else {})})
+    _la_aio.run(learners_of(new).async_load())
+    N = learners_of(new)
+    return round(N.house_heat_loss_scale, 3), round(N.cop_scale, 3), round(N.splits["lower floor"].ratio, 3)
+
+
+_LE_METERED = {_LE_P: "sensor.kw", _LE_Q: "sensor.q", _LE_E: "sensor.e"}
+_le_meters = [_le_meter_swap(slot, **_LE_METERED) for slot in (None, _LE_Q, _LE_P, _LE_E, _LE_C)] + [_le_meter_swap(_LE_E, **{_LE_P: "sensor.kw"})]
+R.check("... over a save and a start: a replaced heat meter starts the house loss, the lower floor and the COP again, the power meter beside it the COP; null controls, nothing "
+        "replaced, a replaced electricity counter, an added COP sensor and an added counter start nothing",
+        _le_meters == [(0.8,) * 3, (1.0,) * 3, (0.8, 1.0, 0.8), *[(0.8,) * 3] * 3], f"{_le_meters}")
+
+
+def _le_history(**new):
+    """(room band, drift days, the evidence date moved, draw samples, rows of history) after a reload with ``new`` sensors."""
+    old = _la_coord(entry_id="le_acc")
+    old._accuracy.lead_sigma, old._accuracy.lead_counts = {1.0: 0.4}, {1.0: 9}
+    old._accuracy.drift.note(_LA_T0.date(), 12.0, 0.3)
+    old._accuracy.draw.config, old._accuracy.draw.idle = (1.0, 6.0), [0.05] * 20
+    old._accuracy.record(_la_acc.AccuracySample(when=_LA_T0, predicted_temp=21.0, actual_temp=20.5))
+    _la_aio.run(old._async_save_accuracy())
+    c = _la_coord(entry_id="le_acc", **new)
+    _la_aio.run(c._async_load_accuracy())
+    a = c._accuracy
+    return bool(a.lead_sigma or a.lead_counts), bool(a.drift.days), a.evidence_since is not None, len(a.draw.idle), len(a.samples)
+
+
+_le_acc = [_le_history(), _le_history(**{_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.new"}), _le_history(**{_la_c.CONF_POWER_ENTITY: "sensor.new"})]
+R.check("a new room sensor starts the room band, the drift days and the evidence date again, a new power meter the draw record; the history stays; null control, neither",
+        _le_acc == [(True, True, False, 20, 1), (False, False, True, 20, 1), (True, True, False, 0, 1)], f"{_le_acc}")
+
+
+# The count rule.
+def _le_loaded(count):
+    """Each counted scalar as the store loads it, its own count being ``count`` ("none": absent)."""
+    c = _la_coord(entry_id="le_count")
+    L = learners_of(c)
+    doc = {**L.payload(), "house_heat_loss_scale": 1.3, "lower_floor_loss_ratio": 1.2, "cop_scale": 1.1, "buffer_cooling_rate": 0.9}
+    d = c._dhw_learner.payload() | {"cooling_rate": 0.8}
+    for key in ("house_heat_loss_samples", "lower_floor_loss_samples", "cop_samples", "buffer_cooling_samples", "cooling_samples"):
+        part = d if key == "cooling_samples" else doc
+        part.pop(key, None)
+        part.update({} if count == "none" else {key: count})
+    for payload in (doc, None):  # the second load starts from what the first left: a value no count backs must go, not linger
+        L._load_scalars(doc), c._dhw_learner.standby.load(d)
+    return [round(v, 4) for v in (L.house_heat_loss_scale, L.splits["lower floor"].ratio, L.cop_scale, L.buffer_cooling_rate, c._dhw_learner.standby.rate)], L.house_heat_loss_samples
+
+
+_le_fresh = [round(v, 4) for v in (1.0, 1.0, 1.0, learners_of(_la_coord()).buffer_cooling_rate, _la_coord()._dhw_learner.standby.rate)]
+_le_counts = {n: _le_loaded(n) for n in (0, 1, 60, "none")}
+R.check("a stored value whose own count is 0 is no evidence: every counted scalar starts from its configuration; null control, one sample, many, or no count beside it loads as stored",
+        _le_counts == {0: (_le_fresh, 0), **{n: ([1.3, 1.2, 1.1, 0.9, 0.8], 1 if n == "none" else n) for n in (1, 60, "none")}}, f"{_le_counts} fresh {_le_fresh}")
+_le_gone = _la_coord(entry_id="le_gone")
+learners_of(_le_gone)._apply_house_scale(1.4)
+learners_of(_le_gone)._load_scalars({"house_heat_loss_scale": 1.3, "house_heat_loss_samples": 0})
+R.check("a snapshot whose house loss was never taught puts the configured one back, not the one it replaces", learners_of(_le_gone).house_heat_loss_scale == 1.0)
+
+
+def _le_rolled(count):
+    """(rate, count) of the tank's cooling after a rollback, live at 1.4, to a snapshot of 0.7 taken with ``count`` samples behind it."""
+    c = _la_coord(entry_id="le_roll")
+    c._dhw_learner.standby.apply(1.4)
+    c._dhw_learner.standby.samples = 80
+    c._dhw_learner.apply_payload({**c._dhw_learner.payload(), "cooling_rate": 0.7, "cooling_samples": count})
+    return round(c._dhw_learner.standby.rate, 4), c._dhw_learner.standby.samples
+
+
+_le_rolls = [_le_rolled(n) for n in (0, 12)]
+R.check("... and so does the hot-water tank's cooling rate; null control, one with samples puts its own back, with its count",
+        _le_rolls == [(_le_fresh[4], 0), (0.7, 12)], f"{_le_rolls} fresh {_le_fresh[4]}")
+_le_hand = _la_coord(entry_id="le_hand")
+learners_of(_le_hand).adopt_house(1.4, 0.01)
+_le_weightless = _la_coord(entry_id="le_hand0")
+learners_of(_le_weightless).adopt_house(1.4, 0.0)
+
+
+def _le_refits(samples):
+    """The count behind a house loss the drift advisor's refit replaced on request, ``samples`` before."""
+    c = _la_coord(entry_id="le_refit")
+    c.async_request_refresh = _la_mock.AsyncMock()
+    learners_of(c).house_heat_loss_samples = samples
+    with _la_mock.patch.object(_la_cm, "model_restart_advice", lambda _c: {"refit": {"scale": 1.2}}):
+        _la_aio.run(_la_cm.async_adopt_heat_loss_refit(c))
+    return round(learners_of(c).house_heat_loss_scale, 4), learners_of(c).house_heat_loss_samples
+
+
+_le_refit = [_le_refits(n) for n in (0, 60)]
+R.check("a refit the household accepted is counted once where nothing was, and keeps the count it finds", _le_refit == [(1.2, 1), (1.2, 60)], f"{_le_refit}")
+R.check("a house loss an experiment settled is counted, or the next start would drop it; one of no weight is not",
+        (learners_of(_le_hand).house_heat_loss_samples, learners_of(_le_weightless).house_heat_loss_samples) == (1, 0))
+
+# The bounded step.
+_le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (113, 0.5), (114, 0.5), (114, 1.5), (400, 0.25), (400, 6.0))]
+R.check("D7-s2-02: a settled loss may be pulled by three tenths an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.15, 0.45, 0.075, 0.5] and round(_la_fab.loss_trust(50, 0.5, _la_fab.house_loss_confidence(50)), 9) == 0.15, f"{_le_trust}")
+
+
+def _le_draught(samples):
+    """How far one dark half hour that lost 0.4 K more than modelled moves a house loss with ``samples`` behind it."""
+    c = _la_coord(entry_id="le_dra")
+    L, st = learners_of(c), c._ctx._current_state
+    st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, 0.0
+    c._current_action, c._measured_power = {"power": 2.0, "heat_pump_on": True}, 2.0
+    L.house_heat_loss_samples = samples
+    try:
+        with _la_facts():
+            for i in range(2):
+                _la_dt.freeze(_LA_T0 + _la_td(minutes=30 * i))
+                st.room_temperature = 21.0 - 0.4 * i
+                _la_aio.run(L._async_learn_house(L._close_interval()))
+    finally:
+        _la_dt.freeze(None)
+    return round(L.house_heat_loss_scale - 1.0, 6), L.house_heat_loss_samples - samples
+
+
+_le_moves = [_le_draught(n) for n in (0, 113, 114)]
+R.check("... and the house learner's own fold obeys it", _le_moves == [(0.01, 1), (0.01, 1), (0.003, 1)], f"{_le_moves}")
+
+
+def _le_zone(samples):
+    """How far one half hour of a strong draught moves a group's ratio with ``samples`` behind it."""
+    zone = _la_zl.SplitZone("g", 0.05, 2.0)
+    cold, modelled, seen = (_la_tm.ThermalState(room_temperature=21.0, outdoor_temperature=0.0, lower_floor_temperature=t) for t in (21.0, 21.0, 20.6))
+    return [round(split.ratio - 1.0, 6) for _, split, _, _ in _la_zl.fold_splits([zone], {"g": _la_zl.Split(1.0, samples)}, 1.0, cold, seen, modelled, 0.5)]
+
+
+_le_zones = [_le_zone(n) for n in (0, 227, 228)]
+R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.003]], f"{_le_zones}")
+
+
+# The small ones.
+def _le_humid(*rows):
+    c = _la_coord(entry_id="le_hum")
+    c._weather_forecast = [{"humidity": h, **({} if at is None else {"datetime": _le_at(at).isoformat()})} for h, at in rows]
+    _la_dt.freeze(_LA_T0)
+    got = c._current_humidity()
+    _la_dt.freeze(None)
+    return got
+
+
+_le_hum = [_le_humid(*rows) for rows in (((80, 90),), ((80, 91),), ((80, -90),), ((80, -91),), ((70, None),), ((70, None), (80, 60)), ((70, None), (80, 200)), (), ((0, 0),), ((100, 0),), ((101, 0),))]
+R.check("the humidity is read off a forecast row at most an hour and a half away, either side; a forecast without times reads its first row",
+        _le_hum == [80.0, None, 80.0, None, 70.0, 80.0, None, None, 0.0, 100.0, None], f"{_le_hum}")
+_le_freq = {"compressor_freq_entity": "number.hz", "freq_control_mode": "control"}
+_le_writes = [sorted(_la_tm.probe_install({**_le_freq, **more}).writes) for more in ({}, {"compressor_modulation": "on_off"}, {"compressor_modulation": "modulating"})]
+R.check("D12-s3-71: an on/off compressor's frequency is not written, and the install says so; a modulating or undeclared one's is", _le_writes == [["frequency"], [], ["frequency"]], f"{_le_writes}")
+
+
+def _le_leaves(before, after):
+    """Hot-water promises still to be scored after a cycle resolves ``before`` into ``after``."""
+    c = _la_coord(entry_id="le_away")
+    c._away_state = _la_replace(c._away_state, active=before)
+    c._dhw_accuracy.note_lead_prediction(_le_at(60), 1.0, 50.0)
+    with _la_mock.patch.object(_la_cm.away_mode, "resolve", _la_mock.AsyncMock(return_value=_la_replace(c._away_state, active=after))):
+        _la_aio.run(c._resolve_away())
+    return len(c._dhw_accuracy.lead_pending)
+
+
+from dataclasses import replace as _la_replace  # noqa: E402
+
+_le_away = {(a, b): _le_leaves(a, b) for a in (False, True) for b in (False, True)}
+R.check("D7-s2-76: the hot-water promises made for the other kind of day are dropped on leaving and on coming home; null control, a day that stays as it was keeps them",
+        _le_away == {(a, b): int(a == b) for a in (False, True) for b in (False, True)}, f"{_le_away}")
+
+
+def _le_settles(facts):
+    """Defrost settlements of one closed interval."""
+    c, seen = _la_coord(entry_id="le_def"), []
+    _la_dt.freeze(_LA_T0)
+    c._pending_prediction = {"when": _le_at(-30), "power": 3.0, "split": (3.0, 0.0), "space_power": 3.0, "outdoor": 1.0}
+    c._settle_defrost = lambda *a: seen.append(a[2])
+    with _la_facts(**facts):
+        c._record_accuracy()
+    _la_dt.freeze(None)
+    return len(seen)
+
+
+_le_def = [_le_settles(f) for f in ({}, {"defrosting": True}, {"unusable": {_la_c.CONF_OUTDOOR_TEMP_ENTITY: "stale"}}, {"unusable": {_la_c.CONF_POWER_ENTITY: "stale"}})]
+R.check("D7-s2-74: no defrost is settled on an outdoor reading nobody took, nor on a dead meter; null control, a read one settles, a defrost standing or not", _le_def == [1, 1, 0, 0], f"{_le_def}")
+
+
+def _le_comfort(two, dead):
+    """Why the heat-curve learner's sample is refused, the lower floor's sensor ``dead`` or read."""
+    c, asked = _la_coord(entry_id="le_cur", **_LA_ON, **({"two_zone_mode": "on", _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.low"} if two else {})), []
+    L, real = learners_of(c), learners_of(c)._ports.frozen
+    L._ports = _la_replace(L._ports, frozen=lambda *k, **kw: asked.append(real(*k, **kw)) or asked[-1])
+    with _la_mock.patch.object(_la_tl.heat_curve, "commanded", lambda *_a: True), _la_facts(**({"unusable": {_la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: "stale"}} if dead else {})):
+        L.track_comfort(_LA_T0)
+    return asked
+
+
+from heatpump_optimizer import thermal_learning as _la_tl  # noqa: E402
+
+_le_cur = [_le_comfort(*case) for case in ((True, True), (True, False), (False, True))]
+R.check("D7-s2-75: in a house of two zones the heat curve learns nothing while the lower floor's sensor is silent; null controls, a read one, and a house of one zone",
+        _le_cur == [[f"stale:{_la_c.CONF_LOWER_FLOOR_TEMP_ENTITY}"], [None], [None]], f"{_le_cur}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
