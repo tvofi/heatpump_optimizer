@@ -1,0 +1,1 @@
+feat: publish the zone groups' rows and planned temperatures; a zone box can be moved (#5761)
