@@ -21124,7 +21124,9 @@ full = {c.CONF_TWO_ZONE_MODE: "on", c.CONF_WOOD_FURNACE_ENABLED: True, c.CONF_WO
 print(json.dumps({
   "zones": {"three": house("single_tank_valve", [S, D, S]), "four, two supplies": house("valve_upper_direct_slab", [S, S, D, "none"]),
             "two and two": house("valve_upper_direct_slab", [S, S, D, D]), "five": house("single_tank_valve", [S, D, D, S, D]),
-            "eight": house("single_tank_valve", [S] * 4 + [D] * 4), "thirty-two": house("two_tank_4way", [S, D] * 16, **full)},
+            "eight": house("single_tank_valve", [S] * 4 + [D] * 4),
+            "one from the tank": house("valve_upper_direct_slab", [D, S]), "one and an unheated": house("valve_upper_direct_slab", [D, S, "none"]),
+            "one of four from the tank": house("valve_upper_direct_slab", [S, D, D, D], **{c.CONF_BUFFER_TANK_VOLUME: 750.0}), "thirty-two": house("two_tank_4way", [S, D] * 16, **full)},
   "floors": house("single_tank_valve", [], **{c.CONF_TWO_ZONE_MODE: "on"}),
   "full": {l: topology.describe_setup({**full, c.CONF_DHW_ENABLED: True}, l) for l in ("da", "de", "en", "fi", "nb", "sv")},
 }))`], { cwd: path.join(testsDir, ".."), encoding: "utf8", maxBuffer: 1 << 28 }));
@@ -21137,9 +21139,11 @@ print(json.dumps({
     const along = (p, q) => [0, 1].some((d) => p.a[d] === p.b[d] && q.a[d] === q.b[d] && Math.abs(p.a[d] - q.a[d]) < 0.6 &&
       Math.min(span(p, 1 - d)[1], span(q, 1 - d)[1]) - Math.max(span(p, 1 - d)[0], span(q, 1 - d)[0]) > 2);
     const tank = (s) => /j_supply_buffer|_top_e/.test(s.from + s.to);
-    let onReturn = 0, twoSupplies = 0;
+    let onReturn = 0, twoSupplies = 0, shared = 0;
     runs.forEach((p, i) => runs.slice(i + 1).forEach((q) => {
       if (p.s === q.s || !along(p, q)) return;
+      // Two pipes with no end in common are two different waters.
+      if (![q.s.from, q.s.to].some((end) => end === p.s.from || end === p.s.to)) shared++;
       const sides = [p.s.side, q.s.side];
       if (sides.includes("supply") && sides.includes("return")) onReturn++;
       else if (sides.every((x) => x === "supply") && tank(p.s) !== tank(q.s)) twoSupplies++;
@@ -21147,13 +21151,16 @@ print(json.dumps({
     // A tee no pipe leaves for a zone's inlet at its own height is a pipe climbing to nowhere.
     const tees = n.junctions.filter((j) => /^j_supply_(mixing_valve|buffer_tank)$/.test(j.id));
     const loose = tees.filter((j) => g.junctions[j.id].y <= 30).length;
-    return { onReturn, twoSupplies, loose, tees: tees.map((j) => g.junctions[j.id].y), g };
+    return { onReturn, twoSupplies, shared, loose, tees: tees.map((j) => g.junctions[j.id].y), g };
   };
   const got = Object.entries(houses.zones).map(([name, topo]) => [name, read(topo.plant)]);
-  const bad = got.filter(([, r]) => r.onReturn || r.twoSupplies || r.loose || !r.tees.length)
+  const bad = got.filter(([name, r]) => r.onReturn || r.twoSupplies || r.loose || !(r.tees.length || /^one (from|and)/.test(name)))
     .map(([name, r]) => `${name}: supply on return ${r.onReturn}, supply on supply ${r.twoSupplies}, loose tees ${r.loose}`);
   check("R13: in a house of zone groups no supply lies on a return or on the other supply, and no supply tee hangs loose",
-    got.length === 6 && bad.length === 0, bad.join(" | "));
+    got.length === 9 && bad.length === 0, bad.join(" | "));
+  const stacked = got.filter(([, r]) => r.shared).map(([name, r]) => `${name}: ${r.shared}`);
+  check("R13: in a house of zone groups no two pipes with no end in common are drawn on each other",
+    stacked.length === 0, stacked.join(" | "));
   const floors = read(houses.floors.plant);
   const upper = floors.g.boxes.upper_zone;
   check("R13 control: a house with floors keeps its supply tee at its upper floor's inlet",
@@ -21176,6 +21183,32 @@ print(json.dumps({
   check("R13 control: English keeps the 200-unit box; German takes a wider one",
     widths.en === 200 && widths.de > 200, JSON.stringify(widths));
 
+  // The canvases of phones 320, 360 and 390 px wide.
+  const width = fn("setupTextW");
+  const spill = [];
+  for (const [lang, topo] of Object.entries(houses.full)) {
+    vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+    for (const canvas of [259, 299, 327]) {
+      for (const reading of [null, "1870.0 W"]) {
+        const d = fn("setupSvgHtml")(topo, { editing: false, picking: false, canvasPx: canvas, solarFallback: () => null,
+          unsetOpen: new Set(topo.slots.map((s) => s.key)), slotLive: () => reading });
+        const inner = d.boxes[0].w - 32;
+        if (d.boxes.some((b) => b.x + b.w > canvas) || d.frame.W > canvas) spill.push(`${lang} ${canvas}: box past the canvas`);
+        for (const m of d.html.matchAll(/<text class="setup-slot[^"]*"[^>]*>((?:<tspan[^>]*>[^<]*<\/tspan>)+)<\/text>/g)) {
+          const t = [...m[1].matchAll(/<tspan([^>]*)>([^<]*)<\/tspan>/g)];
+          const value = t.find((x) => x[1].includes("setup-value"));
+          if (!value) continue;
+          const names = t.filter((x) => x !== value).map((x) => x[2]);
+          const over = width(names[0], 12, false) + width(value[2], 12, true) + 8 > inner + 0.5 ||
+            names.some((n) => width(n, 12, false) > inner + 0.5);
+          if (over || [...names, value[2]].some((x) => x.endsWith("…"))) spill.push(`${lang} ${canvas}: ${names.join(" ")}=${value[2]}`);
+        }
+      }
+    }
+  }
+  check("R13 D4-s1-01: on a phone every box fits the canvas and every row stays whole inside its box",
+    spill.length === 0, `${spill.length}: ${spill.slice(0, 3).join(" | ")}`);
+
   vm.runInContext('setLanguage("en")', ctx);
   const topo = houses.zones.five;
   const wide = draw(topo, 1200), phone = draw(topo, 340), unlaid = draw(topo, 0);
@@ -21194,6 +21227,10 @@ print(json.dumps({
   check("R13 control: a reader's own arrangement keeps its three columns and its positions on a phone",
     arranged.boxes.some((b) => b.place === "heat_pump" && b.x === 260 && b.y === 400) && column(arranged).length > 1);
   vm.runInContext('setLanguage("de")', ctx);
+  const editorFrame = (px) => fn("setupSvgHtml")(houses.full.de, { editing: true, edit: { positions: {}, edges: houses.full.de.edges },
+    picking: false, unsetOpen: new Set(), slotLive: () => null, solarFallback: () => null, canvasPx: px }).frame.W;
+  check("R13: on a canvas too narrow for its boxes the editor, which a finger cannot scroll, keeps the authored 720",
+    editorFrame(327) === 720 && editorFrame(1200) > 720 && editorFrame(0) > 720, `${editorFrame(327)}/${editorFrame(1200)}`);
   const moved = draw({ ...houses.full.de, positions: { heat_pump: [260, 400] } }, 0);
   const middle = moved.boxes.find((b) => b.place === "buffer_tank").x;
   const editor = Object.create(fn("LayoutEditor").prototype);
@@ -21202,6 +21239,105 @@ print(json.dumps({
     moved.frame && moved.frame.W > 720 && moved.boxes.find((b) => b.place === "heat_pump").x === middle &&
     editor.authoredX(middle) === 260, `column ${middle}`);
   vm.runInContext('setLanguage("en")', ctx);
+
+  // Through the page, with the wrappers measured as a browser measures them.
+  let canvas = 340;
+  const realClient = Object.getOwnPropertyDescriptor(Node.prototype, "clientWidth");
+  Object.defineProperty(Node.prototype, "clientWidth", { configurable: true, set() {},
+    get() { return /(^| )(setup-canvas|replay)( |$)/.test(this.getAttribute("class") || "") ? canvas : 0; } });
+  const open = (page, topo) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    if (topo) states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    states["sensor.heat_pump_optimizer_monthly_savings"] = { state: "8.1", attributes: { unit_of_measurement: "SEK",
+      savings_months: [{ month: "2026-01", saving_sek: 8.1 }], plan_replay: { day: "2026-02-14",
+        start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array.from({ length: 97 }, () => 21),
+        cost: Array.from({ length: 97 }, (_, i) => i / 2), measured: { t: [6, 12, 24], room: [20.7, 20.4, 20], cost: [13, 25, 50] } } } };
+    const c = build(states);
+    c._onCardClick({});
+    c.dialog.page = page;
+    c._render();
+    return c;
+  };
+  const markup = (c) => { const at = c.shadowRoot.querySelector(".setup-canvas"); return (at && at.innerHTML) || collect(c.shadowRoot).join("\n"); };
+  const svgWidth = (c) => Number((/<svg class="setup-svg[^"]*" viewBox="0 0 ([\d.]+) /.exec(markup(c)) || [])[1]);
+
+  const page = open("setup", houses.zones.five);
+  const narrow = collect(page.shadowRoot).join("\n");
+  check("R13 D4-s3-73: the page hands the setup drawing the width its canvas has",
+    /class="setup-svg"[^>]*style="width:340px"/.test(narrow), `${svgWidth(page)}`);
+  const lanes = new Set([...narrow.matchAll(/d="M [\d.]+ [\d.]+ H ([\d.]+) V/g)].map((m) => m[1]));
+  check("R13: in one column the pipes of different sources keep lanes of their own", lanes.size > 2, [...lanes].join());
+  const heights = [...narrow.matchAll(/class="setup-hit[^"]*"[^>]*?height="([\d.]+)"/g)].map((m) => Number(m[1]));
+  check("R13: on a measured canvas every row target is at least 24 px", heights.length > 2 && Math.min(...heights) >= 24,
+    `${Math.min(...heights)} of ${heights.length}`);
+  canvas = 900;
+  page._refitCharts();
+  check("R13 D4-s3-73: an open setup drawing is fitted again when its canvas widens", svgWidth(page) === 720, `${svgWidth(page)}`);
+
+  canvas = 340;
+  const savings = open("savings");
+  const replayed = () => /<svg viewBox="0 0 (\d+) 330"[\s\S]*?<\/svg>/.exec(collect(savings.shadowRoot).join("\n")) || [""];
+  const first = replayed();
+  const xs = [...first[0].matchAll(/ x[12]?="([\d.]+)"|[ML] ?([\d.]+)[ ,][\d.]+/g)].map((m) => Number(m[1] || m[2]));
+  check("R13 D4-s3-73: the page draws the replay at its wrapper's width, and nothing past its edge",
+    first[1] === "340" && xs.length > 10 && Math.max(...xs) <= 340, `${first[1]}, ${Math.max(...xs)}`);
+  canvas = 500;
+  savings._refitCharts();
+  check("R13 D4-s3-73: an open replay is fitted again when its wrapper widens", replayed()[1] === "500", `${replayed()[1]}`);
+
+  // The editor at a width it was not opened at: what a gesture stores is in authored units.
+  vm.runInContext('setLanguage("de")', ctx);
+  const press = (el) => (el._listeners.click || []).forEach((f) => f({ stopPropagation() {}, preventDefault() {} }));
+  const box = (c) => c.layoutEditor.boxes.find((b) => b.place === "buffer_tank");
+  const moves = [];
+  for (const redraw of ["_render", "refresh"]) {
+    canvas = 340;
+    const c = open("setup", houses.full.de);
+    press(c.shadowRoot.querySelector(".layout-edit-toggle"));
+    c.layoutEditor.tidy();
+    canvas = 1300;
+    if (redraw === "refresh") c.layoutEditor.refresh();
+    else c._render();
+    const wide = svgWidth(c);
+    const at = (x, y) => ({ clientX: (x * 900) / wide, clientY: (y * 900) / wide, target: { dataset: {} },
+      preventDefault() {}, stopPropagation() {} });
+    const from = { ...box(c) };
+    c.layoutEditor.onDown(at(from.x + 60, from.y + 10));
+    c.layoutEditor.onMove(at(from.x + 100, from.y + 10));
+    c.layoutEditor.onUp(at(from.x + 100, from.y + 10));
+    const dragged = box(c).x - from.x;
+    const before = box(c).x;
+    const el = c.shadowRoot.querySelector('.setup-box[data-place="buffer_tank"]');
+    c.layoutEditor.onKeyDown({ key: "ArrowRight", target: el, preventDefault() {}, stopPropagation() {} });
+    const stepped = box(c).x - before;
+    moves.push({ redraw, wide, dragged, stepped });
+  }
+  check("R13: in a wider column a drag moves a box as far as the pointer went",
+    moves.every((m) => m.wide > 720 && Math.abs(m.dragged - 40) < 3), JSON.stringify(moves));
+  check("R13: in a wider column an arrow key moves a box one step", moves.every((m) => m.stepped > 0 && m.stepped < 30), JSON.stringify(moves));
+  // Six boxes and pipes whose best order differs between 200 and 320 units of width.
+  const places = ["heat_pump", "buffer_tank", "mixing_valve", "upper_zone", "lower_zone", "dhw_tank"];
+  const ed = { edges: [[0, 1], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 5]].map((e) => e.map((i) => places[i])) };
+  const drawnAt = (w) => places.map((place, i) => ({ place, col: [0, 1, 2, 2, 2, 1][i], w, h: 100 }));
+  const tidier = Object.create(fn("LayoutEditor").prototype);
+  Object.assign(tidier, { boxes: drawnAt(320), openEdit: () => ed, refresh() {} });
+  tidier.tidy();
+  const stored = JSON.stringify(ed.positions);
+  check("R13: Tidy stores the same places whatever width the boxes are drawn at",
+    stored === JSON.stringify(fn("layoutArrange")(drawnAt(200), ed.edges)) && stored !== JSON.stringify(fn("layoutArrange")(drawnAt(320), ed.edges)), stored);
+  vm.runInContext('setLanguage("en")', ctx);
+  if (realClient) Object.defineProperty(Node.prototype, "clientWidth", realClient);
+  else delete Node.prototype.clientWidth;
+
+  const watched = [], observer = ctx.ResizeObserver, root = ctx.document.documentElement;
+  ctx.ResizeObserver = class { observe(t) { watched.push(t); } disconnect() {} };
+  ctx.document.documentElement = root || {};
+  const Card = vm.runInContext('customElements.get("heatpump-optimizer-card")', ctx);
+  Card.prototype.connectedCallback.call({ _refitCharts() {}, _cacheRect() {} });
+  check("R13: an open drawing is drawn again when only the window changes width",
+    watched.includes(ctx.document.documentElement), `${watched.length} watched`);
+  ctx.ResizeObserver = observer;
+  ctx.document.documentElement = root;
 
   const replay = { attributes: { plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15,
     room: Array.from({ length: 97 }, () => 21), cost: Array.from({ length: 97 }, (_, i) => i / 2),
