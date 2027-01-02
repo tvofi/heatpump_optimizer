@@ -452,7 +452,9 @@ async def async_unload_entry(
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
+        notices = await _async_lazy(hass, "issues")
+        notices.note_plan_breaches(hass, entry, None)
+        notices.note_power_limit(hass, entry, None)
 
     return unload_ok
 

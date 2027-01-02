@@ -175,7 +175,8 @@ class TimedDutySwitch(_KeyedSwitch):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         held = boost.held_for(self.coordinator)
         if not self._block:
-            return _boost_window(held, self._channel)
+            running = _boost_window(held, self._channel)
+            return {**running, "waits_for_fuse": True} if running is not None and held.fuse.full else running
         window = _boost_window(held, self._channel, block=True)
         if window is None:
             # Off: why a press would be held off now, as before the panel.

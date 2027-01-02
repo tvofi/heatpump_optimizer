@@ -119,8 +119,8 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     params = optimizer.model.params
     k, over, room = held.shape[1] - 1, held[_OVER, -1], params.max_electrical_power
     full = {_DHW: run_levels(room, params.min_electrical_power, False, None, None)[0], _SPACE: room}
-    if limits.power_caps_extra is not None:
-        room = min(room, float(limits.power_caps_extra[k]))
+    if result.ceilings_kw is not None:
+        room = min(room, float(result.ceilings_kw[k]))
     legs = {_DHW: list(result.dhw_power_schedule), _SPACE: list(result.power_schedule)}
     for leg, series in legs.items():
         if series and planned_draw_runs(series[k]) and np.isfinite(held[leg, k]):

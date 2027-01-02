@@ -57,13 +57,16 @@ import logging
 import re
 from collections.abc import Collection, Mapping
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import numpy as np
 
 from . import const
 from .drift import utc_elapsed_seconds, utc_instant, utc_shift
 from .plan_step import PLAN_STEP_HOURS
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalParameters
 
 # (start_hour, end_hour) as floats in [0, 24); end may be <= start when the
 # window wraps past midnight.
@@ -844,3 +847,78 @@ def weekdays_before_steps(
         [utc_shift(step_datetimes[0], -timedelta(hours=dt)).weekday()]
         + [d.weekday() for d in step_datetimes]
     )
+
+
+def windows_at_step(
+    params: ThermalParameters,
+    step_weekdays: np.ndarray | list[int] | None,
+    index: int,
+    windows: list[Window],
+    holiday_flags: np.ndarray | None,
+) -> list[Window]:
+    """The windows in force at entry ``index`` of the step arrays: ``params``' day tiers."""
+    weekday = None if step_weekdays is None else int(step_weekdays[index])
+    holiday = False
+    if holiday_flags is not None and index < len(holiday_flags):
+        holiday = bool(holiday_flags[index])
+    return windows_for_day(
+        params.dhw_weekly_windows,
+        weekday,
+        windows,
+        holiday_windows=getattr(params, "dhw_holiday_windows", None),
+        holiday=holiday,
+        day_overrides=getattr(params, "dhw_day_windows", None),
+    )
+
+
+def effective_windows(params: ThermalParameters) -> tuple[list[Window], bool]:
+    """Return the demand windows to plan against and whether they're learned.
+
+    When the user configured explicit windows those are authoritative. When
+    the schedule is switched off, hot water is required around the clock —
+    the pre-2.3 behaviour. In between (schedule on but no windows entered)
+    the windows are derived from the learned hourly usage profile, so the
+    optimizer still avoids keeping the tank hot when nobody draws water.
+    """
+    if params.dhw_windows_active:
+        return list(params.dhw_windows), False
+    if not params.dhw_schedule_enabled:
+        return [FULL_DAY], False
+
+    pattern = params.effective_dhw_draw_pattern()
+    threshold = max(1.0, float(np.percentile(pattern, 60)))
+    busy_hours = [h for h in range(24) if pattern[h] >= threshold]
+    if not busy_hours:
+        return [FULL_DAY], True
+
+    learned: list[Window] = []
+    run_start = busy_hours[0]
+    prev = busy_hours[0]
+    for hour in busy_hours[1:]:
+        if hour == prev + 1:
+            prev = hour
+            continue
+        learned.append((float(run_start), float(prev + 1)))
+        run_start = hour
+        prev = hour
+    learned.append((float(run_start), float(prev + 1)))
+    return parse_windows(format_windows(learned)) or [FULL_DAY], True
+
+
+def window_floors(
+    params: ThermalParameters, windows: list[Window], step_hours: np.ndarray, step_weekdays: np.ndarray | list[int] | None,
+    dt: float, holiday_flags: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per step: inside a demand window, the step before it inside one, and the floor the plan keeps the store above, °C:
+    the tap minimum inside the windows, the idle one outside them.
+
+    Each step's windows are its own weekday's (#3), through the whole precedence chain (override #1260 > holiday >
+    default) of :func:`windows_for_day`; ``step_weekdays`` is None on a flat spec without overrides, which then reads
+    the fallback, every day. A window binds from the step it opens in (#4242, :func:`binding_windows`).
+    """
+    store, hours = params.dhw_store, np.asarray(step_hours, dtype=float) % 24.0
+    tap_c = store.store_temp_for_tap(params.dhw_min_temp)
+    days = [binding_windows(windows_at_step(params, step_weekdays, i, windows, holiday_flags), dt) for i in range(len(hours) + 1)]
+    inside = np.array([hour_in_windows(float(h), days[i + 1]) for i, h in enumerate(hours)], dtype=bool)
+    before = np.array([hour_in_windows(float(h) - dt, days[i]) for i, h in enumerate(hours)], dtype=bool)
+    return inside, before, np.where(inside, tap_c, min(store.store_temp_for_tap(params.dhw_idle_min_temp), tap_c)).astype(float)

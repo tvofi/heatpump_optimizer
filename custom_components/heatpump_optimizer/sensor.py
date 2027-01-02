@@ -1503,7 +1503,7 @@ _PROJECTION = (
 
 # Payload keys a plan sensor of one kind also publishes, merged last and only
 # while truthy (R10-WHY-NOW-WIDGET: absent while none, the card's "no data").
-_EXTRA_KEYS = {"space": ("why_now", "hybrid_source")}
+_EXTRA_KEYS = {"space": ("why_now", "hybrid_source", "power_limit", "power_limit_gives_way_at"), "dhw": ("power_limit", "power_limit_gives_way_at")}
 
 
 class _PlanSensorBase(HeatPumpOptimizerSensorBase):
