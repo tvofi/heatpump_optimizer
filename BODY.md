@@ -3,9 +3,8 @@ modules, their options pages and menu entries, the card's assistant section, the
 `suggest_settings`, their strings in six languages and their tests. About 3900 lines leave the package.
 
 Release line: "The two AI set-up assistants are gone: the button that proposed tuning values, with the services
-export_tuning_brief and suggest_settings, and the pre-filling of Quick setup. Your saved answers stay. Quick setup
-now reads your heat pump's sensors first and proposes the answers they show, and the new Set-up check page finds
-wrong entries from your own sensors' history, without AI and without internet. Automations or scripts that call
+export_tuning_brief and suggest_settings, and the pre-filling of Quick setup. Your saved answers stay. Quick setup reads your heat pump's sensors first and proposes the answers
+they show, and the Set-up check page finds wrong entries from your own sensors' history, without AI and without internet. Automations or scripts that call
 export_tuning_brief or suggest_settings must drop those calls."
 
 What a home that used an assistant sees on updating: the entry loads with every stored setting unchanged; the two
@@ -67,9 +66,10 @@ At 073a541268 also passed: closure selftest, structure, ha_contract, setup_check
   rendered SVG shape and text lies within viewBox" (`nb`, "Varmtvannssirkulasjon"). `main` at 33fe6194ce has the same
   red in the same browser with the same fonts (Liberation), so it is not from this change.
 - `tests/harness_headers.py`: red at 073a541268 and 56c7f9fb1b on the round-4 D6 claims harness, which named the two
-  removed service schemas and then rewrote its committed output; both are committed at this head, not re-run here.
+  removed service schemas and then rewrote its committed output; both are committed at this head, where the reviewer's run of the whole script
+  exits 0.
   It was also red on `dev/audit/rounds/round4/D7/sysid_estimator_frontier.py`, which hit its CPU-time bound on the
-  loaded machine and touches nothing this change removes; not compared on `main`.
+  loaded machine and touches nothing this change removes; it is green in the reviewer's run.
 - The closure recorded for `tests/features_surface.py` does not list README.md, docs/*.md and blueprints/**/*.yaml,
   which its new check reads; expect UNDER-SCOPED and the automatic repair once the pull request is open.
 
