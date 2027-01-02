@@ -6893,7 +6893,7 @@ def _m8_hub():
     coord = _m8_cm.HeatPumpOptimizerCoordinator(_M8Hass(), _M8Entry(data=_m8_config(), entry_id="m8_hub"))
     coord._interval_space_power, coord._learning_frozen = lambda: 1.5, lambda *_keys, **_asked: None
     coord._current_weather = lambda: (0.0, 0.0)
-    return _m8_dark(_m8_learners(coord), lambda state: coord._ctx.publish(coord, state))
+    return _m8_dark(_m8_learners(coord), lambda state: setattr(coord, "_ctx", coord._ctx.publish(state)))
 
 
 def _m8_said(fold):

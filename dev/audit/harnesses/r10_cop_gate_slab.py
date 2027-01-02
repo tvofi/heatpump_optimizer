@@ -99,7 +99,7 @@ def arm(start_mode: str, close_mode: str, drawn_kw: float) -> tuple[float | None
     switch = T0 + STEP / 2
     try:
         for at, mode, changed, kw in ((T0, start_mode, T0 - STEP, 0.0), (t1, close_mode, switch, drawn_kw)):
-            ctx.publish(coord, ThermalState(room_temperature=21.0, outdoor_temperature=5.0, slab_temperature=23.0))
+            coord._ctx = ctx.publish(ThermalState(room_temperature=21.0, outdoor_temperature=5.0, slab_temperature=23.0))
             learners_of(coord)._last_house_sample_time = at - STEP
             coord._optimization_result = type("R", (), {
                 "slab_temp_trajectory": [25.0, 25.5, 26.0],

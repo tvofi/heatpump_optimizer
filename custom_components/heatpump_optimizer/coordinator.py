@@ -1811,18 +1811,18 @@ class CoordinatorContext:
     _opt_config: OptimizationConfig
     tanks: tank_memory.TankMemory
 
-    def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
-        """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
+    def publish(self, state: ThermalState | None = None, /, **fields: Any) -> CoordinatorContext:
+        """This context with ``state`` (else its live state) and ``fields``, whole."""
         new = replace(self._current_state if state is None else state, **fields)
-        coord._ctx = replace(self, _current_state=new)
+        return replace(self, _current_state=new)
 
-    def publish_config(self, coord: Any, /, **fields: Any) -> None:
-        """Publish ``fields`` on ``coord`` in a new optimization config, whole (ADR-003).
+    def publish_config(self, **fields: Any) -> CoordinatorContext:
+        """This context with ``fields`` in a new optimization config, whole (ADR-003).
 
         D7-s2-03: the target and comfort-weight writers edited the shared
         config in place, so every context published since setup saw the edit.
         """
-        coord._ctx = replace(self, _opt_config=replace(self._opt_config, **fields))
+        return replace(self, _opt_config=replace(self._opt_config, **fields))
 
 
 @dataclass(frozen=True)
@@ -3278,7 +3278,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         if displace is not None:
             self._ecl110_current_displace = displace
-        ctx.publish(self, **{k: v for k, v in (
+        self._ctx = ctx.publish(**{k: v for k, v in (
             ("ecl110_effective_displace", effective), ("ecl110_displace_command", displace)) if v is not None})
     @property
     def device_info(self) -> DeviceInfo:
@@ -3326,7 +3326,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 comfort_band.describe(found), translation_domain=DOMAIN,
                 translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
-        CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
+        self._ctx = _ctx_of(self).publish_config(target_temp=temperature)
         if override:  # the learner's own gate refuses it with learning off
             await self._accuracy_store.async_wait_for_read()
             self.record_setpoint_override(float(temperature))
@@ -4350,7 +4350,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Reconfigured away mid-session: drop the state so nothing
             # simulates a tank the parameters no longer model.
             state.wood_tank_temperature = None
-        _ctx_of(self).publish(self, state)
+        self._ctx = _ctx_of(self).publish(state)
 
         # The four heat-pump signals (v5.3.0), read through the same reader
         # as everything else, so all four appear in this cycle's health with
@@ -4418,7 +4418,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if tank is not None and dhw_probe_isolated(_ctx_of(self)._thermal_params) and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
-        _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
+        self._ctx = _ctx_of(self).publish(dhw_hours_since_legionella=hours)
 
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._learned.async_learn_buffer(buffer_value)
@@ -4429,7 +4429,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
                 dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params, not slab_sensed)
-            _ctx_of(self).publish(self, **first_seed)
+            self._ctx = _ctx_of(self).publish(**first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
         seeds = await self._learned.async_learn(prior, slab_unsensed=not slab_sensed, reader=reader)
 
@@ -4439,7 +4439,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if (displace_cmd := self._current_action.get("displace_value")) is not None and heat_curve.commanded(ctx._config):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), lag_hours)
 
-        _ctx_of(self).publish(self, state)
+        self._ctx = _ctx_of(self).publish(state)
         await self.slab_keep.async_note_cycle(state, _ctx_of(self)._thermal_params, dt_util.now())
         self._refresh_model_corrections()
 
@@ -6214,7 +6214,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             floor_hold=self._guard_floor_hold(),
         )
         if changed:
-            ctx.publish(self, peak_guard_active=self._peak_guard.suppressing)
+            self._ctx = ctx.publish(peak_guard_active=self._peak_guard.suppressing)
             self.tasks.spawn(self._async_peak_guard_transition(), stop=True)
     def _guard_floor_hold(self) -> bool:
         """Whether a hard floor outranks suppression right now.
@@ -7810,7 +7810,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _apply_comfort_weight(self) -> None:
         """Publish the comfort weight in a new configuration when the learner moves."""
-        CoordinatorContext.publish_config(_ctx_of(self), self, comfort_weight=self._comfort_weight())
+        self._ctx = _ctx_of(self).publish_config(comfort_weight=self._comfort_weight())
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
