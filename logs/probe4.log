@@ -1,0 +1,29 @@
+Matched 4 sites
+--- custom_components/heatpump_optimizer/coordinator.py:3566 GUARD_OFF (custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power GUARD_OFF 5a195a77) ---
+  tests/guard_pins.py: rc=0 failed=0 stopped=False 69.0s
+  tests/features_inputs.py: rc=0 failed=0 stopped=False 65.1s
+  tests/setup_check.py: rc=1 failed=1 stopped=False 54.3s
+--- custom_components/heatpump_optimizer/heat_energy.py:236 GUARD_OFF (custom_components/heatpump_optimizer/heat_energy.py:ModeDwell.hear GUARD_OFF 6c10a6e5) ---
+  tests/guard_pins.py: rc=0 failed=0 stopped=False 42.3s
+  tests/features_inputs.py: rc=0 failed=0 stopped=False 88.7s
+  tests/setup_check.py: rc=0 failed=0 stopped=False 54.2s
+  tests/features_cycle.py: rc=0 failed=0 stopped=False 13.7s
+  tests/manual_plan.py: rc=0 failed=0 stopped=False 27.2s
+  tests/assistant.py: rc=0 failed=0 stopped=False 17.3s
+  tests/block_duty.py: rc=0 failed=0 stopped=False 30.9s
+  tests/edge.py: rc=0 failed=0 stopped=False 74.9s
+  tests/backtest.py: rc=0 failed=0 stopped=False 57.0s
+  tests/validate.py: rc=0 failed=0 stopped=False 38.8s
+--- custom_components/heatpump_optimizer/heat_energy.py:631 RETURN_DEL (custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.unplanned_charge RETURN_DEL dd30867e) ---
+  tests/guard_pins.py: rc=1 failed=1 stopped=False 35.4s
+--- custom_components/heatpump_optimizer/learning_freeze.py:283 CMP_BOUND (custom_components/heatpump_optimizer/learning_freeze.py:Stood.observe CMP_BOUND 8957faeb) ---
+  tests/guard_pins.py: rc=0 failed=0 stopped=False 27.6s
+  tests/features_inputs.py: rc=0 failed=0 stopped=False 34.4s
+  tests/setup_check.py: rc=0 failed=0 stopped=False 45.9s
+  tests/features_cycle.py: rc=0 failed=0 stopped=False 7.6s
+  tests/manual_plan.py: rc=0 failed=0 stopped=False 14.3s
+  tests/assistant.py: rc=0 failed=0 stopped=False 11.1s
+  tests/block_duty.py: rc=0 failed=0 stopped=False 11.8s
+  tests/edge.py: rc=0 failed=0 stopped=False 35.1s
+  tests/backtest.py: rc=0 failed=0 stopped=False 53.8s
+  tests/validate.py: rc=0 failed=0 stopped=False 17.8s

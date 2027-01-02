@@ -1,0 +1,20 @@
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 3 --scripts tests/features_model.py
+START: 2027-01-02T15:01:58Z
+  3 unpinned site(s) of 13731 candidate sites, 0 at the ratchet base 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 21 production file(s) whose code this diff adds or modifies
+pin drivers: 1 of 1 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN KILLED -- 3 new unpinned site(s) against 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65 to drive
+  3 mutant(s) over 21 file(s); drivers in play: tests/features_model.py
+  null control: custom_components/heatpump_optimizer/heat_energy.py:45 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/heat_energy.py:45 NULL_COMMENT survived every driver
+  1 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/features_model.py: rc=0 failed=0 415s
+  null control custom_components/heatpump_optimizer/heat_energy.py:45 NULL_COMMENT survived tests/features_model.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:236 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/learning_freeze.py:283 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:693 GUARD_OFF -- killed by tests/features_model.py
+
+PIN KILLED: 3 pinned, 0 left unpinned
+END: 2027-01-02T15:21:14Z RC=0

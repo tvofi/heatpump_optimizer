@@ -1,0 +1,9 @@
+CMD: /srv/ci/venv-ci/bin/python3 tests/mutation_table.py --scope changed --base origin/main --max 0
+START: 2027-01-02T15:26:25Z
+  0 unpinned site(s) of 13731 candidate sites, 0 at the ratchet base 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 21 production file(s) whose code this diff adds or modifies
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+END: 2027-01-02T15:26:36Z RC=0
