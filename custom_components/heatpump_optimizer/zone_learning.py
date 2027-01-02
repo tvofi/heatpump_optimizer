@@ -148,8 +148,9 @@ class GroupWatch:
         Nothing without groups. ``read`` is the learners' answer, not the plan's."""
         if not params.nzone_active:
             return
-        carried, _slab = zone_temperatures(params, state)
-        state.zone_temperatures = tuple(float(c if t is None else t) for (t, _whole), c in zip(temps, carried.tolist()))
+        if state.zone_temperatures is not None or any(t is not None for t, _whole in temps):  # before the first reading a zone has none
+            carried, _slab = zone_temperatures(params, state)
+            state.zone_temperatures = tuple(float(c if t is None else t) for (t, _whole), c in zip(temps, carried.tolist()))
         self.seen = tuple(t for t, _whole in temps)
         self.read, self.calls = tuple(whole for _t, whole in temps), group_calls(params.zone_groups, rooms)
 

@@ -321,6 +321,9 @@ The zone editor's list, opened by **Set up more than two zones**. It works as
 | Target at night | empty | 5–28 °C | Empty keeps the day target. No higher than the day target. |
 | Remove this zone | unticked | on/off | Shown when you change a zone. |
 
+The main room sensor stands for the first zone in the list, whatever
+thermometers that zone has. Put the zone it hangs in first.
+
 ### 6 · Hot water — Domestic hot water (DHW) configuration
 
 Tell the optimizer when you actually need hot water. It then aims to have

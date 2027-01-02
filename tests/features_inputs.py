@@ -7720,6 +7720,7 @@ R.check("the floor return seeds the slab by this cycle's mode: in the first heat
 R.section("a zone is read by its rooms")
 from heatpump_optimizer import zone_learning as _sr_zl  # noqa: E402
 from heatpump_optimizer.rooms import RoomReading as _SrRoom  # noqa: E402
+from heatpump_optimizer.zone_groups import zone_temperatures as _sr_air  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalState as _sr_State  # noqa: E402
 
 _SR_ZONES = (_SrGroup("a", "A", rooms=("climate.a",)), _SrGroup("b", "B", rooms=("climate.b", "climate.c")), _SrGroup("c", "C"),
@@ -7751,6 +7752,31 @@ R.check("what the plan starts on keeps the living room's reading where the learn
         [_sr_zl.carry(_sr_zp, _sr_base, {}, seen)["zone_temperatures"] for seen in (_sr_gw.seen, ())]
         == [(21.0, 20.0, 18.5, 18.0), (21.0, 20.7, 18.5, 18.0)]
         and _sr_zl.carry(_sr_zp, replace(_sr_base, zone_temperatures=None), {}, _sr_gw.seen)["zone_temperatures"] is None, str(_sr_gw.seen))
+
+_SR_LATE = {"indoor_temp_entity": "sensor.in", "zone_groups": [{"group_id": n, "label": n} for n in "abc"]}
+
+
+def _sr_start(*indoor):
+    """The zones' temperatures after each cycle of a house that starts with its thermometer reading ``indoor``."""
+    seen = []
+    for value in indoor:
+        state = {"sensor.in": FakeState("unavailable") if value is None else _ff_at(str(value), unit="°C")}
+        if seen:
+            coord.hass.states.set("sensor.in", state["sensor.in"])
+            _sl_asyncio.run(coord._update_current_state())
+        else:
+            coord = _ff_coord(_SR_LATE, state)
+        seen.append(tuple(round(float(t), 2) for t in _sr_air(coord._ctx._thermal_params, coord._ctx._current_state)[0]))
+    return seen
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _sr_late = [_sr_start(18.6), _sr_start(None, 18.6), _sr_start(18.6, None, 19.0)]
+finally:
+    _ep_dt.freeze(None)
+R.check("zones whose thermometers read late start at the house's first reading, not at the built-in 21; one read before keeps what it had",
+        _sr_late == [[(18.6,) * 3], [(21.0,) * 3, (18.6,) * 3], [(18.6,) * 3, (18.6,) * 3, (19.0, 18.6, 18.6)]], str(_sr_late))
 
 R.section("both room sources through one reader, and one clamp")
 import math as _sr_math  # noqa: E402
