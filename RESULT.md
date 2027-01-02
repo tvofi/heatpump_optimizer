@@ -9,12 +9,12 @@ R13-PAUSE, design review while it is made. Read at `169c0d1ff6` (design/r13-paus
 5. The line that ends a pause (17.8 at a minimum of 19) lies above the floor the plan keeps in Economy (17.5 by day, 17.0 at night): a press there is refused, or the pause is cut in the house's normal range, with an untrue text. `boost.room_at_lowest`. Run.
 6. The notice of a pause cut short ends at the time chosen, so one cut at night is gone before quiet hours end and the phone is never told. `pause_cut`. Should: stand until the next choice or a day. Read, with R13-MESSAGE-PATH's note.
 7. Two duties from R13-THERMOSTAT (`waits_for`, the kind `room` at load) and one from R13-ALL-WELL (its row and sentence) are missing from "Neighbours". Read.
-8. Simpler: `lapse(now)` as approved, passing over the two kinds that change the mode, in place of a list of kinds at every caller. Read, not run.
+8. Simpler: `lapse(now)` as approved, passing over the two kinds that change the mode, in place of a list of kinds at every caller. Run on the design's own test `window`: nothing written in four of four cases, as with the lists.
 9. For the builder: eight new raw reads of `_mode` in six branches built before this one; no room in `class_excess_loc`; the name "Pause"; how to stay Off from a pause.
 
 ## Followed and found right
-- At the end, with the plan still from Off, neither a tick nor a pass writes Off's row (run, 45 and 120 minutes).
-- No price at the end: the pause ends on its minute and nothing is written in the next 20 minutes (run, 45 minutes).
+- A step tick inside the first solve after the end writes nothing from Off's row (run, 45 and 120 minutes).
+- No price at the end: the pause ends all the same and nothing is written in the 20 minutes after (run, 45 minutes).
 - The pause is saved before the hand-back; every row of the hold ledger has its Off exit.
 - Nobody can choose a mode before the stored pause is read: set-up waits for the first refresh, which waits for the book, before any entity exists.
 - Off chosen on the Optimizer Active switch in a pause ends it and stays Off.
