@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier.take_payload BOOLOP 7887556a",
+  "killed_by": "tests/features_surface.py",
+  "old": "        measured, self._last = data is not None and data is not self._last, data",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`measured, self._last = data is not None or data is not self._last, data`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox.held_back.asked CMP_BOUND 0284e97d",
+  "killed_by": "tests/features_surface.py",
+  "old": "            return waited and (missed == 0 if answered is None else utc_elapsed_seconds(at, answered) >= 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return waited and (missed == 0 if answered is None else utc_elapsed_seconds(at, answered) > 0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
