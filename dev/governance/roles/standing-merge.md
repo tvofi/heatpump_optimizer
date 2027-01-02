@@ -29,6 +29,8 @@ line did not intend. On Track B / joined-batch merges, `postmerge.py` verifies
 every constituent group's declared issues closed on GitHub and reports any
 missed closure as `OWED`.
 
+**Daily**, until #3394 ends it: `seats.py report --since <time of this rule's merge, as 2027-01-31T09:00Z>`; report each line but `pass`.
+
 **Report:** `merged #<n> <merge sha> closed <issues>`, `parked #<n> <reason>`
 or `set-stage owed`. **Restart** on the same queue: absent, or finished with a
 line unmerged and unparked.
