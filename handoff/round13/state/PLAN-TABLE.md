@@ -242,7 +242,7 @@ gantt
 | R13-SEAM-POWER-LOOP | CORE | 3 | not-started | #5064 | opus/opus | - | A pump over its plan is brought down to it, the designed half of #5064. |  |
 | R13-SAFE-STOP | CORE | 4 | not-started | - | opus/opus | - | Heat returns if Home Assistant stops. |  |
 | R13-FIX-BLOCK-FLOOR | CORE | 1 | in-progress | #5108 | opus/opus | - | With heating blocked the room falls to 15.25 degrees in every house. |  |
-| R13-TIMED-WISH | CORE | 2 | not-started | #5100, #5102, #5109, #5110, #5124, #5167, #5277 | opus/opus | - | One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the en... |  |
+| R13-TIMED-WISH | CORE | 2 | not-started | #5100, #5102, #5109, #5110, #5124, #5167, #5277, **#5816**, **#5817** | opus/opus | - | One record of what a person asked for until when (boost, block, pause, room target, hot water by), one store, one owner of `has it ended`, a timer for the en... |  |
 | R13-HONEST-SAVING | CORE | 2 | in-progress | #5260, #5490, #5492 | opus/opus | - | The saving in parts that sum to today's total to the cent: cheaper hours, cooler rooms, stored heat. |  |
 | R13-SOLVE-INPUTS | CORE | 1 | in-progress | #5221 | opus/opus | - | One function builds the limits of the plan and of every what-if, from readings taken once. |  |
 | R13-THERMOSTAT | CORE | 3 | not-started | #5168 | opus/opus | - | Turning the thermostat moves the floor and the target of that zone, per step, for a chosen time; never the comfort weight. |  |
