@@ -73727,7 +73727,7 @@ _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
     "cop": None, "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": None,  # a derate scales heat as a COP does
-    "house_weather": None,  # a wind error scales loss; no width prices it, the bar holds it
+    "house_weather": "WEATHER_PRIOR_REL_SD",
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)

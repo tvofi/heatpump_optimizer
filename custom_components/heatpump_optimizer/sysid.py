@@ -577,8 +577,8 @@ class SysIdResult:
     #: :func:`slab_ua_adoption_halfwidth` (four terms: profile, prior, told,
     #: noise). Not serialized.
     ua_prior_halfwidth: float | None = None
-    #: 95 % half-width of log UA from told quantities (slab pair and outdoor
-    #: offset; R9-P5): how far one prior SD of each moves the answer. The COP
+    #: 95 % half-width of log UA from told quantities (slab pair, outdoor
+    #: offset, wind and rain; R9-P5): how far one prior SD of each moves the answer. The COP
     #: is not one of them: the fit books heat at the COP the plan divides by,
     #: so a COP error is carried into UA and cancels in the planned draw (#5136).
     #: Not serialized.
@@ -643,6 +643,9 @@ READING_NOISE_WEIGHT = 1.0
 SLAB_PAIR_PRIOR_LOG_SD = 0.1
 #: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
 OUTDOOR_BIAS_PRIOR_SD_K = 0.15
+#: One-sigma relative error on what the told wind and rain add to the loss (#5475): the house's own
+#: sensitivity and the reading are both unmeasured, so a windy night is priced by how much it matters.
+WEATHER_PRIOR_REL_SD = 0.5
 
 #: The 95 % critical value for a one-degree-of-freedom profile-likelihood
 #: interval (chi-square), the threshold the interval's cost must stay under.
@@ -1035,13 +1038,15 @@ def _told_path_error(
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
 ) -> Callable[..., _PathError]:
-    """:func:`_path_error` with the told slab pair scaled by ``(m, t)`` and the outdoor reading offset (R9-P5, #4564)."""
+    """:func:`_path_error` with the told slab pair scaled by ``(m, t)``, the outdoor reading offset (R9-P5, #4564)
+    and the told wind and rain scaled by ``sky`` (#5475)."""
 
     rooms, outdoors, powers, dts, measured = series
 
-    def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0) -> _PathError:
+    def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0, sky: float = 1.0) -> _PathError:
         return _path_error(
-            rooms, outdoors + np.array([outdoor_offset, 0.0, 0.0])[: None if outdoors.ndim == 2 else 1], powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
+            rooms, outdoors * np.array([1.0, sky, sky])[: None if outdoors.ndim == 2 else 1]
+            + np.array([outdoor_offset, 0.0, 0.0])[: None if outdoors.ndim == 2 else 1], powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
             None if two_zone is None else replace(
                 two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
                 slab_heat_transfer=two_zone.slab_heat_transfer * t, upper_slab_fit=(m, t),
@@ -1134,12 +1139,13 @@ def _slab_ua_told_halfwidth(
     x_hat: np.ndarray, told_error: Callable[..., _PathError], prior_g: float,
     width_kw: float,
 ) -> float:
-    """95 % log-UA half-width from the told slab pair and outdoor reading (#1655, #4564)."""
+    """95 % log-UA half-width from the told slab pair, outdoor reading and weather (#1655, #4564, #5475)."""
     up_s, dn_s = np.exp(SLAB_PAIR_PRIOR_LOG_SD), np.exp(-SLAB_PAIR_PRIOR_LOG_SD)
     axes = (
         ((up_s, 1.0, 0.0), (dn_s, 1.0, 0.0)),
         ((1.0, up_s, 0.0), (1.0, dn_s, 0.0)),
         ((1.0, 1.0, OUTDOOR_BIAS_PRIOR_SD_K), (1.0, 1.0, -OUTDOOR_BIAS_PRIOR_SD_K)),
+        ((1.0, 1.0, 0.0, 1.0 + WEATHER_PRIOR_REL_SD), (1.0, 1.0, 0.0, 1.0 - WEATHER_PRIOR_REL_SD)),
     )
     shifts = [
         max(

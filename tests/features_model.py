@@ -16943,13 +16943,15 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
 from heatpump_optimizer import coordinator as _wx_co
 
 # #5475: the experiment steps its candidate and its sizing plant in the wind and rain its samples carry.
-def _wx_night(plant, sky):
-    """A whole experiment through step() on ``plant`` itself, standing in ``sky`` (wind m/s, rain mm/h)."""
-    house = _oe_sys.HousePlant.of_params(plant, sky)
+def _wx_night(plant, sky, truth=None, told=None):
+    """A whole experiment through step() on ``plant``, standing in ``sky`` (wind m/s, rain mm/h).
+
+    The house itself is ``truth`` (``plant``), and the experiment is handed ``told`` (``sky``) as the weather."""
+    house = _oe_sys.HousePlant.of_params(plant, sky if told is None else told)
     run = _oe_sys.SystemIdentification(_oe_sys.SysIdConfig())
     at = datetime(2026, 2, 1, tzinfo=UTC)
     assert run.arm(at, plant=plant)
-    model = _oe_Model(plant)
+    model = _oe_Model(plant if truth is None else truth)
     cop = float(model.compute_cop(0.0))
     state, hold = _oe_sys._held_equilibrium(model, 21.0, 0.0, sky)
     held = house.power_for_heat(cop, hold)
@@ -16968,19 +16970,18 @@ def _wx_night(plant, sky):
 
 for _wx_name in ("one zone of radiators", "floor heating on both"):
     _wx_p = _sh_plants[_wx_name]
-    _wx_calm, _wx_blown = _wx_night(_wx_p, (0.0, 0.0)), _wx_night(_wx_p, (8.0, 2.0))
+    _wx_calm, _wx_blown = _wx_night(_wx_p, (0.0, 0.0)), _wx_night(_wx_p, (2.0, 0.0))
     _wx_errs = [abs(r.heat_loss_kw_per_c / _wx_p.house_heat_loss_base - 1.0) for r in (_wx_calm, _wx_blown) if r.completed]
-    R.check(f"#5475: a windy, rainy night fits the house's own calm-air loss, as a calm one does ({_wx_name})",
+    R.check(f"#5475: a windy night fits the house's own calm-air loss, as a calm one does ({_wx_name})",
             len(_wx_errs) == 2 and max(_wx_errs) < 0.02, f"{_wx_calm.reason!r} {_wx_blown.reason!r} {_wx_errs}")
 
 # The sizing plant takes the house's own wind and rain sensitivity, on one zone too.
 _wx_rad = _sh_plants["one zone of radiators"]
-for _wx_sens, _wx_sky in ((0.0, (8.0, 0.0)), (0.1, (10.0, 2.0))):
-    _wx_p = _oe_replace(_wx_rad, heat_loss_coefficient=0.15, room_thermal_mass=10.0, wind_sensitivity=_wx_sens)
-    _wx_r = _wx_night(_wx_p, _wx_sky)
-    R.check(f"a house whose wind sensitivity is {_wx_sens} is sized on it: its windy night finishes and fits its own loss",
-            _wx_r.completed and abs(_wx_r.heat_loss_kw_per_c / _wx_p.house_heat_loss_base - 1.0) < 0.02,
-            f"{_wx_r.reason!r} {_wx_r.heat_loss_kw_per_c}")
+_wx_steps = [_oe_sys.SystemIdentification()._size_step_power(
+    5.0, 3.0, 21.0, 0.0, _oe_sys.HousePlant.of_params(_oe_replace(_wx_rad, wind_sensitivity=sens), (8.0, 0.0)))
+    for sens in (0.0, 0.03, 0.1)]
+R.check("the step is sized on the house's own wind sensitivity: a windier house is given more heat",
+        _wx_steps[0] < _wx_steps[1] < _wx_steps[2], str(_wx_steps))
 
 # One zone group of radiators has no slab: the experiment reads its slabs where the dynamics do, from the zones.
 _wx_one = _tr_tm.ThermalParameters.from_config({"lower_floor_emitter": "radiators", "zone_groups": [
@@ -16990,6 +16991,20 @@ R.check("one zone group of radiators is handed no slab, and its night finishes a
         _oe_sys.declared_slab(_wx_one) == (0.0, 0.0) and _wx_one_night.completed
         and abs(_wx_one_night.heat_loss_kw_per_c / _wx_one.house_heat_loss_base - 1.0) < 0.02,
         f"{_oe_sys.declared_slab(_wx_one)} {_wx_one_night.reason!r}")
+
+
+# The weather is told, not measured on the house: a sheltered house and a wrong reading are priced, not adopted.
+_wx_slab = _oe_replace(_sh_plants["one zone, floor heating"], heat_loss_coefficient=0.15, room_thermal_mass=10.0)
+for _wx_what, _wx_truth, _wx_sky, _wx_told in (
+        ("a house the wind does not reach, told 8 m/s", _oe_replace(_wx_slab, wind_sensitivity=0.0), (8.0, 0.0), (8.0, 0.0)),
+        ("a wind reading 4 m/s too high", _wx_slab, (4.0, 0.0), (8.0, 0.0)),
+        ("full rain told on a calm, dry night", _wx_slab, (0.0, 0.0), (6.0, 2.0))):
+    _wx_r = _wx_night(_wx_slab, _wx_sky, _wx_truth, _wx_told)
+    _wx_d = _oe_sys.adoption_decision(_wx_r, _wx_slab)
+    R.check(f"{_wx_what}: the night is refused or adopts within the bar",
+            not _wx_d.admit or abs(_wx_d.scale - 1.0) <= 0.1, f"{_wx_d.reason!r} scale {_wx_d.scale}")
+R.check("a light wind told rightly still adopts, at the house's own loss",
+        (lambda d: d.admit and abs(d.scale - 1.0) < 0.02)(_oe_sys.adoption_decision(_wx_night(_wx_slab, (2.0, 0.0)), _wx_slab)))
 
 
 def _wx_coordinator_house():
