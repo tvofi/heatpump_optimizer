@@ -1,0 +1,55 @@
+=== p2_fact_twice.py --fixture ===
+RESULT fixture.sites=22
+RESULT fixture.total=0
+=== p2_fact_twice.py tree seams_live ===
+RESULT F01_unbounded_reap=1
+RESULT F02_reader_settings=2
+RESULT F03_data_shadow=0
+RESULT F04_zone_fact=8
+RESULT F05_modulation=0
+RESULT F06_setpoint_range=4
+RESULT F07_domain_refuse=5
+RESULT F08_seeded_zero=1
+RESULT F09_boost_branch=5
+RESULT F10_record_trust=3
+RESULT F11_computed_eval=0
+RESULT F12_wood_valve=1
+RESULT F13_run_publish=0
+RESULT F14_flat_windows=5
+RESULT F15_twin_formula=1
+RESULT F16_small_rules=5
+RESULT F17_gap_feature=1
+RESULT F18_waiting_key=1
+RESULT sites_total=116
+RESULT seams_total=43
+RESULT seams_live=33
+=== p2_fact_twice.py --control (after dropping 3 dead anchors) ===
+=== p2_fact_twice.py --control ===
+CONTROL D1-s3-04 F01_unbounded_reap coordinator.py:_run_in_process MISSED
+CONTROL D1-s2-52 F02_reader_settings coordinator.py:_indoor_humidity_value MISSED
+CONTROL D10-s2-01 F03_data_shadow config_flow.py:_async_save_reconfigure MISSED
+CONTROL D12-s1-01 F04_zone_fact published_plan.py:plan_views MISSED
+CONTROL D17-s1-03 F04_zone_fact config_flow.py:CONF_HOUSE_THERMAL_MASS MISSED
+CONTROL D17-s3-02 F04_zone_fact coordinator.py:_THERMAL_PARAM_FIELDS.house_heat_loss_coefficient found line 1905
+CONTROL D17-s3-02 F04_zone_fact coordinator.py:_THERMAL_PARAM_FIELDS.house_thermal_mass found line 1906
+CONTROL D12-s3-01 F05_modulation thermal_model.py:declared_modulation.on_off found (re-planted) line 1569
+CONTROL D12-s3-02 F06_setpoint_range setpoint_check.py:_dhw MISSED
+CONTROL D12-s3-02 F06_setpoint_range repairs.py:* found line 66
+CONTROL D15-s1-04 F07_domain_refuse debugger.py:_repair found line 220
+CONTROL D15-s1-05 F08_seeded_zero thermal_learning.py:_fold_capacity found line 1272
+CONTROL D16-s1-03 F09_boost_branch pump_arbiter.py:_space_target found line 541
+CONTROL D16-s2-03 F10_record_trust pump_arbiter.py:_write MISSED
+CONTROL D17-s1-02 F11_computed_eval config_flow.py:_omit_unstored_computed MISSED
+CONTROL D17-s2-03 F12_wood_valve quick_setup.py:* found line 320
+CONTROL D17-s3-01 F13_run_publish services.py:handle_run_optimization MISSED
+CONTROL D17-s3-51 F14_flat_windows coordinator.py:_dhw_in_demand_window found line 3798
+CONTROL D2-s3-06 F15_twin_formula tariff.py:_exact_topk_sum found (re-planted) line 1056
+CONTROL D7-s3-04 F16_small_rules sensor.py:_gap_probe_terms:water MISSED
+CONTROL D7-s3-04 F16_small_rules open_meteo.py:_ensure_utc MISSED
+CONTROL D7-s3-04 F16_small_rules entity.py:payload_number MISSED
+CONTROL D7-s3-04 F16_small_rules sensor.py:_as_float found line 83
+CONTROL D7-s3-04 F16_small_rules replay_doc.py:numeric MISSED
+CONTROL D8-s1-01 F17_gap_feature topology.py:CONF_DHW_TEMP_ENTITY found line 1435
+CONTROL D8-s1-03 F18_waiting_key sensor.py:MonthlySavingsSensor found line 468
+RESULT control_sites=26
+RESULT missed_sites=13

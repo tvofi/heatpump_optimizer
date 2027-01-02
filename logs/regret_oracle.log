@@ -1,0 +1,44 @@
+=== regret_oracle grid DHW_CELL ===
+flat/shoulder	not run: outside --cells
+flat/summer_cool	not run: outside --cells
+flat/summer_warm	not run: outside --cells
+flat/winter_cold	not run: outside --cells
+flat/winter_mild	not run: outside --cells
+shoulder/shoulder	not run: outside --cells
+shoulder/summer_cool	not run: outside --cells
+shoulder/summer_warm	not run: outside --cells
+shoulder/winter_cold	not run: outside --cells
+shoulder/winter_mild	not run: outside --cells
+summer_negative/shoulder	not run: outside --cells
+summer_negative/summer_cool	not run: outside --cells
+summer_negative/summer_warm	not run: outside --cells
+summer_negative/winter_cold	not run: outside --cells
+summer_negative/winter_mild	not run: outside --cells
+summer_typical/shoulder	not run: outside --cells
+summer_typical/summer_cool	not run: outside --cells
+summer_typical/summer_warm	not run: outside --cells
+summer_typical/winter_cold	not run: outside --cells
+summer_typical/winter_mild	not run: outside --cells
+winter_extreme/shoulder	not run: outside --cells
+winter_extreme/summer_cool	not run: outside --cells
+winter_extreme/summer_warm	not run: outside --cells
+winter_extreme/winter_cold	not run: outside --cells
+winter_extreme/winter_mild	not run: outside --cells
+winter_moderate/shoulder	not run: outside --cells
+winter_moderate/summer_cool	not run: outside --cells
+winter_moderate/summer_warm	not run: outside --cells
+winter_moderate/winter_cold	not run: outside --cells
+winter_moderate/winter_mild	not run: outside --cells
+winter_narrow/shoulder	not run: outside --cells
+winter_narrow/summer_cool	not run: outside --cells
+winter_narrow/summer_warm	not run: outside --cells
+winter_narrow/winter_cold	not run: outside --cells
+winter_narrow/winter_mild	not run: outside --cells
+winter_typical/shoulder	not run: outside --cells
+winter_typical/summer_cool	not run: outside --cells
+winter_typical/summer_warm	not run: outside --cells
+winter_typical/winter_cold	C_real=49.2490	C_model=49.2490	C_same=49.2490 (executed of executed; plant-model is the executed loop)	C_fore=49.2490	regret=0.0000	floor=0.0000 (the loop's forecast is the realised series)	model_gap=0.0000	band=inside
+winter_typical/winter_mild	not run: outside --cells
+MEAN regret=0.0000 2se=nan floor=0.0000 2se=nan gap=0.0000 2se=nan over 1 cells, plant-error 1.0, 1 day(s)
+RESULT read=regret universe=40 examined=1 value=0.0000
+=== band() / judge_gap() check: see enumerate_checks.log (step 214) ===

@@ -1,0 +1,41 @@
+=== REASON_LEGIONELLA & _legionella / _disinfect ===
+custom_components/heatpump_optimizer/payload.py:79:REASON_LEGIONELLA = "legionella"
+custom_components/heatpump_optimizer/coordinator.py:3214:    def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
+=== enumerate.py --self-test (from WT) ===
+leaving out d12-installs: tests/doc_claims.py runs its arms
+SELF-TEST passed (186 arms)
+=== post-edit targeted checks ===
+Command exited with code 0.
+
+Command output:
+=== 1. uncrossed-levels live + planted comma/drop check ===
+OK uncrossed-levels (live=9, comma+drop arms passed)
+=== 2. regret_oracle band() and judge_gap() ===
+OK regret_oracle band=0.2, inside/outside/null arms passed
+=== 3. d1-solve-state live + _await_process arm ===
+OK d1-solve-state live count = 11
+=== 4. git diff --stat ===
+ .claude/workflows/audit-find.js      |   2 +-
+ .claude/workflows/audit-verify.js    |   6 +-
+ dev/audit/config/bugclasses.json     |  40 ++---
+ dev/audit/config/finding.schema.json |   3 +
+ dev/audit/config/objective.json      |   3 +-
+ dev/governance/dimensions/D16.md     |   4 +-
+ tools/audit/classes/p2_fact_twice.py |   9 --
+ tools/audit/enumerate.py             |  38 ++++-
+ tools/audit/fold_ledger.py           |  24 +++
+ tools/audit/product_reads.py         | 295 ++++++++++++++++++++++++-----------
+ tools/audit/regret_oracle.py         |   2 +-
+ 11 files changed, 297 insertions(+), 129 deletions(-)
+=== 5. git status -s ===
+ M .claude/workflows/audit-find.js
+ M .claude/workflows/audit-verify.js
+ M dev/audit/config/bugclasses.json
+ M dev/audit/config/finding.schema.json
+ M dev/audit/config/objective.json
+ M dev/governance/dimensions/D16.md
+ M tools/audit/classes/p2_fact_twice.py
+ M tools/audit/enumerate.py
+ M tools/audit/fold_ledger.py
+ M tools/audit/product_reads.py
+ M tools/audit/regret_oracle.py

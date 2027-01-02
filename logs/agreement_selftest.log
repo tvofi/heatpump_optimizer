@@ -1,0 +1,11 @@
+=== 2. agreement.mjs --self-test ===
+  ok   a clause on a pair: that is not registered reads DEAD
+  ok   on a shallow history the clause reads DEAD, never accepted
+  ok   a clause dated after HEAD reads DEAD: its age is unknowable, never 0
+  ok   a clause past the bound reads DEAD on a registry HEAD commits
+  ok   a clause past the bound is a note on a pull request that edits the registry, so dropping the entry is green
+  ok   a spent clause at two files is a note, never a refusal
+  ok   two pull requests: an awaiting entry lands before its reader, and every step reads what it must
+  ok   null: the same sequence with an entry naming no awaited reader is red at main2 push, and only there
+  ok   null: the reader PR without the entry on its base is UNREGISTERED
+SELF-TEST 253 of 253 probes held

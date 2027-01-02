@@ -1,0 +1,6 @@
+=== 1. policy_lint.mjs --budgets ===
+dev/governance/dimensions/D16.md                  95   95     1523  1523 
+dev/governance/dimensions/D12.md                  72   74      993   997   key tools/audit/briefs/D12.md
+dev/governance/dimensions/D1.md                   71   72      988   989   key tools/audit/briefs/D1.md
+dev/governance/dimensions/D2.md                   63   65      858   869   key tools/audit/briefs/D2.md
+dev/governance/dimensions/D4.md                   52   53      678   678   key tools/audit/briefs/D4.md
