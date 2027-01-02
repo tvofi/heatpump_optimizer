@@ -5,12 +5,12 @@ Design review: revise 05ec43724dbec5442b00df608f9b541544ac77cc architecture-unso
 One point sends it back: one line of code, one test, one line of the harness. ADR-R13-002 allows no third review, so it can as well be the builder's first failing test (`decision: orchestrator`). The rest are carries. Full text with the same letters: FOUND.md.
 
 ## The point
-1. **The first plan on a level asks the running pump for more than the level.** What the pump runs now gets a second owner.
-   Who: a house on a level whose solve lands in the first half of a quarter of an hour.
-   Line: `solve_lead.held_kw` and `solve_lead.landed`, run for every solve by `solve_pipeline._plan_and_commit`. The note names neither.
+1. **On a slow machine the first plan on a level asks the running pump for more than the level.** What the pump runs now gets a second owner.
+   Who: a house on a level whose solves take 60 seconds or more (`solve_gate.expected_s` is 0 under that, and nothing happens) and land in the first half of a quarter of an hour.
+   Line: `solve_lead.held_kw` and `solve_lead.landed`, called by `solve_pipeline._plan_and_commit`. The note names neither.
    What happens: for the part of the step that is gone the solve counts what the old plan asked, 0.6 kW, not the 3.2 the pump drew. It books the step at the level, 3.2, and `landed` asks the rest of the step to make up that mean: 3.49 kW with a tenth of it gone, then 3.85, 4.31, 4.93, and 5.80 with half gone. The loop aims at that and the pump speeds up; on this step nothing brings it down again, and the draw, no longer over its aim, loses its level.
    Should: in the part that is gone a leg that runs counts at the level; `held_record` has it as `record.band.held_kw`. With 3.2 there the step stays at 3.2 (run). Failing test: a plan on 3.2 after a plan of 0.6, landing with 0.4 of the step gone, asks 3.2. The closed loop calls neither function, so no row could show it: let it, at solve minute 5.
-   Proven: run on the product's own functions. Two whole solves, radiators and floor, book 3.2 in each of the first five steps and land at 4.93.
+   Proven: run on the product's own functions. Two whole solves, radiators and floor, book 3.2 in each of the first five steps and land at 4.93. On that the law writes one degree over the water, and the closed loop's pump draws 4.48 kW ten minutes later, its level gone.
 
 ## Carries, each `Carry: R13-SEAM-POWER-LOOP`
 2. (A) A draw that climbs is never a level: `_note_level` starts its 15 minutes again at a rise as well as at a fall. Second heat source, wood stove and one tank for both were on a level in 1 of 132 solves and draw 10.6 of 31.1, 5.8 of 19.7 and 7.8 of 9.2 kWh a day over the plan, before and after. Should: only a fall starts it again, or the houses table names them; #5064 does not close on "the plan follows the pump" for them. Proven: the design's runs counted.
@@ -20,7 +20,7 @@ One point sends it back: one line of code, one test, one line of the harness. AD
 6. (G, H, I) The learned capacity ceiling, an estimate, drops a measured level; solve intervals over 30 minutes have no row; one name carries two minimums in the solve copy. Proven: read.
 
 ## Order, `decision: orchestrator`
-7. (E) R13-SOLVE-INPUTS, R13-CAPS-AND-FLOORS and R13-SEAM-SOLVE-RECORD rewrite the lines this edits, and "Cost and order" names none. After the first, `run_level` reads `inputs.limits.power_caps_extra` and needs one call site, not two. The group's entry lists three files; the spike edits seven more.
+7. (E) R13-SOLVE-INPUTS, R13-CAPS-AND-FLOORS and R13-SEAM-SOLVE-RECORD rewrite the lines this edits, and "Cost and order" names none. After the first, `run_level` reads `inputs.limits.power_caps_extra` and can have one call site instead of two. The group's entry lists three files; the spike edits seven more.
 
 ## Followed and found right
 - The rule for limits asks the solver's own function with the solve's own limits; under a 3.0 kW limit the plan is today's, step for step (the design's log).
@@ -29,6 +29,9 @@ One point sends it back: one line of code, one test, one line of the harness. AD
 - The law holds a level as written: minimum 1.0, plan 0.6, standing at 2.5, held from minute 15. The loop's state has one owner; nothing is stored or learned.
 - The two readers that refuse copied asks are enough: the heat scale's own probe gets its rows through `judge_ratio` only.
 - The group has no open carry.
+
+## Probes beside this file, run from the spike's tree like its harness
+`rpl_landing.py` (the two functions and the law), `rpl_landing_solve.py radiators:19.3 floor:19.8` (whole solves), `rpl_level_law.py` and `rpl_right_minimum.py` (3).
 
 ## Unread
 The newest heads of the write door and the hold ledger against what the note needs of them; honest saving, day record, quick solve, the what-if page; the spike's asks script beyond its figures.
