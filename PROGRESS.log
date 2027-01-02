@@ -1,3 +1,4 @@
 1798872414 INIT r13-notices
 1798872421 HB alive
 1798872421 HB waits for done-fetch
+1798872672 HB delta read; old probes repeated at both ends
