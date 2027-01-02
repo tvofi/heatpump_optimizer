@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:command GUARD_OFF 9ae13e06",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if not entity_id or not delivers_to(hass.states.get(entity_id)):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 to rc=1."
+}

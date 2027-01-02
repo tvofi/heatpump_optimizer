@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/weather_feed.py:WeatherFeed.outdoor_now RETURN_DEL fa5b3725",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        return self.live_c if known is None else known",
-  "reason": "Driven on this branch in a copy of the tree: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 to rc=1."
-}

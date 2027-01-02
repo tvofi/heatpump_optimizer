@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._async_save_reconfigure GUARD_OFF 82dcfa3b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        if effective.get(CONF_TIBBER_TOKEN) != _in_force(entry).get(CONF_TIBBER_TOKEN):",
+  "reason": "Driven on this branch in a copy of the tree: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 to rc=1."
+}
