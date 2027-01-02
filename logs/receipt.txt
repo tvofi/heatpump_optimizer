@@ -1,0 +1,11 @@
+cmd: python3 verify_nzone_design.py (STRINGS_PLAN.tsv 6-lang placeholders, citations on d54587cec616/29bf5b4a4d4c, roster check, hygiene)
+rc: 0
+strings_rows: 36
+langs: ['en', 'sv', 'de', 'fi', 'nb', 'da']
+string_errors: []
+citations_checked: 38
+citation_errors: []
+roster_has_R13_CLEAR_FIRST_SETUP: False
+hygiene_errors: []
+result_md_lines: 15
+not_run: production edits, golden regen, 32-zone payload byte measurement, native-speaker copy review
