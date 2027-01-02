@@ -252,6 +252,9 @@ class Judge:
         self._stamps: list[datetime] = []
         self._legs: tuple[int, frozenset[str]] = (-1, frozenset())
         self._mode: str | None = None
+        #: Since when the pump serves hot water only, and whether such a stretch ended on its documented longest.
+        self._alone: datetime | None = None
+        self._lapsed = False
         self._guarded = self._begins = False
         self._valve_plan: list[float] = []
         #: What the pump draws at the minute judged last, kW: for the rooms, for the tank.
@@ -291,6 +294,31 @@ class Judge:
         entity = self.config.get(key)
         state = self.devices.get(entity) if isinstance(entity, str) and entity else None
         return (entity, state) if state is not None and entity.split(".", 1)[0] in COMMANDED else None
+
+    def _cold(self) -> float | None:
+        """The outdoor temperature: the sensor's, or where there is none the weather's."""
+        if (reads := self._sensor(C.CONF_OUTDOOR_TEMP_ENTITY)) is not None:
+            return reads
+        weather = self.devices.get(str(self.config.get(C.CONF_WEATHER_ENTITY)))
+        return None if weather is None else _number(weather.attributes.get("temperature"))
+
+    def _frost(self) -> bool:
+        """Whether the cold outdoors, or no reading of it, keeps the pump on and heating through an idle step."""
+        cold = self._cold()
+        below = float(self.config.get(C.CONF_FROST_HOLD_BELOW_C, C.DEFAULT_FROST_HOLD_BELOW_C))
+        return bool(self.config.get(C.CONF_FROST_HOLD, C.DEFAULT_FROST_HOLD)) and (cold is None or cold < below)
+
+    def _stretch(self, now: datetime, step: Mapping[str, Any], serving: frozenset[str]) -> str | None:
+        """Follow the hot-water-only stretches; the reason, while one that reached its longest lets the rooms have heat again."""
+        longest = COLD_LEASE if (cold := self._cold()) is not None and cold < COLD_C else LEASE
+        if serving == {DHW}:
+            self._alone = self._alone or now
+        elif self._alone is not None:
+            self._lapsed, self._alone = now - self._alone >= longest, None
+        if SPACE in step["duties"]:
+            self._lapsed = False
+        room = self._sensor(C.CONF_INDOOR_TEMP_ENTITY)
+        return f"hot water only ends after {longest} in a room under the plan" if self._lapsed and (room is None or room < step["room"]) else None
 
     def _sensor(self, key: str) -> float | None:
         entity = self.config.get(key)
@@ -346,11 +374,10 @@ class Judge:
         on, want = str(found[1].state) not in ("off", "0", "False"), step["on"]
         fault = held = None
         if on != want:
-            changed, outdoor = found[1].last_changed, self._sensor(C.CONF_OUTDOOR_TEMP_ENTITY)
-            below = float(self.config.get(C.CONF_FROST_HOLD_BELOW_C, C.DEFAULT_FROST_HOLD_BELOW_C))
+            changed = found[1].last_changed
             if changed is not None and now - changed < MIN_RUN:
                 held = "its shortest run" if on else "its shortest pause"
-            elif on and self.config.get(C.CONF_FROST_HOLD, C.DEFAULT_FROST_HOLD) and (outdoor is None or outdoor < below):
+            elif on and self._frost():
                 held = "frost outdoors"
             elif want and not step["next_on"] and step["left"] < MIN_RUN:
                 held = "a start the plan would end within its shortest run"
@@ -366,17 +393,17 @@ class Judge:
             return BOTH
         mode, serving = str(found[1].state), serves(str(found[1].state))
         was, self._mode = self._mode, mode
-        fault = held = None
+        fault, held = None, self._stretch(now, step, serving)
         if not duties:
             fault = None if was in (None, mode) or step["begins"] else f"{was} changed to {mode} in an idle step"
+            switch = self._entity(C.CONF_HEAT_PUMP_SWITCH_ENTITY)
+            if switch is not None and switch[1].state == "on" and SPACE in serving and self._frost():
+                held = "frost outdoors"
         elif duties == BOTH:
             fault = None if serving else f"{mode} in a step for both duties"
         elif not (serving == duties if any(serves(o) == duties for o in options) else serving >= duties):
             fault = f"{mode} in a step for {_named(duties)} only"
-            room, outdoor = self._sensor(C.CONF_INDOOR_TEMP_ENTITY), self._sensor(C.CONF_OUTDOOR_TEMP_ENTITY)
-            if DHW in duties and serving == BOTH and room is not None and room < step["room"]:
-                held = f"hot water only ends after {COLD_LEASE if outdoor is not None and outdoor < COLD_C else LEASE} in a room under the plan"
-        self._say(now, "mode", fault, held)
+        self._say(now, "mode", fault, held if fault else None)
         return serving
 
     def _tank(self, now: datetime, step: Mapping[str, Any], serving: frozenset[str]) -> bool:
@@ -425,7 +452,8 @@ class Judge:
                 fault = f"asked for {asked:g} °C where the plan has {step['room']:g} °C"
             elif step["duties"] == {DHW} and SPACE in serving and room is not None and asked >= room:
                 fault = f"asked for {asked:g} °C in a room at {room:g} °C in a step for the tank only"
-        self._say(now, "water set-point" if water else "room set-point", fault)
+        held = self._stretch(now, step, serving) if fault and DHW in step["duties"] else None
+        self._say(now, "water set-point" if water else "room set-point", fault, held)
         return asks and SPACE in serving
 
     def _both(self, now: datetime, step: Mapping[str, Any], tank: bool, rooms: bool) -> None:

@@ -163,6 +163,7 @@ DEVICE_KINDS = {
 #: The room sensors inside ``zone_groups``, as ``_extract_entities`` lists them beside the entity settings.
 GROUP_SENSORS = f"{C.CONF_ZONE_GROUPS}: {C.CONF_INDOOR_TEMP_ENTITY}"
 RUNTIME_TP = {
+    "valve_curve_shift_k",
     "dhw_inlet_current",
     "defrost_derate",
     "ambient_humidity",
