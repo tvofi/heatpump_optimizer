@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-4",
-  "updated_at": "2027-01-02T12:36:15Z",
-  "note": "claimed by cloud-4"
+  "state": "done",
+  "worker_conv": "c9e372624dc4d4cc627fd236af6f6b92",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-blueprints-joined",
+    "refs/heads/probe/agy-g16"
+  ],
+  "updated_at": "2027-01-02T15:50:36Z",
+  "note": "partial by cloud-4: 5d8efe3135 (probe 1ab5fd7d94); 8+1 scripts rc=0 at a6e5129298, mutation_table(0 unpinned)+archscore(+0.0000) rc=0 at 5d8efe3135; not re-run at 5d8efe3135 after af587d87d7 merge"
 }
