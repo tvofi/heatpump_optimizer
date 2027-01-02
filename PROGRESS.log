@@ -63,3 +63,4 @@
 1798848890 HB waits for done-key
 1798849099 INBOX acked through 11
 1798849222 HB alive
+1798849275 CKPT L8 fixed; full gate on 9f27f0019c snapshot 7c07b511775a
